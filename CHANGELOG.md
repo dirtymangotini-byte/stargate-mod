@@ -2,6 +2,37 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.11.0] - 2026-12-27
+
+### Added
+- **9-chevron addresses**: gate addresses now accept 7, 8 or 9 symbols. The dial screen has nine symbol slots. Destiny uses a nine-symbol address.
+- **ZPM requirement**: dialling a nine-chevron address needs a ZPM with at least 10% charge in the dialler's inventory and uses 10% charge on success. Without one, dialling fails with a clear message.
+- **Wrong nine-chevron message**: a wrong nine-symbol address shows its own error message. Destination missing or busy errors still show a message.
+- **Destiny** gate world: dark ancient-hull dimension and biome with deepslate tile floor, fixed gate and DHD. New address on the DHD and Address Book screens, `/chevron dial destiny`, `/chevron tp destiny`, and the **Destiny** advancement.
+- DHD and Address Book screen widened to 586 pixels so ten addresses fit in one row.
+- Audit fixes: added recipes for Block of Raw Naquadah and Raw Naquadah, and a block model and blockstate for the Pegasus Stargate.
+- No new third-party code in this phase; reuse is unchanged from v0.5.0 (see `CREDITS.md`).
+
+### Changed
+- Version bumped to 0.11.0.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.11.0.jar`.
+- All 299 generated JSON files parse. Every texture and model parent referenced by Chevron models exists.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.11.0, loaded the data pack including the Destiny dimension, and reached `Done` with no errors. The test stopped the server by timeout.
+
+### Not tested in game
+- The cloud machine has no display, so no client was started. The nine-slot selected address row, ten-button address row, Destiny sky and terrain, ZPM drain bar and all new messages were **not seen in game**.
+- No player joined the test server. Wrong nine-chevron message, ZPM missing message, ZPM charge drain, dialling Destiny, walking through and landing in Destiny, `/chevron tp destiny`, and the Destiny advancement were **not exercised** in play.
+- Earlier features were **not re-tested in a client** in this phase.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1, start its profile once, then put `chevron-0.11.0.jar` in `mods`.
+2. Start the game with Java 21. Open **Mods** to check for Chevron 0.11.0, then open the **Chevron** creative tab.
+3. Place a Stargate and DHD within six blocks, open the DHD and check ten address buttons fit. Enter a wrong nine-symbol address and check the message. Try **Destiny** without a ZPM and check the ZPM message.
+4. Put a charged ZPM in your inventory, press **Destiny** and **Dial**. Check that 10% charge is used, nine chevrons lock, and walking through lands you in the dark Destiny world. Check the return DHD and `/chevron tp destiny`.
+5. Check the new Block of Raw Naquadah recipe and the Pegasus Stargate base model.
+
 ## [v0.10.0] - 2026-12-27
 
 ### Added

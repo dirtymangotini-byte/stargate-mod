@@ -4,6 +4,7 @@ import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.gate.Abydos;
 import com.chevron.mod.gate.Celestis;
 import com.chevron.mod.gate.Chulak;
+import com.chevron.mod.gate.Destiny;
 import com.chevron.mod.gate.Cimmeria;
 import com.chevron.mod.gate.Dakara;
 import com.chevron.mod.gate.GateAddress;
@@ -125,7 +126,8 @@ public final class StargateBlockEntity extends BlockEntity {
             return "message.chevron.no_gate_nearby";
         }
         if (!GateAddresses.validSymbols(symbols) || !address.matches(symbols)) {
-            return "message.chevron.invalid_address";
+            return symbols != null && symbols.length == 9
+                    ? "message.chevron.invalid_nine_chevron" : "message.chevron.invalid_address";
         }
         if (state != GateState.IDLE) {
             return "message.chevron.gate_busy";
@@ -155,6 +157,8 @@ public final class StargateBlockEntity extends BlockEntity {
             targetPos = Othala.ensureGate(targetLevel);
         } else if (Celestis.isCelestis(address.dimension())) {
             targetPos = Celestis.ensureGate(targetLevel);
+        } else if (Destiny.isDestiny(address.dimension())) {
+            targetPos = Destiny.ensureGate(targetLevel);
         } else {
             targetPos = GateSavedData.get(serverLevel).find(targetLevel);
         }
@@ -348,7 +352,7 @@ public final class StargateBlockEntity extends BlockEntity {
             dialSymbols = new int[0];
         }
         if (state == GateState.DIALING && (linkPos == null || linkDim == null
-                || (dialSymbols.length != 7 && dialSymbols.length != 8))) {
+                || dialSymbols.length < 7 || dialSymbols.length > 9)) {
             state = GateState.IDLE;
             dialTicks = 0;
             lockedChevrons = 0;
@@ -356,8 +360,8 @@ public final class StargateBlockEntity extends BlockEntity {
         if ((state == GateState.OPENING || state == GateState.ACTIVE) && (linkPos == null || linkDim == null)) {
             state = GateState.IDLE;
         }
-        if (dialSymbols.length > 8) {
-            dialSymbols = Arrays.copyOf(dialSymbols, 8);
+        if (dialSymbols.length > 9) {
+            dialSymbols = Arrays.copyOf(dialSymbols, 9);
         }
     }
 

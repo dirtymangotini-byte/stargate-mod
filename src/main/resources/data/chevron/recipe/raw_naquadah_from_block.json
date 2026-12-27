@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chevron:raw_naquadah_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "chevron:raw_naquadah"
+  }
+}

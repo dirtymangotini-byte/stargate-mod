@@ -1042,6 +1042,26 @@ def make_models():
         for lit in ("false", "true"):
             stargate_variants[f"facing={facing},lit={lit}"] = {"model": "chevron:block/stargate"}
     write_json(ASSETS / "blockstates/stargate.json", {"variants": stargate_variants})
+    write_json(ASSETS / "models/block/pegasus_stargate.json", {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": "chevron:block/stargate_base", "base": "chevron:block/stargate_base"},
+        "elements": [{
+            "from": [2, 0, 2], "to": [14, 2, 14],
+            "faces": {
+                "down": {"texture": "#base", "uv": [0, 0, 16, 16]},
+                "up": {"texture": "#base", "uv": [0, 0, 16, 16]},
+                "north": {"texture": "#base", "uv": [0, 0, 16, 16]},
+                "south": {"texture": "#base", "uv": [0, 0, 16, 16]},
+                "west": {"texture": "#base", "uv": [0, 0, 16, 16]},
+                "east": {"texture": "#base", "uv": [0, 0, 16, 16]},
+            },
+        }],
+    })
+    pegasus_variants = {}
+    for facing in ("north", "east", "south", "west"):
+        for lit in ("false", "true"):
+            pegasus_variants[f"facing={facing},lit={lit}"] = {"model": "chevron:block/pegasus_stargate"}
+    write_json(ASSETS / "blockstates/pegasus_stargate.json", {"variants": pegasus_variants})
     dhd_variants = {}
     for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
         dhd_variants[f"facing={facing}"] = {"model": "chevron:block/dhd", "y": y}
@@ -1154,6 +1174,9 @@ def make_recipes():
         shaped(f"{metal}_block", ["###", "###", "###"], {"#": f"chevron:{metal}_ingot"}, f"chevron:{metal}_block")
         cooking(f"{metal}_ingot_from_smelting", "smelting", f"chevron:raw_{metal}", f"chevron:{metal}_ingot", 200, 0.7)
         cooking(f"{metal}_ingot_from_blasting", "blasting", f"chevron:raw_{metal}", f"chevron:{metal}_ingot", 100, 0.7)
+
+    shaped("raw_naquadah_block", ["###", "###", "###"], {"#": "chevron:raw_naquadah"}, "chevron:raw_naquadah_block")
+    shapeless("raw_naquadah_from_block", ["chevron:raw_naquadah_block"], "chevron:raw_naquadah", 9)
 
     shaped("address_book", [" N ", "NBN", " N "], {"N": "chevron:naquadah_ingot", "B": "minecraft:book"}, "chevron:address_book")
     shaped("dhd", ["NRN", "GDG", "NNN"], {
@@ -1304,6 +1327,52 @@ def make_worldgen():
             "fog_color": 11837834,
             "grass_color": 7901324,
             "foliage_color": 7184530,
+            "water_color": 4159204,
+            "water_fog_color": 329011,
+            "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
+        },
+        "spawners": {
+            "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
+        },
+        "spawn_costs": {},
+        "carvers": {},
+        "features": [[], [], [], [], [], [], [], [], [], []],
+    })
+    write_json(DATA / "dimension_type/destiny.json", {
+        "ambient_light": 0.08, "bed_works": False, "coordinate_scale": 1.0,
+        "effects": "minecraft:overworld", "fixed_time": 6000, "has_ceiling": False,
+        "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld",
+        "logical_height": 256, "min_y": 0,
+        "monster_spawn_block_light_limit": 0,
+        "monster_spawn_light_level": {"type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0},
+        "natural": False, "piglin_safe": False, "respawn_anchor_works": False, "ultrawarm": False,
+    })
+    write_json(DATA / "dimension/destiny.json", {
+        "type": "chevron:destiny",
+        "generator": {
+            "type": "minecraft:flat",
+            "settings": {
+                "biome": "chevron:destiny_hull",
+                "features": False,
+                "lakes": False,
+                "layers": [
+                    {"block": "minecraft:bedrock", "height": 1},
+                    {"block": "minecraft:stone", "height": 59},
+                    {"block": "minecraft:deepslate_tiles", "height": 8},
+                ],
+            },
+        },
+    })
+    write_json(DATA / "worldgen/biome/destiny_hull.json", {
+        "has_precipitation": False,
+        "temperature": 0.4,
+        "downfall": 0.0,
+        "effects": {
+            "sky_color": 2634549,
+            "fog_color": 3422798,
+            "grass_color": 9472596,
+            "foliage_color": 8163632,
             "water_color": 4159204,
             "water_fog_color": 329011,
             "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
@@ -1732,6 +1801,8 @@ def make_advancements():
         {"has_core": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:daedalus_core"}]}}}, "goal")
     adv("celestis", "chevron:othala", "chevron:ori_prior_spawn_egg", "Celestis", "Travel through a Stargate to Celestis.",
         {"entered_celestis": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:celestis"}}}, "goal")
+    adv("destiny", "chevron:celestis", "chevron:zpm", "Destiny", "Dial the nine-chevron address and travel to Destiny.",
+        {"entered_destiny": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:destiny"}}}, "challenge")
 
 
 def make_lang_and_sounds():
@@ -1752,6 +1823,7 @@ def make_lang_and_sounds():
         "address.chevron.lantea": "Lantea",
         "address.chevron.othala": "Othala",
         "address.chevron.celestis": "Celestis",
+        "address.chevron.destiny": "Destiny",
         "address.chevron.overworld": "Overworld",
         "message.chevron.no_gate_nearby": "No Stargate is close enough.",
         "message.chevron.invalid_address": "Enter seven symbols to dial.",
@@ -1764,7 +1836,9 @@ def make_lang_and_sounds():
         "message.chevron.gate_closed": "Wormhole closed.",
         "message.chevron.iris_closed": "Iris closed.",
         "message.chevron.iris_open": "Iris open.",
-        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara, cimmeria, langara, lantea, othala, celestis or overworld.",
+        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara, cimmeria, langara, lantea, othala, celestis, destiny or overworld.",
+        "message.chevron.invalid_nine_chevron": "That nine-chevron address is wrong. Clear it and enter the correct nine symbols.",
+        "message.chevron.needs_zpm": "A nine-chevron address needs a ZPM with at least 10% charge in your inventory. Dialling uses 10% charge.",
         "message.chevron.beam_no_target": "No beam target in range. Look at a block within 32 blocks.",
         "message.chevron.beam_unloaded": "The beam target is in an unloaded chunk.",
         "message.chevron.beam_no_room": "The beam target has no room for a standing entity.",
@@ -1868,6 +1942,8 @@ def make_lang_and_sounds():
         "advancement.chevron.daedalus.description": "Obtain a Daedalus Core.",
         "advancement.chevron.celestis.title": "Celestis",
         "advancement.chevron.celestis.description": "Travel through a Stargate to Celestis.",
+        "advancement.chevron.destiny.title": "Destiny",
+        "advancement.chevron.destiny.description": "Dial the nine-chevron address and travel to Destiny.",
     }
     for name, (label, _show_in_tab) in BLOCKS.items():
         lang[f"block.chevron.{name}"] = label

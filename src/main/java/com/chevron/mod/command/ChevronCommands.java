@@ -6,10 +6,12 @@ import com.chevron.mod.block.entity.StargateBlockEntity;
 import com.chevron.mod.gate.Abydos;
 import com.chevron.mod.gate.Celestis;
 import com.chevron.mod.gate.Chulak;
+import com.chevron.mod.gate.Destiny;
 import com.chevron.mod.gate.Cimmeria;
 import com.chevron.mod.gate.Dakara;
 import com.chevron.mod.gate.GateAddress;
 import com.chevron.mod.gate.GateAddresses;
+import com.chevron.mod.gate.GatePower;
 import com.chevron.mod.gate.GateSavedData;
 import com.chevron.mod.gate.GateTravel;
 import com.chevron.mod.gate.Langara;
@@ -42,10 +44,21 @@ public final class ChevronCommands {
                                 ctx.getSource().sendFailure(Component.translatable("message.chevron.unknown_address"));
                                 return 0;
                             }
+                            net.minecraft.world.item.ItemStack zpm = null;
+                            if (address.requiresZpm()) {
+                                zpm = GatePower.findChargedZpm(player);
+                                if (zpm == null) {
+                                    ctx.getSource().sendFailure(Component.translatable("message.chevron.needs_zpm"));
+                                    return 0;
+                                }
+                            }
                             String failure = gate.startDial(address, address.symbols());
                             if (failure != null) {
                                 ctx.getSource().sendFailure(Component.translatable(failure));
                                 return 0;
+                            }
+                            if (zpm != null) {
+                                GatePower.drainZpm(zpm);
                             }
                             ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.dialling", address.displayName()), false);
                             return 1;
@@ -164,6 +177,17 @@ public final class ChevronCommands {
                                 BlockPos gatePos = Celestis.ensureGate(celestis);
                                 if (GateTravel.arriveAt(player, celestis, gatePos, Celestis.GATE_FACING)) {
                                     ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.celestis")), false);
+                                    return 1;
+                                }
+                            } else if (world.equalsIgnoreCase("destiny")) {
+                                ServerLevel destiny = server.getLevel(Destiny.DIMENSION);
+                                if (destiny == null) {
+                                    ctx.getSource().sendFailure(Component.literal("Destiny is not loaded."));
+                                    return 0;
+                                }
+                                BlockPos gatePos = Destiny.ensureGate(destiny);
+                                if (GateTravel.arriveAt(player, destiny, gatePos, Destiny.GATE_FACING)) {
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.destiny")), false);
                                     return 1;
                                 }
                             } else if (world.equalsIgnoreCase("overworld")) {

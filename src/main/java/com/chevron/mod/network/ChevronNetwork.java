@@ -4,6 +4,7 @@ import com.chevron.mod.block.DhdBlock;
 import com.chevron.mod.block.entity.StargateBlockEntity;
 import com.chevron.mod.gate.GateAddress;
 import com.chevron.mod.gate.GateAddresses;
+import com.chevron.mod.gate.GatePower;
 import com.chevron.mod.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -44,13 +45,25 @@ public final class ChevronNetwork {
             }
             GateAddress address = GateAddresses.bySymbols(symbols);
             if (address == null) {
-                player.displayClientMessage(Component.translatable("message.chevron.no_gate_answers"), true);
+                player.displayClientMessage(Component.translatable(symbols.length == 9
+                        ? "message.chevron.invalid_nine_chevron" : "message.chevron.no_gate_answers"), true);
                 return;
+            }
+            net.minecraft.world.item.ItemStack zpm = null;
+            if (address.requiresZpm()) {
+                zpm = GatePower.findChargedZpm(player);
+                if (zpm == null) {
+                    player.displayClientMessage(Component.translatable("message.chevron.needs_zpm"), true);
+                    return;
+                }
             }
             String failure = gate.startDial(address, symbols);
             if (failure != null) {
                 player.displayClientMessage(Component.translatable(failure), true);
             } else {
+                if (zpm != null) {
+                    GatePower.drainZpm(zpm);
+                }
                 player.displayClientMessage(Component.translatable("message.chevron.dialling", address.displayName()), true);
             }
         });

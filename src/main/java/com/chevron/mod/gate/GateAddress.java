@@ -7,14 +7,18 @@ import net.minecraft.world.level.Level;
 import java.util.Arrays;
 
 /**
- * A Stargate address with seven or eight symbols. Symbols are zero-based glyph indexes (0..38).
+ * A Stargate address with seven, eight or nine symbols. Symbols are zero-based glyph indexes (0..38).
  */
 public record GateAddress(String id, ResourceKey<Level> dimension, int[] symbols) {
     public GateAddress {
-        if (symbols.length != 7 && symbols.length != 8) {
-            throw new IllegalArgumentException("A Stargate address has 7 or 8 symbols");
+        if (symbols.length < 7 || symbols.length > 9) {
+            throw new IllegalArgumentException("A Stargate address has 7, 8 or 9 symbols");
         }
         symbols = symbols.clone();
+    }
+
+    public boolean requiresZpm() {
+        return symbols.length == 9;
     }
 
     @Override

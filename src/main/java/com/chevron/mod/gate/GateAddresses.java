@@ -11,7 +11,7 @@ import java.util.List;
 public final class GateAddresses {
     public static final int SYMBOL_COUNT = 39;
     public static final int ADDRESS_LENGTH = 7;
-    public static final int MAX_ADDRESS_LENGTH = 8;
+    public static final int MAX_ADDRESS_LENGTH = 9;
 
     public static final GateAddress ABYDOS = new GateAddress("abydos", Abydos.DIMENSION,
             new int[]{26, 8, 13, 31, 5, 22, 35});
@@ -30,10 +30,13 @@ public final class GateAddresses {
             new int[]{4, 18, 31, 9, 24, 37, 12, 6});
     public static final GateAddress CELESTIS = new GateAddress("celestis", Celestis.DIMENSION,
             new int[]{2, 23, 38, 13, 29, 6, 19});
+    // Destiny uses a nine-symbol address and needs a charged ZPM in the dialler's inventory.
+    public static final GateAddress DESTINY = new GateAddress("destiny", Destiny.DIMENSION,
+            new int[]{1, 14, 26, 8, 33, 19, 5, 30, 22});
     public static final GateAddress OVERWORLD = new GateAddress("overworld", Level.OVERWORLD,
             new int[]{3, 17, 29, 9, 38, 12, 24});
 
-    public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA, LANGARA, LANTEA, OTHALA, CELESTIS, OVERWORLD);
+    public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA, LANGARA, LANTEA, OTHALA, CELESTIS, DESTINY, OVERWORLD);
 
     public static GateAddress byId(String id) {
         for (GateAddress address : ALL) {
@@ -63,7 +66,7 @@ public final class GateAddresses {
     }
 
     public static boolean validSymbols(int[] symbols) {
-        if (symbols == null || (symbols.length != ADDRESS_LENGTH && symbols.length != MAX_ADDRESS_LENGTH)) {
+        if (symbols == null || symbols.length < ADDRESS_LENGTH || symbols.length > MAX_ADDRESS_LENGTH) {
             return false;
         }
         for (int symbol : symbols) {

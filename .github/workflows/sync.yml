@@ -1,0 +1,41 @@
+name: Sync source
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Direct URL of a tar.gz archive of the project
+        required: true
+        type: string
+      message:
+        description: Commit message
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Unpack source archive
+        env:
+          SYNC_SOURCE: ${{ inputs.source }}
+        run: |
+          curl -fsSL "$SYNC_SOURCE" -o /tmp/chevron-source.tar.gz
+          tar -xzf /tmp/chevron-source.tar.gz -C .
+
+      - name: Commit and push
+        env:
+          SYNC_MESSAGE: ${{ inputs.message }}
+        run: |
+          git config user.name "Mango"
+          git config user.email "dirtymangotini@gmail.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "$SYNC_MESSAGE"; git push origin HEAD:main; fi

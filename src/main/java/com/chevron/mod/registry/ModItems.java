@@ -2,8 +2,10 @@ package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
 import com.chevron.mod.item.AddressBookItem;
+import com.chevron.mod.item.ZpmItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -33,6 +35,24 @@ public final class ModItems {
 
     public static final DeferredItem<AddressBookItem> ADDRESS_BOOK = ITEMS.register("address_book",
             () -> new AddressBookItem(new Item.Properties().stacksTo(1)));
+
+    // ---- SGC base, power and machines ----
+    public static final DeferredItem<BlockItem> SGC_WALL = ITEMS.registerSimpleBlockItem("sgc_wall", ModBlocks.SGC_WALL);
+    public static final DeferredItem<BlockItem> SGC_FLOOR = ITEMS.registerSimpleBlockItem("sgc_floor", ModBlocks.SGC_FLOOR);
+    public static final DeferredItem<BlockItem> SGC_LIGHT = ITEMS.registerSimpleBlockItem("sgc_light", ModBlocks.SGC_LIGHT);
+    public static final DeferredItem<BlockItem> SGC_BLAST_DOOR = ITEMS.registerSimpleBlockItem("sgc_blast_door", ModBlocks.SGC_BLAST_DOOR);
+    public static final DeferredItem<BlockItem> IRIS_CONTROL = ITEMS.registerSimpleBlockItem("iris_control", ModBlocks.IRIS_CONTROL);
+    public static final DeferredItem<BlockItem> NAQUADAH_GENERATOR = ITEMS.registerSimpleBlockItem("naquadah_generator", ModBlocks.NAQUADAH_GENERATOR);
+    public static final DeferredItem<BlockItem> REACTOR_CASING = ITEMS.registerSimpleBlockItem("reactor_casing", ModBlocks.REACTOR_CASING);
+    public static final DeferredItem<BlockItem> REACTOR_CORE = ITEMS.registerSimpleBlockItem("reactor_core", ModBlocks.REACTOR_CORE);
+    public static final DeferredItem<BlockItem> REACTOR_CONTROLLER = ITEMS.registerSimpleBlockItem("reactor_controller", ModBlocks.REACTOR_CONTROLLER);
+    public static final DeferredItem<BlockItem> TRANSPORT_RINGS = ITEMS.registerSimpleBlockItem("transport_rings", ModBlocks.TRANSPORT_RINGS);
+
+    public static final DeferredItem<Item> CRYSTAL = ITEMS.registerSimpleItem("crystal", new Item.Properties());
+    public static final DeferredItem<Item> CONTROL_CRYSTAL = ITEMS.registerSimpleItem("control_crystal", new Item.Properties());
+    public static final DeferredItem<ZpmItem> ZPM = ITEMS.register("zpm", () -> new ZpmItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<DeferredSpawnEggItem> MALP_SPAWN_EGG = ITEMS.register("malp_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.MALP, 0x5c6b73, 0xffb43c, new Item.Properties()));
 
     private ModItems() {
     }

@@ -15,6 +15,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GATE_OPEN = register("gate_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> GATE_CLOSE = register("gate_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> GATE_TRAVEL = register("gate_travel");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RINGS_TELEPORT = register("rings_teleport");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, name);

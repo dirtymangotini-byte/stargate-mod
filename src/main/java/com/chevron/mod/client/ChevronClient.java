@@ -2,6 +2,7 @@ package com.chevron.mod.client;
 
 import com.chevron.mod.Chevron;
 import com.chevron.mod.registry.ModBlockEntities;
+import com.chevron.mod.registry.ModEntities;
 import com.chevron.mod.registry.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -14,6 +15,7 @@ public final class ChevronClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.STARGATE.get(), StargateRenderer::new);
+        event.registerEntityRenderer(ModEntities.MALP.get(), MalpRenderer::new);
     }
 
     @SubscribeEvent

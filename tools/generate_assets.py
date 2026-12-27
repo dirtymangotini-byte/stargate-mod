@@ -134,6 +134,120 @@ def make_block_textures():
     base = metal_texture((38, 62, 62), (88, 138, 134), (16, 28, 30), 43)
     save_png(base, "textures/block/stargate_base.png")
 
+    # ---- SGC base, power and machines ----
+    save_png(metal_texture((144, 150, 158), (194, 202, 212), (82, 90, 102), 61, False), "textures/block/sgc_wall.png")
+    save_png(metal_texture((66, 72, 82), (104, 112, 124), (28, 32, 40), 62, False), "textures/block/sgc_floor.png")
+
+    lamp = noise_texture((246, 240, 204), 7, 63)
+    d = ImageDraw.Draw(lamp)
+    d.rectangle([0, 0, 15, 15], outline=(128, 136, 146, 255))
+    d.line([(8, 1), (8, 14)], fill=(210, 202, 166, 255))
+    d.line([(1, 8), (14, 8)], fill=(210, 202, 166, 255))
+    save_png(lamp, "textures/block/sgc_light.png")
+
+    door = metal_texture((70, 76, 86), (118, 126, 138), (30, 34, 42), 64, False)
+    d = ImageDraw.Draw(door)
+    d.rectangle([0, 0, 15, 1], fill=(46, 52, 62, 255))
+    d.rectangle([0, 13, 15, 15], fill=(212, 164, 44, 255))
+    for x in range(0, 16, 4):
+        d.line([(x, 13), (x + 2, 15)], fill=(42, 44, 50, 255))
+    d.line([(7, 2), (7, 12)], fill=(42, 48, 58, 255))
+    for y in (4, 8):
+        d.point((5, y), fill=(168, 178, 190, 255))
+        d.point((10, y), fill=(168, 178, 190, 255))
+    save_png(door, "textures/block/blast_door.png")
+
+    console = metal_texture((62, 70, 82), (100, 110, 126), (26, 32, 42), 65, False)
+    d = ImageDraw.Draw(console)
+    d.rectangle([2, 2, 13, 8], fill=(14, 34, 38, 255), outline=(126, 138, 152, 255))
+    d.line([(3, 5), (5, 7), (8, 3), (12, 6)], fill=(90, 232, 196, 255))
+    d.rectangle([3, 10, 5, 12], fill=(64, 206, 116, 255))
+    d.rectangle([7, 10, 9, 12], fill=(210, 62, 52, 255))
+    d.rectangle([11, 10, 13, 12], fill=(226, 182, 72, 255))
+    save_png(console, "textures/block/iris_control_front.png")
+
+    gen = metal_texture((56, 64, 76), (96, 108, 124), (24, 30, 40), 66)
+    d = ImageDraw.Draw(gen)
+    d.rectangle([7, 2, 8, 13], fill=(30, 148, 136, 255))
+    d.rectangle([6, 3, 9, 4], fill=(160, 240, 220, 255))
+    d.rectangle([6, 11, 9, 12], fill=(160, 240, 220, 255))
+    d.point((7, 7), fill=(226, 255, 246, 255))
+    save_png(gen, "textures/block/generator_side.png")
+    gtop = metal_texture((60, 68, 80), (102, 114, 130), (26, 32, 42), 67, False)
+    d = ImageDraw.Draw(gtop)
+    for y in (3, 5, 7, 9, 11, 13):
+        d.line([(3, y), (12, y)], fill=(26, 32, 42, 255))
+    d.rectangle([6, 6, 9, 9], fill=(30, 148, 136, 255))
+    save_png(gtop, "textures/block/generator_top.png")
+
+    save_png(metal_texture((50, 74, 82), (106, 148, 158), (18, 32, 40), 68), "textures/block/reactor_casing.png")
+    core = noise_texture((44, 126, 148), 20, 69)
+    d = ImageDraw.Draw(core)
+    d.rectangle([4, 4, 11, 11], fill=(68, 202, 216, 255), outline=(198, 250, 255, 255))
+    d.rectangle([6, 6, 9, 9], fill=(230, 255, 255, 255))
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14), (7, 1), (8, 14)):
+        d.point((x, y), fill=(118, 232, 240, 255))
+    save_png(core, "textures/block/reactor_core.png")
+
+    rside = metal_texture((62, 76, 90), (112, 132, 148), (24, 34, 44), 70)
+    d = ImageDraw.Draw(rside)
+    d.rectangle([7, 0, 8, 15], fill=(30, 108, 118, 255))
+    d.rectangle([6, 4, 9, 5], fill=(126, 220, 226, 255))
+    d.rectangle([6, 10, 9, 11], fill=(126, 220, 226, 255))
+    save_png(rside, "textures/block/reactor_controller_side.png")
+    rfront = metal_texture((58, 70, 84), (106, 122, 140), (22, 30, 42), 71, False)
+    d = ImageDraw.Draw(rfront)
+    d.rectangle([2, 2, 13, 8], fill=(12, 34, 44, 255), outline=(130, 146, 162, 255))
+    d.ellipse([4, 3, 9, 8], fill=(64, 198, 210, 255), outline=(196, 248, 252, 255))
+    d.point((11, 4), fill=(238, 182, 72, 255))
+    d.point((11, 6), fill=(92, 226, 156, 255))
+    d.rectangle([4, 10, 6, 12], fill=(64, 198, 210, 255))
+    d.rectangle([9, 10, 11, 12], fill=(210, 70, 58, 255))
+    save_png(rfront, "textures/block/reactor_controller_front.png")
+    rtop = metal_texture((64, 78, 92), (116, 136, 152), (26, 36, 46), 72, False)
+    d = ImageDraw.Draw(rtop)
+    d.ellipse([4, 4, 11, 11], fill=(30, 154, 168, 255), outline=(148, 228, 236, 255))
+    d.ellipse([6, 6, 9, 9], fill=(206, 250, 252, 255))
+    save_png(rtop, "textures/block/reactor_controller_top.png")
+
+    def ring_tex(seed, active):
+        img = metal_texture((76, 86, 98), (128, 142, 158), (32, 40, 50), seed, False)
+        d = ImageDraw.Draw(img)
+        d.ellipse([1, 1, 14, 14], outline=(46, 56, 68, 255))
+        d.ellipse([3, 3, 12, 12], outline=(104, 118, 134, 255))
+        d.ellipse([6, 6, 9, 9], fill=(30, 38, 48, 255))
+        if active:
+            d.ellipse([2, 2, 13, 13], outline=(98, 224, 232, 255))
+            d.ellipse([5, 5, 10, 10], fill=(188, 248, 252, 255))
+            for x, y in ((7, 0), (8, 15), (0, 7), (15, 8)):
+                d.point((x, y), fill=(230, 255, 255, 255))
+            d.point((4, 4), fill=(126, 232, 240, 255))
+            d.point((11, 11), fill=(126, 232, 240, 255))
+        return img
+
+    save_png(ring_tex(73, False), "textures/block/transport_rings_off.png")
+    save_png(ring_tex(73, True), "textures/block/transport_rings_on.png")
+
+    # MALP rover entity skin.
+    malp = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(malp)
+    rng = random.Random(81)
+    for y in range(32):
+        for x in range(32):
+            n = rng.randint(-10, 10)
+            base_col = (86, 100, 88) if y < 16 else (66, 78, 74)
+            d.point((x, y), fill=(clamp(base_col[0] + n), clamp(base_col[1] + n), clamp(base_col[2] + n), 255))
+    d.rectangle([2, 14, 29, 16], fill=(46, 54, 56, 255))
+    d.rectangle([4, 4, 13, 10], fill=(42, 50, 54, 255))
+    d.rectangle([6, 6, 11, 8], fill=(114, 226, 236, 255))
+    d.rectangle([19, 5, 27, 11], fill=(54, 64, 64, 255))
+    d.rectangle([21, 7, 25, 9], fill=(238, 176, 62, 255))
+    d.rectangle([0, 18, 31, 21], fill=(52, 56, 58, 255))
+    for x in range(0, 32, 8):
+        d.rectangle([x + 1, 22, x + 6, 30], fill=(38, 40, 44, 255))
+        d.point((x + 3, 26), fill=(118, 120, 124, 255))
+    save_png(malp, "textures/entity/malp.png")
+
 
 def make_item_textures():
     def raw(name, color, dark, seed):
@@ -185,6 +299,48 @@ def make_item_textures():
     for x, y in ((7, 0), (7, 15), (0, 7), (15, 7), (3, 3), (12, 3), (3, 12), (12, 12)):
         d.point((x, y), fill=(250, 190, 80, 255))
     save_png(img, "textures/item/stargate.png")
+
+    # Naquadah crystal.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(8, 1), (13, 6), (11, 14), (5, 14), (3, 6)], fill=(60, 190, 186, 255), outline=(18, 78, 82, 255))
+    d.line([(8, 1), (8, 14)], fill=(176, 244, 238, 255))
+    d.line([(4, 6), (11, 12)], fill=(34, 132, 132, 255))
+    d.line([(12, 6), (5, 12)], fill=(34, 132, 132, 255))
+    d.point((7, 4), fill=(236, 255, 252, 255))
+    save_png(img, "textures/item/crystal.png")
+
+    # Control crystal with gold contacts.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(8, 1), (12, 5), (12, 11), (8, 15), (4, 11), (4, 5)], fill=(224, 112, 64, 255), outline=(92, 34, 22, 255))
+    d.rectangle([6, 4, 9, 10], fill=(248, 192, 92, 255))
+    d.line([(8, 2), (8, 13)], fill=(255, 236, 190, 255))
+    d.line([(4, 5), (11, 5)], fill=(196, 82, 42, 255))
+    d.line([(4, 11), (11, 11)], fill=(196, 82, 42, 255))
+    d.point((7, 7), fill=(104, 230, 226, 255))
+    save_png(img, "textures/item/control_crystal.png")
+
+    # ZPM canister.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([4, 3, 11, 13], fill=(32, 150, 152, 255), outline=(14, 64, 72, 255))
+    d.rectangle([3, 1, 12, 3], fill=(206, 172, 82, 255), outline=(98, 74, 28, 255))
+    d.rectangle([3, 13, 12, 15], fill=(206, 172, 82, 255), outline=(98, 74, 28, 255))
+    d.rectangle([6, 5, 9, 11], fill=(104, 236, 226, 255), outline=(206, 255, 250, 255))
+    d.line([(7, 6), (7, 10)], fill=(240, 255, 254, 255))
+    for y in (5, 8, 11):
+        d.point((5, y), fill=(210, 176, 86, 255))
+        d.point((10, y), fill=(210, 176, 86, 255))
+    save_png(img, "textures/item/zpm.png")
+
+    # MALP spawn egg.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([4, 1, 11, 15], fill=(84, 98, 92, 255), outline=(30, 38, 40, 255))
+    for x, y in ((7, 4), (9, 6), (6, 8), (10, 9), (8, 11), (7, 13)):
+        d.rectangle([x, y, x + 1, y + 1], fill=(240, 178, 62, 255))
+    save_png(img, "textures/item/malp_spawn_egg.png")
 
 
 def make_gate_textures():
@@ -353,11 +509,20 @@ def make_sounds():
         shimmer = 0.2 * math.sin(2 * math.pi * (sweep * 1.51) * t)
         return env * (tone + shimmer + 0.06 * (rng.random() * 2 - 1))
 
+    def rings(t, d, rng):
+        env = min(1.0, t / 0.12) * min(1.0, (d - t) / 0.3)
+        rise = 120 + 420 * (t / d) ** 1.2
+        tone = 0.4 * math.sin(2 * math.pi * rise * t + 2.0 * math.sin(2 * math.pi * 7 * t))
+        shine = 0.22 * math.sin(2 * math.pi * (rise * 2.01) * t)
+        clunk = 0.6 * math.exp(-t * 30) * math.sin(2 * math.pi * 92 * t)
+        return env * (tone + shine + 0.05 * (rng.random() * 2 - 1)) + clunk
+
     synth_sound("gate_dial", 1.8, dial, 1)
     synth_sound("gate_chevron", 0.42, chevron, 2)
     synth_sound("gate_open", 2.6, gate_open, 3)
     synth_sound("gate_close", 1.3, gate_close, 4)
     synth_sound("gate_travel", 0.75, travel, 5)
+    synth_sound("rings_teleport", 1.25, rings, 6)
 
 
 # -------------------------------------------------------------------- data ---
@@ -375,8 +540,22 @@ BLOCKS = {
     "trinium_block": ("Block of Trinium", True),
     "abydos_sand": ("Abydos Sand", False),
     "abydos_sandstone": ("Abydos Sandstone", False),
+    "sgc_wall": ("SGC Wall Panel", True),
+    "sgc_floor": ("SGC Floor Panel", True),
+    "sgc_light": ("SGC Ceiling Light", True),
+    "sgc_blast_door": ("SGC Blast Door", True),
+    "iris_control": ("Iris Control Console", True),
+    "naquadah_generator": ("Naquadah Generator", True),
+    "reactor_casing": ("Reactor Casing", True),
+    "reactor_core": ("Reactor Core", True),
+    "reactor_controller": ("Reactor Controller", True),
+    "transport_rings": ("Transport Rings Platform", True),
 }
 ITEMS = {
+    "crystal": "Naquadah Crystal",
+    "control_crystal": "Control Crystal",
+    "zpm": "Zero Point Module (ZPM)",
+    "malp_spawn_egg": "MALP Spawn Egg",
     "raw_naquadah": "Raw Naquadah",
     "naquadah_ingot": "Naquadah Ingot",
     "raw_naquadria": "Raw Naquadria",
@@ -388,26 +567,67 @@ ITEMS = {
 
 
 def make_models():
-    for name in BLOCKS:
-        if name == "stargate":
-            write_json(DATA.parent.parent.parent / "assets" / "chevron" / "models" / "item" / "stargate.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "chevron:item/stargate"}})
-            continue
-        if name == "dhd":
-            write_json(ASSETS / "models/item/dhd.json", {"parent": "chevron:block/dhd"})
-            continue
-        parent = "minecraft:block/cube_column" if name == "abydos_sandstone" else "minecraft:block/cube_all"
-        write_json(ASSETS / f"models/item/{name}.json", {"parent": f"chevron:block/{name}"})
-    for name in ITEMS:
-        write_json(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"chevron:item/{name}"}})
+    def item_parent(name, parent):
+        write_json(ASSETS / f"models/item/{name}.json", {"parent": parent})
 
     for name in BLOCKS:
-        if name in ("stargate", "dhd", "abydos_sandstone"):
+        if name == "stargate":
+            write_json(ASSETS / "models/item/stargate.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "chevron:item/stargate"}})
             continue
+        if name == "dhd":
+            item_parent(name, "chevron:block/dhd")
+            continue
+        if name == "sgc_blast_door":
+            item_parent(name, "chevron:block/sgc_blast_door_closed")
+            write_json(ASSETS / "models/block/sgc_blast_door_closed.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/blast_door"}})
+            write_json(ASSETS / "models/block/sgc_blast_door_open.json", {
+                "parent": "minecraft:block/block",
+                "textures": {"particle": "chevron:block/blast_door", "door": "chevron:block/blast_door"},
+                "elements": [{
+                    "from": [0, 14, 0], "to": [16, 16, 16],
+                    "faces": {
+                        "down": {"texture": "#door", "uv": [0, 0, 16, 16]},
+                        "up": {"texture": "#door", "uv": [0, 0, 16, 16]},
+                        "north": {"texture": "#door", "uv": [0, 0, 16, 2]},
+                        "south": {"texture": "#door", "uv": [0, 0, 16, 2]},
+                        "west": {"texture": "#door", "uv": [0, 0, 2, 16]},
+                        "east": {"texture": "#door", "uv": [0, 0, 2, 16]},
+                    },
+                }],
+            })
+            continue
+        if name == "iris_control":
+            item_parent(name, "chevron:block/iris_control")
+            write_json(ASSETS / "models/block/iris_control.json", {"parent": "minecraft:block/orientable", "textures": {
+                "front": "chevron:block/iris_control_front", "side": "chevron:block/sgc_wall", "top": "chevron:block/sgc_floor"}})
+            continue
+        if name == "naquadah_generator":
+            item_parent(name, "chevron:block/naquadah_generator")
+            write_json(ASSETS / "models/block/naquadah_generator.json", {"parent": "minecraft:block/cube_column", "textures": {
+                "end": "chevron:block/generator_top", "side": "chevron:block/generator_side"}})
+            continue
+        if name == "reactor_controller":
+            item_parent(name, "chevron:block/reactor_controller")
+            write_json(ASSETS / "models/block/reactor_controller.json", {"parent": "minecraft:block/orientable", "textures": {
+                "front": "chevron:block/reactor_controller_front", "side": "chevron:block/reactor_controller_side", "top": "chevron:block/reactor_controller_top"}})
+            continue
+        if name == "transport_rings":
+            item_parent(name, "chevron:block/transport_rings_off")
+            write_json(ASSETS / "models/block/transport_rings_off.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/transport_rings_off"}})
+            write_json(ASSETS / "models/block/transport_rings_on.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/transport_rings_on"}})
+            continue
+        if name == "abydos_sandstone":
+            item_parent(name, "chevron:block/abydos_sandstone")
+            write_json(ASSETS / "models/block/abydos_sandstone.json", {
+                "parent": "minecraft:block/cube_column",
+                "textures": {"end": "chevron:block/abydos_sandstone_top", "side": "chevron:block/abydos_sandstone_side"},
+            })
+            continue
+        item_parent(name, f"chevron:block/{name}")
         write_json(ASSETS / f"models/block/{name}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"chevron:block/{name}"}})
-    write_json(ASSETS / "models/block/abydos_sandstone.json", {
-        "parent": "minecraft:block/cube_column",
-        "textures": {"end": "chevron:block/abydos_sandstone_top", "side": "chevron:block/abydos_sandstone_side"},
-    })
+
+    for name in ITEMS:
+        write_json(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"chevron:item/{name}"}})
     write_json(ASSETS / "models/block/stargate.json", {
         "parent": "minecraft:block/block",
         "textures": {"particle": "chevron:block/stargate_base", "base": "chevron:block/stargate_base"},
@@ -454,8 +674,23 @@ def make_models():
     for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
         dhd_variants[f"facing={facing}"] = {"model": "chevron:block/dhd", "y": y}
     write_json(ASSETS / "blockstates/dhd.json", {"variants": dhd_variants})
+    door_variants = {}
+    for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        for open_value in ("false", "true"):
+            model = "chevron:block/sgc_blast_door_open" if open_value == "true" else "chevron:block/sgc_blast_door_closed"
+            door_variants[f"facing={facing},open={open_value}"] = {"model": model, "y": y}
+    write_json(ASSETS / "blockstates/sgc_blast_door.json", {"variants": door_variants})
+    for name in ("iris_control", "reactor_controller"):
+        variants = {}
+        for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+            variants[f"facing={facing}"] = {"model": f"chevron:block/{name}", "y": y}
+        write_json(ASSETS / f"blockstates/{name}.json", {"variants": variants})
+    write_json(ASSETS / "blockstates/transport_rings.json", {"variants": {
+        "active=false": {"model": "chevron:block/transport_rings_off"},
+        "active=true": {"model": "chevron:block/transport_rings_on"},
+    }})
     for name in BLOCKS:
-        if name in ("stargate", "dhd"):
+        if name in ("stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings"):
             continue
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"chevron:block/{name}"}}})
 
@@ -550,16 +785,34 @@ def make_recipes():
     }, "chevron:dhd")
     shaped("stargate", ["NNN", "N N", "NNN"], {"N": "chevron:naquadah_block"}, "chevron:stargate")
 
+    # ---- SGC base, power and machines ----
+    shaped("crystal", [" A ", "AQA", " A "], {"A": "minecraft:amethyst_shard", "Q": "minecraft:quartz"}, "chevron:crystal", 2)
+    shapeless("control_crystal", ["chevron:crystal", "minecraft:redstone", "minecraft:gold_ingot"], "chevron:control_crystal")
+    shaped("sgc_wall", ["SI", "IS"], {"S": "minecraft:smooth_stone", "I": "minecraft:iron_ingot"}, "chevron:sgc_wall", 4, "building")
+    shaped("sgc_floor", ["SI", "IS"], {"S": "minecraft:stone", "I": "minecraft:iron_ingot"}, "chevron:sgc_floor", 4, "building")
+    shaped("sgc_light", [" I ", "IGI", " I "], {"I": "minecraft:iron_ingot", "G": "minecraft:glowstone"}, "chevron:sgc_light", 1, "building")
+    shaped("sgc_blast_door", ["NN", "NN"], {"N": "chevron:naquadah_ingot"}, "chevron:sgc_blast_door", 2, "building")
+    shaped("iris_control", ["SCS", "IRI"], {"S": "chevron:sgc_wall", "C": "chevron:control_crystal", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, "chevron:iris_control")
+    shaped("naquadah_generator", ["NIN", "IFI", "NIN"], {"N": "chevron:naquadah_ingot", "I": "minecraft:iron_ingot", "F": "minecraft:furnace"}, "chevron:naquadah_generator")
+    shaped("reactor_casing", ["NNN", "NTN", "NNN"], {"N": "chevron:naquadah_ingot", "T": "chevron:trinium_ingot"}, "chevron:reactor_casing", 4)
+    shaped("reactor_core", ["NCN", "CTC", "NCN"], {"N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "T": "chevron:trinium_block"}, "chevron:reactor_core")
+    shaped("reactor_controller", [" C ", "CRC", " C "], {"C": "chevron:control_crystal", "R": "chevron:reactor_casing"}, "chevron:reactor_controller")
+    shaped("transport_rings", [" N ", "NCN", " N "], {"N": "chevron:naquadah_ingot", "C": "chevron:control_crystal"}, "chevron:transport_rings")
+    shaped("zpm", [" T ", "TCT", " N "], {"T": "chevron:trinium_block", "C": "chevron:control_crystal", "N": "chevron:naquadah_block"}, "chevron:zpm")
+    shaped("malp_spawn_egg", ["IRI", "ROR", "IRI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "O": "minecraft:observer"}, "chevron:malp_spawn_egg")
+
 
 def make_tags():
     pickaxe = [
         "stargate", "dhd", "naquadah_ore", "deepslate_naquadah_ore", "naquadria_ore", "trinium_ore",
         "deepslate_trinium_ore", "raw_naquadah_block", "naquadah_block", "naquadria_block", "trinium_block", "abydos_sandstone",
+        "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core",
+        "reactor_controller", "transport_rings",
     ]
     write_json(DATA / "tags/block/mineable/pickaxe.json", {"replace": False, "values": [f"chevron:{n}" for n in pickaxe]})
     write_json(DATA / "tags/block/mineable/shovel.json", {"replace": False, "values": ["chevron:abydos_sand"]})
     write_json(DATA / "tags/block/needs_stone_tool.json", {"replace": False, "values": [
-        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate")
+        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings")
     ]})
     write_json(DATA / "tags/block/needs_iron_tool.json", {"replace": False, "values": [
         "chevron:naquadria_ore", "chevron:naquadria_block"
@@ -700,6 +953,10 @@ def make_advancements():
         {"entered_abydos": {"trigger": "minecraft:changed_dimension", "conditions": {"from": "minecraft:overworld", "to": "chevron:abydos"}}}, "goal")
     adv("home_again", "chevron:first_dial", "chevron:dhd", "There's No Place Like Home", "Return from Abydos to the Overworld.",
         {"returned_home": {"trigger": "minecraft:changed_dimension", "conditions": {"from": "chevron:abydos", "to": "minecraft:overworld"}}})
+    adv("sgc_engineer", "chevron:root", "chevron:control_crystal", "SGC Engineer", "Obtain a Control Crystal.",
+        {"has_control_crystal": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:control_crystal"}]}}})
+    adv("power_up", "chevron:sgc_engineer", "chevron:zpm", "Zero Point Power", "Obtain a Zero Point Module.",
+        {"has_zpm": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:zpm"}]}}}, "goal")
 
 
 def make_lang_and_sounds():
@@ -732,11 +989,31 @@ def make_lang_and_sounds():
         "message.chevron.address_full": "All seven symbols are in. Press Dial or Back.",
         "message.chevron.address_incomplete": "Pick seven symbols first.",
         "message.chevron.dial_request_sent": "Dial request sent.",
+        "message.chevron.blast_door_open": "Blast door opened.",
+        "message.chevron.blast_door_closed": "Blast door closed.",
+        "message.chevron.iris_control_no_gate": "No Stargate within 12 blocks of the console.",
+        "message.chevron.iris_control_closed": "Iris closed from the control console.",
+        "message.chevron.iris_control_open": "Iris opened from the control console.",
+        "message.chevron.generator_fuelled": "Generator fuelled: %s seconds of power.",
+        "message.chevron.generator_fuel_status": "Generator fuel: %s seconds left.",
+        "message.chevron.generator_no_fuel": "No fuel. Use a naquadah ingot, raw naquadah or a naquadah block.",
+        "message.chevron.reactor_incomplete": "Reactor structure is incomplete. Build a 3x3 wall of reactor casings with a reactor core in the centre, and place the controller on the ground in front of the core.",
+        "message.chevron.reactor_no_power": "The reactor needs a fuelled naquadah generator within 6 blocks.",
+        "message.chevron.reactor_online": "Naquadah reactor online. Hold a ZPM and use the controller to recharge it.",
+        "message.chevron.reactor_online_status": "Naquadah reactor is online. Hold a ZPM and use the controller to recharge it.",
+        "message.chevron.reactor_zpm_recharged": "ZPM recharged to %s percent.",
+        "message.chevron.reactor_zpm_full": "This ZPM is already fully charged.",
+        "tooltip.chevron.zpm_charge": "Charge: %s%%",
+        "message.chevron.rings_started": "Transport rings charging.",
+        "message.chevron.rings_busy": "These transport rings are already active.",
+        "message.chevron.rings_no_pair": "No other transport rings platform within 64 blocks.",
+        "entity.chevron.malp": "MALP",
         "subtitles.chevron.gate_dial": "Stargate dials",
         "subtitles.chevron.gate_chevron": "Chevron locks",
         "subtitles.chevron.gate_open": "Stargate opens",
         "subtitles.chevron.gate_close": "Stargate closes",
         "subtitles.chevron.gate_travel": "Wormhole travel",
+        "subtitles.chevron.rings_teleport": "Transport rings activate",
         "advancement.chevron.root.title": "Chevron",
         "advancement.chevron.root.description": "Mine naquadah ore and enter the Stargate programme.",
         "advancement.chevron.gate_builder.title": "Gate Builder",
@@ -745,6 +1022,10 @@ def make_lang_and_sounds():
         "advancement.chevron.first_dial.description": "Travel through a Stargate to Abydos.",
         "advancement.chevron.home_again.title": "There's No Place Like Home",
         "advancement.chevron.home_again.description": "Return from Abydos to the Overworld.",
+        "advancement.chevron.sgc_engineer.title": "SGC Engineer",
+        "advancement.chevron.sgc_engineer.description": "Obtain a Control Crystal.",
+        "advancement.chevron.power_up.title": "Zero Point Power",
+        "advancement.chevron.power_up.description": "Obtain a Zero Point Module.",
     }
     for name, (label, _show_in_tab) in BLOCKS.items():
         lang[f"block.chevron.{name}"] = label
@@ -753,7 +1034,7 @@ def make_lang_and_sounds():
     write_json(ASSETS / "lang/en_us.json", lang)
 
     sounds = {}
-    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel"):
+    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel", "rings_teleport"):
         sounds[key] = {
             "subtitle": f"subtitles.chevron.{key}",
             "sounds": [{"name": f"chevron:{key}", "stream": False}],

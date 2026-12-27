@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:control_crystal"
+    },
+    "title": {
+      "translate": "advancement.chevron.sgc_engineer.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.sgc_engineer.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_control_crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:control_crystal"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_control_crystal"
+    ]
+  ],
+  "parent": "chevron:root"
+}

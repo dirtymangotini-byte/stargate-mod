@@ -12,6 +12,15 @@
     "chevron:naquadah_block",
     "chevron:naquadria_block",
     "chevron:trinium_block",
-    "chevron:abydos_sandstone"
+    "chevron:abydos_sandstone",
+    "chevron:sgc_wall",
+    "chevron:sgc_floor",
+    "chevron:sgc_blast_door",
+    "chevron:iris_control",
+    "chevron:naquadah_generator",
+    "chevron:reactor_casing",
+    "chevron:reactor_core",
+    "chevron:reactor_controller",
+    "chevron:transport_rings"
   ]
 }

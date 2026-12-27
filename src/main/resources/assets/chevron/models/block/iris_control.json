@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "chevron:block/iris_control_front",
+    "side": "chevron:block/sgc_wall",
+    "top": "chevron:block/sgc_floor"
+  }
+}

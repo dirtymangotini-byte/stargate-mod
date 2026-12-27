@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "T": {
+      "item": "chevron:trinium_ingot"
+    }
+  },
+  "pattern": [
+    "NNN",
+    "NTN",
+    "NNN"
+  ],
+  "result": {
+    "count": 4,
+    "id": "chevron:reactor_casing"
+  }
+}

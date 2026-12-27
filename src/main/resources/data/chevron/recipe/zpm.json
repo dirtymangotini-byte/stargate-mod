@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "chevron:trinium_block"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "N": {
+      "item": "chevron:naquadah_block"
+    }
+  },
+  "pattern": [
+    " T ",
+    "TCT",
+    " N "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:zpm"
+  }
+}

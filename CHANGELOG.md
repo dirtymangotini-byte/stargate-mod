@@ -2,6 +2,41 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.3.0] - 2026-12-27
+
+### Added
+- SGC building set: SGC Wall Panel, SGC Floor Panel, SGC Ceiling Light, SGC Blast Door and Iris Control Console. Blast doors open and close on right-click. The iris console toggles a Stargate iris within 12 blocks.
+- Naquadah Crystal and Control Crystal items with crafting recipes.
+- Naquadah Generator with fuel storage, glow state, redstone output of 15 while lit, and fuel from naquadah ingots, raw naquadah or naquadah blocks.
+- Naquadah Reactor multiblock: Reactor Casing, Reactor Core and Reactor Controller blocks. The controller checks the 3x3 casing wall with a central core, requires a lit generator within 6 blocks, glows while online and shuts down when the structure or power is lost.
+- ZPM item with 1000 charge, charge bar, tooltip, and recharge at an online reactor controller (10% per use).
+- Transport Rings Platform block and block entity: pairs with the nearest other platform within 64 blocks, charges for 40 ticks, then teleports every entity on the platform with particles and the new `rings_teleport` sound.
+- MALP rover entity with 40 health, wandering and look-at-player goals, a custom flat-shaded renderer, an original skin, and a craftable spawn egg.
+- Thirteen new crafting recipes, block tags for the new blocks, loot tables, two advancements (SGC Engineer and Zero Point Power), and one new original sound effect.
+
+### Changed
+- Updated README with v0.3.0 install and testing steps.
+- Version bumped to 0.3.0 in Gradle and mod metadata. The startup log now reads the version from the mod container.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.3.0.jar`.
+- All 160 generated JSON files parse. Every texture and model parent referenced by Chevron models exists.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.3.0, loaded the data pack and reached `Done` with no errors. The test stopped the server by timeout.
+
+### Not tested in game
+- The cloud machine has no display, so no client was started. The block and item models, textures, textures of the new machines, the SGC blocks, blast door open model, iris console, generator glow, reactor controller faces and glow, transport rings active model, ZPM bar and tooltip, MALP renderer and skin, sounds and particles were **not seen in game**.
+- No player joined the test server. Fuelling the generator, the reactor structure check, reactor shutdown on broken casing or empty generator, ZPM recharge, blast door collision, iris console range, transport rings pairing and teleport, MALP spawning and movement, and sending a MALP through a gate were **not exercised**. The new recipes and advancements were **not tested in a crafting table or in play**.
+- Stargate dialling and travel were **not re-tested in a client** in this phase.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1, start its profile once, then put `chevron-0.3.0.jar` in `mods`.
+2. Start the game with Java 21. Open **Mods** to check for Chevron 0.3.0, then open the **Chevron** creative tab.
+3. Place SGC wall, floor and light blocks. Place a blast door and right-click it to open and close it. Place an iris console within 12 blocks of a Stargate and right-click it to toggle the iris.
+4. Place a generator and right-click it with naquadah ingots. Build a 3x3 wall of reactor casings with a reactor core in the centre, on the ground, and put the reactor controller on the ground in front of the bottom-centre casing. Right-click the controller to bring it online.
+5. Hold a ZPM, right-click the online controller, and check that the ZPM charge goes up.
+6. Place two transport rings platforms within 64 blocks, stand on one and right-click it. Check that you move to the other platform after about two seconds.
+7. Use the MALP spawn egg, watch the rover, and try sending it through an open Stargate. Try the recipes for crystals, control crystals, the generator, reactor parts, rings, ZPM and the spawn egg.
+
 ## [v0.2.0] - 2026-12-27
 
 ### Added

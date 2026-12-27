@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "chevron:block/generator_top",
+    "side": "chevron:block/generator_side"
+  }
+}

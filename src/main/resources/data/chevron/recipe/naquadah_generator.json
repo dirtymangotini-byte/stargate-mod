@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    }
+  },
+  "pattern": [
+    "NIN",
+    "IFI",
+    "NIN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:naquadah_generator"
+  }
+}

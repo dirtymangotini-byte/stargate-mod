@@ -9,6 +9,15 @@
     "chevron:trinium_block",
     "chevron:naquadah_block",
     "chevron:dhd",
-    "chevron:stargate"
+    "chevron:stargate",
+    "chevron:sgc_wall",
+    "chevron:sgc_floor",
+    "chevron:sgc_blast_door",
+    "chevron:iris_control",
+    "chevron:naquadah_generator",
+    "chevron:reactor_casing",
+    "chevron:reactor_core",
+    "chevron:reactor_controller",
+    "chevron:transport_rings"
   ]
 }

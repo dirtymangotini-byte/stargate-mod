@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "T": {
+      "item": "chevron:trinium_block"
+    }
+  },
+  "pattern": [
+    "NCN",
+    "CTC",
+    "NCN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:reactor_core"
+  }
+}

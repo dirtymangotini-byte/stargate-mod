@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:zpm"
+    },
+    "title": {
+      "translate": "advancement.chevron.power_up.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.power_up.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_zpm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:zpm"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_zpm"
+    ]
+  ],
+  "parent": "chevron:sgc_engineer"
+}

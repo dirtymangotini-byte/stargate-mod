@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "chevron:sgc_wall"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    "SCS",
+    "IRI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:iris_control"
+  }
+}

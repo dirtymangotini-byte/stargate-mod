@@ -1,8 +1,13 @@
 package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
+import com.chevron.mod.block.BlastDoorBlock;
 import com.chevron.mod.block.DhdBlock;
+import com.chevron.mod.block.IrisControlBlock;
+import com.chevron.mod.block.NaquadahGeneratorBlock;
+import com.chevron.mod.block.ReactorControllerBlock;
 import com.chevron.mod.block.StargateBlock;
+import com.chevron.mod.block.TransportRingsBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -83,6 +88,75 @@ public final class ModBlocks {
                     .strength(1.0F)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.STONE)));
+
+    // ---- SGC base, power and machines ----
+    public static final DeferredBlock<Block> SGC_WALL = sgcBlock("sgc_wall", 3.0F);
+    public static final DeferredBlock<Block> SGC_FLOOR = sgcBlock("sgc_floor", 3.0F);
+
+    public static final DeferredBlock<Block> SGC_LIGHT = BLOCKS.register("sgc_light",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(1.0F)
+                    .sound(SoundType.GLASS)
+                    .lightLevel(state -> 15)));
+
+    public static final DeferredBlock<BlastDoorBlock> SGC_BLAST_DOOR = BLOCKS.register("sgc_blast_door",
+            () -> new BlastDoorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(6.0F, 1200.0F)
+                    .sound(SoundType.METAL)));
+
+    public static final DeferredBlock<IrisControlBlock> IRIS_CONTROL = BLOCKS.register("iris_control",
+            () -> new IrisControlBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5F)
+                    .sound(SoundType.METAL)));
+
+    public static final DeferredBlock<NaquadahGeneratorBlock> NAQUADAH_GENERATOR = BLOCKS.register("naquadah_generator",
+            () -> new NaquadahGeneratorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(4.0F, 10.0F)
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 10 : 0)));
+
+    public static final DeferredBlock<Block> REACTOR_CASING = BLOCKS.register("reactor_casing",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 15.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)));
+
+    public static final DeferredBlock<Block> REACTOR_CORE = BLOCKS.register("reactor_core",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(5.0F, 15.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 6)));
+
+    public static final DeferredBlock<ReactorControllerBlock> REACTOR_CONTROLLER = BLOCKS.register("reactor_controller",
+            () -> new ReactorControllerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 15.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(ReactorControllerBlock.ACTIVE) ? 13 : 3)));
+
+    public static final DeferredBlock<TransportRingsBlock> TRANSPORT_RINGS = BLOCKS.register("transport_rings",
+            () -> new TransportRingsBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 20.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(TransportRingsBlock.ACTIVE) ? 10 : 0)));
+
+    private static DeferredBlock<Block> sgcBlock(String name, float strength) {
+        return BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                .strength(strength, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)));
+    }
 
     private static DeferredBlock<Block> metalBlock(String name, MapColor color, float strength) {
         return BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of()

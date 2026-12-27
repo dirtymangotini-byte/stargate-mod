@@ -43,5 +43,14 @@
         "stream": false
       }
     ]
+  },
+  "rings_teleport": {
+    "subtitle": "subtitles.chevron.rings_teleport",
+    "sounds": [
+      {
+        "name": "chevron:rings_teleport",
+        "stream": false
+      }
+    ]
   }
 }

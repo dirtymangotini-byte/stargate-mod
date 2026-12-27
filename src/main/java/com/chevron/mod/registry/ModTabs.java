@@ -36,6 +36,20 @@ public final class ModTabs {
                         output.accept(ModItems.TRINIUM_BLOCK.get());
                         output.accept(ModItems.ABYDOS_SAND.get());
                         output.accept(ModItems.ABYDOS_SANDSTONE.get());
+                        output.accept(ModItems.SGC_WALL.get());
+                        output.accept(ModItems.SGC_FLOOR.get());
+                        output.accept(ModItems.SGC_LIGHT.get());
+                        output.accept(ModItems.SGC_BLAST_DOOR.get());
+                        output.accept(ModItems.IRIS_CONTROL.get());
+                        output.accept(ModItems.CRYSTAL.get());
+                        output.accept(ModItems.CONTROL_CRYSTAL.get());
+                        output.accept(ModItems.NAQUADAH_GENERATOR.get());
+                        output.accept(ModItems.REACTOR_CASING.get());
+                        output.accept(ModItems.REACTOR_CORE.get());
+                        output.accept(ModItems.REACTOR_CONTROLLER.get());
+                        output.accept(ModItems.ZPM.get());
+                        output.accept(ModItems.TRANSPORT_RINGS.get());
+                        output.accept(ModItems.MALP_SPAWN_EGG.get());
                     })
                     .build());
 

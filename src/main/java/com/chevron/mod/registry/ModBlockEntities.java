@@ -1,7 +1,10 @@
 package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
+import com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity;
+import com.chevron.mod.block.entity.ReactorControllerBlockEntity;
 import com.chevron.mod.block.entity.StargateBlockEntity;
+import com.chevron.mod.block.entity.TransportRingsBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -14,6 +17,21 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StargateBlockEntity>> STARGATE =
             BLOCK_ENTITIES.register("stargate", () -> BlockEntityType.Builder
                     .of(StargateBlockEntity::new, ModBlocks.STARGATE.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NaquadahGeneratorBlockEntity>> NAQUADAH_GENERATOR =
+            BLOCK_ENTITIES.register("naquadah_generator", () -> BlockEntityType.Builder
+                    .of(NaquadahGeneratorBlockEntity::new, ModBlocks.NAQUADAH_GENERATOR.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ReactorControllerBlockEntity>> REACTOR_CONTROLLER =
+            BLOCK_ENTITIES.register("reactor_controller", () -> BlockEntityType.Builder
+                    .of(ReactorControllerBlockEntity::new, ModBlocks.REACTOR_CONTROLLER.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransportRingsBlockEntity>> TRANSPORT_RINGS =
+            BLOCK_ENTITIES.register("transport_rings", () -> BlockEntityType.Builder
+                    .of(TransportRingsBlockEntity::new, ModBlocks.TRANSPORT_RINGS.get())
                     .build(null));
 
     private ModBlockEntities() {

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "R": {
+      "item": "chevron:reactor_casing"
+    }
+  },
+  "pattern": [
+    " C ",
+    "CRC",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:reactor_controller"
+  }
+}

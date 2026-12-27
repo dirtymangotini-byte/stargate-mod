@@ -4,6 +4,8 @@ import com.chevron.mod.entity.GoauldMobs;
 import com.chevron.mod.entity.MalpEntity;
 import com.chevron.mod.entity.ReplicatorEntity;
 import com.chevron.mod.entity.TokraEntity;
+import com.chevron.mod.entity.WraithEntity;
+import com.chevron.mod.entity.WraithQueenEntity;
 import com.chevron.mod.network.ChevronNetwork;
 import com.chevron.mod.registry.ModArmorMaterials;
 import com.chevron.mod.registry.ModBlockEntities;
@@ -63,5 +65,7 @@ public final class Chevron {
         event.put(ModEntities.SYSTEM_LORD.get(), GoauldMobs.createAttributes(100.0, 8.0, 0.32).build());
         event.put(ModEntities.TOKRA.get(), TokraEntity.createAttributes().build());
         event.put(ModEntities.REPLICATOR.get(), ReplicatorEntity.createAttributes().build());
+        event.put(ModEntities.WRAITH.get(), GoauldMobs.createAttributes(40.0, 5.0, 0.32).build());
+        event.put(ModEntities.WRAITH_QUEEN.get(), GoauldMobs.createAttributes(100.0, 8.0, 0.30).build());
     }
 }

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "chevron:trinium_block"
+    },
+    "G": {
+      "item": "chevron:naquadah_block"
+    },
+    "N": {
+      "item": "chevron:naquadria_block"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "H": {
+      "item": "chevron:puddle_jumper_core"
+    }
+  },
+  "pattern": [
+    "TGT",
+    "NCN",
+    "THT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:hive_ship_core"
+  }
+}

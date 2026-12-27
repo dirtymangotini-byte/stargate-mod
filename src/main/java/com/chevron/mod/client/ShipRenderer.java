@@ -43,6 +43,8 @@ public final class ShipRenderer extends EntityRenderer<ShipEntity> {
             case ALKESH -> drawAlkesh(consumer, matrix, light);
             case HAATAK -> drawHatak(consumer, matrix, light);
             case PUDDLE_JUMPER -> drawPuddleJumper(consumer, matrix, light);
+            case WRAITH_DART -> drawWraithDart(consumer, matrix, light);
+            case HIVE_SHIP -> drawHiveShip(consumer, matrix, light);
         }
         pose.popPose();
         super.render(entity, yaw, partialTick, pose, buffers, light);
@@ -126,6 +128,46 @@ public final class ShipRenderer extends EntityRenderer<ShipEntity> {
         box(c, m, 0.32F, 0.52F, 1.52F, 0.60F, 0.70F, 1.60F, light, 96, 226, 244);
         // Stargate drive ring at the nose.
         box(c, m, -0.30F, 0.40F, -1.84F, 0.30F, 0.66F, -1.68F, light, 80, 190, 210);
+    }
+
+    private static void drawWraithDart(VertexConsumer c, Matrix4f m, int light) {
+        // Dart fuselage.
+        box(c, m, -0.34F, 0.30F, -1.25F, 0.34F, 0.74F, 1.05F, light, 94, 112, 92);
+        box(c, m, -0.20F, 0.38F, -1.52F, 0.20F, 0.66F, -1.22F, light, 70, 86, 70);
+        // Cockpit.
+        box(c, m, -0.22F, 0.74F, -0.78F, 0.22F, 1.02F, 0.02F, light, 96, 200, 158);
+        // Swept blade wings.
+        box(c, m, -1.36F, 0.44F, -0.05F, -0.34F, 0.56F, 0.72F, light, 76, 92, 76);
+        box(c, m, 0.34F, 0.44F, -0.05F, 1.36F, 0.56F, 0.72F, light, 76, 92, 76);
+        box(c, m, -1.62F, 0.50F, 0.18F, -1.34F, 0.60F, 0.48F, light, 148, 110, 190);
+        box(c, m, 1.34F, 0.50F, 0.18F, 1.62F, 0.60F, 0.48F, light, 148, 110, 190);
+        // Twin rear engines.
+        box(c, m, -0.62F, 0.34F, 0.60F, -0.30F, 0.66F, 1.10F, light, 60, 72, 60);
+        box(c, m, 0.30F, 0.34F, 0.60F, 0.62F, 0.66F, 1.10F, light, 60, 72, 60);
+        box(c, m, -0.56F, 0.42F, 1.10F, -0.36F, 0.58F, 1.20F, light, 176, 112, 220);
+        box(c, m, 0.36F, 0.42F, 1.10F, 0.56F, 0.58F, 1.20F, light, 176, 112, 220);
+    }
+
+    private static void drawHiveShip(VertexConsumer c, Matrix4f m, int light) {
+        // Organic layered hull.
+        box(c, m, -2.60F, 0.10F, -2.55F, 2.60F, 0.80F, 2.55F, light, 86, 104, 84);
+        box(c, m, -1.90F, 0.80F, -1.90F, 1.90F, 1.45F, 1.90F, light, 72, 90, 72);
+        box(c, m, -1.20F, 1.45F, -1.20F, 1.20F, 2.05F, 1.20F, light, 98, 118, 94);
+        box(c, m, -0.55F, 2.05F, -0.55F, 0.55F, 2.60F, 0.55F, light, 80, 96, 78);
+        // Glowing core and weapon orbs.
+        box(c, m, -0.36F, 2.60F, -0.36F, 0.36F, 2.98F, 0.36F, light, 96, 208, 158);
+        box(c, m, -0.18F, 2.98F, -0.18F, 0.18F, 3.30F, 0.18F, light, 176, 116, 216);
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                float x0 = sx * 2.10F - 0.28F;
+                float z0 = sz * 2.10F - 0.28F;
+                box(c, m, x0, 0.80F, z0, x0 + 0.56F, 1.62F, z0 + 0.56F, light, 68, 86, 68);
+                box(c, m, x0 + 0.14F, 1.62F, z0 + 0.14F, x0 + 0.42F, 1.90F, z0 + 0.42F, light, 150, 106, 196);
+            }
+        }
+        // Hive spires.
+        box(c, m, -0.14F, 0.80F, 1.40F, 0.14F, 2.10F, 1.90F, light, 62, 78, 62);
+        box(c, m, -0.12F, 0.80F, -2.40F, 0.12F, 1.60F, -1.90F, light, 62, 78, 62);
     }
 
     private static void box(VertexConsumer c, Matrix4f m,

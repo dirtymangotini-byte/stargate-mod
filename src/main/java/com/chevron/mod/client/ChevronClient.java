@@ -21,6 +21,8 @@ public final class ChevronClient {
         event.registerEntityRenderer(ModEntities.SYSTEM_LORD.get(), context -> new GoauldHumanoidRenderer<>(context, "system_lord"));
         event.registerEntityRenderer(ModEntities.TOKRA.get(), context -> new GoauldHumanoidRenderer<>(context, "tok_ra"));
         event.registerEntityRenderer(ModEntities.REPLICATOR.get(), ReplicatorRenderer::new);
+        event.registerEntityRenderer(ModEntities.WRAITH.get(), context -> new WraithRenderer<>(context, "wraith", false));
+        event.registerEntityRenderer(ModEntities.WRAITH_QUEEN.get(), context -> new WraithRenderer<>(context, "wraith_queen", true));
         event.registerEntityRenderer(ModEntities.SHIP.get(), ShipRenderer::new);
         event.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
     }

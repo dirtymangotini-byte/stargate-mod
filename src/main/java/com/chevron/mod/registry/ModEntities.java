@@ -9,6 +9,8 @@ import com.chevron.mod.entity.ReplicatorEntity;
 import com.chevron.mod.entity.ShipEntity;
 import com.chevron.mod.entity.SystemLordEntity;
 import com.chevron.mod.entity.TokraEntity;
+import com.chevron.mod.entity.WraithEntity;
+import com.chevron.mod.entity.WraithQueenEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -46,6 +48,20 @@ public final class ModEntities {
                     .sized(0.8F, 2.1F)
                     .clientTrackingRange(10)
                     .build("chevron:system_lord"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WraithEntity>> WRAITH =
+            ENTITY_TYPES.register("wraith", () -> EntityType.Builder
+                    .of(WraithEntity::new, MobCategory.MONSTER)
+                    .sized(0.72F, 1.98F)
+                    .clientTrackingRange(8)
+                    .build("chevron:wraith"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WraithQueenEntity>> WRAITH_QUEEN =
+            ENTITY_TYPES.register("wraith_queen", () -> EntityType.Builder
+                    .of(WraithQueenEntity::new, MobCategory.MONSTER)
+                    .sized(0.85F, 2.2F)
+                    .clientTrackingRange(10)
+                    .build("chevron:wraith_queen"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<TokraEntity>> TOKRA =
             ENTITY_TYPES.register("tokra", () -> EntityType.Builder

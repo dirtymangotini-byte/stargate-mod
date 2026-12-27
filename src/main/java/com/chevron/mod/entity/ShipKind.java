@@ -8,7 +8,9 @@ public enum ShipKind {
     DEATH_GLIDER("death_glider", "Death Glider", 2.4F, 1.3F, 3, 2, 5, 10, 0.58F, 7.0F, 0.55F, 0.35F, "death_glider"),
     ALKESH("al_kesh", "Al'kesh", 4.2F, 2.2F, 5, 4, 7, 24, 0.34F, 4.0F, 0.60F, 0.90F, "al_kesh"),
     HAATAK("ha_tak", "Ha'tak", 6.0F, 3.6F, 7, 6, 9, 48, 0.20F, 2.8F, 0.55F, 1.30F, "ha_tak"),
-    PUDDLE_JUMPER("puddle_jumper", "Puddle Jumper", 2.2F, 1.4F, 3, 2, 5, 12, 0.62F, 8.0F, 0.55F, 0.35F, "puddle_jumper");
+    PUDDLE_JUMPER("puddle_jumper", "Puddle Jumper", 2.2F, 1.4F, 3, 2, 5, 12, 0.62F, 8.0F, 0.55F, 0.35F, "puddle_jumper"),
+    WRAITH_DART("wraith_dart", "Wraith Dart", 2.0F, 1.1F, 3, 2, 5, 10, 0.70F, 8.5F, 0.60F, 0.30F, "wraith_dart"),
+    HIVE_SHIP("hive_ship", "Hive Ship", 6.4F, 3.8F, 7, 6, 9, 56, 0.16F, 2.2F, 0.45F, 1.40F, "hive_ship");
 
     private final String id;
     private final String displayName;

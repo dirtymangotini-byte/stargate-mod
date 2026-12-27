@@ -174,6 +174,8 @@ public final class ModBlocks {
     public static final DeferredBlock<ShipCoreBlock> ALKESH_CORE = shipCore("alkesh_core", ShipKind.ALKESH);
     public static final DeferredBlock<ShipCoreBlock> HAATAK_CORE = shipCore("haatak_core", ShipKind.HAATAK);
     public static final DeferredBlock<ShipCoreBlock> PUDDLE_JUMPER_CORE = shipCore("puddle_jumper_core", ShipKind.PUDDLE_JUMPER);
+    public static final DeferredBlock<ShipCoreBlock> WRAITH_DART_CORE = shipCore("wraith_dart_core", ShipKind.WRAITH_DART);
+    public static final DeferredBlock<ShipCoreBlock> HIVE_SHIP_CORE = shipCore("hive_ship_core", ShipKind.HIVE_SHIP);
 
     // ---- Pegasus / Atlantis ----
     public static final DeferredBlock<Block> ATLANTIS_WALL = atlantisBlock("atlantis_wall", 4.0F, MapColor.COLOR_LIGHT_BLUE);

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "minecraft:emerald"
+    },
+    "G": {
+      "item": "chevron:trinium_ingot"
+    },
+    "J": {
+      "item": "minecraft:egg"
+    },
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    }
+  },
+  "pattern": [
+    " E ",
+    "GJG",
+    " N "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:wraith_spawn_egg"
+  }
+}

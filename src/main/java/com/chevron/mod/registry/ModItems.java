@@ -78,6 +78,10 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.TOKRA, 0x4f7a66, 0xf2c14e, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> REPLICATOR_SPAWN_EGG = ITEMS.register("replicator_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.REPLICATOR, 0xb4bab2, 0xe8ece4, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> WRAITH_SPAWN_EGG = ITEMS.register("wraith_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.WRAITH, 0x4a5a48, 0xc4e88a, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> WRAITH_QUEEN_SPAWN_EGG = ITEMS.register("wraith_queen_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.WRAITH_QUEEN, 0x3a4438, 0xd8c27a, new Item.Properties()));
 
     // ---- Ships, firearms and SGC armour ----
     public static final DeferredItem<BlockItem> SHIP_HULL = ITEMS.registerSimpleBlockItem("ship_hull", ModBlocks.SHIP_HULL);
@@ -85,6 +89,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ALKESH_CORE = ITEMS.registerSimpleBlockItem("alkesh_core", ModBlocks.ALKESH_CORE);
     public static final DeferredItem<BlockItem> HAATAK_CORE = ITEMS.registerSimpleBlockItem("haatak_core", ModBlocks.HAATAK_CORE);
     public static final DeferredItem<BlockItem> PUDDLE_JUMPER_CORE = ITEMS.registerSimpleBlockItem("puddle_jumper_core", ModBlocks.PUDDLE_JUMPER_CORE);
+    public static final DeferredItem<BlockItem> WRAITH_DART_CORE = ITEMS.registerSimpleBlockItem("wraith_dart_core", ModBlocks.WRAITH_DART_CORE);
+    public static final DeferredItem<BlockItem> HIVE_SHIP_CORE = ITEMS.registerSimpleBlockItem("hive_ship_core", ModBlocks.HIVE_SHIP_CORE);
     public static final DeferredItem<BlockItem> PEGASUS_STARGATE = ITEMS.registerSimpleBlockItem("pegasus_stargate", ModBlocks.PEGASUS_STARGATE);
     public static final DeferredItem<BlockItem> ATLANTIS_WALL = ITEMS.registerSimpleBlockItem("atlantis_wall", ModBlocks.ATLANTIS_WALL);
     public static final DeferredItem<BlockItem> ATLANTIS_FLOOR = ITEMS.registerSimpleBlockItem("atlantis_floor", ModBlocks.ATLANTIS_FLOOR);

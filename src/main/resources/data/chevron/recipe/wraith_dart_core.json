@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "chevron:trinium_ingot"
+    },
+    "G": {
+      "item": "minecraft:emerald"
+    },
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "H": {
+      "item": "chevron:ship_hull"
+    }
+  },
+  "pattern": [
+    "TGT",
+    "NCN",
+    "THT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:wraith_dart_core"
+  }
+}

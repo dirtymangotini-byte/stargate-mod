@@ -286,6 +286,8 @@ def make_block_textures():
     cd2.ellipse([6, 6, 9, 9], fill=(240, 254, 255, 255))
     save_png(csco, "textures/block/city_shield_core_on.png")
     core_textures("puddle_jumper", (96, 214, 236), 89)
+    core_textures("wraith_dart", (96, 200, 158), 92)
+    core_textures("hive_ship", (176, 110, 212), 95)
 
     # MALP rover entity skin.
     malp = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
@@ -330,6 +332,8 @@ def make_block_textures():
     save_png(humanoid_skin((176, 178, 186), (86, 86, 96), 92, (255, 236, 150)), "textures/entity/first_prime.png")
     save_png(humanoid_skin((240, 214, 150), (156, 126, 52), 93, (255, 250, 230)), "textures/entity/system_lord.png")
     save_png(humanoid_skin((216, 182, 150), (96, 126, 104), 97, (120, 226, 190)), "textures/entity/tok_ra.png")
+    save_png(humanoid_skin((132, 146, 122), (58, 68, 54), 98, (196, 236, 120)), "textures/entity/wraith.png")
+    save_png(humanoid_skin((124, 138, 114), (40, 46, 38), 99, (222, 204, 122)), "textures/entity/wraith_queen.png")
 
     # Replicator skin.
     rimg = Image.new("RGBA", (16, 16), (176, 182, 174, 255))
@@ -362,6 +366,8 @@ def make_block_textures():
     save_png(ship_skin("al_kesh", (116, 94, 68), (70, 56, 40), 95), "textures/entity/alkesh.png")
     save_png(ship_skin("ha_tak", (204, 166, 80), (124, 92, 36), 96), "textures/entity/ha_tak.png")
     save_png(ship_skin("puddle_jumper", (148, 162, 174), (92, 174, 196), 98), "textures/entity/puddle_jumper.png")
+    save_png(ship_skin("wraith_dart", (94, 112, 92), (148, 110, 190), 99), "textures/entity/wraith_dart.png")
+    save_png(ship_skin("hive_ship", (84, 102, 82), (168, 110, 212), 100), "textures/entity/hive_ship.png")
 
     # Bullet tracer skin (8x8).
     bimg = Image.new("RGBA", (8, 8), (255, 238, 170, 255))
@@ -542,6 +548,8 @@ def make_item_textures():
     egg("system_lord_spawn_egg", (116, 42, 36), (255, 222, 112))
     egg("tokra_spawn_egg", (79, 122, 102), (242, 193, 78))
     egg("replicator_spawn_egg", (180, 186, 178), (232, 236, 228))
+    egg("wraith_spawn_egg", (74, 90, 72), (196, 232, 138))
+    egg("wraith_queen_spawn_egg", (58, 68, 56), (216, 194, 122))
 
     # P90 and MP5.
     def gun_icon(name, body, accent):
@@ -850,6 +858,8 @@ BLOCKS = {
     "alkesh_core": ("Al'kesh Core", True),
     "haatak_core": ("Ha'tak Core", True),
     "puddle_jumper_core": ("Puddle Jumper Core", True),
+    "wraith_dart_core": ("Wraith Dart Core", True),
+    "hive_ship_core": ("Hive Ship Core", True),
     "pegasus_stargate": ("Pegasus Stargate", True),
     "atlantis_wall": ("Atlantis Wall Panel", True),
     "atlantis_floor": ("Atlantis Floor Panel", True),
@@ -870,6 +880,8 @@ ITEMS = {
     "system_lord_spawn_egg": "System Lord Spawn Egg",
     "tokra_spawn_egg": "Tok'ra Spawn Egg",
     "replicator_spawn_egg": "Replicator Spawn Egg",
+    "wraith_spawn_egg": "Wraith Spawn Egg",
+    "wraith_queen_spawn_egg": "Wraith Queen Spawn Egg",
     "p90": "P90",
     "mp5": "MP5",
     "sgc_helmet": "SGC Helmet",
@@ -939,7 +951,7 @@ def make_models():
             write_json(ASSETS / "models/block/transport_rings_off.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/transport_rings_off"}})
             write_json(ASSETS / "models/block/transport_rings_on.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/transport_rings_on"}})
             continue
-        if name in ("death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core"):
+        if name in ("death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core"):
             item_parent(name, f"chevron:block/{name}")
             base = name[:-5]
             prefix = "alkesh" if base == "alkesh" else base
@@ -1020,7 +1032,7 @@ def make_models():
         "active=true": {"model": "chevron:block/transport_rings_on"},
     }})
     for name in BLOCKS:
-        if name in ("stargate", "pegasus_stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "city_shield_core"):
+        if name in ("stargate", "pegasus_stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "city_shield_core"):
             continue
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"chevron:block/{name}"}}})
     write_json(ASSETS / "blockstates/city_shield_core.json", {"variants": {
@@ -1168,19 +1180,25 @@ def make_recipes():
     shaped("city_shield_core", ["TNT", "NZN", "TNT"], {"T": "chevron:trinium_block", "N": "chevron:naquadah_block", "Z": "chevron:zpm"}, "chevron:city_shield_core")
     shaped("puddle_jumper_core", ["TNT", "NCN", "THT"], {"T": "chevron:trinium_ingot", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:puddle_jumper_core")
 
+    # ---- v0.8.0: Wraith, Wraith Queen, Wraith Dart, Hive Ship ----
+    shaped("wraith_dart_core", ["TGT", "NCN", "THT"], {"T": "chevron:trinium_ingot", "G": "minecraft:emerald", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:wraith_dart_core")
+    shaped("hive_ship_core", ["TGT", "NCN", "THT"], {"T": "chevron:trinium_block", "G": "chevron:naquadah_block", "N": "chevron:naquadria_block", "C": "chevron:control_crystal", "H": "chevron:puddle_jumper_core"}, "chevron:hive_ship_core")
+    shaped("wraith_spawn_egg", [" E ", "GJG", " N "], {"E": "minecraft:emerald", "G": "chevron:trinium_ingot", "J": "minecraft:egg", "N": "chevron:naquadah_ingot"}, "chevron:wraith_spawn_egg")
+    shaped("wraith_queen_spawn_egg", [" C ", "GJG", " N "], {"C": "minecraft:emerald_block", "G": "chevron:trinium_block", "J": "chevron:wraith_spawn_egg", "N": "chevron:naquadah_block"}, "chevron:wraith_queen_spawn_egg")
+
 
 def make_tags():
     pickaxe = [
         "stargate", "dhd", "naquadah_ore", "deepslate_naquadah_ore", "naquadria_ore", "trinium_ore",
         "deepslate_trinium_ore", "raw_naquadah_block", "naquadah_block", "naquadria_block", "trinium_block", "abydos_sandstone",
         "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core",
-        "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core",
+        "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core",
         "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core",
     ]
     write_json(DATA / "tags/block/mineable/pickaxe.json", {"replace": False, "values": [f"chevron:{n}" for n in pickaxe]})
     write_json(DATA / "tags/block/mineable/shovel.json", {"replace": False, "values": ["chevron:abydos_sand"]})
     write_json(DATA / "tags/block/needs_stone_tool.json", {"replace": False, "values": [
-        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core")
+        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core")
     ]})
     write_json(DATA / "tags/block/needs_iron_tool.json", {"replace": False, "values": [
         "chevron:naquadria_ore", "chevron:naquadria_block"
@@ -1572,6 +1590,8 @@ def make_advancements():
         {"entered_lantea": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:lantea"}}}, "goal")
     adv("puddle_jumper", "chevron:lantea", "chevron:puddle_jumper_core", "Puddle Jumper", "Obtain a Puddle Jumper Core.",
         {"has_core": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:puddle_jumper_core"}]}}}, "goal")
+    adv("wraith_hunter", "chevron:lantea", "chevron:wraith_spawn_egg", "Wraith Hunter", "Defeat a Wraith.",
+        {"killed_wraith": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": "chevron:wraith"}}}, "challenge")
 
 
 def make_lang_and_sounds():
@@ -1642,6 +1662,8 @@ def make_lang_and_sounds():
         "entity.chevron.bullet": "Bullet",
         "entity.chevron.tokra": "Tok'ra",
         "entity.chevron.replicator": "Replicator",
+        "entity.chevron.wraith": "Wraith",
+        "entity.chevron.wraith_queen": "Wraith Queen",
         "message.chevron.zat_stunned": "You are stunned by a Zat blast.",
         "message.chevron.zat_stunned_target": "Target stunned. One more Zat hit within 8 seconds will disintegrate it.",
         "message.chevron.zat_disintegrated": "You were disintegrated by a Zat blast.",
@@ -1684,6 +1706,8 @@ def make_lang_and_sounds():
         "advancement.chevron.lantea.description": "Travel through a Stargate to Lantea.",
         "advancement.chevron.puddle_jumper.title": "Puddle Jumper",
         "advancement.chevron.puddle_jumper.description": "Obtain a Puddle Jumper Core.",
+        "advancement.chevron.wraith_hunter.title": "Wraith Hunter",
+        "advancement.chevron.wraith_hunter.description": "Defeat a Wraith.",
     }
     for name, (label, _show_in_tab) in BLOCKS.items():
         lang[f"block.chevron.{name}"] = label

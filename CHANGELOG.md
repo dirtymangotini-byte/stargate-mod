@@ -2,6 +2,37 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.8.0] - 2026-12-27
+
+### Added
+- **Wraith** entity: hostile humanoid with 40 health, 5 attack damage, original flat-shaded renderer and skin, and a craftable spawn egg. Attacks players on sight.
+- **Wraith Queen** entity: stronger hostile humanoid with 100 health, 8 attack damage, crown and shoulder spikes in the renderer, and a craftable spawn egg.
+- **Wraith Dart Core** and **Wraith Dart** ship kind: buildable from 10 Ship Hull blocks in a 3x2x5 box. Fast speed and turn rate, with an original flat-shaded model and skin.
+- **Hive Ship Core** and **Hive Ship** ship kind: buildable from 56 Ship Hull blocks in a 7x6x9 box. Large, slow and slow-turning, with an original flat-shaded model and skin.
+- Four new recipes, the **Wraith Hunter** advancement (defeat a Wraith), block tags and loot tables for the new cores, and original item, block and entity textures.
+- No new third-party code in this phase; reuse is unchanged from v0.5.0 (see `CREDITS.md`).
+
+### Changed
+- Version bumped to 0.8.0.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.8.0.jar`.
+- All 272 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Twelve Ogg sound files and fifteen entity textures are present.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.8.0, loaded the data pack, and reached `Done` with no errors. The test stopped the server by timeout.
+
+### Not tested in game
+- The cloud machine has no display, so no client was started. The Wraith and Wraith Queen renderers, skins and animations, and the Wraith Dart and Hive Ship models and skins were **not seen in game**.
+- No player joined the test server. Spawning Wraith and Wraith Queens, their AI, attacks, health and damage, assembling the Wraith Dart and Hive Ship, boarding and flying them, the new recipes and the Wraith Hunter advancement were **not exercised** in play.
+- Earlier features were **not re-tested in a client** in this phase.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1, start its profile once, then put `chevron-0.8.0.jar` in `mods`.
+2. Start the game with Java 21. Open **Mods** to check for Chevron 0.8.0, then open the **Chevron** creative tab.
+3. Spawn a Wraith and a Wraith Queen with their spawn eggs. Check their look, that they walk towards you and attack, and their health and damage.
+4. Put a Wraith Dart Core in the middle of at least 10 Ship Hull blocks inside a 3x2x5 box and right-click the core. Check the spawned ship, boarding and flight speed. Try the Hive Ship the same way with 56 hull blocks in a 7x6x9 box.
+5. Defeat a Wraith and check the Wraith Hunter advancement. Try the four new recipes.
+6. Quickly re-check a v0.7.0 feature (Pegasus Stargate, Lantea button, Puddle Jumper gate travel).
+
 ## [v0.7.0] - 2026-12-27
 
 ### Added

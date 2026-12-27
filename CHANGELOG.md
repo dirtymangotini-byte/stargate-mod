@@ -2,6 +2,34 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.12.0] - 2026-12-27
+
+### Added
+- `tools/audit_registry.py`: repeatable full audit of every registered block, item, mob, recipe, loot table, blockstate, language key, model reference and JSON file.
+- Complete final README, CHANGELOG and CREDITS for the full mod, v0.1.0 to v0.12.0.
+
+### Changed
+- Final registry and survival pass over all versions: verified every registered block has a loot table, blockstate and block item; every item has a recipe or a world mining source (ores and Abydos sand/sandstone); every mob has a spawn egg; every item and entity has a language key.
+- Version bumped to 0.12.0. This is the final release in the twelve-phase plan.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.12.0.jar`.
+- `python3 tools/audit_registry.py` passes: 21 blocks, 59 items, 12 entities, 58 recipes, 299 JSON files; all loot tables, blockstates, recipes, language keys and model references exist.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.12.0, loaded the data pack including the Destiny dimension, and reached `Done` with no errors. The test stopped the server by timeout.
+
+### Not tested in game
+- The cloud machine has no display. **No game client was started and no player joined the test server.** No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen or gameplay action from any version, v0.1.0 to v0.12.0, has been seen or exercised in a running game.
+- Specifically not exercised in play: gate dialling (7, 8 and 9 chevrons), wrong-address and ZPM messages, ZPM charge drain, travel to any gate world, all mob AI and attacks, all ship assembly, flight and Puddle Jumper gate travel, all machines and multiblocks, beaming and its safety checks, the city shield, all recipes, advancements and sounds.
+- The full audit checks registration and resource presence, not in-game behaviour or balance.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1, start its profile once, then put `chevron-0.12.0.jar` in `mods`.
+2. Start the game with Java 21. Open **Mods** to check for Chevron 0.12.0, then open the **Chevron** creative tab.
+3. Place a Stargate and DHD within six blocks, open the DHD and check ten address buttons fit. Enter a wrong nine-symbol address and check the message. Try **Destiny** without a ZPM and check the message.
+4. Put a charged ZPM in your inventory, press **Destiny** and **Dial**, check the 10% charge use and nine chevrons, then walk through and check the dark Destiny world. Check the return DHD and `/chevron tp destiny`.
+5. Do a full pass over earlier phases: dial each world, craft ships and fly them, try the guns, armour, staff weapons, devices, beaming, shield and mobs.
+6. Try the new Block of Raw Naquadah recipe and check the Pegasus Stargate base model.
+
 ## [v0.11.0] - 2026-12-27
 
 ### Added

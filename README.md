@@ -9,32 +9,38 @@ Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, we
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Third-party credits and licences: [CREDITS.md](CREDITS.md)
 
-## Current release: v0.10.0 (Ori Priors and Celestis)
+## Final release: v0.12.0 (complete mod, v0.1.0 to v0.12.0)
 
-This release adds the Ori Priors and their home world:
+This is the full v1.0 content set built across twelve phases. It adds 9-chevron addresses, the Destiny gate world and a full registry and survival-reachability audit.
 
-- **Ori Prior**: a robed hostile humanoid with 80 health and 6 attack damage. It has an original flat-shaded renderer and skin with a hood, pale face, gold trim, glowing eyes and an Ori staff. It attacks players on sight. Craftable **Ori Prior Spawn Egg**.
-- **Celestis**: a new gate world with a warm red-gold sky, stone brick floor, fixed gate and DHD. Ori Priors spawn naturally in darkness here. Dial it with the **Celestis** button on the DHD, `/chevron dial celestis` near a gate, or `/chevron tp celestis`.
-- The DHD and Address Book screen is wider and holds nine addresses in one row: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis and Overworld.
-- One new recipe, the **Celestis** advancement, and original entity and item textures.
-- **Reuse**: v0.10.0 adds no new third-party code. It reuses the projects in [CREDITS.md](CREDITS.md): Bren-Reforged Unofficial (MIT) for gun patterns and Simple Planes (LGPL-3.0, adapted portion stays LGPL-3.0) for seat and pilot input patterns.
+- **9-chevron addresses**: gate addresses accept 7, 8 or 9 symbols. The dial screen has nine symbol slots. A wrong nine-symbol address shows a clear error message.
+- **ZPM requirement**: dialling a nine-chevron address needs a ZPM with at least 10% charge in the dialler's inventory. Dialling uses 10% charge. Without a suitable ZPM it shows a clear message and does not dial.
+- **Destiny**: a new gate world with a dark ancient-hull sky, deepslate tile floor, fixed gate and DHD. Dial it with the **Destiny** button on the DHD, `/chevron dial destiny` near a gate, or `/chevron tp destiny`.
+- **Audit pass**: `tools/audit_registry.py` checks all 21 blocks, 59 items and 12 entities. Every block has a loot table, blockstate and block item. Every item has a recipe or a world mining source. Every mob has a spawn egg. Every item and entity has a language key. All 299 JSON files parse and every model reference exists.
+- **Audit fixes**: added recipes for Block of Raw Naquadah and Raw Naquadah, and a block model and blockstate for the Pegasus Stargate.
+- DHD and Address Book screen holds ten addresses in one row: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny and Overworld.
+- **Reuse**: v0.11.0 and v0.12.0 add no new third-party code. Reuse is unchanged from v0.5.0: Bren-Reforged Unofficial (MIT) for gun patterns and Simple Planes (LGPL-3.0; adapted portion stays LGPL-3.0) for seat and pilot input patterns.
 
-### Also in v0.10.0 (from earlier phases)
+### Complete content list
 
-- Stargate and Pegasus Stargate with original round ring, nine chevrons, event horizon, kawoosh, iris and wormhole link. Seven- and eight-symbol addresses.
-- Gate worlds: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala and Celestis.
-- Ores, SGC building set, Atlantis blocks, City Shield Core, Naquadah Generator, Naquadah Reactor, ZPM, Transport Rings and MALP rover.
-- Mobs: Jaffa, First Prime, System Lord, Tok'ra, Replicator, Wraith, Wraith Queen, Asgard and Ori Prior.
-- Weapons and gear: Staff Weapon, Zat'nik'tel, Ribbon Device, Healing Device, P90, MP5, SGC armour and Asgard Beaming Device.
-- Ships: Death Glider, Al'kesh, Ha'tak, Puddle Jumper (gate-capable), Wraith Dart, Hive Ship and Daedalus-class.
+- **Gates**: Stargate, Pegasus Stargate, DHD, Address Book, Iris. Seven-, eight- and nine-symbol addresses. Off-world dialling, iris, kawoosh and travel.
+- **Gate worlds**: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea (ocean platform), Othala, Celestis, Destiny. Each has a fixed return gate and DHD.
+- **Blocks**: naquadah, naquadria and trinium ores and blocks, Abydos sand and sandstone, Ship Hull, SGC wall/floor/light/blast door/iris console, Atlantis wall/floor/light, City Shield Core, Naquadah Generator, Naquadah Reactor multiblock, Transport Rings Platform, Stargate, Pegasus Stargate, DHD, ship cores (Death Glider, Al'kesh, Ha'tak, Puddle Jumper, Wraith Dart, Hive Ship, Daedalus).
+- **Items**: crystals and control crystal, ZPM, P90, MP5, SGC armour set, Staff Weapon, Zat'nik'tel, Ribbon Device, Goa'uld Healing Device, Asgard Beaming Device, spawn eggs for every mob, raw metals and ingots.
+- **Mobs**: MALP rover (peaceful), Jaffa, First Prime, System Lord, Tok'ra (peaceful healer), Replicator, Wraith, Wraith Queen, Asgard (peaceful), Ori Prior.
+- **Ships**: Death Glider, Al'kesh, Ha'tak, Puddle Jumper (gate-capable), Wraith Dart, Hive Ship, Daedalus-class.
+- **Recipes and advancements**: 58 recipes, loot tables, block tags and advancements for gate building, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny, ships, ZPM and the Sheppard-style milestones.
+- **Sounds**: 13 original Ogg sound effects.
 
-### Known limits in v0.10.0
+### Known limits in v0.12.0
 
-- The Ori Prior has melee AI only. It does not use ranged powers, shields or conversion yet.
-- Celestis is a flat stone brick world with a fixed gate. There is no Ori city or Prior temple yet.
-- Ori Priors spawn in darkness in Celestis. Use the spawn egg or `/summon chevron:ori_prior` elsewhere.
+- The Ori Prior has melee AI only. It does not use ranged powers or conversion.
+- Wraith, Wraith Queens, Jaffa and Goa'uld do not spawn naturally. Use spawn eggs or `/summon`. Tok'ra spawn in Cimmeria, Replicators in Langara, Asgard in Othala and Ori Priors in Celestis.
 - The Asgard are peaceful and wander only. The Asgard Beaming Device works within one dimension and needs a clear line of sight.
-- The Daedalus-class and other ships have no weapons. Wraith and Jaffa mobs do not spawn naturally.
+- Ships have no weapons or storage. The Daedalus-class and Wraith Dart have no extra systems yet. Only a piloted Puddle Jumper uses gates.
+- The city shield is an area effect around the core block. It has no dome model and does not block projectiles.
+- Gate worlds are flat preset worlds. Each fixed site has a gate, DHD and prepared floor.
+- The P90 and MP5 have no ammo system. The MALP rover has no storage or remote control.
 - Iron tools cannot mine naquadria; use a diamond pickaxe or better.
 
 ## Requirements
@@ -49,26 +55,27 @@ This release adds the Ori Priors and their home world:
 1. Install NeoForge 21.1.269 for Minecraft 1.21.1. Use the official installer from <https://neoforged.net/> and choose **Install client**.
 2. Start the NeoForge 1.21.1 profile once, then close the game.
 3. Open your Minecraft folder (`%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux).
-4. Put `chevron-0.10.0.jar` (not `-sources.jar`) in the `mods` folder.
-5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.10.0**.
+4. Put `chevron-0.12.0.jar` (not `-sources.jar`) in the `mods` folder.
+5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.12.0**.
 
 For a server, install NeoForge 21.1.269 for the server and put the same jar in its `mods` folder.
 
-## Try v0.10.0 on a PC
+## Try v0.12.0 on a PC
 
-1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that nine address buttons fit in one row.
-2. Press **Celestis** and **Dial**, walk through, and check the warm red-gold sky, stone brick floor and return DHD. Look for Ori Priors at night or in a dark spot, or use the **Ori Prior Spawn Egg**. Check their look, that they walk towards you and attack, and their health and damage. Try `/chevron tp celestis`.
-3. Try the Ori Prior spawn egg recipe and check the **Celestis** advancement.
-4. Quickly re-check v0.9.0 features (eight-chevron Othala dial, Asgard Beaming Device, Daedalus) after the DHD screen width change.
+1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that ten address buttons fit in one row.
+2. Enter a wrong nine-symbol address and check the clear error message. Press **Destiny** with no ZPM in your inventory and check the ZPM message.
+3. Put a charged **ZPM** in your inventory. Press **Destiny** and **Dial**. Check that 10% charge is used, nine chevrons lock, and walking through lands you in the dark Destiny world with deepslate tiles. Check the return DHD and `/chevron tp destiny`.
+4. Check the new **Block of Raw Naquadah** recipe (9 raw naquadah, and 9 back) and the **Pegasus Stargate** base model.
+5. Do a full pass over earlier phases: dial each gate world, craft each ship core and fly each ship, use the P90/MP5, SGC armour, staff weapons, devices, beaming, city shield and mobs. Check that every creative tab item has a recipe or a world source. The included `python3 tools/audit_registry.py` repeats the registry and resource audit.
 
 ## What was tested
 
-The cloud build machine has no display. For v0.10.0:
+The cloud build machine has no display. For v0.12.0:
 
-- `./gradlew build` compiles the mod and packages `chevron-0.10.0.jar`.
-- All 291 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Thirteen Ogg sound files and eighteen entity textures are present.
-- A headless dedicated server for 1.21.1 with NeoForge 21.1.269 loaded the mod's data pack, including the Celestis dimension and Ori Prior spawn entry, and reached **Done** with no errors. It was stopped by timeout after the test. The first server run logged a missing spawn placement error for the Ori Prior; the spawn placement was added and the rerun had no errors.
-- The server test did **not** cover the client, so the Ori Prior renderer and skin, Celestis sky and terrain, nine-button DHD screen, natural spawning, Ori Prior attacks and stats, the new recipe and advancement, or any earlier gameplay were **not seen or exercised in a running game**. Those need a real client on a PC. The release notes and [CHANGELOG.md](CHANGELOG.md) say this plainly.
+- `./gradlew build` compiles the mod and packages `chevron-0.12.0.jar`.
+- `python3 tools/audit_registry.py` passes: 21 blocks, 59 items, 12 entities, 58 recipes, 299 JSON files. All loot tables, blockstates, recipes, language keys and model references exist.
+- A headless dedicated server for 1.21.1 with NeoForge 21.1.269 loaded the mod's data pack, including the Destiny dimension, and reached **Done** with no errors. It was stopped by timeout after the test.
+- **No game client was started and no player joined the test server.** No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen or gameplay action from **any version, v0.1.0 to v0.12.0**, has been seen or exercised in a running game. The mod has only been compiled, resource-audited and loaded on a headless server. Those need a real client on a PC. The release notes and [CHANGELOG.md](CHANGELOG.md) say this plainly.
 
 ## Build from source
 
@@ -86,6 +93,7 @@ To edit generated assets, install Pillow and ffmpeg, then run:
 
 ```bash
 python3 tools/generate_assets.py
+python3 tools/audit_registry.py
 ```
 
 ## Planned phases
@@ -101,9 +109,9 @@ python3 tools/generate_assets.py
 | 6 | v0.7.0 | Pegasus gate, Lantea/Atlantis, city blocks, shield, Puddle Jumper |
 | 7 | v0.8.0 | Wraith, Wraith Queen, Wraith Dart, Hive ship |
 | 8 | v0.9.0 | Asgard, Othala, beaming, Daedalus-class, 8-chevron addresses |
-| 9 | v0.10.0 | Ori priors and Celestis |
+| 9 | v0.10.0 | Ori Priors and Celestis |
 | 10 | v0.11.0 | 9-chevron addresses and Destiny |
-| 11 | v0.12.0 | Balance, extra polish and full release |
+| 11 | v0.12.0 | Final audit, fixes, full docs and release |
 
 ## Licence
 

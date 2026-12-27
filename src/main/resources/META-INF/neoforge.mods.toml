@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+issueTrackerURL="https://github.com/dirtymangotini-byte/stargate-mod/issues"
+
+[[mods]]
+modId="chevron"
+version="0.1.0"
+displayName="Chevron"
+authors="Mango"
+logoFile="chevron_logo.png"
+displayURL="https://github.com/dirtymangotini-byte/stargate-mod"
+description='''
+Chevron - the Stargate mod for Minecraft 1.21.1 on NeoForge 21.1.269.
+Gate travel, worlds, factions, weapons and ships from the Stargate films and series.
+'''
+
+[[dependencies.chevron]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.269,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.chevron]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

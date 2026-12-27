@@ -69,6 +69,14 @@ public final class GateSavedData extends SavedData {
     }
 
     /**
+     * Returns a copy of the registered gate positions in this level.
+     */
+    public List<BlockPos> positions(ServerLevel level) {
+        List<BlockPos> positions = gates.get(level.dimension().location().toString());
+        return positions == null ? List.of() : List.copyOf(positions);
+    }
+
+    /**
      * Returns the first registered gate in this level, or null if there is none.
      */
     public BlockPos find(ServerLevel level) {

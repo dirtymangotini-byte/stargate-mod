@@ -1,6 +1,8 @@
 package com.chevron.mod.entity;
 
+import com.chevron.mod.gate.GateTravel;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -149,6 +151,11 @@ public final class ShipEntity extends Entity {
         if (tickCount % 4 == 0 && motion.lengthSqr() > 0.09) {
             level().addParticle(ParticleTypes.CLOUD, getX() - forwardVec.x * 0.5, getY() + 0.2, getZ() - forwardVec.z * 0.5,
                     0.0, 0.02, 0.0);
+        }
+        if (kind == ShipKind.PUDDLE_JUMPER && level() instanceof ServerLevel serverLevel) {
+            if (GateTravel.tryShipTravel(this, serverLevel)) {
+                return;
+            }
         }
     }
 

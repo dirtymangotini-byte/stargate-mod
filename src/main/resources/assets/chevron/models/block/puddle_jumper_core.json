@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "chevron:block/puddle_jumper_core_front",
+    "side": "chevron:block/puddle_jumper_core_side",
+    "top": "chevron:block/puddle_jumper_core_top"
+  }
+}

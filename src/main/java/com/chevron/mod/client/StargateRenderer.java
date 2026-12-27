@@ -4,6 +4,7 @@ import com.chevron.mod.Chevron;
 import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.block.entity.StargateBlockEntity;
 import com.chevron.mod.gate.GateState;
+import com.chevron.mod.registry.ModBlocks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.LightTexture;
@@ -151,6 +152,7 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
         Matrix4f matrix = pose.last().pose();
         GateState state = gate.getState();
         boolean allLit = state == GateState.OPENING || state == GateState.ACTIVE;
+        boolean pegasus = gate.getBlockState().is(ModBlocks.PEGASUS_STARGATE.get());
         for (int i = 0; i < 9; i++) {
             float angle = (float) Math.toRadians(90.0 - i * 40.0);
             float dirX = Mth.cos(angle);
@@ -168,9 +170,9 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
             float rightY = baseY - tanY * halfWidth;
             boolean lit = allLit || i < gate.getLockedChevrons()
                     || (i == 0 && state == GateState.DIALING);
-            int r = lit ? 255 : 92;
-            int g = lit ? 184 : 102;
-            int b = lit ? 64 : 118;
+            int r = pegasus ? (lit ? 95 : 66) : (lit ? 255 : 92);
+            int g = pegasus ? (lit ? 195 : 96) : (lit ? 184 : 102);
+            int b = pegasus ? (lit ? 255 : 124) : (lit ? 64 : 118);
             float z = 0.27F;
             vertex(consumer, matrix, leftX, leftY, z, 0.02F, 0.04F, r, g, b, 255, light, overlay);
             vertex(consumer, matrix, rightX, rightY, z, 0.98F, 0.04F, r, g, b, 255, light, overlay);

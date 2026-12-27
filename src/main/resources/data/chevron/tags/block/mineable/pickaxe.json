@@ -25,6 +25,12 @@
     "chevron:ship_hull",
     "chevron:death_glider_core",
     "chevron:alkesh_core",
-    "chevron:haatak_core"
+    "chevron:haatak_core",
+    "chevron:puddle_jumper_core",
+    "chevron:pegasus_stargate",
+    "chevron:atlantis_wall",
+    "chevron:atlantis_floor",
+    "chevron:atlantis_light",
+    "chevron:city_shield_core"
   ]
 }

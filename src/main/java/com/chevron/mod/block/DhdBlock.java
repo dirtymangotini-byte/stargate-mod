@@ -98,7 +98,8 @@ public final class DhdBlock extends HorizontalDirectionalBlock {
             for (int dy = -3; dy <= 6; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     BlockPos p = around.offset(dx, dy, dz);
-                    if (level.getBlockState(p).is(ModBlocks.STARGATE.get())) {
+                    if (level.getBlockState(p).is(ModBlocks.STARGATE.get())
+                            || level.getBlockState(p).is(ModBlocks.PEGASUS_STARGATE.get())) {
                         double distance = p.distSqr(around);
                         if (distance < bestDistance) {
                             bestDistance = distance;

@@ -261,6 +261,32 @@ def make_block_textures():
     core_textures("alkesh", (224, 118, 52), 78)
     core_textures("haatak", (240, 204, 96), 81)
 
+    # Atlantis city blocks, city shield core and Puddle Jumper core.
+    save_png(metal_texture((92, 112, 132), (154, 178, 200), (42, 54, 68), 84), "textures/block/atlantis_wall.png")
+    aw = Image.open(ASSETS / "textures/block/atlantis_wall.png").convert("RGBA")
+    ad = ImageDraw.Draw(aw)
+    ad.rectangle([2, 2, 13, 13], outline=(196, 218, 236, 255))
+    ad.line([(0, 8), (15, 8)], fill=(122, 144, 166, 255))
+    save_png(aw, "textures/block/atlantis_wall.png")
+    save_png(metal_texture((118, 126, 136), (176, 188, 200), (56, 62, 70), 85), "textures/block/atlantis_floor.png")
+    al = metal_texture((142, 216, 232), (226, 250, 255), (68, 128, 148), 86, False)
+    ad2 = ImageDraw.Draw(al)
+    ad2.rectangle([2, 2, 13, 13], fill=(180, 240, 252, 255), outline=(244, 255, 255, 255))
+    ad2.line([(0, 8), (15, 8)], fill=(96, 176, 198, 255))
+    ad2.line([(8, 0), (8, 15)], fill=(96, 176, 198, 255))
+    save_png(al, "textures/block/atlantis_light.png")
+    csc = metal_texture((70, 86, 104), (126, 150, 176), (30, 38, 48), 87)
+    cd = ImageDraw.Draw(csc)
+    cd.ellipse([4, 4, 11, 11], fill=(44, 104, 132, 255), outline=(204, 232, 246, 255))
+    cd.point((7, 7), fill=(158, 226, 246, 255))
+    save_png(csc, "textures/block/city_shield_core.png")
+    csco = metal_texture((86, 128, 156), (176, 222, 244), (38, 66, 86), 88)
+    cd2 = ImageDraw.Draw(csco)
+    cd2.ellipse([3, 3, 12, 12], fill=(86, 208, 242, 255), outline=(240, 254, 255, 255))
+    cd2.ellipse([6, 6, 9, 9], fill=(240, 254, 255, 255))
+    save_png(csco, "textures/block/city_shield_core_on.png")
+    core_textures("puddle_jumper", (96, 214, 236), 89)
+
     # MALP rover entity skin.
     malp = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(malp)
@@ -335,6 +361,7 @@ def make_block_textures():
     save_png(ship_skin("death_glider", (152, 122, 76), (92, 68, 38), 94), "textures/entity/death_glider.png")
     save_png(ship_skin("al_kesh", (116, 94, 68), (70, 56, 40), 95), "textures/entity/alkesh.png")
     save_png(ship_skin("ha_tak", (204, 166, 80), (124, 92, 36), 96), "textures/entity/ha_tak.png")
+    save_png(ship_skin("puddle_jumper", (148, 162, 174), (92, 174, 196), 98), "textures/entity/puddle_jumper.png")
 
     # Bullet tracer skin (8x8).
     bimg = Image.new("RGBA", (8, 8), (255, 238, 170, 255))
@@ -558,6 +585,16 @@ def make_item_textures():
     armor_icon("sgc_chestplate", "chestplate", 112)
     armor_icon("sgc_leggings", "leggings", 113)
     armor_icon("sgc_boots", "boots", 114)
+
+    # Pegasus Stargate item icon.
+    pimg = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pimg)
+    pd.ellipse([2, 2, 13, 13], outline=(148, 172, 190, 255), width=2)
+    pd.ellipse([5, 5, 10, 10], fill=(86, 178, 224, 255), outline=(206, 238, 252, 255))
+    for x, y in ((7, 0), (14, 7), (7, 14), (1, 7)):
+        pd.point((x, y), fill=(110, 206, 246, 255))
+    pd.point((7, 7), fill=(244, 254, 255, 255))
+    save_png(pimg, "textures/item/pegasus_stargate.png")
 
 
 def make_gate_textures():
@@ -812,6 +849,12 @@ BLOCKS = {
     "death_glider_core": ("Death Glider Core", True),
     "alkesh_core": ("Al'kesh Core", True),
     "haatak_core": ("Ha'tak Core", True),
+    "puddle_jumper_core": ("Puddle Jumper Core", True),
+    "pegasus_stargate": ("Pegasus Stargate", True),
+    "atlantis_wall": ("Atlantis Wall Panel", True),
+    "atlantis_floor": ("Atlantis Floor Panel", True),
+    "atlantis_light": ("Atlantis Ceiling Light", True),
+    "city_shield_core": ("City Shield Core", True),
 }
 ITEMS = {
     "crystal": "Naquadah Crystal",
@@ -850,6 +893,9 @@ def make_models():
     for name in BLOCKS:
         if name == "stargate":
             write_json(ASSETS / "models/item/stargate.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "chevron:item/stargate"}})
+            continue
+        if name == "pegasus_stargate":
+            write_json(ASSETS / "models/item/pegasus_stargate.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "chevron:item/pegasus_stargate"}})
             continue
         if name == "dhd":
             item_parent(name, "chevron:block/dhd")
@@ -893,7 +939,7 @@ def make_models():
             write_json(ASSETS / "models/block/transport_rings_off.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/transport_rings_off"}})
             write_json(ASSETS / "models/block/transport_rings_on.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/transport_rings_on"}})
             continue
-        if name in ("death_glider_core", "alkesh_core", "haatak_core"):
+        if name in ("death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core"):
             item_parent(name, f"chevron:block/{name}")
             base = name[:-5]
             prefix = "alkesh" if base == "alkesh" else base
@@ -974,9 +1020,13 @@ def make_models():
         "active=true": {"model": "chevron:block/transport_rings_on"},
     }})
     for name in BLOCKS:
-        if name in ("stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings", "death_glider_core", "alkesh_core", "haatak_core"):
+        if name in ("stargate", "pegasus_stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "city_shield_core"):
             continue
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"chevron:block/{name}"}}})
+    write_json(ASSETS / "blockstates/city_shield_core.json", {"variants": {
+        "active=false": {"model": "chevron:block/city_shield_core"},
+        "active=true": {"model": "chevron:block/city_shield_core"},
+    }})
 
 
 def make_loot():
@@ -1110,18 +1160,27 @@ def make_recipes():
     shaped("tokra_spawn_egg", [" C ", "GJG", " N "], {"C": "minecraft:emerald", "G": "chevron:trinium_ingot", "J": "minecraft:egg", "N": "chevron:naquadah_ingot"}, "chevron:tokra_spawn_egg")
     shaped("replicator_spawn_egg", [" I ", "IRI", " N "], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "N": "chevron:naquadah_ingot"}, "chevron:replicator_spawn_egg")
 
+    # ---- v0.7.0: Pegasus gate, Atlantis, city shield, Puddle Jumper ----
+    shaped("pegasus_stargate", [" P ", "PSP", " P "], {"P": "minecraft:prismarine_shard", "S": "chevron:stargate"}, "chevron:pegasus_stargate")
+    shaped("atlantis_wall", ["TQ", "QT"], {"T": "chevron:trinium_ingot", "Q": "minecraft:quartz_block"}, "chevron:atlantis_wall", 4, "building")
+    shaped("atlantis_floor", ["TQ", "QT"], {"T": "chevron:trinium_ingot", "Q": "minecraft:smooth_stone"}, "chevron:atlantis_floor", 4, "building")
+    shaped("atlantis_light", [" G ", "GTG", " G "], {"G": "minecraft:glowstone_dust", "T": "chevron:trinium_ingot"}, "chevron:atlantis_light", 2, "building")
+    shaped("city_shield_core", ["TNT", "NZN", "TNT"], {"T": "chevron:trinium_block", "N": "chevron:naquadah_block", "Z": "chevron:zpm"}, "chevron:city_shield_core")
+    shaped("puddle_jumper_core", ["TNT", "NCN", "THT"], {"T": "chevron:trinium_ingot", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:puddle_jumper_core")
+
 
 def make_tags():
     pickaxe = [
         "stargate", "dhd", "naquadah_ore", "deepslate_naquadah_ore", "naquadria_ore", "trinium_ore",
         "deepslate_trinium_ore", "raw_naquadah_block", "naquadah_block", "naquadria_block", "trinium_block", "abydos_sandstone",
         "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core",
-        "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core",
+        "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core",
+        "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core",
     ]
     write_json(DATA / "tags/block/mineable/pickaxe.json", {"replace": False, "values": [f"chevron:{n}" for n in pickaxe]})
     write_json(DATA / "tags/block/mineable/shovel.json", {"replace": False, "values": ["chevron:abydos_sand"]})
     write_json(DATA / "tags/block/needs_stone_tool.json", {"replace": False, "values": [
-        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core")
+        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core")
     ]})
     write_json(DATA / "tags/block/needs_iron_tool.json", {"replace": False, "values": [
         "chevron:naquadria_ore", "chevron:naquadria_block"
@@ -1191,6 +1250,50 @@ def make_worldgen():
             "foliage_color": 7184530,
             "water_color": 4159204,
             "water_fog_color": 329011,
+            "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
+        },
+        "spawners": {
+            "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
+        },
+        "spawn_costs": {},
+        "carvers": {},
+        "features": [[], [], [], [], [], [], [], [], [], []],
+    })
+    write_json(DATA / "dimension_type/lantea.json", {
+        "ambient_light": 0.2, "bed_works": True, "coordinate_scale": 1.0,
+        "effects": "minecraft:overworld", "fixed_time": 6000, "has_ceiling": False,
+        "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld",
+        "logical_height": 256, "min_y": 0,
+        "monster_spawn_block_light_limit": 0,
+        "monster_spawn_light_level": {"type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0},
+        "natural": True, "piglin_safe": False, "respawn_anchor_works": False, "ultrawarm": False,
+    })
+    write_json(DATA / "dimension/lantea.json", {
+        "type": "chevron:lantea",
+        "generator": {
+            "type": "minecraft:flat",
+            "settings": {
+                "biome": "chevron:lantea_sea",
+                "features": False,
+                "lakes": False,
+                "layers": [
+                    {"block": "minecraft:bedrock", "height": 1},
+                    {"block": "minecraft:stone", "height": 61},
+                    {"block": "minecraft:water", "height": 5},
+                ],
+            },
+        },
+    })
+    write_json(DATA / "worldgen/biome/lantea_sea.json", {
+        "has_precipitation": True,
+        "temperature": 0.7,
+        "downfall": 0.4,
+        "effects": {
+            "sky_color": 8435502,
+            "fog_color": 12638463,
+            "water_color": 4445678,
+            "water_fog_color": 270131,
             "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
         },
         "spawners": {
@@ -1465,6 +1568,10 @@ def make_advancements():
         {"entered_cimmeria": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:cimmeria"}}}, "goal")
     adv("langara", "chevron:cimmeria", "chevron:naquadah_ingot", "Langara", "Travel through a Stargate to Langara.",
         {"entered_langara": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:langara"}}}, "goal")
+    adv("lantea", "chevron:langara", "chevron:pegasus_stargate", "Lantea", "Travel through a Stargate to Lantea.",
+        {"entered_lantea": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:lantea"}}}, "goal")
+    adv("puddle_jumper", "chevron:lantea", "chevron:puddle_jumper_core", "Puddle Jumper", "Obtain a Puddle Jumper Core.",
+        {"has_core": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:puddle_jumper_core"}]}}}, "goal")
 
 
 def make_lang_and_sounds():
@@ -1482,6 +1589,7 @@ def make_lang_and_sounds():
         "address.chevron.dakara": "Dakara",
         "address.chevron.cimmeria": "Cimmeria",
         "address.chevron.langara": "Langara",
+        "address.chevron.lantea": "Lantea",
         "address.chevron.overworld": "Overworld",
         "message.chevron.no_gate_nearby": "No Stargate is close enough.",
         "message.chevron.invalid_address": "Enter seven symbols to dial.",
@@ -1494,7 +1602,10 @@ def make_lang_and_sounds():
         "message.chevron.gate_closed": "Wormhole closed.",
         "message.chevron.iris_closed": "Iris closed.",
         "message.chevron.iris_open": "Iris open.",
-        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara, cimmeria, langara or overworld.",
+        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara, cimmeria, langara, lantea or overworld.",
+        "message.chevron.shield_on": "City shield raised. Hostile mobs in 24 blocks take damage.",
+        "message.chevron.shield_off": "City shield lowered.",
+        "message.chevron.ship_travelled": "The Puddle Jumper passed through the gate.",
         "message.chevron.ship_need_hull": "%s needs at least %s Ship Hull blocks in a %sx%sx%s box around the core (found %s).",
         "message.chevron.ship_assembled": "%s assembled. Right-click to board. W/S thrust, A/D turn, Shift descends while flying.",
         "message.chevron.ship_failed": "The ship could not be assembled.",
@@ -1569,6 +1680,10 @@ def make_lang_and_sounds():
         "advancement.chevron.cimmeria.description": "Travel through a Stargate to Cimmeria.",
         "advancement.chevron.langara.title": "Langara",
         "advancement.chevron.langara.description": "Travel through a Stargate to Langara.",
+        "advancement.chevron.lantea.title": "Lantea",
+        "advancement.chevron.lantea.description": "Travel through a Stargate to Lantea.",
+        "advancement.chevron.puddle_jumper.title": "Puddle Jumper",
+        "advancement.chevron.puddle_jumper.description": "Obtain a Puddle Jumper Core.",
     }
     for name, (label, _show_in_tab) in BLOCKS.items():
         lang[f"block.chevron.{name}"] = label

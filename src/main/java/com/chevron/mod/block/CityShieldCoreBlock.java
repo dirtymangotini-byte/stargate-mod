@@ -1,0 +1,79 @@
+package com.chevron.mod.block;
+
+import com.chevron.mod.block.entity.CityShieldBlockEntity;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Atlantis city shield core. Right-click to raise or lower a 24-block shield zone.
+ * While active, it hurts hostile mobs in the zone and gives players resistance.
+ */
+public final class CityShieldCoreBlock extends Block implements EntityBlock {
+    public static final MapCodec<CityShieldCoreBlock> CODEC = simpleCodec(CityShieldCoreBlock::new);
+    public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+
+    public CityShieldCoreBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(ACTIVE, false));
+    }
+
+    @Override
+    protected MapCodec<? extends Block> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(ACTIVE);
+    }
+
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(ACTIVE, false);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide) {
+            boolean active = !state.getValue(ACTIVE);
+            level.setBlock(pos, state.setValue(ACTIVE, active), 3);
+            player.displayClientMessage(Component.translatable(active
+                    ? "message.chevron.shield_on" : "message.chevron.shield_off"), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new CityShieldBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return (tickLevel, tickPos, tickState, blockEntity) -> {
+            if (blockEntity instanceof CityShieldBlockEntity shield) {
+                CityShieldBlockEntity.tick(tickLevel, tickPos, tickState, shield);
+            }
+        };
+    }
+}

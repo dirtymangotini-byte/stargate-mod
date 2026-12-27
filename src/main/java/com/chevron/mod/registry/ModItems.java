@@ -84,6 +84,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DEATH_GLIDER_CORE = ITEMS.registerSimpleBlockItem("death_glider_core", ModBlocks.DEATH_GLIDER_CORE);
     public static final DeferredItem<BlockItem> ALKESH_CORE = ITEMS.registerSimpleBlockItem("alkesh_core", ModBlocks.ALKESH_CORE);
     public static final DeferredItem<BlockItem> HAATAK_CORE = ITEMS.registerSimpleBlockItem("haatak_core", ModBlocks.HAATAK_CORE);
+    public static final DeferredItem<BlockItem> PUDDLE_JUMPER_CORE = ITEMS.registerSimpleBlockItem("puddle_jumper_core", ModBlocks.PUDDLE_JUMPER_CORE);
+    public static final DeferredItem<BlockItem> PEGASUS_STARGATE = ITEMS.registerSimpleBlockItem("pegasus_stargate", ModBlocks.PEGASUS_STARGATE);
+    public static final DeferredItem<BlockItem> ATLANTIS_WALL = ITEMS.registerSimpleBlockItem("atlantis_wall", ModBlocks.ATLANTIS_WALL);
+    public static final DeferredItem<BlockItem> ATLANTIS_FLOOR = ITEMS.registerSimpleBlockItem("atlantis_floor", ModBlocks.ATLANTIS_FLOOR);
+    public static final DeferredItem<BlockItem> ATLANTIS_LIGHT = ITEMS.registerSimpleBlockItem("atlantis_light", ModBlocks.ATLANTIS_LIGHT);
+    public static final DeferredItem<BlockItem> CITY_SHIELD_CORE = ITEMS.registerSimpleBlockItem("city_shield_core", ModBlocks.CITY_SHIELD_CORE);
     public static final DeferredItem<GunItem> P90 = ITEMS.register("p90",
             () -> new GunItem(new Item.Properties().stacksTo(1), 4.5F, 2.4F, 0.022F, 3, ModSounds.GUN_P90));
     public static final DeferredItem<GunItem> MP5 = ITEMS.register("mp5",

@@ -11,6 +11,7 @@ import com.chevron.mod.gate.GateSavedData;
 import com.chevron.mod.gate.GateState;
 import com.chevron.mod.gate.GateTravel;
 import com.chevron.mod.gate.Langara;
+import com.chevron.mod.gate.Lantea;
 import com.chevron.mod.registry.ModBlockEntities;
 import com.chevron.mod.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -146,6 +147,8 @@ public final class StargateBlockEntity extends BlockEntity {
             targetPos = Cimmeria.ensureGate(targetLevel);
         } else if (Langara.isLangara(address.dimension())) {
             targetPos = Langara.ensureGate(targetLevel);
+        } else if (Lantea.isLantea(address.dimension())) {
+            targetPos = Lantea.ensureGate(targetLevel);
         } else {
             targetPos = GateSavedData.get(serverLevel).find(targetLevel);
         }

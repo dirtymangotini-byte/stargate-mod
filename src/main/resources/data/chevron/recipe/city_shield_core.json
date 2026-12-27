@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "chevron:trinium_block"
+    },
+    "N": {
+      "item": "chevron:naquadah_block"
+    },
+    "Z": {
+      "item": "chevron:zpm"
+    }
+  },
+  "pattern": [
+    "TNT",
+    "NZN",
+    "TNT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:city_shield_core"
+  }
+}

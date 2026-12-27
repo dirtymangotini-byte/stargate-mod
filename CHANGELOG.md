@@ -2,6 +2,42 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.7.0] - 2026-12-27
+
+### Added
+- **Pegasus Stargate** block with blue chevrons, shared dialling, iris and travel logic, and support in the DHD, Address Book and iris console gate search.
+- **Lantea** gate world: custom ocean dimension and biome with a stone platform, fixed gate and DHD. New address on the DHD and Address Book screens, `/chevron dial lantea` and `/chevron tp lantea`, plus the **Lantea** advancement.
+- **Atlantis city blocks**: Atlantis Wall Panel, Atlantis Floor Panel and Atlantis Ceiling Light.
+- **City Shield Core** block and block entity: right-click toggles a 24-block shield zone. While active it hurts hostile mobs in the zone for 2 damage each second, gives players damage resistance, and glows brighter.
+- **Puddle Jumper Core** and Puddle Jumper ship kind, with an original flat-shaded model, skin and block textures. Built like other ships from Ship Hull blocks: 12 hull in a 3x2x5 box.
+- Puddle Jumper gate travel: when a player pilots it into an open, active gate, the ship and rider move to the linked gate. An iris or closed exit gate stops travel. Other ships and empty ships do not use gate travel.
+- Six new recipes, the **Puddle Jumper** advancement, block tags and loot tables.
+- No new third-party code in this phase; the Puddle Jumper gate travel code is our own. Reuse is unchanged from v0.5.0 (see `CREDITS.md`).
+
+### Changed
+- DHD and Address Book screen widened to 420 pixels so seven addresses fit in one row.
+- Version bumped to 0.7.0.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.7.0.jar`.
+- All 259 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Twelve Ogg sound files and eleven entity textures are present.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.7.0, loaded the data pack including the Lantea dimension, and reached `Done` with no errors. The test stopped the server by timeout.
+
+### Not tested in game
+- The cloud machine has no display, so no client was started. The Pegasus Stargate blue chevrons, the Lantea ocean and platform, the seven-address DHD screen, the Atlantis blocks, the City Shield Core look, glow, particles and area effect, and the Puddle Jumper model and skin were **not seen in game**.
+- No player joined the test server. Dialling the Pegasus Stargate, dialling Lantea, walking through and landing on the platform, the city shield toggle and area effect, building and boarding the Puddle Jumper, flying it, and **Puddle Jumper gate travel with a rider** were **not exercised** in play. The gate travel code compiles and loads, but it has not been seen to move a ship.
+- Crafting the new recipes and earning the new advancements were **not exercised**.
+- Earlier features were **not re-tested in a client** in this phase.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1, start its profile once, then put `chevron-0.7.0.jar` in `mods`.
+2. Start the game with Java 21. Open **Mods** to check for Chevron 0.7.0, then open the **Chevron** creative tab.
+3. Place a Stargate and DHD within six blocks on flat ground, open the DHD, check the seven address buttons, press **Lantea** and **Dial**, then walk through. Check the ocean, stone platform and return DHD. Try `/chevron tp lantea`.
+4. Place a Pegasus Stargate and a DHD. Check the blue chevrons, dial **Overworld** or **Lantea**, and test the iris with Shift-right-click.
+5. Build with Atlantis Wall Panel, Atlantis Floor Panel and Atlantis Ceiling Light. Place a City Shield Core, right-click it, and check the glow, particles and damage to nearby hostile mobs. Right-click again to lower it.
+6. Put a Puddle Jumper Core in the middle of at least 12 Ship Hull blocks inside a 3x2x5 box and right-click the core. Fly the Puddle Jumper into an open, active gate and check that you and the ship arrive in front of the linked gate. Check that a closed gate or iris stops travel.
+7. Try the new recipes and check the Lantea and Puddle Jumper advancements.
+
 ## [v0.6.0] - 2026-12-27
 
 ### Added

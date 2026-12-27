@@ -63,6 +63,12 @@ public final class ModTabs {
                         output.accept(ModItems.DEATH_GLIDER_CORE.get());
                         output.accept(ModItems.ALKESH_CORE.get());
                         output.accept(ModItems.HAATAK_CORE.get());
+                        output.accept(ModItems.PUDDLE_JUMPER_CORE.get());
+                        output.accept(ModItems.PEGASUS_STARGATE.get());
+                        output.accept(ModItems.ATLANTIS_WALL.get());
+                        output.accept(ModItems.ATLANTIS_FLOOR.get());
+                        output.accept(ModItems.ATLANTIS_LIGHT.get());
+                        output.accept(ModItems.CITY_SHIELD_CORE.get());
                         output.accept(ModItems.P90.get());
                         output.accept(ModItems.MP5.get());
                         output.accept(ModItems.SGC_HELMET.get());

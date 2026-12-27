@@ -42,6 +42,7 @@ public final class ShipRenderer extends EntityRenderer<ShipEntity> {
             case DEATH_GLIDER -> drawGlider(consumer, matrix, light);
             case ALKESH -> drawAlkesh(consumer, matrix, light);
             case HAATAK -> drawHatak(consumer, matrix, light);
+            case PUDDLE_JUMPER -> drawPuddleJumper(consumer, matrix, light);
         }
         pose.popPose();
         super.render(entity, yaw, partialTick, pose, buffers, light);
@@ -104,6 +105,27 @@ public final class ShipRenderer extends EntityRenderer<ShipEntity> {
                 box(c, m, x0 + 0.10F, 1.55F, z0 + 0.10F, x0 + 0.34F, 1.78F, z0 + 0.34F, light, 255, 180, 72);
             }
         }
+    }
+
+    private static void drawPuddleJumper(VertexConsumer c, Matrix4f m, int light) {
+        // Rounded grey-blue hull.
+        box(c, m, -0.72F, 0.22F, -1.35F, 0.72F, 0.92F, 1.30F, light, 148, 160, 170);
+        box(c, m, -0.52F, 0.30F, -1.70F, 0.52F, 0.74F, -1.30F, light, 126, 138, 148);
+        // Top canopy.
+        box(c, m, -0.46F, 0.92F, -0.85F, 0.46F, 1.32F, 0.45F, light, 92, 150, 168);
+        box(c, m, -0.36F, 1.32F, -0.72F, 0.36F, 1.42F, 0.30F, light, 154, 170, 178);
+        // Side engine pods.
+        box(c, m, -1.24F, 0.34F, -0.55F, -0.72F, 0.80F, 0.95F, light, 116, 128, 138);
+        box(c, m, 0.72F, 0.34F, -0.55F, 1.24F, 0.80F, 0.95F, light, 116, 128, 138);
+        box(c, m, -1.16F, 0.48F, 0.95F, -0.80F, 0.72F, 1.20F, light, 90, 210, 230);
+        box(c, m, 0.80F, 0.48F, 0.95F, 1.16F, 0.72F, 1.20F, light, 90, 210, 230);
+        // Rear thrusters.
+        box(c, m, -0.68F, 0.42F, 1.30F, -0.24F, 0.78F, 1.52F, light, 90, 100, 110);
+        box(c, m, 0.24F, 0.42F, 1.30F, 0.68F, 0.78F, 1.52F, light, 90, 100, 110);
+        box(c, m, -0.60F, 0.52F, 1.52F, -0.32F, 0.70F, 1.60F, light, 96, 226, 244);
+        box(c, m, 0.32F, 0.52F, 1.52F, 0.60F, 0.70F, 1.60F, light, 96, 226, 244);
+        // Stargate drive ring at the nose.
+        box(c, m, -0.30F, 0.40F, -1.84F, 0.30F, 0.66F, -1.68F, light, 80, 190, 210);
     }
 
     private static void box(VertexConsumer c, Matrix4f m,

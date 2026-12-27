@@ -1,6 +1,7 @@
 package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
+import com.chevron.mod.block.entity.CityShieldBlockEntity;
 import com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity;
 import com.chevron.mod.block.entity.ReactorControllerBlockEntity;
 import com.chevron.mod.block.entity.StargateBlockEntity;
@@ -16,7 +17,12 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StargateBlockEntity>> STARGATE =
             BLOCK_ENTITIES.register("stargate", () -> BlockEntityType.Builder
-                    .of(StargateBlockEntity::new, ModBlocks.STARGATE.get())
+                    .of(StargateBlockEntity::new, ModBlocks.STARGATE.get(), ModBlocks.PEGASUS_STARGATE.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CityShieldBlockEntity>> CITY_SHIELD_CORE =
+            BLOCK_ENTITIES.register("city_shield_core", () -> BlockEntityType.Builder
+                    .of(CityShieldBlockEntity::new, ModBlocks.CITY_SHIELD_CORE.get())
                     .build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NaquadahGeneratorBlockEntity>> NAQUADAH_GENERATOR =

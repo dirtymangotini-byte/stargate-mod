@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:pegasus_stargate"
+    },
+    "title": {
+      "translate": "advancement.chevron.lantea.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.lantea.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "entered_lantea": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "chevron:lantea"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "entered_lantea"
+    ]
+  ],
+  "parent": "chevron:langara"
+}

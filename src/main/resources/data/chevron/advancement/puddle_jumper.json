@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:puddle_jumper_core"
+    },
+    "title": {
+      "translate": "advancement.chevron.puddle_jumper.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.puddle_jumper.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:puddle_jumper_core"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_core"
+    ]
+  ],
+  "parent": "chevron:lantea"
+}

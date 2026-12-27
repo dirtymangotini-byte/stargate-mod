@@ -2,6 +2,7 @@ package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
 import com.chevron.mod.block.BlastDoorBlock;
+import com.chevron.mod.block.CityShieldCoreBlock;
 import com.chevron.mod.block.DhdBlock;
 import com.chevron.mod.block.IrisControlBlock;
 import com.chevron.mod.block.NaquadahGeneratorBlock;
@@ -24,6 +25,15 @@ public final class ModBlocks {
     public static final DeferredBlock<StargateBlock> STARGATE = BLOCKS.register("stargate",
             () -> new StargateBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
+                    .strength(5.0F, 1200.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .noCollission()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 11 : 0)));
+
+    public static final DeferredBlock<StargateBlock> PEGASUS_STARGATE = BLOCKS.register("pegasus_stargate",
+            () -> new StargateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
                     .strength(5.0F, 1200.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion()
@@ -163,6 +173,34 @@ public final class ModBlocks {
     public static final DeferredBlock<ShipCoreBlock> DEATH_GLIDER_CORE = shipCore("death_glider_core", ShipKind.DEATH_GLIDER);
     public static final DeferredBlock<ShipCoreBlock> ALKESH_CORE = shipCore("alkesh_core", ShipKind.ALKESH);
     public static final DeferredBlock<ShipCoreBlock> HAATAK_CORE = shipCore("haatak_core", ShipKind.HAATAK);
+    public static final DeferredBlock<ShipCoreBlock> PUDDLE_JUMPER_CORE = shipCore("puddle_jumper_core", ShipKind.PUDDLE_JUMPER);
+
+    // ---- Pegasus / Atlantis ----
+    public static final DeferredBlock<Block> ATLANTIS_WALL = atlantisBlock("atlantis_wall", 4.0F, MapColor.COLOR_LIGHT_BLUE);
+    public static final DeferredBlock<Block> ATLANTIS_FLOOR = atlantisBlock("atlantis_floor", 4.0F, MapColor.COLOR_GRAY);
+
+    public static final DeferredBlock<Block> ATLANTIS_LIGHT = BLOCKS.register("atlantis_light",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(1.5F)
+                    .sound(SoundType.GLASS)
+                    .lightLevel(state -> 15)));
+
+    public static final DeferredBlock<CityShieldCoreBlock> CITY_SHIELD_CORE = BLOCKS.register("city_shield_core",
+            () -> new CityShieldCoreBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(5.0F, 20.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(CityShieldCoreBlock.ACTIVE) ? 13 : 4)));
+
+    private static DeferredBlock<Block> atlantisBlock(String name, float strength, MapColor color) {
+        return BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of()
+                .mapColor(color)
+                .strength(strength, 12.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)));
+    }
 
     private static DeferredBlock<ShipCoreBlock> shipCore(String name, ShipKind kind) {
         return BLOCKS.register(name, () -> new ShipCoreBlock(BlockBehaviour.Properties.of()

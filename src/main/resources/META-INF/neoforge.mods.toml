@@ -5,7 +5,7 @@ issueTrackerURL="https://github.com/dirtymangotini-byte/stargate-mod/issues"
 
 [[mods]]
 modId="chevron"
-version="0.3.0"
+version="0.4.0"
 displayName="Chevron"
 authors="Mango"
 logoFile="chevron_logo.png"

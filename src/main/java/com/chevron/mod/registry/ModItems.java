@@ -2,6 +2,9 @@ package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
 import com.chevron.mod.item.AddressBookItem;
+import com.chevron.mod.item.HealingDeviceItem;
+import com.chevron.mod.item.StaffWeaponItem;
+import com.chevron.mod.item.ZatItem;
 import com.chevron.mod.item.ZpmItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -53,6 +56,22 @@ public final class ModItems {
     public static final DeferredItem<ZpmItem> ZPM = ITEMS.register("zpm", () -> new ZpmItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<DeferredSpawnEggItem> MALP_SPAWN_EGG = ITEMS.register("malp_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.MALP, 0x5c6b73, 0xffb43c, new Item.Properties()));
+
+    // ---- Chulak, Jaffa, Goa'uld and weapons ----
+    public static final DeferredItem<StaffWeaponItem> STAFF_WEAPON = ITEMS.register("staff_weapon",
+            () -> new StaffWeaponItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<ZatItem> ZAT = ITEMS.register("zat",
+            () -> new ZatItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<HealingDeviceItem> RIBBON_DEVICE = ITEMS.register("ribbon_device",
+            () -> new HealingDeviceItem(new Item.Properties().stacksTo(1), 4.0F, 60, 80, 6.0));
+    public static final DeferredItem<HealingDeviceItem> HEALING_DEVICE = ITEMS.register("healing_device",
+            () -> new HealingDeviceItem(new Item.Properties().stacksTo(1), 10.0F, 100, 300, 0.0));
+    public static final DeferredItem<DeferredSpawnEggItem> JAFFA_SPAWN_EGG = ITEMS.register("jaffa_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.JAFFA, 0x3a2418, 0xd8a23a, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> FIRST_PRIME_SPAWN_EGG = ITEMS.register("first_prime_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.FIRST_PRIME, 0x1c1c22, 0xf0c040, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> SYSTEM_LORD_SPAWN_EGG = ITEMS.register("system_lord_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.SYSTEM_LORD, 0x6e241c, 0xffd75a, new Item.Properties()));
 
     private ModItems() {
     }

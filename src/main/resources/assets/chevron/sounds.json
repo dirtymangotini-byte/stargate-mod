@@ -52,5 +52,41 @@
         "stream": false
       }
     ]
+  },
+  "staff_fire": {
+    "subtitle": "subtitles.chevron.staff_fire",
+    "sounds": [
+      {
+        "name": "chevron:staff_fire",
+        "stream": false
+      }
+    ]
+  },
+  "zat_fire": {
+    "subtitle": "subtitles.chevron.zat_fire",
+    "sounds": [
+      {
+        "name": "chevron:zat_fire",
+        "stream": false
+      }
+    ]
+  },
+  "zat_disintegrate": {
+    "subtitle": "subtitles.chevron.zat_disintegrate",
+    "sounds": [
+      {
+        "name": "chevron:zat_disintegrate",
+        "stream": false
+      }
+    ]
+  },
+  "healing": {
+    "subtitle": "subtitles.chevron.healing",
+    "sounds": [
+      {
+        "name": "chevron:healing",
+        "stream": false
+      }
+    ]
   }
 }

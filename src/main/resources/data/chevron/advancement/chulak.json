@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:staff_weapon"
+    },
+    "title": {
+      "translate": "advancement.chevron.chulak.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.chulak.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "entered_chulak": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "chevron:chulak"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "entered_chulak"
+    ]
+  ],
+  "parent": "chevron:first_dial"
+}

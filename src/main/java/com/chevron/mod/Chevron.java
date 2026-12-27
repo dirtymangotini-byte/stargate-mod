@@ -1,5 +1,6 @@
 package com.chevron.mod;
 
+import com.chevron.mod.entity.GoauldMobs;
 import com.chevron.mod.entity.MalpEntity;
 import com.chevron.mod.network.ChevronNetwork;
 import com.chevron.mod.registry.ModBlockEntities;
@@ -42,5 +43,8 @@ public final class Chevron {
 
     private static void onEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.MALP.get(), MalpEntity.createAttributes().build());
+        event.put(ModEntities.JAFFA.get(), GoauldMobs.createAttributes(30.0, 4.0, 0.30).build());
+        event.put(ModEntities.FIRST_PRIME.get(), GoauldMobs.createAttributes(46.0, 6.0, 0.32).build());
+        event.put(ModEntities.SYSTEM_LORD.get(), GoauldMobs.createAttributes(100.0, 8.0, 0.32).build());
     }
 }

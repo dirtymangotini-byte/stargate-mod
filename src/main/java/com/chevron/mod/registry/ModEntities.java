@@ -1,7 +1,10 @@
 package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
+import com.chevron.mod.entity.FirstPrimeEntity;
+import com.chevron.mod.entity.JaffaEntity;
 import com.chevron.mod.entity.MalpEntity;
+import com.chevron.mod.entity.SystemLordEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -18,6 +21,27 @@ public final class ModEntities {
                     .sized(1.6F, 1.1F)
                     .clientTrackingRange(8)
                     .build("chevron:malp"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<JaffaEntity>> JAFFA =
+            ENTITY_TYPES.register("jaffa", () -> EntityType.Builder
+                    .of(JaffaEntity::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.95F)
+                    .clientTrackingRange(8)
+                    .build("chevron:jaffa"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<FirstPrimeEntity>> FIRST_PRIME =
+            ENTITY_TYPES.register("first_prime", () -> EntityType.Builder
+                    .of(FirstPrimeEntity::new, MobCategory.MONSTER)
+                    .sized(0.75F, 2.0F)
+                    .clientTrackingRange(8)
+                    .build("chevron:first_prime"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SystemLordEntity>> SYSTEM_LORD =
+            ENTITY_TYPES.register("system_lord", () -> EntityType.Builder
+                    .of(SystemLordEntity::new, MobCategory.MONSTER)
+                    .sized(0.8F, 2.1F)
+                    .clientTrackingRange(10)
+                    .build("chevron:system_lord"));
 
     private ModEntities() {
     }

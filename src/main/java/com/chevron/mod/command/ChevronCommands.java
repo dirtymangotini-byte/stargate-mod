@@ -4,6 +4,7 @@ import com.chevron.mod.block.DhdBlock;
 import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.block.entity.StargateBlockEntity;
 import com.chevron.mod.gate.Abydos;
+import com.chevron.mod.gate.Chulak;
 import com.chevron.mod.gate.GateAddress;
 import com.chevron.mod.gate.GateAddresses;
 import com.chevron.mod.gate.GateSavedData;
@@ -80,6 +81,17 @@ public final class ChevronCommands {
                                 BlockPos gatePos = Abydos.ensureGate(abydos);
                                 if (GateTravel.arriveAt(player, abydos, gatePos, Abydos.GATE_FACING)) {
                                     ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.abydos")), false);
+                                    return 1;
+                                }
+                            } else if (world.equalsIgnoreCase("chulak")) {
+                                ServerLevel chulak = server.getLevel(Chulak.DIMENSION);
+                                if (chulak == null) {
+                                    ctx.getSource().sendFailure(Component.literal("Chulak is not loaded."));
+                                    return 0;
+                                }
+                                BlockPos gatePos = Chulak.ensureGate(chulak);
+                                if (GateTravel.arriveAt(player, chulak, gatePos, Chulak.GATE_FACING)) {
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.chulak")), false);
                                     return 1;
                                 }
                             } else if (world.equalsIgnoreCase("overworld")) {

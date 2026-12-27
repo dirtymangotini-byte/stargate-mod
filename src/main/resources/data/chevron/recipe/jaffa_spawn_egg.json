@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "B": {
+      "item": "minecraft:bone"
+    }
+  },
+  "pattern": [
+    " G ",
+    "GLG",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:jaffa_spawn_egg"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bone"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "J": {
+      "item": "chevron:jaffa_spawn_egg"
+    },
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    }
+  },
+  "pattern": [
+    " B ",
+    "GJG",
+    " N "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:first_prime_spawn_egg"
+  }
+}

@@ -2,6 +2,7 @@ package com.chevron.mod.block.entity;
 
 import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.gate.Abydos;
+import com.chevron.mod.gate.Chulak;
 import com.chevron.mod.gate.GateAddress;
 import com.chevron.mod.gate.GateAddresses;
 import com.chevron.mod.gate.GateSavedData;
@@ -134,6 +135,8 @@ public final class StargateBlockEntity extends BlockEntity {
         BlockPos targetPos;
         if (Abydos.isAbydos(address.dimension())) {
             targetPos = Abydos.ensureGate(targetLevel);
+        } else if (Chulak.isChulak(address.dimension())) {
+            targetPos = Chulak.ensureGate(targetLevel);
         } else {
             targetPos = GateSavedData.get(serverLevel).find(targetLevel);
         }

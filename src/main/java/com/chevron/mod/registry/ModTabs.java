@@ -50,6 +50,13 @@ public final class ModTabs {
                         output.accept(ModItems.ZPM.get());
                         output.accept(ModItems.TRANSPORT_RINGS.get());
                         output.accept(ModItems.MALP_SPAWN_EGG.get());
+                        output.accept(ModItems.STAFF_WEAPON.get());
+                        output.accept(ModItems.ZAT.get());
+                        output.accept(ModItems.RIBBON_DEVICE.get());
+                        output.accept(ModItems.HEALING_DEVICE.get());
+                        output.accept(ModItems.JAFFA_SPAWN_EGG.get());
+                        output.accept(ModItems.FIRST_PRIME_SPAWN_EGG.get());
+                        output.accept(ModItems.SYSTEM_LORD_SPAWN_EGG.get());
                     })
                     .build());
 

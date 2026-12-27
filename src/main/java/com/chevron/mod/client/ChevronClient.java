@@ -16,6 +16,9 @@ public final class ChevronClient {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.STARGATE.get(), StargateRenderer::new);
         event.registerEntityRenderer(ModEntities.MALP.get(), MalpRenderer::new);
+        event.registerEntityRenderer(ModEntities.JAFFA.get(), context -> new GoauldHumanoidRenderer<>(context, "jaffa"));
+        event.registerEntityRenderer(ModEntities.FIRST_PRIME.get(), context -> new GoauldHumanoidRenderer<>(context, "first_prime"));
+        event.registerEntityRenderer(ModEntities.SYSTEM_LORD.get(), context -> new GoauldHumanoidRenderer<>(context, "system_lord"));
     }
 
     @SubscribeEvent

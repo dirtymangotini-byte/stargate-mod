@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "J": {
+      "item": "chevron:first_prime_spawn_egg"
+    },
+    "N": {
+      "item": "chevron:naquadah_block"
+    }
+  },
+  "pattern": [
+    " C ",
+    "GJG",
+    " N "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:system_lord_spawn_egg"
+  }
+}

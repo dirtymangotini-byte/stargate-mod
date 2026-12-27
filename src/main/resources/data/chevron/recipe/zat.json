@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "pattern": [
+    " NN",
+    "G  ",
+    " N "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:zat"
+  }
+}

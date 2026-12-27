@@ -248,6 +248,29 @@ def make_block_textures():
         d.point((x + 3, 26), fill=(118, 120, 124, 255))
     save_png(malp, "textures/entity/malp.png")
 
+    # Jaffa and Goa'uld humanoid skins (light base so the renderer tint colours them).
+    def humanoid_skin(base, trim, seed, eyes):
+        img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        rng = random.Random(seed)
+        for y in range(32):
+            for x in range(32):
+                n = rng.randint(-8, 8)
+                d.point((x, y), fill=(clamp(base[0] + n), clamp(base[1] + n), clamp(base[2] + n), 255))
+        for y in (5, 11, 17, 23, 29):
+            d.line([(0, y), (31, y)], fill=trim + (255,))
+        for x in (4, 12, 20, 28):
+            d.line([(x, 0), (x, 31)], fill=tuple(max(0, c - 40) for c in base) + (255,))
+        d.rectangle([11, 14, 20, 22], outline=trim + (255,))
+        for x in range(13, 19, 2):
+            d.point((x, 18), fill=eyes + (255,))
+        d.rectangle([12, 2, 19, 5], fill=trim + (255,))
+        return img
+
+    save_png(humanoid_skin((200, 172, 146), (128, 96, 58), 91, (255, 250, 220)), "textures/entity/jaffa.png")
+    save_png(humanoid_skin((176, 178, 186), (86, 86, 96), 92, (255, 236, 150)), "textures/entity/first_prime.png")
+    save_png(humanoid_skin((240, 214, 150), (156, 126, 52), 93, (255, 250, 230)), "textures/entity/system_lord.png")
+
 
 def make_item_textures():
     def raw(name, color, dark, seed):
@@ -341,6 +364,63 @@ def make_item_textures():
     for x, y in ((7, 4), (9, 6), (6, 8), (10, 9), (8, 11), (7, 13)):
         d.rectangle([x, y, x + 1, y + 1], fill=(240, 178, 62, 255))
     save_png(img, "textures/item/malp_spawn_egg.png")
+
+    # Staff weapon.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.line([(2, 14), (12, 4)], fill=(176, 134, 58, 255), width=2)
+    d.line([(3, 13), (11, 5)], fill=(224, 190, 108, 255))
+    d.line([(10, 3), (14, 1)], fill=(110, 92, 58, 255), width=2)
+    d.ellipse([11, 1, 14, 4], fill=(72, 220, 218, 255), outline=(230, 255, 252, 255))
+    d.point((5, 11), fill=(104, 66, 32, 255))
+    d.point((7, 9), fill=(104, 66, 32, 255))
+    d.line([(4, 5), (7, 2)], fill=(190, 144, 64, 255))
+    save_png(img, "textures/item/staff_weapon.png")
+
+    # Zat'nik'tel.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.arc([4, 3, 14, 13], 190, 50, fill=(70, 78, 94, 255), width=2)
+    d.arc([6, 5, 12, 11], 190, 50, fill=(114, 126, 148, 255), width=1)
+    d.rectangle([2, 6, 6, 12], fill=(42, 48, 62, 255), outline=(18, 22, 30, 255))
+    d.rectangle([3, 8, 5, 10], fill=(92, 226, 236, 255))
+    d.point((13, 4), fill=(198, 250, 255, 255))
+    d.line([(8, 8), (12, 9)], fill=(62, 192, 206, 255))
+    save_png(img, "textures/item/zat.png")
+
+    # Ribbon device.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([2, 6, 13, 11], radius=1, fill=(128, 92, 48, 255), outline=(58, 38, 18, 255))
+    d.rectangle([5, 4, 10, 8], fill=(208, 164, 76, 255), outline=(90, 64, 26, 255))
+    d.rectangle([7, 5, 8, 7], fill=(242, 252, 250, 255))
+    d.point((3, 8), fill=(110, 226, 230, 255))
+    d.point((12, 8), fill=(110, 226, 230, 255))
+    d.point((7, 10), fill=(80, 60, 34, 255))
+    save_png(img, "textures/item/ribbon_device.png")
+
+    # Goa'uld healing device.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([3, 5, 12, 13], fill=(122, 88, 44, 255), outline=(58, 38, 18, 255))
+    d.rectangle([6, 1, 9, 7], fill=(206, 62, 58, 255), outline=(84, 22, 22, 255))
+    d.rectangle([7, 2, 8, 5], fill=(255, 190, 182, 255))
+    d.ellipse([5, 7, 10, 11], fill=(44, 196, 190, 255), outline=(206, 255, 250, 255))
+    d.point((7, 8), fill=(240, 255, 254, 255))
+    save_png(img, "textures/item/healing_device.png")
+
+    # Jaffa, First Prime and System Lord spawn eggs.
+    def egg(name, base, spots):
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.ellipse([4, 1, 11, 15], fill=base + (255,), outline=(24, 24, 28, 255))
+        for x, y in ((7, 4), (9, 6), (6, 8), (10, 9), (8, 11), (7, 13)):
+            d.rectangle([x, y, x + 1, y + 1], fill=spots + (255,))
+        save_png(img, f"textures/item/{name}.png")
+
+    egg("jaffa_spawn_egg", (118, 72, 48), (222, 176, 74))
+    egg("first_prime_spawn_egg", (48, 48, 56), (234, 206, 94))
+    egg("system_lord_spawn_egg", (116, 42, 36), (255, 222, 112))
 
 
 def make_gate_textures():
@@ -524,6 +604,37 @@ def make_sounds():
     synth_sound("gate_travel", 0.75, travel, 5)
     synth_sound("rings_teleport", 1.25, rings, 6)
 
+    def staff(t, d, rng):
+        env = math.exp(-t * 11) * min(1.0, t / 0.01)
+        sweep = 620 - 900 * (t / d)
+        tone = 0.55 * math.sin(2 * math.pi * sweep * t + 2.5 * math.sin(2 * math.pi * 34 * t))
+        crack = 0.45 * (rng.random() * 2 - 1) * math.exp(-t * 36)
+        return env * (tone + crack)
+
+    def zat(t, d, rng):
+        env = math.exp(-t * 16) * min(1.0, t / 0.008)
+        buzz = 0.5 * math.sin(2 * math.pi * (340 - 520 * (t / d)) * t + 4.0 * math.sin(2 * math.pi * 48 * t))
+        hiss = 0.3 * (rng.random() * 2 - 1) * math.exp(-t * 22)
+        return env * (buzz + hiss)
+
+    def zat_disintegrate(t, d, rng):
+        env = min(1.0, t / 0.05) * max(0.0, 1.0 - t / d) ** 1.1
+        sweep = 460 + 1300 * (t / d) ** 1.6
+        tone = 0.4 * math.sin(2 * math.pi * sweep * t + 3.2 * math.sin(2 * math.pi * 9 * t))
+        sparkle = 0.25 * math.sin(2 * math.pi * (sweep * 1.49) * t)
+        return env * (tone + sparkle + 0.08 * (rng.random() * 2 - 1))
+
+    def healing(t, d, rng):
+        env = min(1.0, t / 0.08) * min(1.0, (d - t) / 0.35)
+        chime = 0.35 * math.sin(2 * math.pi * 523.25 * t) + 0.25 * math.sin(2 * math.pi * 659.25 * t) + 0.2 * math.sin(2 * math.pi * 783.99 * t)
+        shimmer = 0.15 * math.sin(2 * math.pi * 1567.98 * t + 2 * math.sin(2 * math.pi * 6 * t))
+        return env * (chime + shimmer)
+
+    synth_sound("staff_fire", 0.42, staff, 7)
+    synth_sound("zat_fire", 0.36, zat, 8)
+    synth_sound("zat_disintegrate", 1.0, zat_disintegrate, 9)
+    synth_sound("healing", 1.1, healing, 10)
+
 
 # -------------------------------------------------------------------- data ---
 BLOCKS = {
@@ -556,6 +667,13 @@ ITEMS = {
     "control_crystal": "Control Crystal",
     "zpm": "Zero Point Module (ZPM)",
     "malp_spawn_egg": "MALP Spawn Egg",
+    "staff_weapon": "Staff Weapon",
+    "zat": "Zat'nik'tel",
+    "ribbon_device": "Ribbon Device",
+    "healing_device": "Goa'uld Healing Device",
+    "jaffa_spawn_egg": "Jaffa Spawn Egg",
+    "first_prime_spawn_egg": "First Prime Spawn Egg",
+    "system_lord_spawn_egg": "System Lord Spawn Egg",
     "raw_naquadah": "Raw Naquadah",
     "naquadah_ingot": "Naquadah Ingot",
     "raw_naquadria": "Raw Naquadria",
@@ -801,6 +919,15 @@ def make_recipes():
     shaped("zpm", [" T ", "TCT", " N "], {"T": "chevron:trinium_block", "C": "chevron:control_crystal", "N": "chevron:naquadah_block"}, "chevron:zpm")
     shaped("malp_spawn_egg", ["IRI", "ROR", "IRI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "O": "minecraft:observer"}, "chevron:malp_spawn_egg")
 
+    # ---- Chulak, Jaffa, Goa'uld and weapons ----
+    shaped("staff_weapon", ["  N", " G ", "G  "], {"N": "chevron:naquadah_ingot", "G": "minecraft:gold_ingot"}, "chevron:staff_weapon")
+    shaped("zat", [" NN", "G  ", " N "], {"N": "chevron:naquadah_ingot", "G": "minecraft:gold_ingot"}, "chevron:zat")
+    shaped("ribbon_device", [" G ", "GCG", " R "], {"G": "minecraft:gold_ingot", "C": "chevron:control_crystal", "R": "minecraft:redstone"}, "chevron:ribbon_device")
+    shaped("healing_device", [" C ", "GRG", " N "], {"C": "chevron:control_crystal", "G": "minecraft:gold_ingot", "R": "minecraft:redstone", "N": "chevron:naquadah_ingot"}, "chevron:healing_device")
+    shaped("jaffa_spawn_egg", [" G ", "GLG", " B "], {"G": "minecraft:gold_ingot", "L": "minecraft:leather", "B": "minecraft:bone"}, "chevron:jaffa_spawn_egg")
+    shaped("first_prime_spawn_egg", [" B ", "GJG", " N "], {"B": "minecraft:bone", "G": "minecraft:gold_block", "J": "chevron:jaffa_spawn_egg", "N": "chevron:naquadah_ingot"}, "chevron:first_prime_spawn_egg")
+    shaped("system_lord_spawn_egg", [" C ", "GJG", " N "], {"C": "chevron:control_crystal", "G": "minecraft:gold_block", "J": "chevron:first_prime_spawn_egg", "N": "chevron:naquadah_block"}, "chevron:system_lord_spawn_egg")
+
 
 def make_tags():
     pickaxe = [
@@ -844,6 +971,53 @@ def make_worldgen():
                 ],
             },
         },
+    })
+    write_json(DATA / "dimension_type/chulak.json", {
+        "ambient_light": 0.10, "bed_works": False, "coordinate_scale": 1.0,
+        "effects": "minecraft:overworld", "fixed_time": 12800, "has_ceiling": False,
+        "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld",
+        "logical_height": 256, "min_y": 0,
+        "monster_spawn_block_light_limit": 0,
+        "monster_spawn_light_level": {"type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0},
+        "natural": False, "piglin_safe": False, "respawn_anchor_works": False, "ultrawarm": False,
+    })
+    write_json(DATA / "dimension/chulak.json", {
+        "type": "chevron:chulak",
+        "generator": {
+            "type": "minecraft:flat",
+            "settings": {
+                "biome": "chevron:chulak_highlands",
+                "features": False,
+                "lakes": False,
+                "layers": [
+                    {"block": "minecraft:bedrock", "height": 1},
+                    {"block": "minecraft:stone", "height": 59},
+                    {"block": "minecraft:dirt", "height": 4},
+                    {"block": "minecraft:grass_block", "height": 4},
+                ],
+            },
+        },
+    })
+    write_json(DATA / "worldgen/biome/chulak_highlands.json", {
+        "has_precipitation": True,
+        "temperature": 0.8,
+        "downfall": 0.4,
+        "effects": {
+            "sky_color": 8950815,
+            "fog_color": 11837834,
+            "grass_color": 7901324,
+            "foliage_color": 7184530,
+            "water_color": 4159204,
+            "water_fog_color": 329011,
+            "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
+        },
+        "spawners": {
+            "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
+        },
+        "spawn_costs": {},
+        "carvers": {},
+        "features": [[], [], [], [], [], [], [], [], [], []],
     })
     write_json(DATA / "worldgen/biome/abydos_desert.json", {
         "has_precipitation": False,
@@ -957,6 +1131,8 @@ def make_advancements():
         {"has_control_crystal": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:control_crystal"}]}}})
     adv("power_up", "chevron:sgc_engineer", "chevron:zpm", "Zero Point Power", "Obtain a Zero Point Module.",
         {"has_zpm": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:zpm"}]}}}, "goal")
+    adv("chulak", "chevron:first_dial", "chevron:staff_weapon", "Chulak", "Travel through a Stargate to Chulak.",
+        {"entered_chulak": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:chulak"}}}, "goal")
 
 
 def make_lang_and_sounds():
@@ -970,6 +1146,7 @@ def make_lang_and_sounds():
         "button.chevron.clear": "Clear",
         "button.chevron.backspace": "Back",
         "address.chevron.abydos": "Abydos",
+        "address.chevron.chulak": "Chulak",
         "address.chevron.overworld": "Overworld",
         "message.chevron.no_gate_nearby": "No Stargate is close enough.",
         "message.chevron.invalid_address": "Enter seven symbols to dial.",
@@ -982,7 +1159,7 @@ def make_lang_and_sounds():
         "message.chevron.gate_closed": "Wormhole closed.",
         "message.chevron.iris_closed": "Iris closed.",
         "message.chevron.iris_open": "Iris open.",
-        "message.chevron.unknown_address": "Unknown address. Use abydos or overworld.",
+        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak or overworld.",
         "message.chevron.travelled": "Travelled to %s.",
         "message.chevron.address_cleared": "Address cleared.",
         "message.chevron.address_loaded": "%s address loaded. Press Dial.",
@@ -1008,12 +1185,23 @@ def make_lang_and_sounds():
         "message.chevron.rings_busy": "These transport rings are already active.",
         "message.chevron.rings_no_pair": "No other transport rings platform within 64 blocks.",
         "entity.chevron.malp": "MALP",
+        "entity.chevron.jaffa": "Jaffa Warrior",
+        "entity.chevron.first_prime": "First Prime",
+        "entity.chevron.system_lord": "System Lord",
+        "message.chevron.zat_stunned": "You are stunned by a Zat blast.",
+        "message.chevron.zat_stunned_target": "Target stunned. One more Zat hit within 8 seconds will disintegrate it.",
+        "message.chevron.zat_disintegrated": "You were disintegrated by a Zat blast.",
+        "message.chevron.zat_creative": "A Zat cannot disintegrate a creative player.",
         "subtitles.chevron.gate_dial": "Stargate dials",
         "subtitles.chevron.gate_chevron": "Chevron locks",
         "subtitles.chevron.gate_open": "Stargate opens",
         "subtitles.chevron.gate_close": "Stargate closes",
         "subtitles.chevron.gate_travel": "Wormhole travel",
         "subtitles.chevron.rings_teleport": "Transport rings activate",
+        "subtitles.chevron.staff_fire": "Staff weapon fires",
+        "subtitles.chevron.zat_fire": "Zat fires",
+        "subtitles.chevron.zat_disintegrate": "Zat disintegrates a target",
+        "subtitles.chevron.healing": "Healing device hums",
         "advancement.chevron.root.title": "Chevron",
         "advancement.chevron.root.description": "Mine naquadah ore and enter the Stargate programme.",
         "advancement.chevron.gate_builder.title": "Gate Builder",
@@ -1026,6 +1214,8 @@ def make_lang_and_sounds():
         "advancement.chevron.sgc_engineer.description": "Obtain a Control Crystal.",
         "advancement.chevron.power_up.title": "Zero Point Power",
         "advancement.chevron.power_up.description": "Obtain a Zero Point Module.",
+        "advancement.chevron.chulak.title": "Chulak",
+        "advancement.chevron.chulak.description": "Travel through a Stargate to Chulak.",
     }
     for name, (label, _show_in_tab) in BLOCKS.items():
         lang[f"block.chevron.{name}"] = label
@@ -1034,7 +1224,7 @@ def make_lang_and_sounds():
     write_json(ASSETS / "lang/en_us.json", lang)
 
     sounds = {}
-    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel", "rings_teleport"):
+    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel", "rings_teleport", "staff_fire", "zat_fire", "zat_disintegrate", "healing"):
         sounds[key] = {
             "subtitle": f"subtitles.chevron.{key}",
             "sounds": [{"name": f"chevron:{key}", "stream": False}],

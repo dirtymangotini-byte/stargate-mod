@@ -44,10 +44,14 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         int top = (height - HEIGHT) / 2;
 
         int addressX = left + 16;
-        for (GateAddress address : GateAddresses.ALL) {
+        int addressY = top + 22;
+        int perRow = 3;
+        for (int i = 0; i < GateAddresses.ALL.size(); i++) {
+            GateAddress address = GateAddresses.ALL.get(i);
+            int col = i % perRow;
+            int row = i / perRow;
             addRenderableWidget(Button.builder(address.displayName(), button -> selectAddress(address))
-                    .bounds(addressX, top + 22, 128, 20).build());
-            addressX += 136;
+                    .bounds(left + 16 + col * 90, addressY + row * 22, 84, 20).build());
         }
 
         for (int symbol = 0; symbol < GateAddresses.SYMBOL_COUNT; symbol++) {

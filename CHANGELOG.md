@@ -2,6 +2,43 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.4.0] - 2026-12-27
+
+### Added
+- Chulak gate dimension with a warm dusk sky, flat grass highlands, and a fixed return gate and DHD prepared on first dial. Address glyphs are original Chevron choices.
+- Chulak address on the DHD and Address Book screens (the address buttons now fit three addresses), `/chevron dial chulak`, and `/chevron tp chulak`.
+- Jaffa Warrior, First Prime and System Lord entities with melee AI, target selection, distinct health and damage values, original box renderers and original skins.
+- Craftable spawn eggs for the Jaffa, First Prime and System Lord. All three attack players on sight.
+- Staff Weapon item with hitscan plasma blast (24 blocks, 6 damage, 2 seconds of fire, flame and smoke trail, 14-tick cooldown).
+- Zat'nik'tel item with hitscan blast (14 blocks). First hit hurts, second hit within 8 seconds stuns (slowness, mining fatigue, weakness, glowing for 5 seconds), third hit within 8 seconds disintegrates. Creative players are protected.
+- Ribbon Device item: heals the user for 4 health with regeneration, heals hurt nearby living entities for 2 health, 80-tick cooldown.
+- Goa'uld Healing Device item: heals the user for 10 health with regeneration, 300-tick cooldown.
+- Four new original sound effects (`staff_fire`, `zat_fire`, `zat_disintegrate`, `healing`), six new item textures and three humanoid entity skins.
+- Seven new crafting recipes and the Chulak advancement.
+
+### Changed
+- Updated README with v0.4.0 install and testing steps.
+- Version bumped to 0.4.0.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.4.0.jar`.
+- All 178 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Ten Ogg sound files and four entity textures are present.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.4.0, loaded the data pack including the Chulak dimension, and reached `Done` with no errors. The test stopped the server by timeout.
+
+### Not tested in game
+- The cloud machine has no display, so no client was started. The Chulak sky, grass and fog, the DHD screen with three address buttons, the Jaffa/First Prime/System Lord renderers and skins, the staff weapon and Zat particles, all new item textures and the four new sounds were **not seen in game**.
+- No player joined the test server. Dialling Chulak from a real gate, landing in Chulak, using its return DHD, the `tp chulak` command, Jaffa and Goa'uld spawning, AI, attacks, health and damage, staff weapon hitscan and range, Zat first hit, second-hit stun, third-hit disintegration, creative protection, ribbon and healing device heals and cooldowns, and the new recipes and advancement were **not exercised** in play.
+- Stargate dialling and travel were **not re-tested in a client** in this phase.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1, start its profile once, then put `chevron-0.4.0.jar` in `mods`.
+2. Start the game with Java 21. Open **Mods** to check for Chevron 0.4.0, then open the **Chevron** creative tab.
+3. Place a Stargate and DHD within six blocks on flat ground, open the DHD and press **Chulak**, then **Dial**. Watch the ring and horizon, walk through, and check the Chulak sky, grass and return DHD. Press **Overworld** and **Dial** to come home. Try `/chevron tp chulak` as a fallback.
+4. Spawn a Jaffa, a First Prime and a System Lord with their spawn eggs. Check their models and that they walk towards you and attack.
+5. Use the Staff Weapon on a mob. Check the particle trail, 6 damage, the short fire and that blocks stop the blast.
+6. Use the Zat on a mob three times within 8 seconds: first hit hurts, second stuns, third disintegrates. Check that a creative player is not disintegrated.
+7. Use the Ribbon Device near a hurt player or mob, then use the Goa'uld Healing Device. Check the healing, particles and cooldowns. Try the new crafting recipes.
+
 ## [v0.3.0] - 2026-12-27
 
 ### Added

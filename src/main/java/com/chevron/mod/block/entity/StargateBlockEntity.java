@@ -12,6 +12,7 @@ import com.chevron.mod.gate.GateState;
 import com.chevron.mod.gate.GateTravel;
 import com.chevron.mod.gate.Langara;
 import com.chevron.mod.gate.Lantea;
+import com.chevron.mod.gate.Othala;
 import com.chevron.mod.registry.ModBlockEntities;
 import com.chevron.mod.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -149,6 +150,8 @@ public final class StargateBlockEntity extends BlockEntity {
             targetPos = Langara.ensureGate(targetLevel);
         } else if (Lantea.isLantea(address.dimension())) {
             targetPos = Lantea.ensureGate(targetLevel);
+        } else if (Othala.isOthala(address.dimension())) {
+            targetPos = Othala.ensureGate(targetLevel);
         } else {
             targetPos = GateSavedData.get(serverLevel).find(targetLevel);
         }
@@ -341,7 +344,8 @@ public final class StargateBlockEntity extends BlockEntity {
         if (dialSymbols == null) {
             dialSymbols = new int[0];
         }
-        if (state == GateState.DIALING && (linkPos == null || linkDim == null || dialSymbols.length != 7)) {
+        if (state == GateState.DIALING && (linkPos == null || linkDim == null
+                || (dialSymbols.length != 7 && dialSymbols.length != 8))) {
             state = GateState.IDLE;
             dialTicks = 0;
             lockedChevrons = 0;
@@ -349,8 +353,8 @@ public final class StargateBlockEntity extends BlockEntity {
         if ((state == GateState.OPENING || state == GateState.ACTIVE) && (linkPos == null || linkDim == null)) {
             state = GateState.IDLE;
         }
-        if (dialSymbols.length > 7) {
-            dialSymbols = Arrays.copyOf(dialSymbols, 7);
+        if (dialSymbols.length > 8) {
+            dialSymbols = Arrays.copyOf(dialSymbols, 8);
         }
     }
 

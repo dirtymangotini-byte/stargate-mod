@@ -1,5 +1,6 @@
 package com.chevron.mod;
 
+import com.chevron.mod.entity.AsgardEntity;
 import com.chevron.mod.entity.GoauldMobs;
 import com.chevron.mod.entity.MalpEntity;
 import com.chevron.mod.entity.ReplicatorEntity;
@@ -56,6 +57,8 @@ public final class Chevron {
                 (type, level, reason, pos, random) -> true, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.REPLICATOR.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, reason, pos, random) -> level.getRawBrightness(pos, 0) < 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.ASGARD.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> true, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onEntityAttributes(EntityAttributeCreationEvent event) {
@@ -67,5 +70,6 @@ public final class Chevron {
         event.put(ModEntities.REPLICATOR.get(), ReplicatorEntity.createAttributes().build());
         event.put(ModEntities.WRAITH.get(), GoauldMobs.createAttributes(40.0, 5.0, 0.32).build());
         event.put(ModEntities.WRAITH_QUEEN.get(), GoauldMobs.createAttributes(100.0, 8.0, 0.30).build());
+        event.put(ModEntities.ASGARD.get(), AsgardEntity.createAttributes().build());
     }
 }

@@ -106,5 +106,14 @@
         "stream": false
       }
     ]
+  },
+  "asgard_beam": {
+    "subtitle": "subtitles.chevron.asgard_beam",
+    "sounds": [
+      {
+        "name": "chevron:asgard_beam",
+        "stream": false
+      }
+    ]
   }
 }

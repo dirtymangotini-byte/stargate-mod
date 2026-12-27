@@ -13,6 +13,7 @@ import com.chevron.mod.gate.GateSavedData;
 import com.chevron.mod.gate.GateTravel;
 import com.chevron.mod.gate.Langara;
 import com.chevron.mod.gate.Lantea;
+import com.chevron.mod.gate.Othala;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -140,6 +141,17 @@ public final class ChevronCommands {
                                 BlockPos gatePos = Lantea.ensureGate(lantea);
                                 if (GateTravel.arriveAt(player, lantea, gatePos, Lantea.GATE_FACING)) {
                                     ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.lantea")), false);
+                                    return 1;
+                                }
+                            } else if (world.equalsIgnoreCase("othala")) {
+                                ServerLevel othala = server.getLevel(Othala.DIMENSION);
+                                if (othala == null) {
+                                    ctx.getSource().sendFailure(Component.literal("Othala is not loaded."));
+                                    return 0;
+                                }
+                                BlockPos gatePos = Othala.ensureGate(othala);
+                                if (GateTravel.arriveAt(player, othala, gatePos, Othala.GATE_FACING)) {
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.othala")), false);
                                     return 1;
                                 }
                             } else if (world.equalsIgnoreCase("overworld")) {

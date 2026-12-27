@@ -1,6 +1,7 @@
 package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
+import com.chevron.mod.entity.AsgardEntity;
 import com.chevron.mod.entity.BulletEntity;
 import com.chevron.mod.entity.FirstPrimeEntity;
 import com.chevron.mod.entity.JaffaEntity;
@@ -48,6 +49,13 @@ public final class ModEntities {
                     .sized(0.8F, 2.1F)
                     .clientTrackingRange(10)
                     .build("chevron:system_lord"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<AsgardEntity>> ASGARD =
+            ENTITY_TYPES.register("asgard", () -> EntityType.Builder
+                    .of(AsgardEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.5F)
+                    .clientTrackingRange(8)
+                    .build("chevron:asgard"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<WraithEntity>> WRAITH =
             ENTITY_TYPES.register("wraith", () -> EntityType.Builder

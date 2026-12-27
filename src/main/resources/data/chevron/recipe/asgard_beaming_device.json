@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "chevron:trinium_ingot"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "pattern": [
+    " T ",
+    "TCT",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:asgard_beaming_device"
+  }
+}

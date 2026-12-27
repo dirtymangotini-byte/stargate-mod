@@ -61,6 +61,8 @@ public final class ModTabs {
                         output.accept(ModItems.REPLICATOR_SPAWN_EGG.get());
                         output.accept(ModItems.WRAITH_SPAWN_EGG.get());
                         output.accept(ModItems.WRAITH_QUEEN_SPAWN_EGG.get());
+                        output.accept(ModItems.ASGARD_SPAWN_EGG.get());
+                        output.accept(ModItems.ASGARD_BEAMING_DEVICE.get());
                         output.accept(ModItems.SHIP_HULL.get());
                         output.accept(ModItems.DEATH_GLIDER_CORE.get());
                         output.accept(ModItems.ALKESH_CORE.get());
@@ -68,6 +70,7 @@ public final class ModTabs {
                         output.accept(ModItems.PUDDLE_JUMPER_CORE.get());
                         output.accept(ModItems.WRAITH_DART_CORE.get());
                         output.accept(ModItems.HIVE_SHIP_CORE.get());
+                        output.accept(ModItems.DAEDALUS_CORE.get());
                         output.accept(ModItems.PEGASUS_STARGATE.get());
                         output.accept(ModItems.ATLANTIS_WALL.get());
                         output.accept(ModItems.ATLANTIS_FLOOR.get());

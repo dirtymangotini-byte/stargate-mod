@@ -10,7 +10,8 @@ public enum ShipKind {
     HAATAK("ha_tak", "Ha'tak", 6.0F, 3.6F, 7, 6, 9, 48, 0.20F, 2.8F, 0.55F, 1.30F, "ha_tak"),
     PUDDLE_JUMPER("puddle_jumper", "Puddle Jumper", 2.2F, 1.4F, 3, 2, 5, 12, 0.62F, 8.0F, 0.55F, 0.35F, "puddle_jumper"),
     WRAITH_DART("wraith_dart", "Wraith Dart", 2.0F, 1.1F, 3, 2, 5, 10, 0.70F, 8.5F, 0.60F, 0.30F, "wraith_dart"),
-    HIVE_SHIP("hive_ship", "Hive Ship", 6.4F, 3.8F, 7, 6, 9, 56, 0.16F, 2.2F, 0.45F, 1.40F, "hive_ship");
+    HIVE_SHIP("hive_ship", "Hive Ship", 6.4F, 3.8F, 7, 6, 9, 56, 0.16F, 2.2F, 0.45F, 1.40F, "hive_ship"),
+    DAEDALUS("daedalus", "Daedalus-class", 5.4F, 2.6F, 7, 5, 9, 44, 0.26F, 4.0F, 0.50F, 1.00F, "daedalus");
 
     private final String id;
     private final String displayName;

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "chevron:block/daedalus_core_front",
+    "side": "chevron:block/daedalus_core_side",
+    "top": "chevron:block/daedalus_core_top"
+  }
+}

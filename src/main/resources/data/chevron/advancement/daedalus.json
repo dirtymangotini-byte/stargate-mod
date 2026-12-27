@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:daedalus_core"
+    },
+    "title": {
+      "translate": "advancement.chevron.daedalus.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.daedalus.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:daedalus_core"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_core"
+    ]
+  ],
+  "parent": "chevron:othala"
+}

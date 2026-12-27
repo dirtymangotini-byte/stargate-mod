@@ -2,6 +2,38 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.9.0] - 2026-12-27
+
+### Added
+- **Asgard** entity: peaceful grey alien with 20 health, original flat-shaded renderer and skin, craftable Asgard Spawn Egg, and natural spawn in Othala.
+- **Othala** gate world: custom dimension and biome with a cool violet sky, grass floor, fixed gate and DHD, and Asgard spawns. Othala uses an eight-symbol address.
+- **8-chevron addresses**: gate addresses now accept 7 or 8 symbols. Gate dialling, save data, DHD and Address Book screen support eight chevrons. The DHD screen has eight symbol slots and eight address buttons in one row.
+- **Asgard Beaming Device**: right-click beams the user to a looked-at block within 32 blocks; sneak-right-click beams a looked-at mob within 16 blocks to that spot. Cooldown 10 seconds. Fails with a message when the target is in an unloaded chunk, has no room to stand, the path is blocked by a solid block, or no target is in range.
+- **Daedalus Core** and **Daedalus-class** ship kind: buildable from 44 Ship Hull blocks in a 7x5x9 box, with an original flat-shaded model and skin.
+- `/chevron tp othala`, `/chevron dial othala`, new `address.chevron.othala` entry, three new recipes, the **Othala** and **Daedalus** advancements, and one new original sound (`asgard_beam`).
+- No new third-party code in this phase; reuse is unchanged from v0.5.0 (see `CREDITS.md`).
+
+### Changed
+- Version bumped to 0.9.0.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.9.0.jar`.
+- All 285 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Thirteen Ogg sound files and seventeen entity textures are present.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.9.0, loaded the data pack including the Othala dimension and Asgard spawn entry, and reached `Done` with no errors. The test stopped the server by timeout.
+
+### Not tested in game
+- The cloud machine has no display, so no client was started. The Asgard renderer and skin, Othala sky and terrain, eight-button DHD screen, eight-chevron dial sequence and Daedalus model and skin were **not seen in game**.
+- No player joined the test server. Dialling Othala with eight chevrons, wrong-address messages, busy-destination messages, beaming yourself or a mob and its safety checks, building and flying the Daedalus-class, the new recipes and advancements were **not exercised** in play.
+- Earlier features were **not re-tested in a client** in this phase.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1, start its profile once, then put `chevron-0.9.0.jar` in `mods`.
+2. Start the game with Java 21. Open **Mods** to check for Chevron 0.9.0, then open the **Chevron** creative tab.
+3. Place a Stargate and DHD within six blocks, open the DHD and check that eight address buttons fit. Press **Othala** and **Dial**, watch the eight chevrons lock, walk through and check the violet sky, grass floor, return DHD and Asgard. Try `/chevron tp othala`.
+4. Enter a wrong eight-symbol address and check the error message. Try `/chevron dial othala` while the destination gate is busy.
+5. Use the Asgard Beaming Device on a block within 32 blocks, on a wall to check the blocked message, and sneak-right-click a mob within 16 blocks. Check the 10-second cooldown.
+6. Put a Daedalus Core in a 7x5x9 box with at least 44 Ship Hull blocks and right-click the core. Check the ship, boarding and flight. Try the new recipes and advancements.
+
 ## [v0.8.0] - 2026-12-27
 
 ### Added

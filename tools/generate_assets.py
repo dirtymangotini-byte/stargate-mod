@@ -288,6 +288,7 @@ def make_block_textures():
     core_textures("puddle_jumper", (96, 214, 236), 89)
     core_textures("wraith_dart", (96, 200, 158), 92)
     core_textures("hive_ship", (176, 110, 212), 95)
+    core_textures("daedalus", (120, 210, 240), 98)
 
     # MALP rover entity skin.
     malp = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
@@ -333,6 +334,7 @@ def make_block_textures():
     save_png(humanoid_skin((240, 214, 150), (156, 126, 52), 93, (255, 250, 230)), "textures/entity/system_lord.png")
     save_png(humanoid_skin((216, 182, 150), (96, 126, 104), 97, (120, 226, 190)), "textures/entity/tok_ra.png")
     save_png(humanoid_skin((132, 146, 122), (58, 68, 54), 98, (196, 236, 120)), "textures/entity/wraith.png")
+    save_png(humanoid_skin((206, 204, 198), (128, 132, 138), 100, (24, 26, 34)), "textures/entity/asgard.png")
     save_png(humanoid_skin((124, 138, 114), (40, 46, 38), 99, (222, 204, 122)), "textures/entity/wraith_queen.png")
 
     # Replicator skin.
@@ -368,6 +370,7 @@ def make_block_textures():
     save_png(ship_skin("puddle_jumper", (148, 162, 174), (92, 174, 196), 98), "textures/entity/puddle_jumper.png")
     save_png(ship_skin("wraith_dart", (94, 112, 92), (148, 110, 190), 99), "textures/entity/wraith_dart.png")
     save_png(ship_skin("hive_ship", (84, 102, 82), (168, 110, 212), 100), "textures/entity/hive_ship.png")
+    save_png(ship_skin("daedalus", (146, 154, 162), (110, 190, 220), 101), "textures/entity/daedalus.png")
 
     # Bullet tracer skin (8x8).
     bimg = Image.new("RGBA", (8, 8), (255, 238, 170, 255))
@@ -550,6 +553,18 @@ def make_item_textures():
     egg("replicator_spawn_egg", (180, 186, 178), (232, 236, 228))
     egg("wraith_spawn_egg", (74, 90, 72), (196, 232, 138))
     egg("wraith_queen_spawn_egg", (58, 68, 56), (216, 194, 122))
+    egg("asgard_spawn_egg", (200, 200, 198), (106, 116, 128))
+
+    # Asgard beaming device.
+    bimg2 = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    bd2 = ImageDraw.Draw(bimg2)
+    bd2.rounded_rectangle([4, 8, 11, 14], radius=1, fill=(150, 154, 160, 255), outline=(54, 58, 64, 255))
+    bd2.rectangle([6, 3, 9, 8], fill=(208, 212, 216, 255), outline=(82, 86, 92, 255))
+    bd2.rectangle([7, 1, 8, 3], fill=(150, 232, 250, 255))
+    bd2.point((5, 10), fill=(140, 226, 246, 255))
+    bd2.point((10, 10), fill=(140, 226, 246, 255))
+    bd2.point((7, 12), fill=(240, 252, 255, 255))
+    save_png(bimg2, "textures/item/asgard_beaming_device.png")
 
     # P90 and MP5.
     def gun_icon(name, body, accent):
@@ -827,6 +842,15 @@ def make_sounds():
     synth_sound("gun_p90", 0.24, lambda t, d, rng: gunshot(t, d, rng, 150, 880), 11)
     synth_sound("gun_mp5", 0.28, lambda t, d, rng: gunshot(t, d, rng, 112, 690), 12)
 
+    def asgard_beam(t, d, rng):
+        env = math.exp(-t * 3.0) * min(1.0, t / 0.025)
+        tone = 0.34 * math.sin(2 * math.pi * (480 + 1100 * t) * t)
+        high = 0.22 * math.sin(2 * math.pi * (760 + 1700 * t) * t)
+        air = 0.06 * (rng.random() * 2 - 1)
+        return env * (tone + high + air)
+
+    synth_sound("asgard_beam", 0.9, asgard_beam, 13)
+
 
 # -------------------------------------------------------------------- data ---
 BLOCKS = {
@@ -860,6 +884,7 @@ BLOCKS = {
     "puddle_jumper_core": ("Puddle Jumper Core", True),
     "wraith_dart_core": ("Wraith Dart Core", True),
     "hive_ship_core": ("Hive Ship Core", True),
+    "daedalus_core": ("Daedalus Core", True),
     "pegasus_stargate": ("Pegasus Stargate", True),
     "atlantis_wall": ("Atlantis Wall Panel", True),
     "atlantis_floor": ("Atlantis Floor Panel", True),
@@ -882,6 +907,8 @@ ITEMS = {
     "replicator_spawn_egg": "Replicator Spawn Egg",
     "wraith_spawn_egg": "Wraith Spawn Egg",
     "wraith_queen_spawn_egg": "Wraith Queen Spawn Egg",
+    "asgard_spawn_egg": "Asgard Spawn Egg",
+    "asgard_beaming_device": "Asgard Beaming Device",
     "p90": "P90",
     "mp5": "MP5",
     "sgc_helmet": "SGC Helmet",
@@ -951,7 +978,7 @@ def make_models():
             write_json(ASSETS / "models/block/transport_rings_off.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/transport_rings_off"}})
             write_json(ASSETS / "models/block/transport_rings_on.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/transport_rings_on"}})
             continue
-        if name in ("death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core"):
+        if name in ("death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core"):
             item_parent(name, f"chevron:block/{name}")
             base = name[:-5]
             prefix = "alkesh" if base == "alkesh" else base
@@ -1032,7 +1059,7 @@ def make_models():
         "active=true": {"model": "chevron:block/transport_rings_on"},
     }})
     for name in BLOCKS:
-        if name in ("stargate", "pegasus_stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "city_shield_core"):
+        if name in ("stargate", "pegasus_stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core", "city_shield_core"):
             continue
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"chevron:block/{name}"}}})
     write_json(ASSETS / "blockstates/city_shield_core.json", {"variants": {
@@ -1186,19 +1213,24 @@ def make_recipes():
     shaped("wraith_spawn_egg", [" E ", "GJG", " N "], {"E": "minecraft:emerald", "G": "chevron:trinium_ingot", "J": "minecraft:egg", "N": "chevron:naquadah_ingot"}, "chevron:wraith_spawn_egg")
     shaped("wraith_queen_spawn_egg", [" C ", "GJG", " N "], {"C": "minecraft:emerald_block", "G": "chevron:trinium_block", "J": "chevron:wraith_spawn_egg", "N": "chevron:naquadah_block"}, "chevron:wraith_queen_spawn_egg")
 
+    # ---- v0.9.0: Asgard, Othala, beaming, Daedalus, 8-chevron addresses ----
+    shaped("daedalus_core", ["TNT", "NCN", "THT"], {"T": "chevron:trinium_block", "N": "chevron:naquadah_block", "C": "chevron:control_crystal", "H": "chevron:puddle_jumper_core"}, "chevron:daedalus_core")
+    shaped("asgard_spawn_egg", [" E ", "GJG", " N "], {"E": "minecraft:diamond", "G": "chevron:trinium_ingot", "J": "minecraft:egg", "N": "chevron:naquadah_ingot"}, "chevron:asgard_spawn_egg")
+    shaped("asgard_beaming_device", [" T ", "TCT", " G "], {"T": "chevron:trinium_ingot", "C": "chevron:control_crystal", "G": "minecraft:glass"}, "chevron:asgard_beaming_device")
+
 
 def make_tags():
     pickaxe = [
         "stargate", "dhd", "naquadah_ore", "deepslate_naquadah_ore", "naquadria_ore", "trinium_ore",
         "deepslate_trinium_ore", "raw_naquadah_block", "naquadah_block", "naquadria_block", "trinium_block", "abydos_sandstone",
         "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core",
-        "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core",
+        "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core",
         "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core",
     ]
     write_json(DATA / "tags/block/mineable/pickaxe.json", {"replace": False, "values": [f"chevron:{n}" for n in pickaxe]})
     write_json(DATA / "tags/block/mineable/shovel.json", {"replace": False, "values": ["chevron:abydos_sand"]})
     write_json(DATA / "tags/block/needs_stone_tool.json", {"replace": False, "values": [
-        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core")
+        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core", "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core")
     ]})
     write_json(DATA / "tags/block/needs_iron_tool.json", {"replace": False, "values": [
         "chevron:naquadria_ore", "chevron:naquadria_block"
@@ -1272,6 +1304,55 @@ def make_worldgen():
         },
         "spawners": {
             "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
+        },
+        "spawn_costs": {},
+        "carvers": {},
+        "features": [[], [], [], [], [], [], [], [], [], []],
+    })
+    write_json(DATA / "dimension_type/othala.json", {
+        "ambient_light": 0.18, "bed_works": True, "coordinate_scale": 1.0,
+        "effects": "minecraft:overworld", "fixed_time": 6000, "has_ceiling": False,
+        "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld",
+        "logical_height": 256, "min_y": 0,
+        "monster_spawn_block_light_limit": 0,
+        "monster_spawn_light_level": {"type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0},
+        "natural": True, "piglin_safe": False, "respawn_anchor_works": False, "ultrawarm": False,
+    })
+    write_json(DATA / "dimension/othala.json", {
+        "type": "chevron:othala",
+        "generator": {
+            "type": "minecraft:flat",
+            "settings": {
+                "biome": "chevron:othala_highlands",
+                "features": False,
+                "lakes": False,
+                "layers": [
+                    {"block": "minecraft:bedrock", "height": 1},
+                    {"block": "minecraft:stone", "height": 59},
+                    {"block": "minecraft:dirt", "height": 7},
+                    {"block": "minecraft:grass_block", "height": 1},
+                ],
+            },
+        },
+    })
+    write_json(DATA / "worldgen/biome/othala_highlands.json", {
+        "has_precipitation": False,
+        "temperature": 0.8,
+        "downfall": 0.0,
+        "effects": {
+            "sky_color": 10253278,
+            "fog_color": 13616895,
+            "grass_color": 7257439,
+            "foliage_color": 6077536,
+            "water_color": 4159204,
+            "water_fog_color": 329011,
+            "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
+        },
+        "spawners": {
+            "monster": [],
+            "creature": [{"type": "chevron:asgard", "weight": 10, "minCount": 1, "maxCount": 2}],
+            "ambient": [], "axolotls": [],
             "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
         },
         "spawn_costs": {},
@@ -1592,6 +1673,10 @@ def make_advancements():
         {"has_core": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:puddle_jumper_core"}]}}}, "goal")
     adv("wraith_hunter", "chevron:lantea", "chevron:wraith_spawn_egg", "Wraith Hunter", "Defeat a Wraith.",
         {"killed_wraith": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": "chevron:wraith"}}}, "challenge")
+    adv("othala", "chevron:lantea", "chevron:asgard_spawn_egg", "Othala", "Travel through a Stargate to Othala with its eight-symbol address.",
+        {"entered_othala": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:othala"}}}, "goal")
+    adv("daedalus", "chevron:othala", "chevron:daedalus_core", "Daedalus", "Obtain a Daedalus Core.",
+        {"has_core": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:daedalus_core"}]}}}, "goal")
 
 
 def make_lang_and_sounds():
@@ -1610,6 +1695,7 @@ def make_lang_and_sounds():
         "address.chevron.cimmeria": "Cimmeria",
         "address.chevron.langara": "Langara",
         "address.chevron.lantea": "Lantea",
+        "address.chevron.othala": "Othala",
         "address.chevron.overworld": "Overworld",
         "message.chevron.no_gate_nearby": "No Stargate is close enough.",
         "message.chevron.invalid_address": "Enter seven symbols to dial.",
@@ -1622,7 +1708,16 @@ def make_lang_and_sounds():
         "message.chevron.gate_closed": "Wormhole closed.",
         "message.chevron.iris_closed": "Iris closed.",
         "message.chevron.iris_open": "Iris open.",
-        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara, cimmeria, langara, lantea or overworld.",
+        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara, cimmeria, langara, lantea, othala or overworld.",
+        "message.chevron.beam_no_target": "No beam target in range. Look at a block within 32 blocks.",
+        "message.chevron.beam_unloaded": "The beam target is in an unloaded chunk.",
+        "message.chevron.beam_no_room": "The beam target has no room for a standing entity.",
+        "message.chevron.beam_blocked": "The beam path is blocked by a solid block.",
+        "message.chevron.beam_no_mob": "No mob in range to beam. Look at a mob within 16 blocks.",
+        "message.chevron.beam_failed": "The beam could not move the target.",
+        "message.chevron.beamed_self": "Asgard beam complete.",
+        "message.chevron.beamed_mob": "The mob was beamed to the target spot.",
+        "tooltip.chevron.beam_range": "Range: %s blocks (mobs: %s blocks). Cooldown: %s seconds.",
         "message.chevron.shield_on": "City shield raised. Hostile mobs in 24 blocks take damage.",
         "message.chevron.shield_off": "City shield lowered.",
         "message.chevron.ship_travelled": "The Puddle Jumper passed through the gate.",
@@ -1664,6 +1759,7 @@ def make_lang_and_sounds():
         "entity.chevron.replicator": "Replicator",
         "entity.chevron.wraith": "Wraith",
         "entity.chevron.wraith_queen": "Wraith Queen",
+        "entity.chevron.asgard": "Asgard",
         "message.chevron.zat_stunned": "You are stunned by a Zat blast.",
         "message.chevron.zat_stunned_target": "Target stunned. One more Zat hit within 8 seconds will disintegrate it.",
         "message.chevron.zat_disintegrated": "You were disintegrated by a Zat blast.",
@@ -1680,6 +1776,7 @@ def make_lang_and_sounds():
         "subtitles.chevron.healing": "Healing device hums",
         "subtitles.chevron.gun_p90": "P90 fires",
         "subtitles.chevron.gun_mp5": "MP5 fires",
+        "subtitles.chevron.asgard_beam": "Asgard beam",
         "advancement.chevron.root.title": "Chevron",
         "advancement.chevron.root.description": "Mine naquadah ore and enter the Stargate programme.",
         "advancement.chevron.gate_builder.title": "Gate Builder",
@@ -1708,6 +1805,10 @@ def make_lang_and_sounds():
         "advancement.chevron.puddle_jumper.description": "Obtain a Puddle Jumper Core.",
         "advancement.chevron.wraith_hunter.title": "Wraith Hunter",
         "advancement.chevron.wraith_hunter.description": "Defeat a Wraith.",
+        "advancement.chevron.othala.title": "Othala",
+        "advancement.chevron.othala.description": "Travel through a Stargate to Othala with its eight-symbol address.",
+        "advancement.chevron.daedalus.title": "Daedalus",
+        "advancement.chevron.daedalus.description": "Obtain a Daedalus Core.",
     }
     for name, (label, _show_in_tab) in BLOCKS.items():
         lang[f"block.chevron.{name}"] = label
@@ -1716,7 +1817,7 @@ def make_lang_and_sounds():
     write_json(ASSETS / "lang/en_us.json", lang)
 
     sounds = {}
-    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel", "rings_teleport", "staff_fire", "zat_fire", "zat_disintegrate", "healing", "gun_p90", "gun_mp5"):
+    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel", "rings_teleport", "staff_fire", "zat_fire", "zat_disintegrate", "healing", "gun_p90", "gun_mp5", "asgard_beam"):
         sounds[key] = {
             "subtitle": f"subtitles.chevron.{key}",
             "sounds": [{"name": f"chevron:{key}", "stream": False}],

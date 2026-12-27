@@ -45,6 +45,7 @@ public final class ShipRenderer extends EntityRenderer<ShipEntity> {
             case PUDDLE_JUMPER -> drawPuddleJumper(consumer, matrix, light);
             case WRAITH_DART -> drawWraithDart(consumer, matrix, light);
             case HIVE_SHIP -> drawHiveShip(consumer, matrix, light);
+            case DAEDALUS -> drawDaedalus(consumer, matrix, light);
         }
         pose.popPose();
         super.render(entity, yaw, partialTick, pose, buffers, light);
@@ -168,6 +169,28 @@ public final class ShipRenderer extends EntityRenderer<ShipEntity> {
         // Hive spires.
         box(c, m, -0.14F, 0.80F, 1.40F, 0.14F, 2.10F, 1.90F, light, 62, 78, 62);
         box(c, m, -0.12F, 0.80F, -2.40F, 0.12F, 1.60F, -1.90F, light, 62, 78, 62);
+    }
+
+    private static void drawDaedalus(VertexConsumer c, Matrix4f m, int light) {
+        // Long grey hull.
+        box(c, m, -0.95F, 0.22F, -2.60F, 0.95F, 0.96F, 2.55F, light, 144, 152, 160);
+        box(c, m, -0.72F, 0.30F, -3.05F, 0.72F, 0.80F, -2.58F, light, 118, 128, 138);
+        // Flight deck and hangar edges.
+        box(c, m, -1.32F, 0.52F, -0.60F, -0.95F, 0.72F, 1.40F, light, 104, 114, 124);
+        box(c, m, 0.95F, 0.52F, -0.60F, 1.32F, 0.72F, 1.40F, light, 104, 114, 124);
+        // Bridge tower.
+        box(c, m, -0.46F, 0.96F, 0.35F, 0.46F, 1.62F, 1.30F, light, 164, 172, 180);
+        box(c, m, -0.58F, 1.52F, 0.45F, 0.58F, 1.78F, 1.20F, light, 186, 194, 202);
+        box(c, m, -0.44F, 1.64F, 1.20F, 0.44F, 1.72F, 1.24F, light, 120, 208, 236);
+        // Engine block and glowing exhausts.
+        box(c, m, -1.06F, 0.38F, 2.20F, 1.06F, 0.94F, 2.80F, light, 74, 82, 92);
+        box(c, m, -0.86F, 0.50F, 2.80F, -0.42F, 0.82F, 2.92F, light, 120, 210, 240);
+        box(c, m, 0.42F, 0.50F, 2.80F, 0.86F, 0.82F, 2.92F, light, 120, 210, 240);
+        // Railgun turrets.
+        box(c, m, -0.24F, 0.96F, -1.60F, 0.24F, 1.18F, -1.20F, light, 190, 198, 204);
+        box(c, m, -0.10F, 1.04F, -2.05F, 0.10F, 1.16F, -1.60F, light, 110, 118, 126);
+        // Tau'ri stripes.
+        box(c, m, -0.98F, 0.60F, -0.20F, 0.98F, 0.66F, -0.12F, light, 196, 176, 100);
     }
 
     private static void box(VertexConsumer c, Matrix4f m,

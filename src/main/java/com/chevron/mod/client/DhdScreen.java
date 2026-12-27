@@ -20,7 +20,7 @@ import java.util.Arrays;
  * saved addresses, clear/backspace and Dial.
  */
 public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
-    private static final int WIDTH = 472;
+    private static final int WIDTH = 528;
     private static final int HEIGHT = 204;
     private static final int GLYPH_SIZE = 18;
 
@@ -45,7 +45,7 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
 
         int addressX = left + 16;
         int addressY = top + 22;
-        int perRow = 8;
+        int perRow = 9;
         for (int i = 0; i < GateAddresses.ALL.size(); i++) {
             GateAddress address = GateAddresses.ALL.get(i);
             int col = i % perRow;

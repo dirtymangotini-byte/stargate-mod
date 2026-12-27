@@ -335,6 +335,7 @@ def make_block_textures():
     save_png(humanoid_skin((216, 182, 150), (96, 126, 104), 97, (120, 226, 190)), "textures/entity/tok_ra.png")
     save_png(humanoid_skin((132, 146, 122), (58, 68, 54), 98, (196, 236, 120)), "textures/entity/wraith.png")
     save_png(humanoid_skin((206, 204, 198), (128, 132, 138), 100, (24, 26, 34)), "textures/entity/asgard.png")
+    save_png(humanoid_skin((204, 196, 188), (74, 32, 36), 101, (250, 220, 120)), "textures/entity/ori_prior.png")
     save_png(humanoid_skin((124, 138, 114), (40, 46, 38), 99, (222, 204, 122)), "textures/entity/wraith_queen.png")
 
     # Replicator skin.
@@ -554,6 +555,7 @@ def make_item_textures():
     egg("wraith_spawn_egg", (74, 90, 72), (196, 232, 138))
     egg("wraith_queen_spawn_egg", (58, 68, 56), (216, 194, 122))
     egg("asgard_spawn_egg", (200, 200, 198), (106, 116, 128))
+    egg("ori_prior_spawn_egg", (74, 32, 36), (210, 170, 84))
 
     # Asgard beaming device.
     bimg2 = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -908,6 +910,7 @@ ITEMS = {
     "wraith_spawn_egg": "Wraith Spawn Egg",
     "wraith_queen_spawn_egg": "Wraith Queen Spawn Egg",
     "asgard_spawn_egg": "Asgard Spawn Egg",
+    "ori_prior_spawn_egg": "Ori Prior Spawn Egg",
     "asgard_beaming_device": "Asgard Beaming Device",
     "p90": "P90",
     "mp5": "MP5",
@@ -1218,6 +1221,9 @@ def make_recipes():
     shaped("asgard_spawn_egg", [" E ", "GJG", " N "], {"E": "minecraft:diamond", "G": "chevron:trinium_ingot", "J": "minecraft:egg", "N": "chevron:naquadah_ingot"}, "chevron:asgard_spawn_egg")
     shaped("asgard_beaming_device", [" T ", "TCT", " G "], {"T": "chevron:trinium_ingot", "C": "chevron:control_crystal", "G": "minecraft:glass"}, "chevron:asgard_beaming_device")
 
+    # ---- v0.10.0: Ori Priors and Celestis ----
+    shaped("ori_prior_spawn_egg", [" C ", "GJG", " N "], {"C": "minecraft:gold_block", "G": "chevron:trinium_ingot", "J": "minecraft:egg", "N": "chevron:naquadah_ingot"}, "chevron:ori_prior_spawn_egg")
+
 
 def make_tags():
     pickaxe = [
@@ -1304,6 +1310,53 @@ def make_worldgen():
         },
         "spawners": {
             "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
+        },
+        "spawn_costs": {},
+        "carvers": {},
+        "features": [[], [], [], [], [], [], [], [], [], []],
+    })
+    write_json(DATA / "dimension_type/celestis.json", {
+        "ambient_light": 0.16, "bed_works": False, "coordinate_scale": 1.0,
+        "effects": "minecraft:overworld", "fixed_time": 6000, "has_ceiling": False,
+        "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld",
+        "logical_height": 256, "min_y": 0,
+        "monster_spawn_block_light_limit": 0,
+        "monster_spawn_light_level": {"type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0},
+        "natural": False, "piglin_safe": False, "respawn_anchor_works": False, "ultrawarm": False,
+    })
+    write_json(DATA / "dimension/celestis.json", {
+        "type": "chevron:celestis",
+        "generator": {
+            "type": "minecraft:flat",
+            "settings": {
+                "biome": "chevron:celestis_city",
+                "features": False,
+                "lakes": False,
+                "layers": [
+                    {"block": "minecraft:bedrock", "height": 1},
+                    {"block": "minecraft:stone", "height": 59},
+                    {"block": "minecraft:stone_bricks", "height": 8},
+                ],
+            },
+        },
+    })
+    write_json(DATA / "worldgen/biome/celestis_city.json", {
+        "has_precipitation": False,
+        "temperature": 1.2,
+        "downfall": 0.0,
+        "effects": {
+            "sky_color": 10510644,
+            "fog_color": 12358600,
+            "grass_color": 9472596,
+            "foliage_color": 8163632,
+            "water_color": 4159204,
+            "water_fog_color": 329011,
+            "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
+        },
+        "spawners": {
+            "monster": [{"type": "chevron:ori_prior", "weight": 8, "minCount": 1, "maxCount": 1}],
+            "creature": [], "ambient": [], "axolotls": [],
             "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
         },
         "spawn_costs": {},
@@ -1677,6 +1730,8 @@ def make_advancements():
         {"entered_othala": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:othala"}}}, "goal")
     adv("daedalus", "chevron:othala", "chevron:daedalus_core", "Daedalus", "Obtain a Daedalus Core.",
         {"has_core": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:daedalus_core"}]}}}, "goal")
+    adv("celestis", "chevron:othala", "chevron:ori_prior_spawn_egg", "Celestis", "Travel through a Stargate to Celestis.",
+        {"entered_celestis": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:celestis"}}}, "goal")
 
 
 def make_lang_and_sounds():
@@ -1696,6 +1751,7 @@ def make_lang_and_sounds():
         "address.chevron.langara": "Langara",
         "address.chevron.lantea": "Lantea",
         "address.chevron.othala": "Othala",
+        "address.chevron.celestis": "Celestis",
         "address.chevron.overworld": "Overworld",
         "message.chevron.no_gate_nearby": "No Stargate is close enough.",
         "message.chevron.invalid_address": "Enter seven symbols to dial.",
@@ -1708,7 +1764,7 @@ def make_lang_and_sounds():
         "message.chevron.gate_closed": "Wormhole closed.",
         "message.chevron.iris_closed": "Iris closed.",
         "message.chevron.iris_open": "Iris open.",
-        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara, cimmeria, langara, lantea, othala or overworld.",
+        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara, cimmeria, langara, lantea, othala, celestis or overworld.",
         "message.chevron.beam_no_target": "No beam target in range. Look at a block within 32 blocks.",
         "message.chevron.beam_unloaded": "The beam target is in an unloaded chunk.",
         "message.chevron.beam_no_room": "The beam target has no room for a standing entity.",
@@ -1760,6 +1816,7 @@ def make_lang_and_sounds():
         "entity.chevron.wraith": "Wraith",
         "entity.chevron.wraith_queen": "Wraith Queen",
         "entity.chevron.asgard": "Asgard",
+        "entity.chevron.ori_prior": "Ori Prior",
         "message.chevron.zat_stunned": "You are stunned by a Zat blast.",
         "message.chevron.zat_stunned_target": "Target stunned. One more Zat hit within 8 seconds will disintegrate it.",
         "message.chevron.zat_disintegrated": "You were disintegrated by a Zat blast.",
@@ -1809,6 +1866,8 @@ def make_lang_and_sounds():
         "advancement.chevron.othala.description": "Travel through a Stargate to Othala with its eight-symbol address.",
         "advancement.chevron.daedalus.title": "Daedalus",
         "advancement.chevron.daedalus.description": "Obtain a Daedalus Core.",
+        "advancement.chevron.celestis.title": "Celestis",
+        "advancement.chevron.celestis.description": "Travel through a Stargate to Celestis.",
     }
     for name, (label, _show_in_tab) in BLOCKS.items():
         lang[f"block.chevron.{name}"] = label

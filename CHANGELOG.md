@@ -2,6 +2,36 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.10.0] - 2026-12-27
+
+### Added
+- **Ori Prior** entity: robed hostile humanoid with 80 health, 6 attack damage, original flat-shaded renderer and skin with hood, pale face, gold trim, glowing eyes and staff, craftable spawn egg, and natural spawn in Celestis darkness.
+- **Celestis** gate world: custom dimension and biome with a warm red-gold sky, stone brick floor, fixed gate and DHD, and Ori Prior spawns. New address on the DHD and Address Book screens, `/chevron dial celestis` and `/chevron tp celestis`, plus the **Celestis** advancement.
+- DHD and Address Book screen widened to 528 pixels so nine addresses fit in one row.
+- One new recipe, original entity and item textures, and a spawn placement for the Ori Prior.
+- No new third-party code in this phase; reuse is unchanged from v0.5.0 (see `CREDITS.md`).
+
+### Changed
+- Version bumped to 0.10.0.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.10.0.jar`.
+- All 291 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Thirteen Ogg sound files and eighteen entity textures are present.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.10.0, loaded the data pack including the Celestis dimension and Ori Prior spawn entry, and reached `Done` with no errors. The test stopped the server by timeout.
+- The first v0.10.0 server run logged an error because the Ori Prior had no spawn placement. The spawn placement was registered and the rerun was clean.
+
+### Not tested in game
+- The cloud machine has no display, so no client was started. The Ori Prior renderer and skin, Celestis sky and terrain, and the nine-button DHD screen were **not seen in game**.
+- No player joined the test server. Natural spawning of Ori Priors in Celestis, their AI, attacks, health and damage, dialling Celestis, walking through and landing there, `/chevron tp celestis`, the new recipe and the Celestis advancement were **not exercised** in play.
+- Earlier features were **not re-tested in a client** in this phase.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1, start its profile once, then put `chevron-0.10.0.jar` in `mods`.
+2. Start the game with Java 21. Open **Mods** to check for Chevron 0.10.0, then open the **Chevron** creative tab.
+3. Place a Stargate and DHD within six blocks, open the DHD and check that nine address buttons fit. Press **Celestis** and **Dial**, walk through and check the warm red-gold sky, stone brick floor and return DHD. Look for Ori Priors in the dark, or use the Ori Prior Spawn Egg. Check their look, speed and attacks. Try `/chevron tp celestis`.
+4. Try the Ori Prior spawn egg recipe and check the Celestis advancement.
+5. Quickly re-check v0.9.0 features (eight-chevron Othala dial, Asgard Beaming Device, Daedalus) after the DHD screen width change.
+
 ## [v0.9.0] - 2026-12-27
 
 ### Added

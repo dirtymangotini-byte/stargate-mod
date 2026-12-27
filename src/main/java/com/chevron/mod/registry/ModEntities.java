@@ -6,6 +6,7 @@ import com.chevron.mod.entity.BulletEntity;
 import com.chevron.mod.entity.FirstPrimeEntity;
 import com.chevron.mod.entity.JaffaEntity;
 import com.chevron.mod.entity.MalpEntity;
+import com.chevron.mod.entity.OriPriorEntity;
 import com.chevron.mod.entity.ReplicatorEntity;
 import com.chevron.mod.entity.ShipEntity;
 import com.chevron.mod.entity.SystemLordEntity;
@@ -56,6 +57,13 @@ public final class ModEntities {
                     .sized(0.6F, 1.5F)
                     .clientTrackingRange(8)
                     .build("chevron:asgard"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<OriPriorEntity>> ORI_PRIOR =
+            ENTITY_TYPES.register("ori_prior", () -> EntityType.Builder
+                    .of(OriPriorEntity::new, MobCategory.MONSTER)
+                    .sized(0.78F, 2.15F)
+                    .clientTrackingRange(10)
+                    .build("chevron:ori_prior"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<WraithEntity>> WRAITH =
             ENTITY_TYPES.register("wraith", () -> EntityType.Builder

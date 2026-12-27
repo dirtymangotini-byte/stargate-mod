@@ -9,37 +9,32 @@ Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, we
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Third-party credits and licences: [CREDITS.md](CREDITS.md)
 
-## Current release: v0.9.0 (Asgard, Othala, Beaming, Daedalus-class and 8-chevron Addresses)
+## Current release: v0.10.0 (Ori Priors and Celestis)
 
-This release adds the Asgard, their home world, beaming, the Daedalus-class ship and eight-chevron addresses:
+This release adds the Ori Priors and their home world:
 
-- **Asgard**: a peaceful, short grey alien with 20 health, an original flat-shaded renderer and skin, a craftable **Asgard Spawn Egg**, and natural spawns in Othala.
-- **Othala**: a new gate world with a cool violet sky, grass floor, fixed gate and DHD. Othala uses an **eight-symbol address**. Dial it with the **Othala** button on the DHD, `/chevron dial othala` near a gate, or `/chevron tp othala`.
-- **8-chevron addresses**: the dial screen now has eight symbol slots and accepts seven-symbol and eight-symbol addresses. The Othala address needs eight chevrons. A wrong address shows an error message. Dialling fails with a message when the destination gate is missing or busy.
-- **Asgard Beaming Device**: right-click to beam yourself to the block you look at within **32 blocks**. Sneak-right-click to beam a mob you look at within **16 blocks** to that spot. Cooldown: **10 seconds**. Beaming fails with a message when the target is in an unloaded chunk, has no room to stand, or the beam path is blocked by a solid block.
-- **Daedalus-class**: a new buildable ship with its own core, model and skin. Put a **Daedalus Core** in a 7x5x9 box with at least 44 **Ship Hull** blocks and right-click the core.
-- The DHD and Address Book screen is wider and holds eight addresses in one row: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala and Overworld.
-- Three new recipes, two advancements (**Othala** and **Daedalus**), one new sound (`asgard_beam`), and original textures.
-- **Reuse**: v0.9.0 adds no new third-party code. It reuses the projects in [CREDITS.md](CREDITS.md): Bren-Reforged Unofficial (MIT) for gun patterns and Simple Planes (LGPL-3.0, adapted portion stays LGPL-3.0) for seat and pilot input patterns.
+- **Ori Prior**: a robed hostile humanoid with 80 health and 6 attack damage. It has an original flat-shaded renderer and skin with a hood, pale face, gold trim, glowing eyes and an Ori staff. It attacks players on sight. Craftable **Ori Prior Spawn Egg**.
+- **Celestis**: a new gate world with a warm red-gold sky, stone brick floor, fixed gate and DHD. Ori Priors spawn naturally in darkness here. Dial it with the **Celestis** button on the DHD, `/chevron dial celestis` near a gate, or `/chevron tp celestis`.
+- The DHD and Address Book screen is wider and holds nine addresses in one row: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis and Overworld.
+- One new recipe, the **Celestis** advancement, and original entity and item textures.
+- **Reuse**: v0.10.0 adds no new third-party code. It reuses the projects in [CREDITS.md](CREDITS.md): Bren-Reforged Unofficial (MIT) for gun patterns and Simple Planes (LGPL-3.0, adapted portion stays LGPL-3.0) for seat and pilot input patterns.
 
-### Also in v0.9.0 (from earlier phases)
+### Also in v0.10.0 (from earlier phases)
 
-- Stargate and Pegasus Stargate with original round ring, nine chevrons, event horizon, kawoosh, iris and wormhole link. DHD and Address Book with eight saved addresses.
-- Gate worlds: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea and Othala.
+- Stargate and Pegasus Stargate with original round ring, nine chevrons, event horizon, kawoosh, iris and wormhole link. Seven- and eight-symbol addresses.
+- Gate worlds: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala and Celestis.
 - Ores, SGC building set, Atlantis blocks, City Shield Core, Naquadah Generator, Naquadah Reactor, ZPM, Transport Rings and MALP rover.
-- Mobs: Jaffa, First Prime, System Lord, Tok'ra, Replicator, Wraith and Wraith Queen.
-- Weapons and gear: Staff Weapon, Zat'nik'tel, Ribbon Device, Healing Device, P90, MP5 and SGC armour.
-- Ships: Death Glider, Al'kesh, Ha'tak, Puddle Jumper (gate-capable), Wraith Dart and Hive Ship.
+- Mobs: Jaffa, First Prime, System Lord, Tok'ra, Replicator, Wraith, Wraith Queen, Asgard and Ori Prior.
+- Weapons and gear: Staff Weapon, Zat'nik'tel, Ribbon Device, Healing Device, P90, MP5, SGC armour and Asgard Beaming Device.
+- Ships: Death Glider, Al'kesh, Ha'tak, Puddle Jumper (gate-capable), Wraith Dart, Hive Ship and Daedalus-class.
 
-### Known limits in v0.9.0
+### Known limits in v0.10.0
 
-- The Asgard are peaceful and wander only. They do not trade, fight or beam players by themselves.
-- The Asgard Beaming Device moves only the user or one mob that the user looks at. It works within one dimension and needs a clear line of sight. It cannot beam through walls or into unloaded chunks.
-- Beaming has a cooldown only. It does not use fuel or power.
-- The Daedalus-class has no weapons, fighters or beaming room yet. It is a normal flyable ship.
-- Othala is a flat grass world with a fixed gate. There is no Asgard city or protected planet site yet.
-- The Othala address is the only eight-symbol address so far.
-- Wraith and Wraith Queens do not spawn naturally. Jaffa and Goa'uld do not spawn naturally either.
+- The Ori Prior has melee AI only. It does not use ranged powers, shields or conversion yet.
+- Celestis is a flat stone brick world with a fixed gate. There is no Ori city or Prior temple yet.
+- Ori Priors spawn in darkness in Celestis. Use the spawn egg or `/summon chevron:ori_prior` elsewhere.
+- The Asgard are peaceful and wander only. The Asgard Beaming Device works within one dimension and needs a clear line of sight.
+- The Daedalus-class and other ships have no weapons. Wraith and Jaffa mobs do not spawn naturally.
 - Iron tools cannot mine naquadria; use a diamond pickaxe or better.
 
 ## Requirements
@@ -54,28 +49,26 @@ This release adds the Asgard, their home world, beaming, the Daedalus-class ship
 1. Install NeoForge 21.1.269 for Minecraft 1.21.1. Use the official installer from <https://neoforged.net/> and choose **Install client**.
 2. Start the NeoForge 1.21.1 profile once, then close the game.
 3. Open your Minecraft folder (`%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux).
-4. Put `chevron-0.9.0.jar` (not `-sources.jar`) in the `mods` folder.
-5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.9.0**.
+4. Put `chevron-0.10.0.jar` (not `-sources.jar`) in the `mods` folder.
+5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.10.0**.
 
 For a server, install NeoForge 21.1.269 for the server and put the same jar in its `mods` folder.
 
-## Try v0.9.0 on a PC
+## Try v0.10.0 on a PC
 
-1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that eight address buttons fit in one row.
-2. Press **Othala** and **Dial**. Check that the gate locks eight chevrons and opens. Walk through and check the violet sky, grass floor, return DHD and Asgard walking around. Spawn an Asgard with its spawn egg and check its look. Try `/chevron tp othala`.
-3. On the DHD, clear the address and enter a wrong address of eight symbols. Check the error message. Try `/chevron dial othala` when the Othala gate is busy and check the message.
-4. Take the **Asgard Beaming Device**. Look at a block within 32 blocks and right-click. Check that you appear on top of it with particles, that the 10-second cooldown starts, and that using it again during the cooldown does nothing. Look at a wall with a room behind it and check that beaming through it fails with a message. Sneak-right-click a mob you look at within 16 blocks and check that the mob moves to the target spot.
-5. Build a **Daedalus-class**: put a Daedalus Core in a 7x5x9 box with at least 44 Ship Hull blocks and right-click the core. Check that it spawns, that you board it, and that W/A/S/D and Shift fly it.
-6. Try the three new recipes and check the **Othala** and **Daedalus** advancements.
+1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that nine address buttons fit in one row.
+2. Press **Celestis** and **Dial**, walk through, and check the warm red-gold sky, stone brick floor and return DHD. Look for Ori Priors at night or in a dark spot, or use the **Ori Prior Spawn Egg**. Check their look, that they walk towards you and attack, and their health and damage. Try `/chevron tp celestis`.
+3. Try the Ori Prior spawn egg recipe and check the **Celestis** advancement.
+4. Quickly re-check v0.9.0 features (eight-chevron Othala dial, Asgard Beaming Device, Daedalus) after the DHD screen width change.
 
 ## What was tested
 
-The cloud build machine has no display. For v0.9.0:
+The cloud build machine has no display. For v0.10.0:
 
-- `./gradlew build` compiles the mod and packages `chevron-0.9.0.jar`.
-- All 285 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Thirteen Ogg sound files and seventeen entity textures are present.
-- A headless dedicated server for 1.21.1 with NeoForge 21.1.269 loaded the mod's data pack, including the Othala dimension and Asgard spawn entry, and reached **Done** with no errors. It was stopped by timeout after the test.
-- The server test did **not** cover the client, so the Asgard renderer and skin, Othala sky and terrain, eight-button DHD screen, eight-chevron dial sequence, beaming particles, sound and safety checks, Daedalus model, boarding and flight, new recipes and advancements, or any earlier gameplay were **not seen or exercised in a running game**. Those need a real client on a PC. The release notes and [CHANGELOG.md](CHANGELOG.md) say this plainly.
+- `./gradlew build` compiles the mod and packages `chevron-0.10.0.jar`.
+- All 291 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Thirteen Ogg sound files and eighteen entity textures are present.
+- A headless dedicated server for 1.21.1 with NeoForge 21.1.269 loaded the mod's data pack, including the Celestis dimension and Ori Prior spawn entry, and reached **Done** with no errors. It was stopped by timeout after the test. The first server run logged a missing spawn placement error for the Ori Prior; the spawn placement was added and the rerun had no errors.
+- The server test did **not** cover the client, so the Ori Prior renderer and skin, Celestis sky and terrain, nine-button DHD screen, natural spawning, Ori Prior attacks and stats, the new recipe and advancement, or any earlier gameplay were **not seen or exercised in a running game**. Those need a real client on a PC. The release notes and [CHANGELOG.md](CHANGELOG.md) say this plainly.
 
 ## Build from source
 

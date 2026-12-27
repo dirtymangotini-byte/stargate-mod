@@ -28,10 +28,12 @@ public final class GateAddresses {
     // Othala uses an eight-symbol address.
     public static final GateAddress OTHALA = new GateAddress("othala", Othala.DIMENSION,
             new int[]{4, 18, 31, 9, 24, 37, 12, 6});
+    public static final GateAddress CELESTIS = new GateAddress("celestis", Celestis.DIMENSION,
+            new int[]{2, 23, 38, 13, 29, 6, 19});
     public static final GateAddress OVERWORLD = new GateAddress("overworld", Level.OVERWORLD,
             new int[]{3, 17, 29, 9, 38, 12, 24});
 
-    public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA, LANGARA, LANTEA, OTHALA, OVERWORLD);
+    public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA, LANGARA, LANTEA, OTHALA, CELESTIS, OVERWORLD);
 
     public static GateAddress byId(String id) {
         for (GateAddress address : ALL) {

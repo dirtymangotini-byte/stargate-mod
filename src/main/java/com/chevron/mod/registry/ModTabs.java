@@ -62,6 +62,7 @@ public final class ModTabs {
                         output.accept(ModItems.WRAITH_SPAWN_EGG.get());
                         output.accept(ModItems.WRAITH_QUEEN_SPAWN_EGG.get());
                         output.accept(ModItems.ASGARD_SPAWN_EGG.get());
+                        output.accept(ModItems.ORI_PRIOR_SPAWN_EGG.get());
                         output.accept(ModItems.ASGARD_BEAMING_DEVICE.get());
                         output.accept(ModItems.SHIP_HULL.get());
                         output.accept(ModItems.DEATH_GLIDER_CORE.get());

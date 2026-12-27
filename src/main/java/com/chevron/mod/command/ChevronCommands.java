@@ -4,6 +4,7 @@ import com.chevron.mod.block.DhdBlock;
 import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.block.entity.StargateBlockEntity;
 import com.chevron.mod.gate.Abydos;
+import com.chevron.mod.gate.Celestis;
 import com.chevron.mod.gate.Chulak;
 import com.chevron.mod.gate.Cimmeria;
 import com.chevron.mod.gate.Dakara;
@@ -152,6 +153,17 @@ public final class ChevronCommands {
                                 BlockPos gatePos = Othala.ensureGate(othala);
                                 if (GateTravel.arriveAt(player, othala, gatePos, Othala.GATE_FACING)) {
                                     ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.othala")), false);
+                                    return 1;
+                                }
+                            } else if (world.equalsIgnoreCase("celestis")) {
+                                ServerLevel celestis = server.getLevel(Celestis.DIMENSION);
+                                if (celestis == null) {
+                                    ctx.getSource().sendFailure(Component.literal("Celestis is not loaded."));
+                                    return 0;
+                                }
+                                BlockPos gatePos = Celestis.ensureGate(celestis);
+                                if (GateTravel.arriveAt(player, celestis, gatePos, Celestis.GATE_FACING)) {
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.celestis")), false);
                                     return 1;
                                 }
                             } else if (world.equalsIgnoreCase("overworld")) {

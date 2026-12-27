@@ -85,6 +85,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.WRAITH_QUEEN, 0x3a4438, 0xd8c27a, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> ASGARD_SPAWN_EGG = ITEMS.register("asgard_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.ASGARD, 0xc8c8c6, 0x6a7480, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> ORI_PRIOR_SPAWN_EGG = ITEMS.register("ori_prior_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.ORI_PRIOR, 0x4a2024, 0xd2aa54, new Item.Properties()));
     public static final DeferredItem<AsgardBeamItem> ASGARD_BEAMING_DEVICE = ITEMS.register("asgard_beaming_device",
             () -> new AsgardBeamItem(new Item.Properties().stacksTo(1)));
 

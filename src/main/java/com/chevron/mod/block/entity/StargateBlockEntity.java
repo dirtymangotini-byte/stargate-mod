@@ -2,6 +2,7 @@ package com.chevron.mod.block.entity;
 
 import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.gate.Abydos;
+import com.chevron.mod.gate.Celestis;
 import com.chevron.mod.gate.Chulak;
 import com.chevron.mod.gate.Cimmeria;
 import com.chevron.mod.gate.Dakara;
@@ -152,6 +153,8 @@ public final class StargateBlockEntity extends BlockEntity {
             targetPos = Lantea.ensureGate(targetLevel);
         } else if (Othala.isOthala(address.dimension())) {
             targetPos = Othala.ensureGate(targetLevel);
+        } else if (Celestis.isCelestis(address.dimension())) {
+            targetPos = Celestis.ensureGate(targetLevel);
         } else {
             targetPos = GateSavedData.get(serverLevel).find(targetLevel);
         }

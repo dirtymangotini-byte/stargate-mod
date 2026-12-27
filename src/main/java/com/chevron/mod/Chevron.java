@@ -2,6 +2,8 @@ package com.chevron.mod;
 
 import com.chevron.mod.entity.GoauldMobs;
 import com.chevron.mod.entity.MalpEntity;
+import com.chevron.mod.entity.ReplicatorEntity;
+import com.chevron.mod.entity.TokraEntity;
 import com.chevron.mod.network.ChevronNetwork;
 import com.chevron.mod.registry.ModArmorMaterials;
 import com.chevron.mod.registry.ModBlockEntities;
@@ -15,7 +17,10 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,9 +43,17 @@ public final class Chevron {
         ModTabs.TABS.register(modEventBus);
         modEventBus.addListener(ChevronNetwork::register);
         modEventBus.addListener(Chevron::onEntityAttributes);
+        modEventBus.addListener(Chevron::onSpawnPlacements);
 
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.command.ChevronCommands::register);
         LOGGER.info("Chevron {} loaded: Stargate mod for Minecraft 1.21.1, NeoForge 21.1.269", modContainer.getModInfo().getVersion());
+    }
+
+    private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(ModEntities.TOKRA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> true, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.REPLICATOR.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getRawBrightness(pos, 0) < 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onEntityAttributes(EntityAttributeCreationEvent event) {
@@ -48,5 +61,7 @@ public final class Chevron {
         event.put(ModEntities.JAFFA.get(), GoauldMobs.createAttributes(30.0, 4.0, 0.30).build());
         event.put(ModEntities.FIRST_PRIME.get(), GoauldMobs.createAttributes(46.0, 6.0, 0.32).build());
         event.put(ModEntities.SYSTEM_LORD.get(), GoauldMobs.createAttributes(100.0, 8.0, 0.32).build());
+        event.put(ModEntities.TOKRA.get(), TokraEntity.createAttributes().build());
+        event.put(ModEntities.REPLICATOR.get(), ReplicatorEntity.createAttributes().build());
     }
 }

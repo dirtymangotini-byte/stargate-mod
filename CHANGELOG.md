@@ -2,6 +2,38 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.6.0] - 2026-12-27
+
+### Added
+- **Tok'ra** entity: peaceful humanoid ally with an original skin. Right-click with an empty hand while hurt to heal 4 health (10-second cooldown). Natural spawn in Cimmeria and craftable spawn egg.
+- **Replicator** entity: fast hostile bug with an original flat-shaded renderer and skin. 18 health, 3 attack damage, attacks players on sight. Natural spawn in Langara in darkness and craftable spawn egg.
+- **Cimmeria** gate world: custom dimension and biome with a cool green sky, grass floor, fixed gate and DHD, and Tok'ra spawns. New address on the DHD and Address Book screens, `/chevron dial cimmeria` and `/chevron tp cimmeria`, plus the **Cimmeria** advancement.
+- **Langara** gate world: custom dimension and biome with a dark teal sky, stone floor, fixed gate and DHD, and Replicator spawns. New address, `/chevron dial langara` and `/chevron tp langara`, plus the **Langara** advancement.
+- Two new spawn eggs, two recipes, original entity and item textures, and spawn placements for the new mobs.
+- No new third-party code in this phase; reuse is unchanged from v0.5.0 (see `CREDITS.md`).
+
+### Changed
+- DHD and Address Book screen widened to 360 pixels so six addresses fit in one row.
+- Version bumped to 0.6.0.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.6.0.jar`.
+- All 227 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Twelve Ogg sound files and ten entity textures are present.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.6.0, loaded the data pack including the Cimmeria and Langara dimensions and spawn entries, and reached `Done` with no errors. The test stopped the server by timeout.
+- The first v0.6.0 server run logged an error because the new mobs had no spawn placements. Spawn placements were registered and the rerun was clean.
+
+### Not tested in game
+- The cloud machine has no display, so no client was started. The Tok'ra and Replicator renderers and skins, the wider DHD screen with six address buttons, and the Cimmeria and Langara skies and terrain were **not seen in game**.
+- No player joined the test server. Natural spawning of Tok'ra and Replicators, the Tok'ra right-click heal and cooldown, Replicator AI and attacks, dialling Cimmeria and Langara, walking through and landing in them, `/chevron tp cimmeria`, `/chevron tp langara`, and crafting the new recipes were **not exercised** in play.
+- Earlier features were **not re-tested in a client** in this phase.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1, start its profile once, then put `chevron-0.6.0.jar` in `mods`.
+2. Start the game with Java 21. Open **Mods** to check for Chevron 0.6.0, then open the **Chevron** creative tab.
+3. Place a Stargate and DHD within six blocks on flat ground, open the DHD, and check that six address buttons fit in one row. Press **Cimmeria**, then **Dial**. Walk through and check the green sky, grass floor and return DHD. Look for Tok'ra, or spawn one with the Tok'ra Spawn Egg. Hurt yourself and right-click a Tok'ra with an empty hand to test the heal and cooldown.
+4. Return to the Overworld and dial **Langara**. Check the dark teal sky, stone floor and return DHD. Wait for night or find a dark spot for Replicators to spawn, or use the Replicator Spawn Egg. Check their look, speed and 3 damage.
+5. Try `/chevron tp cimmeria`, `/chevron tp langara`, `/chevron dial cimmeria`, the two new recipes, and the Cimmeria and Langara advancements.
+
 ## [v0.5.0] - 2026-12-27
 
 ### Added

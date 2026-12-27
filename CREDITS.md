@@ -1,6 +1,6 @@
 # Credits and third-party work
 
-Chevron's own code and original assets are MIT licensed (see [LICENSE](LICENSE)). Chevron also includes or adapts work from the open source projects below. Each project was checked by reading its licence file in the repository before use.
+Chevron's own code and original assets are MIT licensed (see [LICENSE](LICENSE)). Chevron also includes or adapts work from the open source projects below. Each project was checked by reading its licence file in the repository before use. v0.6.0 added no new third-party work; it only reuses the two projects below for the same parts.
 
 ## Used in Chevron
 

@@ -303,6 +303,17 @@ def make_block_textures():
     save_png(humanoid_skin((200, 172, 146), (128, 96, 58), 91, (255, 250, 220)), "textures/entity/jaffa.png")
     save_png(humanoid_skin((176, 178, 186), (86, 86, 96), 92, (255, 236, 150)), "textures/entity/first_prime.png")
     save_png(humanoid_skin((240, 214, 150), (156, 126, 52), 93, (255, 250, 230)), "textures/entity/system_lord.png")
+    save_png(humanoid_skin((216, 182, 150), (96, 126, 104), 97, (120, 226, 190)), "textures/entity/tok_ra.png")
+
+    # Replicator skin.
+    rimg = Image.new("RGBA", (16, 16), (176, 182, 174, 255))
+    rd = ImageDraw.Draw(rimg)
+    for y in range(0, 16, 4):
+        rd.line([(0, y), (15, y)], fill=(116, 122, 116, 255))
+    for x in range(0, 16, 4):
+        rd.line([(x, 0), (x, 15)], fill=(146, 152, 146, 255))
+    rd.rectangle([5, 5, 10, 10], fill=(226, 232, 224, 255), outline=(88, 94, 90, 255))
+    save_png(rimg, "textures/entity/replicator.png")
 
     # Ship skins.
     def ship_skin(name, base, trim, seed):
@@ -502,6 +513,8 @@ def make_item_textures():
     egg("jaffa_spawn_egg", (118, 72, 48), (222, 176, 74))
     egg("first_prime_spawn_egg", (48, 48, 56), (234, 206, 94))
     egg("system_lord_spawn_egg", (116, 42, 36), (255, 222, 112))
+    egg("tokra_spawn_egg", (79, 122, 102), (242, 193, 78))
+    egg("replicator_spawn_egg", (180, 186, 178), (232, 236, 228))
 
     # P90 and MP5.
     def gun_icon(name, body, accent):
@@ -812,6 +825,8 @@ ITEMS = {
     "jaffa_spawn_egg": "Jaffa Spawn Egg",
     "first_prime_spawn_egg": "First Prime Spawn Egg",
     "system_lord_spawn_egg": "System Lord Spawn Egg",
+    "tokra_spawn_egg": "Tok'ra Spawn Egg",
+    "replicator_spawn_egg": "Replicator Spawn Egg",
     "p90": "P90",
     "mp5": "MP5",
     "sgc_helmet": "SGC Helmet",
@@ -1091,6 +1106,10 @@ def make_recipes():
     shaped("sgc_leggings", ["TTT", "T T", "T T"], {"T": "chevron:trinium_ingot"}, "chevron:sgc_leggings")
     shaped("sgc_boots", ["T T", "T T"], {"T": "chevron:trinium_ingot"}, "chevron:sgc_boots")
 
+    # ---- v0.6.0: Tok'ra, Replicators, Cimmeria, Langara ----
+    shaped("tokra_spawn_egg", [" C ", "GJG", " N "], {"C": "minecraft:emerald", "G": "chevron:trinium_ingot", "J": "minecraft:egg", "N": "chevron:naquadah_ingot"}, "chevron:tokra_spawn_egg")
+    shaped("replicator_spawn_egg", [" I ", "IRI", " N "], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "N": "chevron:naquadah_ingot"}, "chevron:replicator_spawn_egg")
+
 
 def make_tags():
     pickaxe = [
@@ -1176,6 +1195,102 @@ def make_worldgen():
         },
         "spawners": {
             "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
+        },
+        "spawn_costs": {},
+        "carvers": {},
+        "features": [[], [], [], [], [], [], [], [], [], []],
+    })
+    write_json(DATA / "dimension_type/cimmeria.json", {
+        "ambient_light": 0.18, "bed_works": True, "coordinate_scale": 1.0,
+        "effects": "minecraft:overworld", "fixed_time": 6000, "has_ceiling": False,
+        "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld",
+        "logical_height": 256, "min_y": 0,
+        "monster_spawn_block_light_limit": 0,
+        "monster_spawn_light_level": {"type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0},
+        "natural": True, "piglin_safe": False, "respawn_anchor_works": False, "ultrawarm": False,
+    })
+    write_json(DATA / "dimension/cimmeria.json", {
+        "type": "chevron:cimmeria",
+        "generator": {
+            "type": "minecraft:flat",
+            "settings": {
+                "biome": "chevron:cimmeria_valley",
+                "features": False,
+                "lakes": False,
+                "layers": [
+                    {"block": "minecraft:bedrock", "height": 1},
+                    {"block": "minecraft:stone", "height": 59},
+                    {"block": "minecraft:dirt", "height": 7},
+                    {"block": "minecraft:grass_block", "height": 1},
+                ],
+            },
+        },
+    })
+    write_json(DATA / "worldgen/biome/cimmeria_valley.json", {
+        "has_precipitation": False,
+        "temperature": 0.6,
+        "downfall": 0.3,
+        "effects": {
+            "sky_color": 11467463,
+            "fog_color": 12639464,
+            "grass_color": 9472596,
+            "foliage_color": 8163632,
+            "water_color": 4159204,
+            "water_fog_color": 329011,
+            "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
+        },
+        "spawners": {
+            "monster": [],
+            "creature": [{"type": "chevron:tokra", "weight": 8, "minCount": 1, "maxCount": 2}],
+            "ambient": [], "axolotls": [],
+            "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
+        },
+        "spawn_costs": {},
+        "carvers": {},
+        "features": [[], [], [], [], [], [], [], [], [], []],
+    })
+    write_json(DATA / "dimension_type/langara.json", {
+        "ambient_light": 0.14, "bed_works": False, "coordinate_scale": 1.0,
+        "effects": "minecraft:overworld", "fixed_time": 13000, "has_ceiling": False,
+        "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld",
+        "logical_height": 256, "min_y": 0,
+        "monster_spawn_block_light_limit": 0,
+        "monster_spawn_light_level": {"type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0},
+        "natural": False, "piglin_safe": False, "respawn_anchor_works": False, "ultrawarm": False,
+    })
+    write_json(DATA / "dimension/langara.json", {
+        "type": "chevron:langara",
+        "generator": {
+            "type": "minecraft:flat",
+            "settings": {
+                "biome": "chevron:langara_highlands",
+                "features": False,
+                "lakes": False,
+                "layers": [
+                    {"block": "minecraft:bedrock", "height": 1},
+                    {"block": "minecraft:stone", "height": 59},
+                    {"block": "minecraft:stone", "height": 8},
+                ],
+            },
+        },
+    })
+    write_json(DATA / "worldgen/biome/langara_highlands.json", {
+        "has_precipitation": False,
+        "temperature": 0.7,
+        "downfall": 0.0,
+        "effects": {
+            "sky_color": 4886159,
+            "fog_color": 7304575,
+            "grass_color": 7379785,
+            "foliage_color": 6009458,
+            "water_color": 3822895,
+            "water_fog_color": 2504026,
+            "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
+        },
+        "spawners": {
+            "monster": [{"type": "chevron:replicator", "weight": 12, "minCount": 1, "maxCount": 2}],
+            "creature": [], "ambient": [], "axolotls": [],
             "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
         },
         "spawn_costs": {},
@@ -1346,6 +1461,10 @@ def make_advancements():
         {"entered_dakara": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:dakara"}}}, "goal")
     adv("shipbuilder", "chevron:sgc_engineer", "chevron:death_glider_core", "Shipwright", "Obtain a ship core.",
         {"has_core": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:death_glider_core"}]}}}, "goal")
+    adv("cimmeria", "chevron:dakara", "chevron:trinium_ingot", "Cimmeria", "Travel through a Stargate to Cimmeria.",
+        {"entered_cimmeria": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:cimmeria"}}}, "goal")
+    adv("langara", "chevron:cimmeria", "chevron:naquadah_ingot", "Langara", "Travel through a Stargate to Langara.",
+        {"entered_langara": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:langara"}}}, "goal")
 
 
 def make_lang_and_sounds():
@@ -1361,6 +1480,8 @@ def make_lang_and_sounds():
         "address.chevron.abydos": "Abydos",
         "address.chevron.chulak": "Chulak",
         "address.chevron.dakara": "Dakara",
+        "address.chevron.cimmeria": "Cimmeria",
+        "address.chevron.langara": "Langara",
         "address.chevron.overworld": "Overworld",
         "message.chevron.no_gate_nearby": "No Stargate is close enough.",
         "message.chevron.invalid_address": "Enter seven symbols to dial.",
@@ -1373,7 +1494,7 @@ def make_lang_and_sounds():
         "message.chevron.gate_closed": "Wormhole closed.",
         "message.chevron.iris_closed": "Iris closed.",
         "message.chevron.iris_open": "Iris open.",
-        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara or overworld.",
+        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara, cimmeria, langara or overworld.",
         "message.chevron.ship_need_hull": "%s needs at least %s Ship Hull blocks in a %sx%sx%s box around the core (found %s).",
         "message.chevron.ship_assembled": "%s assembled. Right-click to board. W/S thrust, A/D turn, Shift descends while flying.",
         "message.chevron.ship_failed": "The ship could not be assembled.",
@@ -1408,6 +1529,8 @@ def make_lang_and_sounds():
         "entity.chevron.system_lord": "System Lord",
         "entity.chevron.ship": "Stargate Ship",
         "entity.chevron.bullet": "Bullet",
+        "entity.chevron.tokra": "Tok'ra",
+        "entity.chevron.replicator": "Replicator",
         "message.chevron.zat_stunned": "You are stunned by a Zat blast.",
         "message.chevron.zat_stunned_target": "Target stunned. One more Zat hit within 8 seconds will disintegrate it.",
         "message.chevron.zat_disintegrated": "You were disintegrated by a Zat blast.",
@@ -1442,6 +1565,10 @@ def make_lang_and_sounds():
         "advancement.chevron.dakara.description": "Travel through a Stargate to Dakara.",
         "advancement.chevron.shipbuilder.title": "Shipwright",
         "advancement.chevron.shipbuilder.description": "Obtain a ship core.",
+        "advancement.chevron.cimmeria.title": "Cimmeria",
+        "advancement.chevron.cimmeria.description": "Travel through a Stargate to Cimmeria.",
+        "advancement.chevron.langara.title": "Langara",
+        "advancement.chevron.langara.description": "Travel through a Stargate to Langara.",
     }
     for name, (label, _show_in_tab) in BLOCKS.items():
         lang[f"block.chevron.{name}"] = label

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    }
+  },
+  "pattern": [
+    " I ",
+    "IRI",
+    " N "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:replicator_spawn_egg"
+  }
+}

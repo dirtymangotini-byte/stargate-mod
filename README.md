@@ -9,35 +9,36 @@ Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, we
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Third-party credits and licences: [CREDITS.md](CREDITS.md)
 
-## Current release: v0.5.0 (Ships, Firearms, SGC Armour and Dakara)
+## Current release: v0.6.0 (Tok'ra, Replicators, Cimmeria and Langara)
 
-This release adds buildable Goa'uld ships, two firearms, the SGC armour set and the Dakara gate world:
+This release adds two new mobs and two new gate worlds:
 
-- **Ship Hull and ship cores**: craft **Ship Hull** blocks and three cores: **Death Glider Core**, **Al'kesh Core** and **Ha'tak Core**. Build a box of hull blocks with a core, then right-click the core to assemble a flyable ship. Required hull blocks: Glider 10 in a 3x2x5 box, Al'kesh 24 in a 5x4x7 box, Ha'tak 48 in a 7x6x9 box. The core and the hull blocks are used up, and you board the ship.
-- **Ships**: Death Glider, Al'kesh and Ha'tak are rideable flying ships. Right-click to board. As pilot: W thrusts forward and climbs, S brakes and descends, A and D turn, and Shift descends faster. Right-click the ship to board again after leaving.
-- **P90** and **MP5**: right-click firearms that fire a visible bullet projectile. The P90 fires faster for less damage; the MP5 fires slower for more damage. Both have a short cooldown and a damage tooltip.
-- **SGC Armour**: **SGC Helmet**, **SGC Chestplate**, **SGC Leggings** and **SGC Boots** with a camo look, trinium repair and a dedicated armour layer.
-- **Dakara**: a new gate world with a sandstone valley floor, a fixed gate and DHD. Dial it from a DHD with the **Dakara** button, `/chevron dial dakara` near a gate, or `/chevron tp dakara`. The DHD address row now holds four addresses.
-- Two new original sound effects (`gun_p90`, `gun_mp5`), original block, item, entity and armour textures, ten new recipes, and two new advancements (**Dakara** and **Shipwright**).
-- **Reuse**: gun firing patterns come from **Bren-Reforged Unofficial** (MIT) and seat/flight patterns come from **Simple Planes** (LGPL-3.0, adapted portion stays LGPL-3.0). Rejected: Immersive Aircraft (GPL-3.0), Small Ships (all rights reserved), Valkyrien Skies 2 (licence conflict and no official NeoForge 1.21.1 build), Create (assets all rights reserved), Vanilla Guns Mod / bren_port (CC0, not in the allowed list). Full details are in [CREDITS.md](CREDITS.md).
+- **Tok'ra**: a peaceful humanoid ally with an original skin. Right-click a Tok'ra with an empty hand while hurt to heal 4 health, with a 10-second cooldown. Tok'ra spawn naturally in Cimmeria and have a craftable spawn egg.
+- **Replicator**: a fast hostile bug with an original flat-shaded renderer and skin. It attacks players on sight, has 18 health and 3 attack damage. Replicators spawn naturally in Langara and have a craftable spawn egg.
+- **Cimmeria**: a new gate world with a cool green sky, grass floor, fixed gate and DHD. Dial it with the **Cimmeria** button on the DHD, `/chevron dial cimmeria` near a gate, or `/chevron tp cimmeria`.
+- **Langara**: a new gate world with a dark teal sky, stone floor, fixed gate and DHD. Replicators spawn here at night or in the dark. Dial it with the **Langara** button on the DHD, `/chevron dial langara`, or `/chevron tp langara`.
+- The DHD and Address Book screen is wider and now holds six addresses in one row: Abydos, Chulak, Dakara, Cimmeria, Langara and Overworld.
+- Two new spawn eggs, two new spawn egg recipes, two advancements (**Cimmeria** and **Langara**), and original entity and item textures.
+- **Reuse**: v0.6.0 adds no new third-party code. It reuses the projects recorded in [CREDITS.md](CREDITS.md): Bren-Reforged Unofficial (MIT) for gun patterns and Simple Planes (LGPL-3.0, adapted portion stays LGPL-3.0) for seat and pilot input patterns.
 
-### Also in v0.5.0 (from earlier phases)
+### Also in v0.6.0 (from earlier phases)
 
-- Stargate with original round ring, nine chevrons, event horizon, kawoosh, iris and wormhole link. DHD and Address Book dialling screen with four saved addresses: Abydos, Chulak, Dakara and Overworld.
-- Abydos, Chulak and Dakara gate worlds with fixed return gates and DHDs.
+- Stargate with original round ring, nine chevrons, event horizon, kawoosh, iris and wormhole link. DHD and Address Book dialling screen with six saved addresses.
+- Abydos, Chulak, Dakara, Cimmeria and Langara gate worlds with fixed return gates and DHDs.
 - Naquadah, naquadria and trinium ores, raw items, ingots and blocks with Overworld ore generation.
 - SGC building set: wall, floor, ceiling light, blast door and iris control console.
 - Naquadah Generator, Naquadah Reactor multiblock, ZPM, Transport Rings Platform and MALP rover.
 - Jaffa Warrior, First Prime and System Lord mobs; Staff Weapon, Zat'nik'tel, Ribbon Device and Goa'uld Healing Device.
+- Buildable Death Glider, Al'kesh and Ha'tak ships; P90 and MP5; SGC armour set.
 
-### Known limits in v0.5.0
+### Known limits in v0.6.0
 
-- Ships have no weapons, no storage, no custom sounds and no colour variants yet. They use flat-shaded box models and original simple textures.
-- A ship core counts hull blocks in a fixed box around the core when you right-click it. Hull blocks above the minimum in the box are left in place. The box must be clear enough for the ship to spawn.
-- The P90 and MP5 have no ammo, reload or magazine system. They use a cooldown only.
-- Dakara is a flat sandstone valley. It has no special structures or mobs yet.
-- Chulak and Dakara mobs do not spawn naturally. Use spawn eggs or `/summon`.
-- Jaffa and Goa'uld have melee AI only. The staff weapon and Zat are hitscan items with cooldowns.
+- Tok'ra only heal the player on right-click. They do not fight, trade or dial gates.
+- Replicators are simple melee mobs. They do not swarm, climb walls, break blocks or replicate yet.
+- Cimmeria and Langara are flat worlds. They have no special structures yet.
+- Jaffa and Goa'uld still do not spawn naturally. Use spawn eggs or `/summon`.
+- Ships have no weapons, storage, custom sounds or colour variants. The P90 and MP5 have no ammo system.
+- Mobs only spawn in Cimmeria and Langara. Tok'ra spawn on the surface; Replicators spawn in darkness.
 - The MALP rover has no storage or remote control yet.
 - Iron tools cannot mine naquadria; use a diamond pickaxe or better.
 
@@ -53,27 +54,27 @@ This release adds buildable Goa'uld ships, two firearms, the SGC armour set and 
 1. Install NeoForge 21.1.269 for Minecraft 1.21.1. Use the official installer from <https://neoforged.net/> and choose **Install client**.
 2. Start the NeoForge 1.21.1 profile once, then close the game.
 3. Open your Minecraft folder (`%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux).
-4. Put `chevron-0.5.0.jar` (not `-sources.jar`) in the `mods` folder.
-5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.5.0**.
+4. Put `chevron-0.6.0.jar` (not `-sources.jar`) in the `mods` folder.
+5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.6.0**.
 
 For a server, install NeoForge 21.1.269 for the server and put the same jar in its `mods` folder.
 
-## Try v0.5.0 on a PC
+## Try v0.6.0 on a PC
 
-1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and dial **Dakara** from the DHD. Check that the fourth address button fits on the screen, watch the gate, then walk through. Check the Dakara sandstone floor and return DHD. Dial **Overworld** to come back, or use `/chevron tp dakara` and `/chevron tp overworld` as a fallback.
-2. Build a small ship in the air or on flat ground: put a **Death Glider Core** in the middle of at least 10 **Ship Hull** blocks inside a 3x2x5 box. Right-click the core. Check that the ship spawns, that you sit in it, and that W/S/A/D and Shift move and turn it. Leave and right-click the ship to board again. Try the Al'kesh (24 hull, 5x4x7) and Ha'tak (48 hull, 7x6x9) the same way.
-3. Take the **P90** and the **MP5** and shoot a mob. Check the bullet tracer, the sound, the damage tooltip, that the P90 fires faster and the MP5 hits harder, and that blocks stop bullets with smoke.
-4. Craft and wear the four **SGC Armour** pieces. Check the camo look on your character, the armour bar, and repair with trinium.
-5. Try the new recipes for ship hull, the three ship cores, P90, MP5 and the four armour pieces.
+1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that six address buttons fit in one row: Abydos, Chulak, Dakara, Cimmeria, Langara and Overworld. Dial **Cimmeria**, walk through, and check the green sky, grass floor and return DHD. Look for Tok'ra walking around, or use the **Tok'ra Spawn Egg**. Hurt yourself and right-click a Tok'ra with an empty hand: check the 4 health heal and the cooldown.
+2. Return to the Overworld, then dial **Langara**. Check the dark teal sky, stone floor and return DHD. Wait for night or find a dark spot to see Replicators spawn, or use the **Replicator Spawn Egg**. Check their look, that they run at you and hit for 3 damage.
+3. Use `/chevron tp cimmeria` and `/chevron tp langara` as a fallback, and `/chevron dial cimmeria` near a gate.
+4. Try the two new spawn egg recipes and check the **Cimmeria** and **Langara** advancements.
+5. Quickly re-check a v0.5.0 feature (Dakara button, ship assembly, P90) after the DHD screen width change.
 
 ## What was tested
 
-The cloud build machine has no display. For v0.5.0:
+The cloud build machine has no display. For v0.6.0:
 
-- `./gradlew build` compiles the mod and packages `chevron-0.5.0.jar`.
-- All 215 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Twelve Ogg sound files, eight entity textures and two armour layer textures are present.
-- A headless dedicated server for 1.21.1 with NeoForge 21.1.269 loaded the mod's data pack, including the Dakara dimension, and reached **Done** with no errors. It was stopped by timeout after the test.
-- The server test did **not** cover the client, so the ship models and textures, ship flight and riding, hull assembly messages, bullets and tracers, P90/MP5 models, sounds and tooltips, SGC armour look and armour layer, the DHD screen with four addresses, the Dakara sky and landing, the new recipes and advancements, or any earlier gameplay were **not seen or exercised in a running game**. Those need a real client on a PC. The release notes and [CHANGELOG.md](CHANGELOG.md) say this plainly.
+- `./gradlew build` compiles the mod and packages `chevron-0.6.0.jar`.
+- All 227 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Twelve Ogg sound files and ten entity textures are present.
+- A headless dedicated server for 1.21.1 with NeoForge 21.1.269 loaded the mod's data pack, including the Cimmeria and Langara dimensions and their spawn entries, and reached **Done** with no errors. It was stopped by timeout after the test. The first server run reported missing spawn placements for the new mobs; spawn placements were added, and the rerun had no errors.
+- The server test did **not** cover the client, so the Tok'ra and Replicator renderers, skins, animations and sounds, natural spawning, the Tok'ra heal on right-click, Replicator attacks, the Cimmeria and Langara skies and terrain, the wider DHD screen with six addresses, the new recipes and advancements, or any earlier gameplay were **not seen or exercised in a running game**. Those need a real client on a PC. The release notes and [CHANGELOG.md](CHANGELOG.md) say this plainly.
 
 ## Build from source
 

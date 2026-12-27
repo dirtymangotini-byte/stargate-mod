@@ -74,6 +74,10 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.FIRST_PRIME, 0x1c1c22, 0xf0c040, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SYSTEM_LORD_SPAWN_EGG = ITEMS.register("system_lord_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.SYSTEM_LORD, 0x6e241c, 0xffd75a, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> TOKRA_SPAWN_EGG = ITEMS.register("tokra_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.TOKRA, 0x4f7a66, 0xf2c14e, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> REPLICATOR_SPAWN_EGG = ITEMS.register("replicator_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.REPLICATOR, 0xb4bab2, 0xe8ece4, new Item.Properties()));
 
     // ---- Ships, firearms and SGC armour ----
     public static final DeferredItem<BlockItem> SHIP_HULL = ITEMS.registerSimpleBlockItem("ship_hull", ModBlocks.SHIP_HULL);

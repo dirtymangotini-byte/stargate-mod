@@ -5,8 +5,10 @@ import com.chevron.mod.entity.BulletEntity;
 import com.chevron.mod.entity.FirstPrimeEntity;
 import com.chevron.mod.entity.JaffaEntity;
 import com.chevron.mod.entity.MalpEntity;
+import com.chevron.mod.entity.ReplicatorEntity;
 import com.chevron.mod.entity.ShipEntity;
 import com.chevron.mod.entity.SystemLordEntity;
+import com.chevron.mod.entity.TokraEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -44,6 +46,20 @@ public final class ModEntities {
                     .sized(0.8F, 2.1F)
                     .clientTrackingRange(10)
                     .build("chevron:system_lord"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<TokraEntity>> TOKRA =
+            ENTITY_TYPES.register("tokra", () -> EntityType.Builder
+                    .of(TokraEntity::new, MobCategory.CREATURE)
+                    .sized(0.65F, 1.9F)
+                    .clientTrackingRange(8)
+                    .build("chevron:tokra"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ReplicatorEntity>> REPLICATOR =
+            ENTITY_TYPES.register("replicator", () -> EntityType.Builder
+                    .of(ReplicatorEntity::new, MobCategory.MONSTER)
+                    .sized(1.0F, 0.8F)
+                    .clientTrackingRange(8)
+                    .build("chevron:replicator"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<ShipEntity>> SHIP =
             ENTITY_TYPES.register("ship", () -> EntityType.Builder

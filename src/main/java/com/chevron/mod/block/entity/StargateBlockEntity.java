@@ -3,12 +3,14 @@ package com.chevron.mod.block.entity;
 import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.gate.Abydos;
 import com.chevron.mod.gate.Chulak;
+import com.chevron.mod.gate.Cimmeria;
 import com.chevron.mod.gate.Dakara;
 import com.chevron.mod.gate.GateAddress;
 import com.chevron.mod.gate.GateAddresses;
 import com.chevron.mod.gate.GateSavedData;
 import com.chevron.mod.gate.GateState;
 import com.chevron.mod.gate.GateTravel;
+import com.chevron.mod.gate.Langara;
 import com.chevron.mod.registry.ModBlockEntities;
 import com.chevron.mod.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -140,6 +142,10 @@ public final class StargateBlockEntity extends BlockEntity {
             targetPos = Chulak.ensureGate(targetLevel);
         } else if (Dakara.isDakara(address.dimension())) {
             targetPos = Dakara.ensureGate(targetLevel);
+        } else if (Cimmeria.isCimmeria(address.dimension())) {
+            targetPos = Cimmeria.ensureGate(targetLevel);
+        } else if (Langara.isLangara(address.dimension())) {
+            targetPos = Langara.ensureGate(targetLevel);
         } else {
             targetPos = GateSavedData.get(serverLevel).find(targetLevel);
         }

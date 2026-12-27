@@ -57,6 +57,8 @@ public final class ModTabs {
                         output.accept(ModItems.JAFFA_SPAWN_EGG.get());
                         output.accept(ModItems.FIRST_PRIME_SPAWN_EGG.get());
                         output.accept(ModItems.SYSTEM_LORD_SPAWN_EGG.get());
+                        output.accept(ModItems.TOKRA_SPAWN_EGG.get());
+                        output.accept(ModItems.REPLICATOR_SPAWN_EGG.get());
                         output.accept(ModItems.SHIP_HULL.get());
                         output.accept(ModItems.DEATH_GLIDER_CORE.get());
                         output.accept(ModItems.ALKESH_CORE.get());

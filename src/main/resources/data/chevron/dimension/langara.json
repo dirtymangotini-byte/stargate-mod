@@ -1,0 +1,25 @@
+{
+  "type": "chevron:langara",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "chevron:langara_highlands",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 59
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 8
+        }
+      ]
+    }
+  }
+}

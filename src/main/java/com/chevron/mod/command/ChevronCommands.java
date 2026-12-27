@@ -5,11 +5,13 @@ import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.block.entity.StargateBlockEntity;
 import com.chevron.mod.gate.Abydos;
 import com.chevron.mod.gate.Chulak;
+import com.chevron.mod.gate.Cimmeria;
 import com.chevron.mod.gate.Dakara;
 import com.chevron.mod.gate.GateAddress;
 import com.chevron.mod.gate.GateAddresses;
 import com.chevron.mod.gate.GateSavedData;
 import com.chevron.mod.gate.GateTravel;
+import com.chevron.mod.gate.Langara;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -104,6 +106,28 @@ public final class ChevronCommands {
                                 BlockPos gatePos = Dakara.ensureGate(dakara);
                                 if (GateTravel.arriveAt(player, dakara, gatePos, Dakara.GATE_FACING)) {
                                     ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.dakara")), false);
+                                    return 1;
+                                }
+                            } else if (world.equalsIgnoreCase("cimmeria")) {
+                                ServerLevel cimmeria = server.getLevel(Cimmeria.DIMENSION);
+                                if (cimmeria == null) {
+                                    ctx.getSource().sendFailure(Component.literal("Cimmeria is not loaded."));
+                                    return 0;
+                                }
+                                BlockPos gatePos = Cimmeria.ensureGate(cimmeria);
+                                if (GateTravel.arriveAt(player, cimmeria, gatePos, Cimmeria.GATE_FACING)) {
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.cimmeria")), false);
+                                    return 1;
+                                }
+                            } else if (world.equalsIgnoreCase("langara")) {
+                                ServerLevel langara = server.getLevel(Langara.DIMENSION);
+                                if (langara == null) {
+                                    ctx.getSource().sendFailure(Component.literal("Langara is not loaded."));
+                                    return 0;
+                                }
+                                BlockPos gatePos = Langara.ensureGate(langara);
+                                if (GateTravel.arriveAt(player, langara, gatePos, Langara.GATE_FACING)) {
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.langara")), false);
                                     return 1;
                                 }
                             } else if (world.equalsIgnoreCase("overworld")) {

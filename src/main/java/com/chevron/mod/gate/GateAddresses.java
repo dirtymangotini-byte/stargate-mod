@@ -18,10 +18,14 @@ public final class GateAddresses {
             new int[]{4, 19, 33, 2, 27, 11, 36});
     public static final GateAddress DAKARA = new GateAddress("dakara", Dakara.DIMENSION,
             new int[]{12, 30, 6, 21, 37, 15, 1});
+    public static final GateAddress CIMMERIA = new GateAddress("cimmeria", Cimmeria.DIMENSION,
+            new int[]{7, 25, 34, 14, 39, 5, 18});
+    public static final GateAddress LANGARA = new GateAddress("langara", Langara.DIMENSION,
+            new int[]{10, 22, 35, 8, 28, 16, 3});
     public static final GateAddress OVERWORLD = new GateAddress("overworld", Level.OVERWORLD,
             new int[]{3, 17, 29, 9, 38, 12, 24});
 
-    public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, OVERWORLD);
+    public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA, LANGARA, OVERWORLD);
 
     public static GateAddress byId(String id) {
         for (GateAddress address : ALL) {

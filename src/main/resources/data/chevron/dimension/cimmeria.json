@@ -1,0 +1,29 @@
+{
+  "type": "chevron:cimmeria",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "chevron:cimmeria_valley",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 59
+        },
+        {
+          "block": "minecraft:dirt",
+          "height": 7
+        },
+        {
+          "block": "minecraft:grass_block",
+          "height": 1
+        }
+      ]
+    }
+  }
+}

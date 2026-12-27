@@ -1,0 +1,26 @@
+package com.chevron.mod.registry;
+
+import com.chevron.mod.Chevron;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModSounds {
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Chevron.MOD_ID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GATE_DIAL = register("gate_dial");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GATE_CHEVRON = register("gate_chevron");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GATE_OPEN = register("gate_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GATE_CLOSE = register("gate_close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GATE_TRAVEL = register("gate_travel");
+
+    private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, name);
+        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(id));
+    }
+
+    private ModSounds() {
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "chevron:block/abydos_sandstone_top",
+    "side": "chevron:block/abydos_sandstone_side"
+  }
+}

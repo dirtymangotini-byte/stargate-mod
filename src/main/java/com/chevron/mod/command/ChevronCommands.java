@@ -1,0 +1,114 @@
+package com.chevron.mod.command;
+
+import com.chevron.mod.block.DhdBlock;
+import com.chevron.mod.block.StargateBlock;
+import com.chevron.mod.block.entity.StargateBlockEntity;
+import com.chevron.mod.gate.Abydos;
+import com.chevron.mod.gate.GateAddress;
+import com.chevron.mod.gate.GateAddresses;
+import com.chevron.mod.gate.GateSavedData;
+import com.chevron.mod.gate.GateTravel;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import org.jetbrains.annotations.Nullable;
+
+public final class ChevronCommands {
+    public static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("chevron")
+                .then(Commands.literal("dial")
+                        .then(Commands.argument("address", StringArgumentType.word()).executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            StargateBlockEntity gate = nearbyGate(player);
+                            if (gate == null) {
+                                ctx.getSource().sendFailure(Component.translatable("message.chevron.no_gate_nearby"));
+                                return 0;
+                            }
+                            GateAddress address = GateAddresses.byId(StringArgumentType.getString(ctx, "address"));
+                            if (address == null) {
+                                ctx.getSource().sendFailure(Component.translatable("message.chevron.unknown_address"));
+                                return 0;
+                            }
+                            String failure = gate.startDial(address, address.symbols());
+                            if (failure != null) {
+                                ctx.getSource().sendFailure(Component.translatable(failure));
+                                return 0;
+                            }
+                            ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.dialling", address.displayName()), false);
+                            return 1;
+                        })))
+                .then(Commands.literal("close").executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    StargateBlockEntity gate = nearbyGate(player);
+                    if (gate == null) {
+                        ctx.getSource().sendFailure(Component.translatable("message.chevron.no_gate_nearby"));
+                        return 0;
+                    }
+                    gate.close(true, true);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.gate_closed"), true);
+                    return 1;
+                }))
+                .then(Commands.literal("iris").executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    StargateBlockEntity gate = nearbyGate(player);
+                    if (gate == null) {
+                        ctx.getSource().sendFailure(Component.translatable("message.chevron.no_gate_nearby"));
+                        return 0;
+                    }
+                    gate.toggleIris();
+                    ctx.getSource().sendSuccess(() -> Component.translatable(gate.isIrisClosed()
+                            ? "message.chevron.iris_closed" : "message.chevron.iris_open"), true);
+                    return 1;
+                }))
+                .then(Commands.literal("tp")
+                        .then(Commands.argument("world", StringArgumentType.word()).executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            String world = StringArgumentType.getString(ctx, "world");
+                            MinecraftServer server = ctx.getSource().getServer();
+                            if (world.equalsIgnoreCase("abydos")) {
+                                ServerLevel abydos = server.getLevel(Abydos.DIMENSION);
+                                if (abydos == null) {
+                                    ctx.getSource().sendFailure(Component.literal("Abydos is not loaded."));
+                                    return 0;
+                                }
+                                BlockPos gatePos = Abydos.ensureGate(abydos);
+                                if (GateTravel.arriveAt(player, abydos, gatePos, Abydos.GATE_FACING)) {
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.abydos")), false);
+                                    return 1;
+                                }
+                            } else if (world.equalsIgnoreCase("overworld")) {
+                                ServerLevel overworld = server.overworld();
+                                BlockPos gatePos = GateSavedData.get(overworld).find(overworld);
+                                if (gatePos == null) {
+                                    ctx.getSource().sendFailure(Component.translatable("message.chevron.no_target_gate"));
+                                    return 0;
+                                }
+                                if (GateTravel.arriveAt(player, overworld, gatePos, overworld.getBlockState(gatePos).getValue(StargateBlock.FACING))) {
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.overworld")), false);
+                                    return 1;
+                                }
+                            } else {
+                                ctx.getSource().sendFailure(Component.translatable("message.chevron.unknown_address"));
+                            }
+                            return 0;
+                        }))));
+    }
+
+    @Nullable
+    private static StargateBlockEntity nearbyGate(ServerPlayer player) {
+        BlockPos gatePos = DhdBlock.findGate(player.serverLevel(), player.blockPosition(), 16);
+        if (gatePos != null && player.serverLevel().getBlockEntity(gatePos) instanceof StargateBlockEntity gate) {
+            return gate;
+        }
+        return null;
+    }
+
+    private ChevronCommands() {
+    }
+}

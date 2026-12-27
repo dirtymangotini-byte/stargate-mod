@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "chevron:abydos_desert",
+  "features": [
+    "chevron:ore_naquadah_abydos"
+  ],
+  "step": "underground_ores"
+}

@@ -1,8 +1,16 @@
 package com.chevron.mod;
 
+import com.chevron.mod.network.ChevronNetwork;
+import com.chevron.mod.registry.ModBlockEntities;
+import com.chevron.mod.registry.ModBlocks;
+import com.chevron.mod.registry.ModItems;
+import com.chevron.mod.registry.ModMenus;
+import com.chevron.mod.registry.ModSounds;
+import com.chevron.mod.registry.ModTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,6 +23,15 @@ public final class Chevron {
     public static final Logger LOGGER = LoggerFactory.getLogger("Chevron");
 
     public Chevron(IEventBus modEventBus, ModContainer modContainer) {
-        LOGGER.info("Chevron loaded: Stargate mod for Minecraft 1.21.1, NeoForge 21.1.269");
+        ModBlocks.BLOCKS.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        ModSounds.SOUNDS.register(modEventBus);
+        ModMenus.MENUS.register(modEventBus);
+        ModTabs.TABS.register(modEventBus);
+        modEventBus.addListener(ChevronNetwork::register);
+
+        NeoForge.EVENT_BUS.addListener(com.chevron.mod.command.ChevronCommands::register);
+        LOGGER.info("Chevron {} loaded: Stargate mod for Minecraft 1.21.1, NeoForge 21.1.269", modContainer.getModInfo().getVersion());
     }
 }

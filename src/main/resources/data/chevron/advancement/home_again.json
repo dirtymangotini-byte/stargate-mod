@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:dhd"
+    },
+    "title": {
+      "translate": "advancement.chevron.home_again.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.home_again.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "returned_home": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "from": "chevron:abydos",
+        "to": "minecraft:overworld"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "returned_home"
+    ]
+  ],
+  "parent": "chevron:first_dial"
+}

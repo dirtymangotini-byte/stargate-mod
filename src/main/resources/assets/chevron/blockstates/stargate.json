@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "chevron:block/stargate"
+    },
+    "facing=north,lit=true": {
+      "model": "chevron:block/stargate"
+    },
+    "facing=east,lit=false": {
+      "model": "chevron:block/stargate"
+    },
+    "facing=east,lit=true": {
+      "model": "chevron:block/stargate"
+    },
+    "facing=south,lit=false": {
+      "model": "chevron:block/stargate"
+    },
+    "facing=south,lit=true": {
+      "model": "chevron:block/stargate"
+    },
+    "facing=west,lit=false": {
+      "model": "chevron:block/stargate"
+    },
+    "facing=west,lit=true": {
+      "model": "chevron:block/stargate"
+    }
+  }
+}

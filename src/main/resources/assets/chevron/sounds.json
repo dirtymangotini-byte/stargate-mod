@@ -1,0 +1,47 @@
+{
+  "gate_dial": {
+    "subtitle": "subtitles.chevron.gate_dial",
+    "sounds": [
+      {
+        "name": "chevron:gate_dial",
+        "stream": false
+      }
+    ]
+  },
+  "gate_chevron": {
+    "subtitle": "subtitles.chevron.gate_chevron",
+    "sounds": [
+      {
+        "name": "chevron:gate_chevron",
+        "stream": false
+      }
+    ]
+  },
+  "gate_open": {
+    "subtitle": "subtitles.chevron.gate_open",
+    "sounds": [
+      {
+        "name": "chevron:gate_open",
+        "stream": false
+      }
+    ]
+  },
+  "gate_close": {
+    "subtitle": "subtitles.chevron.gate_close",
+    "sounds": [
+      {
+        "name": "chevron:gate_close",
+        "stream": false
+      }
+    ]
+  },
+  "gate_travel": {
+    "subtitle": "subtitles.chevron.gate_travel",
+    "sounds": [
+      {
+        "name": "chevron:gate_travel",
+        "stream": false
+      }
+    ]
+  }
+}

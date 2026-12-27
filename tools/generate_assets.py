@@ -1,0 +1,780 @@
+#!/usr/bin/env python3
+"""Generates every original texture, sound and data file for Chevron.
+
+Run from the project root:  PYTHONPATH=/tmp/pylibs python3 tools/generate_assets.py
+Needs Pillow and ffmpeg (for Ogg Vorbis sound files).
+"""
+import json
+import math
+import os
+import random
+import struct
+import subprocess
+import tempfile
+import wave
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "src/main/resources/assets/chevron"
+DATA = ROOT / "src/main/resources/data/chevron"
+NS = "chevron"
+
+
+def write_json(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+
+
+def save_png(img, rel):
+    path = ASSETS / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+
+
+def clamp(v, lo=0, hi=255):
+    return max(lo, min(hi, int(v)))
+
+
+# ---------------------------------------------------------------- textures ---
+def noise_texture(base, spread, seed=1):
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            n = rng.randint(-spread, spread)
+            px[x, y] = (clamp(base[0] + n), clamp(base[1] + n), clamp(base[2] + n), 255)
+    return img
+
+
+def ore_texture(base, spread, fleck, fleck_dark, seed, deepslate=False):
+    img = noise_texture(base, spread, seed)
+    d = ImageDraw.Draw(img)
+    rng = random.Random(seed + 50)
+    for _ in range(6):
+        cx = rng.randint(1, 13)
+        cy = rng.randint(1, 13)
+        size = rng.choice([1, 1, 2])
+        d.rectangle([cx, cy, cx + size, cy + 1], fill=fleck + (255,))
+        if size == 2:
+            d.point((cx - 1, cy + 1), fill=fleck_dark + (255,))
+            d.point((cx + 1, cy), fill=fleck_dark + (255,))
+        if deepslate and rng.random() < 0.5:
+            d.point((cx, cy - 1), fill=(clamp(fleck[0] + 25), clamp(fleck[1] + 25), clamp(fleck[2] + 25), 255))
+    return img
+
+
+def metal_texture(base, light, dark, seed=7, bolts=True):
+    img = noise_texture(base, 5, seed)
+    d = ImageDraw.Draw(img)
+    for x in (0, 5, 10, 15):
+        d.line([(x, 0), (x, 15)], fill=dark + (255,))
+    for y in (0, 5, 10, 15):
+        d.line([(0, y), (15, y)], fill=dark + (255,))
+    for y in range(1, 15):
+        for x in range(1, 15):
+            if (x % 5 == 1 and y % 5 == 1):
+                d.point((x, y), fill=light + (255,))
+    if bolts:
+        for bx, by in ((2, 2), (13, 2), (2, 13), (13, 13)):
+            d.point((bx, by), fill=(225, 230, 238, 255))
+            d.point((bx + 1, by + 1), fill=dark + (255,))
+    return img
+
+
+def make_block_textures():
+    save_png(ore_texture((122, 122, 122), 16, (58, 200, 160), (24, 92, 80), 11), "textures/block/naquadah_ore.png")
+    save_png(ore_texture((66, 66, 72), 12, (72, 220, 178), (26, 104, 92), 12, True), "textures/block/deepslate_naquadah_ore.png")
+    save_png(ore_texture((122, 122, 122), 16, (188, 96, 236), (86, 38, 132), 13), "textures/block/naquadria_ore.png")
+    save_png(ore_texture((122, 122, 122), 16, (208, 226, 236), (116, 144, 164), 14), "textures/block/trinium_ore.png")
+    save_png(ore_texture((66, 66, 72), 12, (226, 242, 250), (130, 160, 184), 15, True), "textures/block/deepslate_trinium_ore.png")
+    save_png(metal_texture((46, 50, 58), (90, 98, 112), (22, 24, 30), 21), "textures/block/raw_naquadah_block.png")
+    save_png(metal_texture((38, 62, 62), (88, 138, 134), (16, 28, 30), 22), "textures/block/naquadah_block.png")
+    save_png(metal_texture((62, 40, 82), (130, 86, 164), (24, 14, 36), 23), "textures/block/naquadria_block.png")
+    save_png(metal_texture((142, 154, 168), (222, 232, 242), (66, 78, 94), 24), "textures/block/trinium_block.png")
+    save_png(noise_texture((210, 168, 96), 16, 31), "textures/block/abydos_sand.png")
+
+    sand = noise_texture((210, 168, 96), 12, 32)
+    d = ImageDraw.Draw(sand)
+    for y in (3, 7, 11, 14):
+        d.line([(0, y), (15, y)], fill=(188, 144, 76, 255))
+    for y in (4, 8, 12):
+        d.line([(0, y), (15, y)], fill=(222, 184, 112, 255))
+    save_png(sand, "textures/block/abydos_sandstone_side.png")
+    top = noise_texture((214, 174, 104), 10, 33)
+    d = ImageDraw.Draw(top)
+    for x, y in ((3, 3), (4, 3), (11, 9), (10, 9), (5, 12)):
+        d.point((x, y), fill=(184, 140, 72, 255))
+    save_png(top, "textures/block/abydos_sandstone_top.png")
+
+    # DHD side and top.
+    side = noise_texture((50, 58, 70), 6, 41)
+    d = ImageDraw.Draw(side)
+    d.rectangle([0, 0, 15, 2], fill=(72, 82, 98, 255))
+    d.rectangle([0, 13, 15, 15], fill=(34, 40, 50, 255))
+    d.line([(0, 3), (15, 3)], fill=(20, 24, 32, 255))
+    d.line([(7, 4), (7, 12)], fill=(32, 38, 48, 255))
+    d.point((2, 6), fill=(220, 178, 76, 255))
+    d.point((2, 7), fill=(158, 120, 44, 255))
+    d.point((13, 6), fill=(220, 178, 76, 255))
+    d.point((13, 7), fill=(158, 120, 44, 255))
+    save_png(side, "textures/block/dhd_side.png")
+    top = noise_texture((38, 44, 56), 5, 42)
+    d = ImageDraw.Draw(top)
+    d.ellipse([1, 1, 14, 14], fill=(146, 36, 34, 255), outline=(228, 190, 92, 255))
+    d.ellipse([4, 4, 11, 11], fill=(196, 58, 48, 255), outline=(90, 18, 22, 255))
+    d.ellipse([6, 6, 9, 9], fill=(244, 130, 96, 255))
+    for x, y in ((7, 1), (7, 14), (1, 7), (14, 7)):
+        d.point((x, y), fill=(255, 224, 132, 255))
+    save_png(top, "textures/block/dhd_top.png")
+
+    # Stargate base used by the block model.
+    base = metal_texture((38, 62, 62), (88, 138, 134), (16, 28, 30), 43)
+    save_png(base, "textures/block/stargate_base.png")
+
+
+def make_item_textures():
+    def raw(name, color, dark, seed):
+        rng = random.Random(seed)
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        pts = [(3, 9), (5, 4), (9, 2), (13, 6), (14, 10), (11, 14), (6, 14)]
+        d.polygon(pts, fill=color + (255,), outline=dark + (255,))
+        for _ in range(7):
+            x = rng.randint(5, 11)
+            y = rng.randint(5, 11)
+            d.point((x, y), fill=dark + (255,))
+            d.point((x - 1, y - 1), fill=tuple(min(255, c + 35) for c in color) + (255,))
+        save_png(img, f"textures/item/{name}.png")
+
+    def ingot(name, color, dark, light):
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.polygon([(2, 10), (5, 6), (12, 5), (14, 8), (12, 11), (4, 12)], fill=color + (255,), outline=dark + (255,))
+        d.line([(5, 7), (12, 6)], fill=light + (255,))
+        d.line([(4, 9), (11, 9)], fill=light + (255,))
+        d.line([(5, 11), (10, 10)], fill=dark + (255,))
+        save_png(img, f"textures/item/{name}.png")
+
+    raw("raw_naquadah", (54, 168, 138), (18, 70, 62), 51)
+    ingot("naquadah_ingot", (68, 146, 132), (20, 62, 58), (150, 224, 208))
+    raw("raw_naquadria", (156, 74, 196), (64, 24, 96), 52)
+    ingot("naquadria_ingot", (150, 92, 198), (62, 28, 92), (222, 176, 250))
+    raw("raw_trinium", (166, 184, 198), (74, 88, 104), 53)
+    ingot("trinium_ingot", (176, 194, 208), (72, 88, 104), (244, 250, 255))
+
+    # Address book.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([2, 1, 13, 14], radius=1, fill=(28, 52, 92, 255), outline=(196, 154, 64, 255))
+    d.line([(4, 2), (4, 13)], fill=(16, 30, 54, 255))
+    d.line([(6, 5), (8, 8), (6, 11)], fill=(240, 190, 86, 255))
+    d.line([(8, 8), (11, 8)], fill=(240, 190, 86, 255))
+    d.point((10, 4), fill=(140, 210, 255, 255))
+    d.point((11, 11), fill=(140, 210, 255, 255))
+    save_png(img, "textures/item/address_book.png")
+
+    # Stargate item icon.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([1, 1, 14, 14], fill=(172, 180, 192, 255), outline=(74, 82, 96, 255))
+    d.ellipse([4, 4, 11, 11], fill=(24, 64, 128, 255))
+    d.ellipse([6, 6, 9, 9], fill=(122, 202, 250, 255))
+    for x, y in ((7, 0), (7, 15), (0, 7), (15, 7), (3, 3), (12, 3), (3, 12), (12, 12)):
+        d.point((x, y), fill=(250, 190, 80, 255))
+    save_png(img, "textures/item/stargate.png")
+
+
+def make_gate_textures():
+    # Ring: 64x64 annulus with 39 original glyph plates.
+    S = 4
+    size = 64 * S
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx = cy = size / 2
+    r_out = 30.0 * S
+    r_in = 22.8 * S
+    rng = random.Random(101)
+    plates = [(96, 104, 118), (114, 122, 136), (126, 134, 146), (102, 110, 124)]
+    for i in range(39):
+        a0 = math.radians(i * 360 / 39 + 90)
+        a1 = math.radians((i + 1) * 360 / 39 + 90)
+        pts = []
+        for k in range(5):
+            a = a0 + (a1 - a0) * k / 4
+            pts.append((cx + math.cos(a) * r_out, cy - math.sin(a) * r_out))
+        for k in range(4, -1, -1):
+            a = a0 + (a1 - a0) * k / 4
+            pts.append((cx + math.cos(a) * r_in, cy - math.sin(a) * r_in))
+        c = plates[(i * 3 + rng.randint(0, 1)) % len(plates)]
+        d.polygon(pts, fill=c + (255,))
+        # groove
+        ga = a0
+        d.line([(cx + math.cos(ga) * r_in, cy - math.sin(ga) * r_in),
+                (cx + math.cos(ga) * r_out, cy - math.sin(ga) * r_out)], fill=(42, 48, 60, 255), width=2 * S)
+        # glyph: a unique small original mark between the inner and outer rim
+        am = (a0 + a1) / 2
+        gr = 26.3 * S
+        gx = cx + math.cos(am) * gr
+        gy = cy - math.sin(am) * gr
+        tx, ty = -math.sin(am), -math.cos(am)
+        rx, ry = math.cos(am), -math.sin(am)
+        kind = i % 6
+        col = (102, 214, 255, 255) if i % 3 else (250, 204, 102, 255)
+        w = 1.6 * S
+        if kind == 0:
+            d.line([(gx - tx * w, gy - ty * w), (gx + rx * w, gy + ry * w), (gx - rx * w, gy - ry * w)], fill=col, width=2 * S, joint="curve")
+        elif kind == 1:
+            d.ellipse([gx - w, gy - w, gx + w, gy + w], outline=col, width=2 * S)
+            d.point((gx, gy), fill=col)
+        elif kind == 2:
+            d.line([(gx - rx * w, gy - ry * w), (gx + tx * w, gy + ty * w), (gx + rx * w, gy + ry * w)], fill=col, width=2 * S)
+            d.line([(gx - tx * w, gy - ty * w), (gx + tx * w, gy + ty * w)], fill=col, width=2 * S)
+        elif kind == 3:
+            d.polygon([(gx, gy - w), (gx + w, gy), (gx, gy + w), (gx - w, gy)], outline=col, width=2 * S)
+        elif kind == 4:
+            d.arc([gx - w, gy - w, gx + w, gy + w], 20, 300, fill=col, width=2 * S)
+            d.line([(gx, gy), (gx + rx * w, gy + ry * w)], fill=col, width=2 * S)
+        else:
+            d.line([(gx - tx * w, gy - ty * w), (gx + tx * w, gy + ty * w)], fill=col, width=2 * S)
+            d.line([(gx - rx * w, gy - ry * w), (gx, gy), (gx + rx * w, gy - ry * w)], fill=col, width=2 * S)
+    # rims
+    d.ellipse([cx - r_out, cy - r_out, cx + r_out, cy + r_out], outline=(48, 54, 66, 255), width=3 * S)
+    d.ellipse([cx - r_in, cy - r_in, cx + r_in, cy + r_in], outline=(38, 44, 56, 255), width=3 * S)
+    # dark corner pixels for side UV sampling
+    d.rectangle([0, 0, 3 * S, 3 * S], fill=(44, 50, 62, 255))
+    img = img.resize((64, 64), Image.LANCZOS)
+    save_png(img, "textures/block/stargate_ring.png")
+
+    # Chevron arrowhead silhouette (tinted by the renderer).
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(8, 1), (15, 14), (8, 11), (1, 14)], fill=(255, 255, 255, 255))
+    d.line([(8, 2), (8, 11)], fill=(190, 190, 190, 255))
+    save_png(img, "textures/block/stargate_chevron.png")
+
+    # Event horizon.
+    img = Image.new("RGBA", (32, 32))
+    px = img.load()
+    for y in range(32):
+        for x in range(32):
+            dx = (x - 15.5) / 15.5
+            dy = (y - 15.5) / 15.5
+            r = math.sqrt(dx * dx + dy * dy)
+            a = math.atan2(dy, dx)
+            v = 0.5 + 0.5 * math.sin(4.0 * a + 8.0 * r + 2.0 * math.sin(3.0 * a - 5.0 * r))
+            v2 = 0.5 + 0.5 * math.sin(7.0 * a - 9.0 * r + 1.3)
+            blue = clamp(150 + 90 * v)
+            green = clamp(70 + 140 * v2)
+            red = clamp(18 + 60 * v * v)
+            px[x, y] = (red, green, blue, 255)
+    save_png(img, "textures/block/stargate_horizon.png")
+
+    # Iris.
+    S = 4
+    img = Image.new("RGBA", (32 * S, 32 * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx = cy = 16 * S
+    d.ellipse([cx - 15.5 * S, cy - 15.5 * S, cx + 15.5 * S, cy + 15.5 * S], fill=(108, 118, 132, 255), outline=(44, 50, 62, 255), width=2 * S)
+    for i in range(8):
+        a = math.radians(i * 45 + 22)
+        d.line([(cx + math.cos(a) * 4 * S, cy + math.sin(a) * 4 * S),
+                (cx + math.cos(a) * 15 * S, cy + math.sin(a) * 15 * S)], fill=(58, 66, 80, 255), width=3 * S)
+        a2 = math.radians(i * 45 + 5)
+        d.line([(cx + math.cos(a2) * 7 * S, cy + math.sin(a2) * 7 * S),
+                (cx + math.cos(a2) * 14 * S, cy + math.sin(a2) * 14 * S)], fill=(150, 160, 174, 255), width=2 * S)
+    d.ellipse([cx - 4 * S, cy - 4 * S, cx + 4 * S, cy + 4 * S], fill=(156, 166, 180, 255), outline=(48, 54, 66, 255), width=2 * S)
+    d.ellipse([cx - 9 * S, cy - 9 * S, cx + 9 * S, cy + 9 * S], outline=(74, 84, 98, 255), width=2 * S)
+    img = img.resize((32, 32), Image.LANCZOS)
+    save_png(img, "textures/block/stargate_iris.png")
+
+
+# ------------------------------------------------------------------ sounds ---
+def synth_sound(name, duration, fn, seed=1):
+    rate = 44100
+    n = int(rate * duration)
+    rng = random.Random(seed)
+    tmp = Path(tempfile.mkdtemp(prefix="chevron-snd-"))
+    wav = tmp / f"{name}.wav"
+    with wave.open(str(wav), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        frames = bytearray()
+        for i in range(n):
+            t = i / rate
+            v = fn(t, duration, rng)
+            v = max(-1.0, min(1.0, v))
+            frames += struct.pack("<h", int(v * 30000))
+        w.writeframes(frames)
+    out = ASSETS / "sounds" / f"{name}.ogg"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-c:a", "libvorbis", "-q:a", "4", str(out)], check=True)
+    for p in tmp.iterdir():
+        p.unlink()
+    tmp.rmdir()
+
+
+def make_sounds():
+    def dial(t, d, rng):
+        env = min(1.0, t / 0.08) * min(1.0, (d - t) / 0.35)
+        sweep = 90 + 260 * (t / d) ** 0.7
+        wob = math.sin(2 * math.pi * (sweep * t + 18 * math.sin(2 * math.pi * 3.0 * t)))
+        hum = 0.35 * math.sin(2 * math.pi * 55 * t) + 0.15 * math.sin(2 * math.pi * 110 * t)
+        return env * (0.35 * wob + 0.5 * hum + 0.06 * (rng.random() * 2 - 1))
+
+    def chevron(t, d, rng):
+        env = math.exp(-t * 14)
+        tone = 0.55 * math.sin(2 * math.pi * 190 * t) + 0.3 * math.sin(2 * math.pi * 415 * t + 0.6) + 0.2 * math.sin(2 * math.pi * 87 * t)
+        click = (rng.random() * 2 - 1) * math.exp(-t * 45)
+        return env * (tone + 0.7 * click)
+
+    def gate_open(t, d, rng):
+        env = min(1.0, t / 0.25) * min(1.0, (d - t) / 0.8)
+        rise = 42 + 60 * (t / d) ** 1.4
+        rumble = 0.6 * math.sin(2 * math.pi * rise * t + 1.2 * math.sin(2 * math.pi * 1.3 * t))
+        whoosh = 0.35 * math.sin(2 * math.pi * 240 * t + 5 * math.sin(2 * math.pi * 0.9 * t))
+        noise = 0.12 * (rng.random() * 2 - 1) * env
+        splash = 0.25 * math.sin(2 * math.pi * 620 * t) * math.exp(-max(0.0, t - 0.3) * 2.2) * (t > 0.3)
+        return env * (rumble + whoosh) + noise + splash
+
+    def gate_close(t, d, rng):
+        env = min(1.0, t / 0.05) * max(0.0, 1.0 - t / d) ** 1.6
+        sweep = 300 - 220 * (t / d)
+        tone = 0.45 * math.sin(2 * math.pi * sweep * t) + 0.35 * math.sin(2 * math.pi * (sweep * 0.5) * t)
+        return env * (tone + 0.1 * (rng.random() * 2 - 1))
+
+    def travel(t, d, rng):
+        env = min(1.0, t / 0.04) * min(1.0, (d - t) / 0.2)
+        sweep = 380 + 760 * (t / d) ** 1.5
+        tone = 0.35 * math.sin(2 * math.pi * sweep * t + 2.2 * math.sin(2 * math.pi * 11 * t))
+        shimmer = 0.2 * math.sin(2 * math.pi * (sweep * 1.51) * t)
+        return env * (tone + shimmer + 0.06 * (rng.random() * 2 - 1))
+
+    synth_sound("gate_dial", 1.8, dial, 1)
+    synth_sound("gate_chevron", 0.42, chevron, 2)
+    synth_sound("gate_open", 2.6, gate_open, 3)
+    synth_sound("gate_close", 1.3, gate_close, 4)
+    synth_sound("gate_travel", 0.75, travel, 5)
+
+
+# -------------------------------------------------------------------- data ---
+BLOCKS = {
+    "stargate": ("Stargate", True),
+    "dhd": ("DHD", True),
+    "naquadah_ore": ("Naquadah Ore", True),
+    "deepslate_naquadah_ore": ("Deepslate Naquadah Ore", True),
+    "naquadria_ore": ("Naquadria Ore", True),
+    "trinium_ore": ("Trinium Ore", True),
+    "deepslate_trinium_ore": ("Deepslate Trinium Ore", True),
+    "raw_naquadah_block": ("Block of Raw Naquadah", True),
+    "naquadah_block": ("Block of Naquadah", True),
+    "naquadria_block": ("Block of Naquadria", True),
+    "trinium_block": ("Block of Trinium", True),
+    "abydos_sand": ("Abydos Sand", False),
+    "abydos_sandstone": ("Abydos Sandstone", False),
+}
+ITEMS = {
+    "raw_naquadah": "Raw Naquadah",
+    "naquadah_ingot": "Naquadah Ingot",
+    "raw_naquadria": "Raw Naquadria",
+    "naquadria_ingot": "Naquadria Ingot",
+    "raw_trinium": "Raw Trinium",
+    "trinium_ingot": "Trinium Ingot",
+    "address_book": "Address Book",
+}
+
+
+def make_models():
+    for name in BLOCKS:
+        if name == "stargate":
+            write_json(DATA.parent.parent.parent / "assets" / "chevron" / "models" / "item" / "stargate.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "chevron:item/stargate"}})
+            continue
+        if name == "dhd":
+            write_json(ASSETS / "models/item/dhd.json", {"parent": "chevron:block/dhd"})
+            continue
+        parent = "minecraft:block/cube_column" if name == "abydos_sandstone" else "minecraft:block/cube_all"
+        write_json(ASSETS / f"models/item/{name}.json", {"parent": f"chevron:block/{name}"})
+    for name in ITEMS:
+        write_json(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"chevron:item/{name}"}})
+
+    for name in BLOCKS:
+        if name in ("stargate", "dhd", "abydos_sandstone"):
+            continue
+        write_json(ASSETS / f"models/block/{name}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"chevron:block/{name}"}})
+    write_json(ASSETS / "models/block/abydos_sandstone.json", {
+        "parent": "minecraft:block/cube_column",
+        "textures": {"end": "chevron:block/abydos_sandstone_top", "side": "chevron:block/abydos_sandstone_side"},
+    })
+    write_json(ASSETS / "models/block/stargate.json", {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": "chevron:block/stargate_base", "base": "chevron:block/stargate_base"},
+        "elements": [{
+            "from": [2, 0, 2], "to": [14, 2, 14],
+            "faces": {
+                "down": {"texture": "#base", "uv": [0, 0, 16, 16]},
+                "up": {"texture": "#base", "uv": [0, 0, 16, 16]},
+                "north": {"texture": "#base", "uv": [0, 0, 16, 16]},
+                "south": {"texture": "#base", "uv": [0, 0, 16, 16]},
+                "west": {"texture": "#base", "uv": [0, 0, 16, 16]},
+                "east": {"texture": "#base", "uv": [0, 0, 16, 16]},
+            },
+        }],
+    })
+    write_json(ASSETS / "models/block/dhd.json", {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": "chevron:block/dhd_side", "side": "chevron:block/dhd_side", "top": "chevron:block/dhd_top"},
+        "elements": [
+            {"from": [1, 0, 1], "to": [15, 8, 15], "faces": {
+                "down": {"texture": "#side", "uv": [0, 0, 16, 16]},
+                "up": {"texture": "#side", "uv": [0, 0, 16, 16]},
+                "north": {"texture": "#side", "uv": [0, 0, 16, 16]},
+                "south": {"texture": "#side", "uv": [0, 0, 16, 16]},
+                "west": {"texture": "#side", "uv": [0, 0, 16, 16]},
+                "east": {"texture": "#side", "uv": [0, 0, 16, 16]}}},
+            {"from": [3, 8, 3], "to": [13, 14, 13], "faces": {
+                "down": {"texture": "#side", "uv": [0, 0, 16, 16]},
+                "up": {"texture": "#top", "uv": [0, 0, 16, 16]},
+                "north": {"texture": "#side", "uv": [0, 0, 16, 16]},
+                "south": {"texture": "#side", "uv": [0, 0, 16, 16]},
+                "west": {"texture": "#side", "uv": [0, 0, 16, 16]},
+                "east": {"texture": "#side", "uv": [0, 0, 16, 16]}}},
+        ],
+    })
+
+    # Blockstates.
+    stargate_variants = {}
+    for facing in ("north", "east", "south", "west"):
+        for lit in ("false", "true"):
+            stargate_variants[f"facing={facing},lit={lit}"] = {"model": "chevron:block/stargate"}
+    write_json(ASSETS / "blockstates/stargate.json", {"variants": stargate_variants})
+    dhd_variants = {}
+    for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        dhd_variants[f"facing={facing}"] = {"model": "chevron:block/dhd", "y": y}
+    write_json(ASSETS / "blockstates/dhd.json", {"variants": dhd_variants})
+    for name in BLOCKS:
+        if name in ("stargate", "dhd"):
+            continue
+        write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"chevron:block/{name}"}}})
+
+
+def make_loot():
+    def ore_loot(ore, raw, min_c, max_c):
+        return {
+            "type": "minecraft:block",
+            "pools": [{
+                "bonus_rolls": 0.0,
+                "entries": [{
+                    "type": "minecraft:alternatives",
+                    "children": [
+                        {
+                            "type": "minecraft:item",
+                            "conditions": [{
+                                "condition": "minecraft:match_tool",
+                                "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}},
+                            }],
+                            "name": f"chevron:{ore}",
+                        },
+                        {
+                            "type": "minecraft:item",
+                            "functions": [
+                                {"add": False, "count": {"type": "minecraft:uniform", "max": float(max_c), "min": float(min_c)}, "function": "minecraft:set_count"},
+                                {"enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops", "function": "minecraft:apply_bonus"},
+                                {"function": "minecraft:explosion_decay"},
+                            ],
+                            "name": f"chevron:{raw}",
+                        },
+                    ],
+                }],
+                "rolls": 1.0,
+            }],
+            "random_sequence": f"chevron:blocks/{ore}",
+        }
+
+    ore = {
+        "naquadah_ore": ("raw_naquadah", 2, 4),
+        "deepslate_naquadah_ore": ("raw_naquadah", 2, 4),
+        "naquadria_ore": ("raw_naquadria", 1, 2),
+        "trinium_ore": ("raw_trinium", 2, 3),
+        "deepslate_trinium_ore": ("raw_trinium", 2, 3),
+    }
+    for name in BLOCKS:
+        if name in ore:
+            table = ore_loot(name, *ore[name])
+        else:
+            table = {
+                "type": "minecraft:block",
+                "pools": [{
+                    "bonus_rolls": 0.0,
+                    "conditions": [{"condition": "minecraft:survives_explosion"}],
+                    "entries": [{"type": "minecraft:item", "name": f"chevron:{name}"}],
+                    "rolls": 1.0,
+                }],
+                "random_sequence": f"chevron:blocks/{name}",
+            }
+        write_json(DATA / f"loot_table/blocks/{name}.json", table)
+
+
+def make_recipes():
+    def shaped(rid, pattern, key, result, count=1, category="misc"):
+        write_json(DATA / f"recipe/{rid}.json", {
+            "type": "minecraft:crafting_shaped", "category": category,
+            "key": {k: {"item": v} for k, v in key.items()},
+            "pattern": pattern, "result": {"count": count, "id": result},
+        })
+
+    def shapeless(rid, ingredients, result, count=1, category="misc"):
+        write_json(DATA / f"recipe/{rid}.json", {
+            "type": "minecraft:crafting_shapeless", "category": category,
+            "ingredients": [{"item": i} for i in ingredients],
+            "result": {"count": count, "id": result},
+        })
+
+    def cooking(rid, kind, ingredient, result, time, xp):
+        write_json(DATA / f"recipe/{rid}.json", {
+            "type": f"minecraft:{kind}", "category": "misc", "cookingtime": time,
+            "experience": xp, "ingredient": {"item": ingredient}, "result": {"id": result},
+        })
+
+    for metal in ("naquadah", "naquadria", "trinium"):
+        shapeless(f"{metal}_ingot_from_block", [f"chevron:{metal}_block"], f"chevron:{metal}_ingot", 9)
+        shaped(f"{metal}_block", ["###", "###", "###"], {"#": f"chevron:{metal}_ingot"}, f"chevron:{metal}_block")
+        cooking(f"{metal}_ingot_from_smelting", "smelting", f"chevron:raw_{metal}", f"chevron:{metal}_ingot", 200, 0.7)
+        cooking(f"{metal}_ingot_from_blasting", "blasting", f"chevron:raw_{metal}", f"chevron:{metal}_ingot", 100, 0.7)
+
+    shaped("address_book", [" N ", "NBN", " N "], {"N": "chevron:naquadah_ingot", "B": "minecraft:book"}, "chevron:address_book")
+    shaped("dhd", ["NRN", "GDG", "NNN"], {
+        "N": "chevron:naquadah_ingot", "R": "minecraft:redstone", "G": "minecraft:gold_ingot", "D": "minecraft:diamond",
+    }, "chevron:dhd")
+    shaped("stargate", ["NNN", "N N", "NNN"], {"N": "chevron:naquadah_block"}, "chevron:stargate")
+
+
+def make_tags():
+    pickaxe = [
+        "stargate", "dhd", "naquadah_ore", "deepslate_naquadah_ore", "naquadria_ore", "trinium_ore",
+        "deepslate_trinium_ore", "raw_naquadah_block", "naquadah_block", "naquadria_block", "trinium_block", "abydos_sandstone",
+    ]
+    write_json(DATA / "tags/block/mineable/pickaxe.json", {"replace": False, "values": [f"chevron:{n}" for n in pickaxe]})
+    write_json(DATA / "tags/block/mineable/shovel.json", {"replace": False, "values": ["chevron:abydos_sand"]})
+    write_json(DATA / "tags/block/needs_stone_tool.json", {"replace": False, "values": [
+        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate")
+    ]})
+    write_json(DATA / "tags/block/needs_iron_tool.json", {"replace": False, "values": [
+        "chevron:naquadria_ore", "chevron:naquadria_block"
+    ]})
+
+
+def make_worldgen():
+    write_json(DATA / "dimension_type/abydos.json", {
+        "ambient_light": 0.12, "bed_works": False, "coordinate_scale": 1.0,
+        "effects": "minecraft:overworld", "fixed_time": 6000, "has_ceiling": False,
+        "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld",
+        "logical_height": 256, "min_y": 0,
+        "monster_spawn_block_light_limit": 0,
+        "monster_spawn_light_level": {"type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0},
+        "natural": False, "piglin_safe": False, "respawn_anchor_works": False, "ultrawarm": False,
+    })
+    write_json(DATA / "dimension/abydos.json", {
+        "type": "chevron:abydos",
+        "generator": {
+            "type": "minecraft:flat",
+            "settings": {
+                "biome": "chevron:abydos_desert",
+                "features": False,
+                "lakes": False,
+                "layers": [
+                    {"block": "minecraft:bedrock", "height": 1},
+                    {"block": "chevron:abydos_sandstone", "height": 59},
+                    {"block": "chevron:abydos_sand", "height": 8},
+                ],
+            },
+        },
+    })
+    write_json(DATA / "worldgen/biome/abydos_desert.json", {
+        "has_precipitation": False,
+        "temperature": 2.0,
+        "downfall": 0.0,
+        "effects": {
+            "sky_color": 14072655,
+            "fog_color": 15116492,
+            "water_color": 4159204,
+            "water_fog_color": 329011,
+            "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
+        },
+        "spawners": {
+            "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
+        },
+        "spawn_costs": {},
+        "carvers": {},
+        "features": [[], [], [], [], [], [], [], [], [], []],
+    })
+
+    def ore_feature(name, size, targets):
+        write_json(DATA / f"worldgen/configured_feature/{name}.json", {
+            "type": "minecraft:ore",
+            "config": {
+                "discard_chance_on_air_exposure": 0.0,
+                "size": size,
+                "targets": targets,
+            },
+        })
+
+    stone = {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"}
+    deep = {"predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables"}
+    ore_feature("ore_naquadah", 6, [
+        {"state": {"Name": "chevron:naquadah_ore"}, "target": stone},
+        {"state": {"Name": "chevron:deepslate_naquadah_ore"}, "target": deep},
+    ])
+    ore_feature("ore_trinium", 5, [
+        {"state": {"Name": "chevron:trinium_ore"}, "target": stone},
+        {"state": {"Name": "chevron:deepslate_trinium_ore"}, "target": deep},
+    ])
+    ore_feature("ore_naquadria", 3, [
+        {"state": {"Name": "chevron:naquadria_ore"}, "target": stone},
+    ])
+    def placed_feature(name, feature, count, top, min_y=-64):
+        write_json(DATA / f"worldgen/placed_feature/{name}.json", {
+            "feature": feature,
+            "placement": [
+                {"type": "minecraft:count", "count": count},
+                {"type": "minecraft:in_square"},
+                {"type": "minecraft:height_range", "height": {
+                    "type": "minecraft:trapezoid",
+                    "min_inclusive": {"absolute": min_y},
+                    "max_inclusive": {"absolute": top},
+                }},
+                {"type": "minecraft:biome"},
+            ],
+        })
+
+    placed_feature("ore_naquadah", "chevron:ore_naquadah", 6, 72)
+    placed_feature("ore_trinium", "chevron:ore_trinium", 5, 48)
+    placed_feature("ore_naquadria", "chevron:ore_naquadria", 3, 24)
+    placed_feature("ore_naquadah_abydos", "chevron:ore_naquadah", 8, 60, 8)
+
+    for rid, features in (
+        ("add_naquadah_ore", ["chevron:ore_naquadah"]),
+        ("add_trinium_ore", ["chevron:ore_trinium"]),
+        ("add_naquadria_ore", ["chevron:ore_naquadria"]),
+    ):
+        write_json(DATA / f"neoforge/biome_modifier/{rid}.json", {
+            "type": "neoforge:add_features",
+            "biomes": "#minecraft:is_overworld",
+            "features": features,
+            "step": "underground_ores",
+        })
+    write_json(DATA / "neoforge/biome_modifier/abydos_ores.json", {
+        "type": "neoforge:add_features",
+        "biomes": "chevron:abydos_desert",
+        "features": ["chevron:ore_naquadah_abydos"],
+        "step": "underground_ores",
+    })
+
+
+def make_advancements():
+    def adv(name, parent, icon, title, desc, criteria, frame="task"):
+        obj = {
+            "display": {
+                "icon": {"id": icon},
+                "title": {"translate": f"advancement.chevron.{name}.title"},
+                "description": {"translate": f"advancement.chevron.{name}.description"},
+                "frame": frame, "show_toast": True, "announce_to_chat": True, "hidden": False,
+            },
+            "criteria": criteria,
+            "requirements": [[k] for k in criteria],
+        }
+        if parent:
+            obj["parent"] = parent
+        if name == "root":
+            obj["display"]["background"] = "minecraft:textures/gui/advancements/backgrounds/stone.png"
+        write_json(DATA / f"advancement/{name}.json", obj)
+
+    adv("root", None, "chevron:naquadah_ingot", "Chevron", "Mine naquadah ore and enter the Stargate programme.",
+        {"has_naquadah": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:naquadah_ingot"}]}}})
+    adv("gate_builder", "chevron:root", "chevron:stargate", "Gate Builder", "Obtain a Stargate and a DHD.",
+        {"has_gate": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:stargate"}]}}}, "goal")
+    adv("first_dial", "chevron:gate_builder", "chevron:address_book", "Chevron Seven, Locked", "Travel through a Stargate to Abydos.",
+        {"entered_abydos": {"trigger": "minecraft:changed_dimension", "conditions": {"from": "minecraft:overworld", "to": "chevron:abydos"}}}, "goal")
+    adv("home_again", "chevron:first_dial", "chevron:dhd", "There's No Place Like Home", "Return from Abydos to the Overworld.",
+        {"returned_home": {"trigger": "minecraft:changed_dimension", "conditions": {"from": "chevron:abydos", "to": "minecraft:overworld"}}})
+
+
+def make_lang_and_sounds():
+    lang = {
+        "itemGroup.chevron": "Chevron",
+        "container.chevron.dhd": "Dial Home Device",
+        "container.chevron.address_book": "Address Book",
+        "label.chevron.selected_address": "Selected address",
+        "label.chevron.glyphs": "Glyph keys",
+        "button.chevron.dial": "Dial",
+        "button.chevron.clear": "Clear",
+        "button.chevron.backspace": "Back",
+        "address.chevron.abydos": "Abydos",
+        "address.chevron.overworld": "Overworld",
+        "message.chevron.no_gate_nearby": "No Stargate is close enough.",
+        "message.chevron.invalid_address": "Enter seven symbols to dial.",
+        "message.chevron.no_gate_answers": "No Stargate answers that address.",
+        "message.chevron.no_target_gate": "No Stargate is registered in that world.",
+        "message.chevron.same_world": "That address is for this world. Pick another gate.",
+        "message.chevron.destination_busy": "The destination gate is busy.",
+        "message.chevron.gate_busy": "This gate is already dialling or open.",
+        "message.chevron.dialling": "Dialling %s. Chevron one is encoded.",
+        "message.chevron.gate_closed": "Wormhole closed.",
+        "message.chevron.iris_closed": "Iris closed.",
+        "message.chevron.iris_open": "Iris open.",
+        "message.chevron.unknown_address": "Unknown address. Use abydos or overworld.",
+        "message.chevron.travelled": "Travelled to %s.",
+        "message.chevron.address_cleared": "Address cleared.",
+        "message.chevron.address_loaded": "%s address loaded. Press Dial.",
+        "message.chevron.address_full": "All seven symbols are in. Press Dial or Back.",
+        "message.chevron.address_incomplete": "Pick seven symbols first.",
+        "message.chevron.dial_request_sent": "Dial request sent.",
+        "subtitles.chevron.gate_dial": "Stargate dials",
+        "subtitles.chevron.gate_chevron": "Chevron locks",
+        "subtitles.chevron.gate_open": "Stargate opens",
+        "subtitles.chevron.gate_close": "Stargate closes",
+        "subtitles.chevron.gate_travel": "Wormhole travel",
+        "advancement.chevron.root.title": "Chevron",
+        "advancement.chevron.root.description": "Mine naquadah ore and enter the Stargate programme.",
+        "advancement.chevron.gate_builder.title": "Gate Builder",
+        "advancement.chevron.gate_builder.description": "Obtain a Stargate and a DHD.",
+        "advancement.chevron.first_dial.title": "Chevron Seven, Locked",
+        "advancement.chevron.first_dial.description": "Travel through a Stargate to Abydos.",
+        "advancement.chevron.home_again.title": "There's No Place Like Home",
+        "advancement.chevron.home_again.description": "Return from Abydos to the Overworld.",
+    }
+    for name, (label, _show_in_tab) in BLOCKS.items():
+        lang[f"block.chevron.{name}"] = label
+    for name, label in ITEMS.items():
+        lang[f"item.chevron.{name}"] = label
+    write_json(ASSETS / "lang/en_us.json", lang)
+
+    sounds = {}
+    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel"):
+        sounds[key] = {
+            "subtitle": f"subtitles.chevron.{key}",
+            "sounds": [{"name": f"chevron:{key}", "stream": False}],
+        }
+    write_json(ASSETS / "sounds.json", sounds)
+
+
+def main():
+    make_block_textures()
+    make_item_textures()
+    make_gate_textures()
+    make_sounds()
+    make_models()
+    make_loot()
+    make_recipes()
+    make_tags()
+    make_worldgen()
+    make_advancements()
+    make_lang_and_sounds()
+    print("Chevron assets generated.")
+
+
+if __name__ == "__main__":
+    main()

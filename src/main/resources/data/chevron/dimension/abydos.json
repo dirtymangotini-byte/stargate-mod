@@ -1,0 +1,25 @@
+{
+  "type": "chevron:abydos",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "chevron:abydos_desert",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "chevron:abydos_sandstone",
+          "height": 59
+        },
+        {
+          "block": "chevron:abydos_sand",
+          "height": 8
+        }
+      ]
+    }
+  }
+}

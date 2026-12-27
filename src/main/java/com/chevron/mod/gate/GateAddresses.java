@@ -1,0 +1,79 @@
+package com.chevron.mod.gate;
+
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+
+import java.util.List;
+
+/**
+ * Known gate addresses. All symbol numbers are original Chevron choices.
+ */
+public final class GateAddresses {
+    public static final int SYMBOL_COUNT = 39;
+    public static final int ADDRESS_LENGTH = 7;
+
+    public static final GateAddress ABYDOS = new GateAddress("abydos", Abydos.DIMENSION,
+            new int[]{26, 8, 13, 31, 5, 22, 35});
+    public static final GateAddress OVERWORLD = new GateAddress("overworld", Level.OVERWORLD,
+            new int[]{3, 17, 29, 9, 38, 12, 24});
+
+    public static final List<GateAddress> ALL = List.of(ABYDOS, OVERWORLD);
+
+    public static GateAddress byId(String id) {
+        for (GateAddress address : ALL) {
+            if (address.id().equalsIgnoreCase(id)) {
+                return address;
+            }
+        }
+        return null;
+    }
+
+    public static GateAddress bySymbols(int[] symbols) {
+        for (GateAddress address : ALL) {
+            if (address.matches(symbols)) {
+                return address;
+            }
+        }
+        return null;
+    }
+
+    public static GateAddress forDimension(ResourceKey<Level> dimension) {
+        for (GateAddress address : ALL) {
+            if (address.dimension().equals(dimension)) {
+                return address;
+            }
+        }
+        return null;
+    }
+
+    public static boolean validSymbols(int[] symbols) {
+        if (symbols == null || symbols.length != ADDRESS_LENGTH) {
+            return false;
+        }
+        for (int symbol : symbols) {
+            if (symbol < 0 || symbol >= SYMBOL_COUNT) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static int[] parse(String csv) {
+        if (csv == null || csv.isBlank()) {
+            return new int[0];
+        }
+        String[] parts = csv.split(",");
+        int[] result = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            try {
+                result[i] = Integer.parseInt(parts[i].trim());
+            } catch (NumberFormatException ex) {
+                return new int[0];
+            }
+        }
+        return result;
+    }
+
+    private GateAddresses() {
+    }
+}

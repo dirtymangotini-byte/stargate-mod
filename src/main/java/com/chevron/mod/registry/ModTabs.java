@@ -1,0 +1,44 @@
+package com.chevron.mod.registry;
+
+import com.chevron.mod.Chevron;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModTabs {
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Chevron.MOD_ID);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CHEVRON = TABS.register("chevron",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.chevron"))
+                    .icon(() -> new ItemStack(ModItems.ADDRESS_BOOK.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.STARGATE.get());
+                        output.accept(ModItems.DHD.get());
+                        output.accept(ModItems.ADDRESS_BOOK.get());
+                        output.accept(ModItems.NAQUADAH_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_NAQUADAH_ORE.get());
+                        output.accept(ModItems.NAQUADRIA_ORE.get());
+                        output.accept(ModItems.TRINIUM_ORE.get());
+                        output.accept(ModItems.DEEPSLATE_TRINIUM_ORE.get());
+                        output.accept(ModItems.RAW_NAQUADAH.get());
+                        output.accept(ModItems.NAQUADAH_INGOT.get());
+                        output.accept(ModItems.RAW_NAQUADRIA.get());
+                        output.accept(ModItems.NAQUADRIA_INGOT.get());
+                        output.accept(ModItems.RAW_TRINIUM.get());
+                        output.accept(ModItems.TRINIUM_INGOT.get());
+                        output.accept(ModItems.RAW_NAQUADAH_BLOCK.get());
+                        output.accept(ModItems.NAQUADAH_BLOCK.get());
+                        output.accept(ModItems.NAQUADRIA_BLOCK.get());
+                        output.accept(ModItems.TRINIUM_BLOCK.get());
+                        output.accept(ModItems.ABYDOS_SAND.get());
+                        output.accept(ModItems.ABYDOS_SANDSTONE.get());
+                    })
+                    .build());
+
+    private ModTabs() {
+    }
+}

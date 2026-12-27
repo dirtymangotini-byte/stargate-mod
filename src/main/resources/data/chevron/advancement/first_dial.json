@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:address_book"
+    },
+    "title": {
+      "translate": "advancement.chevron.first_dial.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.first_dial.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "entered_abydos": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "from": "minecraft:overworld",
+        "to": "chevron:abydos"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "entered_abydos"
+    ]
+  ],
+  "parent": "chevron:gate_builder"
+}

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "chevron:naquadah_ore",
+    "chevron:deepslate_naquadah_ore",
+    "chevron:trinium_ore",
+    "chevron:deepslate_trinium_ore",
+    "chevron:raw_naquadah_block",
+    "chevron:trinium_block",
+    "chevron:naquadah_block",
+    "chevron:dhd",
+    "chevron:stargate"
+  ]
+}

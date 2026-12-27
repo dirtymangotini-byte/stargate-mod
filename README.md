@@ -5,12 +5,28 @@
 Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, weapons, ships and machines from the Stargate films and series (SG-1, Atlantis and Universe). All code, textures and sounds are original works made for this project. No assets are copied from the shows, films or other mods.
 
 - Repository: <https://github.com/dirtymangotini-byte/stargate-mod>
-- Latest jar: see the [Releases](https://github.com/dirtymangotini-byte/stargate-mod/releases) page.
+- Releases and jars: <https://github.com/dirtymangotini-byte/stargate-mod/releases>
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 
-## Current release: v0.1.0 (project foundation)
+## Current release: v0.2.0 (Gate and Abydos)
 
-v0.1.0 is the project skeleton. It has no gameplay content yet. The mod loads its metadata and logo; the first gate arrives in v0.2.0.
+This release adds the first playable Stargate system:
+
+- **Stargate** block with an original round four-block ring, nine chevrons, event horizon, kawoosh, iris and wormhole link. Shift-right-click the gate base to open or close the iris.
+- **DHD** and **Address Book**. Right-click the DHD, or use the book near a gate, to open the dialling computer. It has 39 glyph keys, seven address slots, two saved addresses, Clear, Back and Dial.
+- **Seven-symbol dialling** with a spinning ring and chevrons that lock one by one, then the kawoosh and the open event horizon. A wormhole stays open for 30 seconds.
+- **Abydos**, a new gate world with warm sky, flat sand terrain, its own blocks and a return gate with a DHD. The return gate is built the first time someone dials Abydos.
+- **Naquadah, naquadria and trinium**: ores, raw items, ingots and metal blocks, with crafting, smelting, blasting, loot and Overworld ore generation.
+- Original 16x16 block and item textures, 64x64 gate ring art, gate and chevron art, five original sound effects, recipes, loot tables, advancements and English names.
+- Commands for testing: `/chevron dial <abydos|overworld>`, `/chevron close`, `/chevron iris`, `/chevron tp <abydos|overworld>`.
+
+### Known limits in v0.2.0
+
+- The Stargate is one base block with a four-block-tall ring drawn around it. It is placed from the Chevron creative tab.
+- A DHD finds a gate within 6 blocks. The Address Book finds a gate within 8 blocks of the player.
+- Only two addresses exist so far: Abydos and Overworld. An Overworld address opens the first registered gate in the Overworld.
+- Abydos is a flat sand world. Ore generation and more varied terrain are planned for later phases.
+- Iron tools cannot mine naquadria. Use a diamond pickaxe or better.
 
 ## Requirements
 
@@ -21,17 +37,30 @@ v0.1.0 is the project skeleton. It has no gameplay content yet. The mod loads it
 
 ## Install
 
-1. Install NeoForge 21.1.269 for Minecraft 1.21.1. The [NeoForge downloads page](https://neoforged.net/) and the official installer are the safe source. Run the installer and choose **Install client**.
-2. Open the Minecraft launcher and start the NeoForge 1.21.1 profile once. Close the game.
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1. Use the official installer from <https://neoforged.net/> and choose **Install client**.
+2. Start the NeoForge 1.21.1 profile once, then close the game.
 3. Open your Minecraft folder (`%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux).
-4. Put the release jar (for example `chevron-0.1.0.jar`) in the `mods` folder. Make sure it is the jar, not the sources jar.
-5. Start the NeoForge 1.21.1 profile again. In **Mods**, you should see **Chevron 0.1.0**.
+4. Put `chevron-0.2.0.jar` (not `-sources.jar`) in the `mods` folder.
+5. Start the NeoForge 1.21.1 profile. Open **Mods** and check for **Chevron 0.2.0**.
 
 For a server, install NeoForge 21.1.269 for the server and put the same jar in its `mods` folder.
 
+## Try v0.2.0 on a PC
+
+1. Start a new world or open an existing one.
+2. In the **Chevron** creative tab, take a **Stargate**, a **DHD** and an **Address Book**. Put the Stargate on flat ground and the DHD within six blocks of it.
+3. Right-click the DHD. Press **Abydos**, then **Dial**. The ring should spin and the chevrons should light one by one. After about ten seconds the kawoosh should play and the blue event horizon should stay open for 30 seconds.
+4. Walk into the event horizon. You should arrive in Abydos in front of the return gate. Look at the warm sky and sand, then use the return DHD, press **Overworld**, **Dial**, and walk through to come home.
+5. Shift-right-click the gate base to close or open the iris. Try `/chevron tp abydos` and `/chevron tp overworld` as a fallback. Type `/chevron dial abydos` near a gate if you want to skip the DHD screen.
+6. Mine naquadah and trinium ore in new Overworld chunks below Y 72, and naquadria ore below Y 24. Test the ingot, block, DHD, Stargate and Address Book recipes.
+
 ## What was tested
 
-The cloud build machine has no display. Each release is compiled and packaged with `./gradlew build`, and the jar is checked for the expected files. The game is **not** started in a client on the build machine. Textures, sounds, models, menus, animations and gameplay feel must be tested on a PC. Each release note in [CHANGELOG.md](CHANGELOG.md) lists exactly what was not tested in game and the short steps to try it.
+The cloud build machine has no display. For v0.2.0:
+
+- `./gradlew build` compiles the mod and packages the jar.
+- A headless dedicated server for 1.21.1 with NeoForge 21.1.269 loaded the mod and reached **Done** with no data-pack or registration errors. It was stopped by timeout after the test.
+- The server test did **not** cover the client renderer, models, textures, sounds, the DHD screen, dialling, the kawoosh animation, teleporting, the iris or Abydos landing. Those need a real client on a PC. The release notes and [CHANGELOG.md](CHANGELOG.md) say this plainly.
 
 ## Build from source
 
@@ -41,13 +70,14 @@ You need JDK 21 and network access for the first build.
 ./gradlew build
 ```
 
-The jar is written to `build/libs/chevron-<version>.jar`. The sources jar next to it is not needed in the `mods` folder.
+The jar is written to `build/libs/chevron-<version>.jar`.
 
-Useful development commands:
+The build uses NeoForge's binary development jar (`disableRecompilation = true` in `build.gradle`), so it does not decompile Minecraft. This keeps builds fast and works on small build machines.
+
+To edit generated assets, install Pillow and ffmpeg, then run:
 
 ```bash
-./gradlew runClient   # needs a display
-./gradlew runServer   # headless server
+python3 tools/generate_assets.py
 ```
 
 ## Planned phases

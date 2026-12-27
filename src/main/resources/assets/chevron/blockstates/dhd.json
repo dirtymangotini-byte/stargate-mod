@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "chevron:block/dhd",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "chevron:block/dhd",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "chevron:block/dhd",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chevron:block/dhd",
+      "y": 270
+    }
+  }
+}

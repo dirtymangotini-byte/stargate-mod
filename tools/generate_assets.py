@@ -228,6 +228,39 @@ def make_block_textures():
     save_png(ring_tex(73, False), "textures/block/transport_rings_off.png")
     save_png(ring_tex(73, True), "textures/block/transport_rings_on.png")
 
+    # Ship hull and core blocks.
+    hull = metal_texture((88, 86, 80), (142, 136, 122), (38, 38, 36), 74)
+    d = ImageDraw.Draw(hull)
+    d.line([(0, 8), (15, 8)], fill=(122, 106, 74, 255))
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        d.point((x, y), fill=(214, 182, 112, 255))
+    save_png(hull, "textures/block/ship_hull.png")
+
+    def core_textures(name, glow, seed):
+        side = metal_texture((64, 60, 54), (110, 104, 92), (28, 26, 24), seed)
+        d = ImageDraw.Draw(side)
+        d.rectangle([6, 6, 9, 9], fill=glow + (255,), outline=(245, 240, 214, 255))
+        for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+            d.point((x, y), fill=(220, 186, 100, 255))
+        save_png(side, f"textures/block/{name}_core_side.png")
+        top = metal_texture((72, 68, 60), (122, 114, 98), (30, 28, 26), seed + 1, False)
+        d = ImageDraw.Draw(top)
+        d.ellipse([3, 3, 12, 12], fill=glow + (255,), outline=(245, 240, 214, 255))
+        d.ellipse([6, 6, 9, 9], fill=(245, 250, 244, 255))
+        save_png(top, f"textures/block/{name}_core_top.png")
+        front = metal_texture((60, 56, 50), (108, 100, 88), (26, 24, 22), seed + 2, False)
+        d = ImageDraw.Draw(front)
+        d.rectangle([2, 2, 13, 13], fill=(20, 24, 28, 255), outline=(200, 168, 92, 255))
+        d.ellipse([5, 5, 10, 10], fill=glow + (255,))
+        d.point((7, 7), fill=(255, 255, 250, 255))
+        for x, y in ((7, 1), (7, 14), (1, 7), (14, 7)):
+            d.point((x, y), fill=(230, 194, 104, 255))
+        save_png(front, f"textures/block/{name}_core_front.png")
+
+    core_textures("death_glider", (230, 162, 62), 75)
+    core_textures("alkesh", (224, 118, 52), 78)
+    core_textures("haatak", (240, 204, 96), 81)
+
     # MALP rover entity skin.
     malp = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(malp)
@@ -270,6 +303,54 @@ def make_block_textures():
     save_png(humanoid_skin((200, 172, 146), (128, 96, 58), 91, (255, 250, 220)), "textures/entity/jaffa.png")
     save_png(humanoid_skin((176, 178, 186), (86, 86, 96), 92, (255, 236, 150)), "textures/entity/first_prime.png")
     save_png(humanoid_skin((240, 214, 150), (156, 126, 52), 93, (255, 250, 230)), "textures/entity/system_lord.png")
+
+    # Ship skins.
+    def ship_skin(name, base, trim, seed):
+        img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        rng = random.Random(seed)
+        for y in range(32):
+            for x in range(32):
+                n = rng.randint(-9, 9)
+                d.point((x, y), fill=(clamp(base[0] + n), clamp(base[1] + n), clamp(base[2] + n), 255))
+        for y in (6, 15, 24):
+            d.line([(0, y), (31, y)], fill=trim + (255,))
+        for x in range(0, 32, 8):
+            d.line([(x, 0), (x, 31)], fill=tuple(max(0, c - 35) for c in base) + (255,))
+        d.rectangle([11, 11, 20, 20], outline=trim + (255,))
+        d.rectangle([14, 14, 17, 17], fill=(90, 214, 220, 255))
+        return img
+
+    save_png(ship_skin("death_glider", (152, 122, 76), (92, 68, 38), 94), "textures/entity/death_glider.png")
+    save_png(ship_skin("al_kesh", (116, 94, 68), (70, 56, 40), 95), "textures/entity/alkesh.png")
+    save_png(ship_skin("ha_tak", (204, 166, 80), (124, 92, 36), 96), "textures/entity/ha_tak.png")
+
+    # Bullet tracer skin (8x8).
+    bimg = Image.new("RGBA", (8, 8), (255, 238, 170, 255))
+    bd = ImageDraw.Draw(bimg)
+    bd.rectangle([0, 0, 7, 7], fill=(255, 244, 196, 255))
+    bd.rectangle([2, 2, 5, 5], fill=(255, 255, 255, 255))
+    save_png(bimg, "textures/entity/bullet.png")
+
+    # SGC armour layers (64x32 camo, placed by the vanilla armour layer).
+    def armor_layer(seed, dark):
+        img = Image.new("RGBA", (64, 32), (86, 104, 78, 255))
+        d = ImageDraw.Draw(img)
+        rng = random.Random(seed)
+        for _ in range(280):
+            x = rng.randint(0, 63)
+            y = rng.randint(0, 31)
+            w = rng.randint(1, 4)
+            h = rng.randint(1, 3)
+            col = rng.choice([(70, 88, 66), (100, 118, 88), (54, 70, 56), (124, 132, 102)])
+            if dark:
+                col = tuple(max(0, c - 18) for c in col)
+            d.rectangle([x, y, min(63, x + w), min(31, y + h)], fill=col + (255,))
+        d.rectangle([0, 0, 63, 31], outline=(42, 52, 44, 255))
+        return img
+
+    save_png(armor_layer(101, False), "textures/models/armor/sgc_layer_1.png")
+    save_png(armor_layer(102, True), "textures/models/armor/sgc_layer_2.png")
 
 
 def make_item_textures():
@@ -421,6 +502,49 @@ def make_item_textures():
     egg("jaffa_spawn_egg", (118, 72, 48), (222, 176, 74))
     egg("first_prime_spawn_egg", (48, 48, 56), (234, 206, 94))
     egg("system_lord_spawn_egg", (116, 42, 36), (255, 222, 112))
+
+    # P90 and MP5.
+    def gun_icon(name, body, accent):
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rectangle([1, 5, 12, 8], fill=body + (255,), outline=(25, 28, 32, 255))
+        d.rectangle([12, 6, 15, 8], fill=accent + (255,), outline=(25, 28, 32, 255))
+        d.polygon([(4, 9), (7, 9), (6, 14), (3, 14)], fill=(54, 58, 64, 255), outline=(25, 28, 32, 255))
+        d.line([(9, 9), (12, 14)], fill=body + (255,))
+        d.rectangle([5, 4, 10, 5], fill=accent + (255,))
+        d.point((2, 6), fill=(190, 198, 208, 255))
+        save_png(img, f"textures/item/{name}.png")
+
+    gun_icon("p90", (44, 48, 56), (156, 142, 108))
+    gun_icon("mp5", (36, 40, 46), (72, 78, 88))
+
+    # SGC armour item icons.
+    def armor_icon(name, kind, seed):
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        camo = [(86, 104, 78), (64, 82, 62), (110, 124, 92), (72, 86, 70)]
+        rng = random.Random(seed)
+        if kind == "helmet":
+            d.ellipse([3, 2, 12, 13], fill=(86, 104, 78, 255), outline=(40, 50, 42, 255))
+            d.rectangle([5, 7, 10, 9], fill=(30, 38, 40, 255))
+        elif kind == "chestplate":
+            d.polygon([(4, 2), (11, 2), (14, 5), (12, 14), (3, 14), (1, 5)], fill=(86, 104, 78, 255), outline=(40, 50, 42, 255))
+            d.rectangle([6, 3, 9, 5], fill=(44, 54, 46, 255))
+        elif kind == "leggings":
+            d.polygon([(3, 2), (12, 2), (11, 14), (8, 14), (7, 7), (6, 14), (4, 14)], fill=(86, 104, 78, 255), outline=(40, 50, 42, 255))
+        else:
+            d.rectangle([2, 6, 6, 13], fill=(86, 104, 78, 255), outline=(40, 50, 42, 255))
+            d.rectangle([9, 6, 13, 13], fill=(86, 104, 78, 255), outline=(40, 50, 42, 255))
+        for _ in range(14):
+            x = rng.randint(2, 12)
+            y = rng.randint(3, 12)
+            d.point((x, y), fill=rng.choice(camo) + (255,))
+        save_png(img, f"textures/item/{name}.png")
+
+    armor_icon("sgc_helmet", "helmet", 111)
+    armor_icon("sgc_chestplate", "chestplate", 112)
+    armor_icon("sgc_leggings", "leggings", 113)
+    armor_icon("sgc_boots", "boots", 114)
 
 
 def make_gate_textures():
@@ -635,6 +759,16 @@ def make_sounds():
     synth_sound("zat_disintegrate", 1.0, zat_disintegrate, 9)
     synth_sound("healing", 1.1, healing, 10)
 
+    def gunshot(t, d, rng, low, high):
+        env = math.exp(-t * (low / 40.0)) * min(1.0, t / 0.004)
+        boom = 0.7 * math.sin(2 * math.pi * (high - 900 * (t / d)) * t) * math.exp(-t * 26)
+        crack = 0.8 * (rng.random() * 2 - 1) * math.exp(-t * 42)
+        body = 0.45 * math.sin(2 * math.pi * low * t) * math.exp(-t * 18)
+        return env * (boom + crack + body)
+
+    synth_sound("gun_p90", 0.24, lambda t, d, rng: gunshot(t, d, rng, 150, 880), 11)
+    synth_sound("gun_mp5", 0.28, lambda t, d, rng: gunshot(t, d, rng, 112, 690), 12)
+
 
 # -------------------------------------------------------------------- data ---
 BLOCKS = {
@@ -661,6 +795,10 @@ BLOCKS = {
     "reactor_core": ("Reactor Core", True),
     "reactor_controller": ("Reactor Controller", True),
     "transport_rings": ("Transport Rings Platform", True),
+    "ship_hull": ("Ship Hull", True),
+    "death_glider_core": ("Death Glider Core", True),
+    "alkesh_core": ("Al'kesh Core", True),
+    "haatak_core": ("Ha'tak Core", True),
 }
 ITEMS = {
     "crystal": "Naquadah Crystal",
@@ -674,6 +812,12 @@ ITEMS = {
     "jaffa_spawn_egg": "Jaffa Spawn Egg",
     "first_prime_spawn_egg": "First Prime Spawn Egg",
     "system_lord_spawn_egg": "System Lord Spawn Egg",
+    "p90": "P90",
+    "mp5": "MP5",
+    "sgc_helmet": "SGC Helmet",
+    "sgc_chestplate": "SGC Chestplate",
+    "sgc_leggings": "SGC Leggings",
+    "sgc_boots": "SGC Boots",
     "raw_naquadah": "Raw Naquadah",
     "naquadah_ingot": "Naquadah Ingot",
     "raw_naquadria": "Raw Naquadria",
@@ -733,6 +877,13 @@ def make_models():
             item_parent(name, "chevron:block/transport_rings_off")
             write_json(ASSETS / "models/block/transport_rings_off.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/transport_rings_off"}})
             write_json(ASSETS / "models/block/transport_rings_on.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "chevron:block/transport_rings_on"}})
+            continue
+        if name in ("death_glider_core", "alkesh_core", "haatak_core"):
+            item_parent(name, f"chevron:block/{name}")
+            base = name[:-5]
+            prefix = "alkesh" if base == "alkesh" else base
+            write_json(ASSETS / f"models/block/{name}.json", {"parent": "minecraft:block/orientable", "textures": {
+                "front": f"chevron:block/{prefix}_core_front", "side": f"chevron:block/{prefix}_core_side", "top": f"chevron:block/{prefix}_core_top"}})
             continue
         if name == "abydos_sandstone":
             item_parent(name, "chevron:block/abydos_sandstone")
@@ -798,7 +949,7 @@ def make_models():
             model = "chevron:block/sgc_blast_door_open" if open_value == "true" else "chevron:block/sgc_blast_door_closed"
             door_variants[f"facing={facing},open={open_value}"] = {"model": model, "y": y}
     write_json(ASSETS / "blockstates/sgc_blast_door.json", {"variants": door_variants})
-    for name in ("iris_control", "reactor_controller"):
+    for name in ("iris_control", "reactor_controller", "death_glider_core", "alkesh_core", "haatak_core"):
         variants = {}
         for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
             variants[f"facing={facing}"] = {"model": f"chevron:block/{name}", "y": y}
@@ -808,7 +959,7 @@ def make_models():
         "active=true": {"model": "chevron:block/transport_rings_on"},
     }})
     for name in BLOCKS:
-        if name in ("stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings"):
+        if name in ("stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings", "death_glider_core", "alkesh_core", "haatak_core"):
             continue
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"chevron:block/{name}"}}})
 
@@ -928,18 +1079,30 @@ def make_recipes():
     shaped("first_prime_spawn_egg", [" B ", "GJG", " N "], {"B": "minecraft:bone", "G": "minecraft:gold_block", "J": "chevron:jaffa_spawn_egg", "N": "chevron:naquadah_ingot"}, "chevron:first_prime_spawn_egg")
     shaped("system_lord_spawn_egg", [" C ", "GJG", " N "], {"C": "chevron:control_crystal", "G": "minecraft:gold_block", "J": "chevron:first_prime_spawn_egg", "N": "chevron:naquadah_block"}, "chevron:system_lord_spawn_egg")
 
+    # ---- v0.5.0: ships, firearms, SGC armour ----
+    shaped("ship_hull", ["TN", "NT"], {"T": "chevron:trinium_ingot", "N": "chevron:naquadah_ingot"}, "chevron:ship_hull", 4)
+    shaped("death_glider_core", ["GNG", "NCN", "GHG"], {"G": "minecraft:gold_ingot", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:death_glider_core")
+    shaped("alkesh_core", ["TNT", "NCN", "THT"], {"T": "chevron:trinium_ingot", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:alkesh_core")
+    shaped("haatak_core", ["TNT", "NCN", "THT"], {"T": "chevron:trinium_block", "N": "chevron:naquadah_block", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:haatak_core")
+    shaped("p90", ["III", "IRI", "  S"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "S": "minecraft:stick"}, "chevron:p90")
+    shaped("mp5", ["III", "IRG", "  S"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "G": "minecraft:gold_ingot", "S": "minecraft:stick"}, "chevron:mp5")
+    shaped("sgc_helmet", ["TTT", "T T"], {"T": "chevron:trinium_ingot"}, "chevron:sgc_helmet")
+    shaped("sgc_chestplate", ["T T", "TTT", "TTT"], {"T": "chevron:trinium_ingot"}, "chevron:sgc_chestplate")
+    shaped("sgc_leggings", ["TTT", "T T", "T T"], {"T": "chevron:trinium_ingot"}, "chevron:sgc_leggings")
+    shaped("sgc_boots", ["T T", "T T"], {"T": "chevron:trinium_ingot"}, "chevron:sgc_boots")
+
 
 def make_tags():
     pickaxe = [
         "stargate", "dhd", "naquadah_ore", "deepslate_naquadah_ore", "naquadria_ore", "trinium_ore",
         "deepslate_trinium_ore", "raw_naquadah_block", "naquadah_block", "naquadria_block", "trinium_block", "abydos_sandstone",
         "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core",
-        "reactor_controller", "transport_rings",
+        "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core",
     ]
     write_json(DATA / "tags/block/mineable/pickaxe.json", {"replace": False, "values": [f"chevron:{n}" for n in pickaxe]})
     write_json(DATA / "tags/block/mineable/shovel.json", {"replace": False, "values": ["chevron:abydos_sand"]})
     write_json(DATA / "tags/block/needs_stone_tool.json", {"replace": False, "values": [
-        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings")
+        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core")
     ]})
     write_json(DATA / "tags/block/needs_iron_tool.json", {"replace": False, "values": [
         "chevron:naquadria_ore", "chevron:naquadria_block"
@@ -1007,6 +1170,52 @@ def make_worldgen():
             "fog_color": 11837834,
             "grass_color": 7901324,
             "foliage_color": 7184530,
+            "water_color": 4159204,
+            "water_fog_color": 329011,
+            "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
+        },
+        "spawners": {
+            "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
+        },
+        "spawn_costs": {},
+        "carvers": {},
+        "features": [[], [], [], [], [], [], [], [], [], []],
+    })
+    write_json(DATA / "dimension_type/dakara.json", {
+        "ambient_light": 0.11, "bed_works": False, "coordinate_scale": 1.0,
+        "effects": "minecraft:overworld", "fixed_time": 6000, "has_ceiling": False,
+        "has_raids": False, "has_skylight": True, "height": 256, "infiniburn": "#minecraft:infiniburn_overworld",
+        "logical_height": 256, "min_y": 0,
+        "monster_spawn_block_light_limit": 0,
+        "monster_spawn_light_level": {"type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0},
+        "natural": False, "piglin_safe": False, "respawn_anchor_works": False, "ultrawarm": False,
+    })
+    write_json(DATA / "dimension/dakara.json", {
+        "type": "chevron:dakara",
+        "generator": {
+            "type": "minecraft:flat",
+            "settings": {
+                "biome": "chevron:dakara_valley",
+                "features": False,
+                "lakes": False,
+                "layers": [
+                    {"block": "minecraft:bedrock", "height": 1},
+                    {"block": "minecraft:stone", "height": 59},
+                    {"block": "minecraft:sandstone", "height": 8},
+                ],
+            },
+        },
+    })
+    write_json(DATA / "worldgen/biome/dakara_valley.json", {
+        "has_precipitation": False,
+        "temperature": 2.0,
+        "downfall": 0.0,
+        "effects": {
+            "sky_color": 12967879,
+            "fog_color": 13943913,
+            "grass_color": 9472596,
+            "foliage_color": 8163632,
             "water_color": 4159204,
             "water_fog_color": 329011,
             "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
@@ -1133,6 +1342,10 @@ def make_advancements():
         {"has_zpm": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:zpm"}]}}}, "goal")
     adv("chulak", "chevron:first_dial", "chevron:staff_weapon", "Chulak", "Travel through a Stargate to Chulak.",
         {"entered_chulak": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:chulak"}}}, "goal")
+    adv("dakara", "chevron:chulak", "chevron:naquadah_block", "Dakara", "Travel through a Stargate to Dakara.",
+        {"entered_dakara": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:dakara"}}}, "goal")
+    adv("shipbuilder", "chevron:sgc_engineer", "chevron:death_glider_core", "Shipwright", "Obtain a ship core.",
+        {"has_core": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:death_glider_core"}]}}}, "goal")
 
 
 def make_lang_and_sounds():
@@ -1147,6 +1360,7 @@ def make_lang_and_sounds():
         "button.chevron.backspace": "Back",
         "address.chevron.abydos": "Abydos",
         "address.chevron.chulak": "Chulak",
+        "address.chevron.dakara": "Dakara",
         "address.chevron.overworld": "Overworld",
         "message.chevron.no_gate_nearby": "No Stargate is close enough.",
         "message.chevron.invalid_address": "Enter seven symbols to dial.",
@@ -1159,7 +1373,11 @@ def make_lang_and_sounds():
         "message.chevron.gate_closed": "Wormhole closed.",
         "message.chevron.iris_closed": "Iris closed.",
         "message.chevron.iris_open": "Iris open.",
-        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak or overworld.",
+        "message.chevron.unknown_address": "Unknown address. Use abydos, chulak, dakara or overworld.",
+        "message.chevron.ship_need_hull": "%s needs at least %s Ship Hull blocks in a %sx%sx%s box around the core (found %s).",
+        "message.chevron.ship_assembled": "%s assembled. Right-click to board. W/S thrust, A/D turn, Shift descends while flying.",
+        "message.chevron.ship_failed": "The ship could not be assembled.",
+        "tooltip.chevron.gun_stats": "Damage: %s per shot",
         "message.chevron.travelled": "Travelled to %s.",
         "message.chevron.address_cleared": "Address cleared.",
         "message.chevron.address_loaded": "%s address loaded. Press Dial.",
@@ -1188,6 +1406,8 @@ def make_lang_and_sounds():
         "entity.chevron.jaffa": "Jaffa Warrior",
         "entity.chevron.first_prime": "First Prime",
         "entity.chevron.system_lord": "System Lord",
+        "entity.chevron.ship": "Stargate Ship",
+        "entity.chevron.bullet": "Bullet",
         "message.chevron.zat_stunned": "You are stunned by a Zat blast.",
         "message.chevron.zat_stunned_target": "Target stunned. One more Zat hit within 8 seconds will disintegrate it.",
         "message.chevron.zat_disintegrated": "You were disintegrated by a Zat blast.",
@@ -1202,6 +1422,8 @@ def make_lang_and_sounds():
         "subtitles.chevron.zat_fire": "Zat fires",
         "subtitles.chevron.zat_disintegrate": "Zat disintegrates a target",
         "subtitles.chevron.healing": "Healing device hums",
+        "subtitles.chevron.gun_p90": "P90 fires",
+        "subtitles.chevron.gun_mp5": "MP5 fires",
         "advancement.chevron.root.title": "Chevron",
         "advancement.chevron.root.description": "Mine naquadah ore and enter the Stargate programme.",
         "advancement.chevron.gate_builder.title": "Gate Builder",
@@ -1216,6 +1438,10 @@ def make_lang_and_sounds():
         "advancement.chevron.power_up.description": "Obtain a Zero Point Module.",
         "advancement.chevron.chulak.title": "Chulak",
         "advancement.chevron.chulak.description": "Travel through a Stargate to Chulak.",
+        "advancement.chevron.dakara.title": "Dakara",
+        "advancement.chevron.dakara.description": "Travel through a Stargate to Dakara.",
+        "advancement.chevron.shipbuilder.title": "Shipwright",
+        "advancement.chevron.shipbuilder.description": "Obtain a ship core.",
     }
     for name, (label, _show_in_tab) in BLOCKS.items():
         lang[f"block.chevron.{name}"] = label
@@ -1224,7 +1450,7 @@ def make_lang_and_sounds():
     write_json(ASSETS / "lang/en_us.json", lang)
 
     sounds = {}
-    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel", "rings_teleport", "staff_fire", "zat_fire", "zat_disintegrate", "healing"):
+    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel", "rings_teleport", "staff_fire", "zat_fire", "zat_disintegrate", "healing", "gun_p90", "gun_mp5"):
         sounds[key] = {
             "subtitle": f"subtitles.chevron.{key}",
             "sounds": [{"name": f"chevron:{key}", "stream": False}],

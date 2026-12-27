@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "chevron:block/death_glider_core_front",
+    "side": "chevron:block/death_glider_core_side",
+    "top": "chevron:block/death_glider_core_top"
+  }
+}

@@ -6,6 +6,8 @@ import com.chevron.mod.block.DhdBlock;
 import com.chevron.mod.block.IrisControlBlock;
 import com.chevron.mod.block.NaquadahGeneratorBlock;
 import com.chevron.mod.block.ReactorControllerBlock;
+import com.chevron.mod.block.ShipCoreBlock;
+import com.chevron.mod.entity.ShipKind;
 import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.block.TransportRingsBlock;
 import net.minecraft.world.level.block.Block;
@@ -149,6 +151,27 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(TransportRingsBlock.ACTIVE) ? 10 : 0)));
+
+    // ---- Ships ----
+    public static final DeferredBlock<Block> SHIP_HULL = BLOCKS.register("ship_hull",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 20.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)));
+
+    public static final DeferredBlock<ShipCoreBlock> DEATH_GLIDER_CORE = shipCore("death_glider_core", ShipKind.DEATH_GLIDER);
+    public static final DeferredBlock<ShipCoreBlock> ALKESH_CORE = shipCore("alkesh_core", ShipKind.ALKESH);
+    public static final DeferredBlock<ShipCoreBlock> HAATAK_CORE = shipCore("haatak_core", ShipKind.HAATAK);
+
+    private static DeferredBlock<ShipCoreBlock> shipCore(String name, ShipKind kind) {
+        return BLOCKS.register(name, () -> new ShipCoreBlock(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.GOLD)
+                .strength(5.0F, 20.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)
+                .lightLevel(state -> 7), kind));
+    }
 
     private static DeferredBlock<Block> sgcBlock(String name, float strength) {
         return BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of()

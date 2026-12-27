@@ -1,0 +1,139 @@
+package com.chevron.mod.client;
+
+import com.chevron.mod.Chevron;
+import com.chevron.mod.entity.ShipEntity;
+import com.chevron.mod.entity.ShipKind;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.Matrix4f;
+
+/**
+ * Original flat-shaded renderer for the Death Glider, Al'kesh and Ha'tak.
+ */
+public final class ShipRenderer extends EntityRenderer<ShipEntity> {
+    public ShipRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        this.shadowRadius = 1.2F;
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(ShipEntity entity) {
+        return ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID,
+                "textures/entity/" + entity.getKind().texture() + ".png");
+    }
+
+    @Override
+    public void render(ShipEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        ShipKind kind = entity.getKind();
+        float bob = (float) Math.sin((entity.tickCount + partialTick) * 0.12) * 0.04F;
+        pose.pushPose();
+        pose.translate(0.0, 0.25 + bob, 0.0);
+        pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
+        Matrix4f matrix = pose.last().pose();
+        switch (kind) {
+            case DEATH_GLIDER -> drawGlider(consumer, matrix, light);
+            case ALKESH -> drawAlkesh(consumer, matrix, light);
+            case HAATAK -> drawHatak(consumer, matrix, light);
+        }
+        pose.popPose();
+        super.render(entity, yaw, partialTick, pose, buffers, light);
+    }
+
+    private static void drawGlider(VertexConsumer c, Matrix4f m, int light) {
+        // Fuselage and nose.
+        box(c, m, -0.42F, 0.15F, -1.25F, 0.42F, 0.68F, 1.10F, light, 150, 118, 70);
+        box(c, m, -0.22F, 0.28F, -1.55F, 0.22F, 0.58F, -1.20F, light, 96, 76, 48);
+        // Cockpit canopy.
+        box(c, m, -0.24F, 0.68F, -0.75F, 0.24F, 0.96F, 0.05F, light, 60, 190, 200);
+        // Swept wings.
+        box(c, m, -1.45F, 0.34F, -0.15F, -0.42F, 0.46F, 0.85F, light, 120, 92, 54);
+        box(c, m, 0.42F, 0.34F, -0.15F, 1.45F, 0.46F, 0.85F, light, 120, 92, 54);
+        box(c, m, -1.72F, 0.40F, 0.30F, -1.42F, 0.50F, 0.62F, light, 224, 176, 86);
+        box(c, m, 1.42F, 0.40F, 0.30F, 1.72F, 0.50F, 0.62F, light, 224, 176, 86);
+        // Twin engines.
+        box(c, m, -0.82F, 0.20F, 0.45F, -0.46F, 0.60F, 1.15F, light, 76, 68, 60);
+        box(c, m, 0.46F, 0.20F, 0.45F, 0.82F, 0.60F, 1.15F, light, 76, 68, 60);
+        box(c, m, -0.78F, 0.30F, 1.15F, -0.50F, 0.52F, 1.25F, light, 255, 170, 70);
+        box(c, m, 0.50F, 0.30F, 1.15F, 0.78F, 0.52F, 1.25F, light, 255, 170, 70);
+        // Tail fin.
+        box(c, m, -0.08F, 0.68F, 0.75F, 0.08F, 1.18F, 1.12F, light, 130, 100, 60);
+    }
+
+    private static void drawAlkesh(VertexConsumer c, Matrix4f m, int light) {
+        // Main hull and wide mid section.
+        box(c, m, -1.05F, 0.25F, -2.05F, 1.05F, 1.05F, 1.95F, light, 112, 92, 68);
+        box(c, m, -1.95F, 0.38F, -0.75F, 1.95F, 0.88F, 1.15F, light, 94, 78, 58);
+        // Cockpit.
+        box(c, m, -0.48F, 1.05F, -1.55F, 0.48F, 1.48F, -0.55F, light, 180, 150, 96);
+        box(c, m, -0.34F, 1.20F, -1.63F, 0.34F, 1.40F, -1.52F, light, 64, 190, 200);
+        // Side weapon pods.
+        box(c, m, -1.35F, 0.45F, -1.10F, -1.02F, 0.82F, 0.35F, light, 68, 60, 52);
+        box(c, m, 1.02F, 0.45F, -1.10F, 1.35F, 0.82F, 0.35F, light, 68, 60, 52);
+        // Rear engines.
+        box(c, m, -0.95F, 0.46F, 1.95F, -0.38F, 0.92F, 2.35F, light, 72, 66, 58);
+        box(c, m, 0.38F, 0.46F, 1.95F, 0.95F, 0.92F, 2.35F, light, 72, 66, 58);
+        box(c, m, -0.86F, 0.58F, 2.35F, -0.47F, 0.82F, 2.45F, light, 255, 160, 64);
+        box(c, m, 0.47F, 0.58F, 2.35F, 0.86F, 0.82F, 2.45F, light, 255, 160, 64);
+        // Top fin.
+        box(c, m, -0.12F, 1.05F, 0.70F, 0.12F, 1.75F, 1.55F, light, 140, 112, 72);
+    }
+
+    private static void drawHatak(VertexConsumer c, Matrix4f m, int light) {
+        // Pyramid tiers, widest at the bottom.
+        box(c, m, -2.65F, 0.05F, -2.65F, 2.65F, 0.72F, 2.65F, light, 198, 160, 76);
+        box(c, m, -1.95F, 0.72F, -1.95F, 1.95F, 1.42F, 1.95F, light, 170, 132, 58);
+        box(c, m, -1.25F, 1.42F, -1.25F, 1.25F, 2.08F, 1.25F, light, 214, 176, 88);
+        box(c, m, -0.58F, 2.08F, -0.58F, 0.58F, 2.62F, 0.58F, light, 180, 140, 62);
+        box(c, m, -0.20F, 2.62F, -0.20F, 0.20F, 3.25F, 0.20F, light, 236, 200, 108);
+        // Glowing central core on top.
+        box(c, m, -0.32F, 2.75F, -0.32F, 0.32F, 3.05F, 0.32F, light, 80, 220, 230);
+        // Corner pylons.
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                float x0 = sx * 2.20F - 0.22F;
+                float z0 = sz * 2.20F - 0.22F;
+                box(c, m, x0, 0.72F, z0, x0 + 0.44F, 1.55F, z0 + 0.44F, light, 230, 190, 90);
+                box(c, m, x0 + 0.10F, 1.55F, z0 + 0.10F, x0 + 0.34F, 1.78F, z0 + 0.34F, light, 255, 180, 72);
+            }
+        }
+    }
+
+    private static void box(VertexConsumer c, Matrix4f m,
+                            float x0, float y0, float z0, float x1, float y1, float z1,
+                            int light, int r, int g, int b) {
+        quad(c, m, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, r, g, b, light, 0.25F, 0.25F);
+        quad(c, m, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, r, g, b, light, 0.75F, 0.25F);
+        quad(c, m, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, r, g, b, light, 0.25F, 0.0F);
+        quad(c, m, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, r, g, b, light, 0.25F, 0.5F);
+        quad(c, m, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, r, g, b, light, 0.0F, 0.25F);
+        quad(c, m, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, r, g, b, light, 0.5F, 0.25F);
+    }
+
+    private static void quad(VertexConsumer c, Matrix4f m,
+                             float ax, float ay, float az, float bx, float by, float bz,
+                             float cx, float cy, float cz, float dx, float dy, float dz,
+                             int r, int g, int b, int light, float u, float v) {
+        vertex(c, m, ax, ay, az, u, v + 0.25F, r, g, b, light);
+        vertex(c, m, bx, by, bz, u + 0.25F, v + 0.25F, r, g, b, light);
+        vertex(c, m, cx, cy, cz, u + 0.25F, v, r, g, b, light);
+        vertex(c, m, dx, dy, dz, u, v, r, g, b, light);
+    }
+
+    private static void vertex(VertexConsumer c, Matrix4f m, float x, float y, float z,
+                               float u, float v, int r, int g, int b, int light) {
+        c.addVertex(m, x, y, z)
+                .setColor(r, g, b, 255)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light)
+                .setNormal(0.0F, 0.0F, 1.0F);
+    }
+}

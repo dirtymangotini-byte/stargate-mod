@@ -2,6 +2,40 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.5.0] - 2026-12-27
+
+### Added
+- **Ship Hull** block and three ship core blocks: **Death Glider Core**, **Al'kesh Core** and **Ha'tak Core**. Right-click a core to assemble a ship from nearby hull blocks: Glider needs 10 hull in a 3x2x5 box, Al'kesh 24 in a 5x4x7 box, Ha'tak 48 in a 7x6x9 box. The hull and core are used up and the player boards the ship.
+- Rideable flying **Ship** entity with three kinds (Death Glider, Al'kesh, Ha'tak), original flat-shaded models and skins, and pilot controls: W thrust and climb, S brake and descend, A/D turn, Shift descend faster. Right-click to board.
+- **P90** and **MP5** firearms that fire a visible bullet projectile. P90: 4.5 damage, faster cooldown. MP5: 5.5 damage, slower cooldown. Both show a damage tooltip.
+- **SGC Armour** set: SGC Helmet, SGC Chestplate, SGC Leggings and SGC Boots, with a custom armour material, trinium repair, item icons and camo armour layer textures.
+- **Dakara** gate world: custom dimension and biome with a sandstone valley floor, fixed gate and DHD. New address on the DHD and Address Book screens (four addresses per row), `/chevron dial dakara` and `/chevron tp dakara`, plus the **Dakara** advancement.
+- Two new original sound effects (`gun_p90`, `gun_mp5`), block, item, entity and armour textures, ten new recipes, the **Shipwright** advancement, and block tags and loot tables for the new blocks.
+- Reuse of open source work with attribution: gun firing patterns from Bren-Reforged Unofficial (MIT) and seat/flight patterns from Simple Planes (LGPL-3.0; adapted portion stays LGPL-3.0). New `CREDITS.md` records licence checks, used projects and rejected candidates with reasons.
+
+### Changed
+- README now states that Chevron includes third-party work and links `CREDITS.md`.
+- DHD screen address buttons are narrower so four addresses fit in one row.
+- Version bumped to 0.5.0.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.5.0.jar`.
+- All 215 generated JSON files parse. Every texture and model parent referenced by Chevron models exists. Twelve Ogg sound files, eight entity textures and two armour layer textures are present.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.5.0, loaded the data pack including the Dakara dimension, and reached `Done` with no errors. The test stopped the server by timeout.
+
+### Not tested in game
+- The cloud machine has no display, so no client was started. The ship models, skins, riding position and flight controls, the hull assembly check and messages, bullet tracers, P90/MP5 models, sounds and tooltips, the SGC armour look and armour layer, the DHD screen with four address buttons, the Dakara sky and terrain, and the new advancement icons were **not seen in game**.
+- No player joined the test server. Assembling ships from hull and cores, boarding, flying, leaving and re-boarding, shooting mobs and blocks with the P90 and MP5, wearing and repairing SGC armour, dialling Dakara, walking through and landing in Dakara, `/chevron tp dakara`, and crafting the new recipes were **not exercised** in play.
+- Earlier features (gates, worlds, machines, Jaffa/Goa'uld, staff weapon, Zat, devices) were **not re-tested in a client** in this phase.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1, start its profile once, then put `chevron-0.5.0.jar` in `mods`.
+2. Start the game with Java 21. Open **Mods** to check for Chevron 0.5.0, then open the **Chevron** creative tab.
+3. Place a Stargate and DHD within six blocks on flat ground, open the DHD and press **Dakara**, then **Dial**. Check that the fourth button fits, walk through, and check the Dakara sandstone floor and return DHD. Press **Overworld** and **Dial** to come home. Try `/chevron tp dakara` as a fallback.
+4. Put a Death Glider Core in the middle of at least 10 Ship Hull blocks inside a 3x2x5 box and right-click the core. Check the spawned ship, that you board it, and the W/S/A/D and Shift controls. Leave and right-click the ship to board again. Try the Al'kesh (24 hull, 5x4x7) and Ha'tak (48 hull, 7x6x9) the same way.
+5. Shoot a mob with the P90 and MP5. Check the tracer, the sound, the damage tooltip, the fire rate and the impact smoke on blocks.
+6. Craft and wear the SGC armour pieces. Check the look, the armour bar and trinium repair. Try the new recipes.
+
 ## [v0.4.0] - 2026-12-27
 
 ### Added

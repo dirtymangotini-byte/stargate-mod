@@ -20,6 +20,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ZAT_FIRE = register("zat_fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> ZAT_DISINTEGRATE = register("zat_disintegrate");
     public static final DeferredHolder<SoundEvent, SoundEvent> HEALING = register("healing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_P90 = register("gun_p90");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_MP5 = register("gun_mp5");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, name);

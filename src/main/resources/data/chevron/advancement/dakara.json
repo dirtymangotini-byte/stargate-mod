@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:naquadah_block"
+    },
+    "title": {
+      "translate": "advancement.chevron.dakara.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.dakara.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "entered_dakara": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "chevron:dakara"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "entered_dakara"
+    ]
+  ],
+  "parent": "chevron:chulak"
+}

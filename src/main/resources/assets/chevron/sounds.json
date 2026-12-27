@@ -88,5 +88,23 @@
         "stream": false
       }
     ]
+  },
+  "gun_p90": {
+    "subtitle": "subtitles.chevron.gun_p90",
+    "sounds": [
+      {
+        "name": "chevron:gun_p90",
+        "stream": false
+      }
+    ]
+  },
+  "gun_mp5": {
+    "subtitle": "subtitles.chevron.gun_mp5",
+    "sounds": [
+      {
+        "name": "chevron:gun_mp5",
+        "stream": false
+      }
+    ]
   }
 }

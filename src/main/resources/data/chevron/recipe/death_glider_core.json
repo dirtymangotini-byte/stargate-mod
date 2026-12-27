@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "H": {
+      "item": "chevron:ship_hull"
+    }
+  },
+  "pattern": [
+    "GNG",
+    "NCN",
+    "GHG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:death_glider_core"
+  }
+}

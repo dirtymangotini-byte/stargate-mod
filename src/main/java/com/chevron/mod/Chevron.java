@@ -3,6 +3,7 @@ package com.chevron.mod;
 import com.chevron.mod.entity.GoauldMobs;
 import com.chevron.mod.entity.MalpEntity;
 import com.chevron.mod.network.ChevronNetwork;
+import com.chevron.mod.registry.ModArmorMaterials;
 import com.chevron.mod.registry.ModBlockEntities;
 import com.chevron.mod.registry.ModBlocks;
 import com.chevron.mod.registry.ModEntities;
@@ -29,6 +30,7 @@ public final class Chevron {
     public Chevron(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.BLOCKS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
+        ModArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModSounds.SOUNDS.register(modEventBus);

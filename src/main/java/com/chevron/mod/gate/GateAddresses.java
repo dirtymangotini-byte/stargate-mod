@@ -16,10 +16,12 @@ public final class GateAddresses {
             new int[]{26, 8, 13, 31, 5, 22, 35});
     public static final GateAddress CHULAK = new GateAddress("chulak", Chulak.DIMENSION,
             new int[]{4, 19, 33, 2, 27, 11, 36});
+    public static final GateAddress DAKARA = new GateAddress("dakara", Dakara.DIMENSION,
+            new int[]{12, 30, 6, 21, 37, 15, 1});
     public static final GateAddress OVERWORLD = new GateAddress("overworld", Level.OVERWORLD,
             new int[]{3, 17, 29, 9, 38, 12, 24});
 
-    public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, OVERWORLD);
+    public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, OVERWORLD);
 
     public static GateAddress byId(String id) {
         for (GateAddress address : ALL) {

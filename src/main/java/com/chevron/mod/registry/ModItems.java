@@ -2,10 +2,12 @@ package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
 import com.chevron.mod.item.AddressBookItem;
+import com.chevron.mod.item.GunItem;
 import com.chevron.mod.item.HealingDeviceItem;
 import com.chevron.mod.item.StaffWeaponItem;
 import com.chevron.mod.item.ZatItem;
 import com.chevron.mod.item.ZpmItem;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -72,6 +74,24 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.FIRST_PRIME, 0x1c1c22, 0xf0c040, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SYSTEM_LORD_SPAWN_EGG = ITEMS.register("system_lord_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.SYSTEM_LORD, 0x6e241c, 0xffd75a, new Item.Properties()));
+
+    // ---- Ships, firearms and SGC armour ----
+    public static final DeferredItem<BlockItem> SHIP_HULL = ITEMS.registerSimpleBlockItem("ship_hull", ModBlocks.SHIP_HULL);
+    public static final DeferredItem<BlockItem> DEATH_GLIDER_CORE = ITEMS.registerSimpleBlockItem("death_glider_core", ModBlocks.DEATH_GLIDER_CORE);
+    public static final DeferredItem<BlockItem> ALKESH_CORE = ITEMS.registerSimpleBlockItem("alkesh_core", ModBlocks.ALKESH_CORE);
+    public static final DeferredItem<BlockItem> HAATAK_CORE = ITEMS.registerSimpleBlockItem("haatak_core", ModBlocks.HAATAK_CORE);
+    public static final DeferredItem<GunItem> P90 = ITEMS.register("p90",
+            () -> new GunItem(new Item.Properties().stacksTo(1), 4.5F, 2.4F, 0.022F, 3, ModSounds.GUN_P90));
+    public static final DeferredItem<GunItem> MP5 = ITEMS.register("mp5",
+            () -> new GunItem(new Item.Properties().stacksTo(1), 5.5F, 2.2F, 0.015F, 5, ModSounds.GUN_MP5));
+    public static final DeferredItem<ArmorItem> SGC_HELMET = ITEMS.register("sgc_helmet",
+            () -> new ArmorItem(ModArmorMaterials.SGC, ArmorItem.Type.HELMET, new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(28))));
+    public static final DeferredItem<ArmorItem> SGC_CHESTPLATE = ITEMS.register("sgc_chestplate",
+            () -> new ArmorItem(ModArmorMaterials.SGC, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(28))));
+    public static final DeferredItem<ArmorItem> SGC_LEGGINGS = ITEMS.register("sgc_leggings",
+            () -> new ArmorItem(ModArmorMaterials.SGC, ArmorItem.Type.LEGGINGS, new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(28))));
+    public static final DeferredItem<ArmorItem> SGC_BOOTS = ITEMS.register("sgc_boots",
+            () -> new ArmorItem(ModArmorMaterials.SGC, ArmorItem.Type.BOOTS, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(28))));
 
     private ModItems() {
     }

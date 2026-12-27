@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "chevron:trinium_ingot"
+    },
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "H": {
+      "item": "chevron:ship_hull"
+    }
+  },
+  "pattern": [
+    "TNT",
+    "NCN",
+    "THT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:alkesh_core"
+  }
+}

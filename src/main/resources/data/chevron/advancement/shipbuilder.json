@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:death_glider_core"
+    },
+    "title": {
+      "translate": "advancement.chevron.shipbuilder.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.shipbuilder.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:death_glider_core"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_core"
+    ]
+  ],
+  "parent": "chevron:sgc_engineer"
+}

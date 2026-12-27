@@ -5,6 +5,7 @@ import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.block.entity.StargateBlockEntity;
 import com.chevron.mod.gate.Abydos;
 import com.chevron.mod.gate.Chulak;
+import com.chevron.mod.gate.Dakara;
 import com.chevron.mod.gate.GateAddress;
 import com.chevron.mod.gate.GateAddresses;
 import com.chevron.mod.gate.GateSavedData;
@@ -92,6 +93,17 @@ public final class ChevronCommands {
                                 BlockPos gatePos = Chulak.ensureGate(chulak);
                                 if (GateTravel.arriveAt(player, chulak, gatePos, Chulak.GATE_FACING)) {
                                     ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.chulak")), false);
+                                    return 1;
+                                }
+                            } else if (world.equalsIgnoreCase("dakara")) {
+                                ServerLevel dakara = server.getLevel(Dakara.DIMENSION);
+                                if (dakara == null) {
+                                    ctx.getSource().sendFailure(Component.literal("Dakara is not loaded."));
+                                    return 0;
+                                }
+                                BlockPos gatePos = Dakara.ensureGate(dakara);
+                                if (GateTravel.arriveAt(player, dakara, gatePos, Dakara.GATE_FACING)) {
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.travelled", Component.translatable("address.chevron.dakara")), false);
                                     return 1;
                                 }
                             } else if (world.equalsIgnoreCase("overworld")) {

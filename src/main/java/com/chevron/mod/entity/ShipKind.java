@@ -1,0 +1,103 @@
+package com.chevron.mod.entity;
+
+/**
+ * The three ship classes that can be built from ship hull blocks and a ship core.
+ * boxWidth / boxHeight / boxLength describe the build area around the core.
+ */
+public enum ShipKind {
+    DEATH_GLIDER("death_glider", "Death Glider", 2.4F, 1.3F, 3, 2, 5, 10, 0.58F, 7.0F, 0.55F, 0.35F, "death_glider"),
+    ALKESH("al_kesh", "Al'kesh", 4.2F, 2.2F, 5, 4, 7, 24, 0.34F, 4.0F, 0.60F, 0.90F, "al_kesh"),
+    HAATAK("ha_tak", "Ha'tak", 6.0F, 3.6F, 7, 6, 9, 48, 0.20F, 2.8F, 0.55F, 1.30F, "ha_tak");
+
+    private final String id;
+    private final String displayName;
+    private final float width;
+    private final float height;
+    private final int boxWidth;
+    private final int boxHeight;
+    private final int boxLength;
+    private final int minHull;
+    private final float speed;
+    private final float turnSpeed;
+    private final float verticalSpeed;
+    private final float riderOffset;
+    private final String texture;
+
+    ShipKind(String id, String displayName, float width, float height, int boxWidth, int boxHeight, int boxLength,
+             int minHull, float speed, float turnSpeed, float verticalSpeed, float riderOffset, String texture) {
+        this.id = id;
+        this.displayName = displayName;
+        this.width = width;
+        this.height = height;
+        this.boxWidth = boxWidth;
+        this.boxHeight = boxHeight;
+        this.boxLength = boxLength;
+        this.minHull = minHull;
+        this.speed = speed;
+        this.turnSpeed = turnSpeed;
+        this.verticalSpeed = verticalSpeed;
+        this.riderOffset = riderOffset;
+        this.texture = texture;
+    }
+
+    public String id() {
+        return id;
+    }
+
+    public String displayName() {
+        return displayName;
+    }
+
+    public float width() {
+        return width;
+    }
+
+    public float height() {
+        return height;
+    }
+
+    public int boxWidth() {
+        return boxWidth;
+    }
+
+    public int boxHeight() {
+        return boxHeight;
+    }
+
+    public int boxLength() {
+        return boxLength;
+    }
+
+    public int minHull() {
+        return minHull;
+    }
+
+    public float speed() {
+        return speed;
+    }
+
+    public float turnSpeed() {
+        return turnSpeed;
+    }
+
+    public float verticalSpeed() {
+        return verticalSpeed;
+    }
+
+    public float riderOffset() {
+        return riderOffset;
+    }
+
+    public String texture() {
+        return texture;
+    }
+
+    public static ShipKind byId(String id) {
+        for (ShipKind kind : values()) {
+            if (kind.id.equals(id)) {
+                return kind;
+            }
+        }
+        return DEATH_GLIDER;
+    }
+}

@@ -18,6 +18,10 @@
     "chevron:reactor_casing",
     "chevron:reactor_core",
     "chevron:reactor_controller",
-    "chevron:transport_rings"
+    "chevron:transport_rings",
+    "chevron:ship_hull",
+    "chevron:death_glider_core",
+    "chevron:alkesh_core",
+    "chevron:haatak_core"
   ]
 }

@@ -1,9 +1,11 @@
 package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
+import com.chevron.mod.entity.BulletEntity;
 import com.chevron.mod.entity.FirstPrimeEntity;
 import com.chevron.mod.entity.JaffaEntity;
 import com.chevron.mod.entity.MalpEntity;
+import com.chevron.mod.entity.ShipEntity;
 import com.chevron.mod.entity.SystemLordEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -42,6 +44,20 @@ public final class ModEntities {
                     .sized(0.8F, 2.1F)
                     .clientTrackingRange(10)
                     .build("chevron:system_lord"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ShipEntity>> SHIP =
+            ENTITY_TYPES.register("ship", () -> EntityType.Builder
+                    .of(ShipEntity::new, MobCategory.MISC)
+                    .sized(2.4F, 1.3F)
+                    .clientTrackingRange(10)
+                    .build("chevron:ship"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BulletEntity>> BULLET =
+            ENTITY_TYPES.register("bullet", () -> EntityType.Builder
+                    .<BulletEntity>of(BulletEntity::new, MobCategory.MISC)
+                    .sized(0.15F, 0.15F)
+                    .clientTrackingRange(4)
+                    .build("chevron:bullet"));
 
     private ModEntities() {
     }

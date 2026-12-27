@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "chevron:block/alkesh_core",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "chevron:block/alkesh_core",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "chevron:block/alkesh_core",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chevron:block/alkesh_core",
+      "y": 270
+    }
+  }
+}

@@ -41,6 +41,14 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// Headless FE self-test: ./gradlew runServer -PchevronSelfTest (see tools/run_fe_selftest.sh).
+tasks.matching { it.name == 'runServer' }.configureEach {
+    if (project.hasProperty('chevronSelfTest')) {
+        systemProperty 'chevron.selftest', 'true'
+        systemProperty 'chevron.selftest.out', layout.buildDirectory.file('chevron-selftest.txt').get().asFile.absolutePath
+    }
+}
+
 jar {
     manifest {
         attributes(

@@ -1,9 +1,14 @@
 package com.chevron.mod.block.entity;
 
 import com.chevron.mod.block.CityShieldCoreBlock;
+import com.chevron.mod.compat.ChevronEnergy;
+import com.chevron.mod.compat.ChevronEnergyStorage;
 import com.chevron.mod.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,16 +23,40 @@ import net.minecraft.world.phys.AABB;
 /**
  * Ticks the Atlantis city shield zone. Active shields hurt hostile mobs within 24 blocks
  * and give players damage resistance.
+ * When an FE source is adjacent, the core pulls FE once per tick into a buffer (at the
+ * source's transfer rate). Raising costs 10,000 FE from the buffer and an active shield
+ * drains 100 FE per second from it.
  */
 public final class CityShieldBlockEntity extends BlockEntity {
     public static final double SHIELD_RADIUS = 24.0;
+    public static final int FE_CAPACITY = 100_000;
+    public static final int RAISE_FE_COST = 10_000;
+    /** FE drained per second while the shield is raised and an FE source is connected. */
+    public static final int DRAIN_FE_PER_SECOND = 100;
+
+    private final ChevronEnergyStorage energy = new ChevronEnergyStorage(FE_CAPACITY, 0, 0);
 
     public CityShieldBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CITY_SHIELD_CORE.get(), pos, state);
     }
 
+    public ChevronEnergyStorage getEnergyStorage() {
+        return energy;
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, CityShieldBlockEntity shield) {
-        if (level.isClientSide || !state.getValue(CityShieldCoreBlock.ACTIVE)) {
+        if (level.isClientSide) {
+            return;
+        }
+        int room = shield.energy.getMaxEnergyStored() - shield.energy.getEnergyStored();
+        if (room > 0) {
+            int pulled = ChevronEnergy.pull(level, pos, room, false);
+            if (pulled > 0) {
+                shield.energy.addEnergy(pulled);
+                shield.setChanged();
+            }
+        }
+        if (!state.getValue(CityShieldCoreBlock.ACTIVE)) {
             return;
         }
         if (level.getGameTime() % 20L != 0L) {
@@ -35,6 +64,17 @@ public final class CityShieldBlockEntity extends BlockEntity {
         }
         if (!(level instanceof ServerLevel server)) {
             return;
+        }
+        if (ChevronEnergy.hasAdjacentFeSource(level, pos)) {
+            if (shield.energy.getEnergyStored() < DRAIN_FE_PER_SECOND) {
+                level.setBlock(pos, state.setValue(CityShieldCoreBlock.ACTIVE, false), 3);
+                for (ServerPlayer player : server.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(32.0))) {
+                    player.displayClientMessage(Component.translatable("message.chevron.shield_out_of_power"), true);
+                }
+                return;
+            }
+            shield.energy.useEnergy(DRAIN_FE_PER_SECOND);
+            shield.setChanged();
         }
         AABB area = new AABB(pos).inflate(SHIELD_RADIUS);
         for (LivingEntity living : server.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAlive)) {
@@ -46,5 +86,17 @@ public final class CityShieldBlockEntity extends BlockEntity {
         }
         server.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                 10, 5.0, 0.5, 5.0, 0.0);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        energy.setEnergy(tag.getInt("Energy"));
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("Energy", energy.getEnergyStored());
     }
 }

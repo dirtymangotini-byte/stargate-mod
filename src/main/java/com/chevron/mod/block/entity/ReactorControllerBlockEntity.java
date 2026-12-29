@@ -3,6 +3,7 @@ package com.chevron.mod.block.entity;
 import com.chevron.mod.block.ReactorControllerBlock;
 import com.chevron.mod.compat.ChevronEnergy;
 import com.chevron.mod.compat.ChevronEnergyStorage;
+import com.chevron.mod.compat.ZpmCharging;
 import com.chevron.mod.item.ZpmItem;
 import com.chevron.mod.registry.ModBlockEntities;
 import com.chevron.mod.registry.ModBlocks;
@@ -32,8 +33,6 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
     public static final int FE_PER_TICK = 400;
     public static final int MAX_PUSH_PER_TICK = 400;
     public static final int MAX_RECEIVE_PER_TICK = 4_000;
-    /** FE needed for one ZPM charge unit. 100 units (10%) costs 20,000 FE. */
-    public static final int FE_PER_ZPM_CHARGE = 200;
 
     private boolean active;
     private int checkTimer;
@@ -156,14 +155,12 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
             player.displayClientMessage(Component.translatable("message.chevron.reactor_zpm_full"), true);
             return;
         }
-        int missing = ZpmItem.MAX_CHARGE - ZpmItem.getCharge(zpm);
-        int units = Math.min(missing, energy.getEnergyStored() / FE_PER_ZPM_CHARGE);
-        if (units <= 0) {
-            player.displayClientMessage(Component.translatable("message.chevron.zpm_needs_energy", FE_PER_ZPM_CHARGE), true);
+        int added = ZpmCharging.charge(energy, zpm);
+        if (added <= 0) {
+            player.displayClientMessage(Component.translatable("message.chevron.zpm_needs_energy",
+                    ZpmCharging.FE_PER_CHARGE_UNIT), true);
             return;
         }
-        int added = ZpmItem.addCharge(zpm, units);
-        energy.useEnergy(added * FE_PER_ZPM_CHARGE);
         setChanged();
         player.displayClientMessage(Component.translatable("message.chevron.reactor_zpm_recharged",
                 ZpmItem.getChargePercent(zpm)), true);

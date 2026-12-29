@@ -1,6 +1,8 @@
 package com.chevron.mod.block.entity;
 
 import com.chevron.mod.block.TransportRingsBlock;
+import com.chevron.mod.compat.ChevronEnergy;
+import com.chevron.mod.compat.ChevronEnergyStorage;
 import com.chevron.mod.registry.ModBlockEntities;
 import com.chevron.mod.registry.ModBlocks;
 import com.chevron.mod.registry.ModSounds;
@@ -26,12 +28,18 @@ import java.util.Set;
 /**
  * Transport rings controller state: find the nearest paired platform, charge for 40 ticks,
  * then move every entity standing on the platform.
+ * When an FE source is adjacent, it pulls FE once per tick into a small buffer (at the
+ * source's transfer rate). Each teleport costs 5,000 FE from that buffer.
  */
 public final class TransportRingsBlockEntity extends BlockEntity {
     public static final int CHARGE_TICKS = 40;
+    public static final int FE_CAPACITY = 20_000;
+    public static final int TELEPORT_FE_COST = 5_000;
+
     private int progress = -1;
     @Nullable
     private BlockPos target;
+    private final ChevronEnergyStorage energy = new ChevronEnergyStorage(FE_CAPACITY, 0, 0);
 
     public TransportRingsBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRANSPORT_RINGS.get(), pos, state);
@@ -39,6 +47,14 @@ public final class TransportRingsBlockEntity extends BlockEntity {
 
     public boolean isActive() {
         return progress >= 0;
+    }
+
+    public ChevronEnergyStorage getEnergyStorage() {
+        return energy;
+    }
+
+    public boolean hasPartner() {
+        return findPartner() != null;
     }
 
     public boolean start() {
@@ -82,7 +98,18 @@ public final class TransportRingsBlockEntity extends BlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, TransportRingsBlockEntity rings) {
-        if (level.isClientSide || rings.progress < 0) {
+        if (level.isClientSide) {
+            return;
+        }
+        int room = rings.energy.getMaxEnergyStored() - rings.energy.getEnergyStored();
+        if (room > 0) {
+            int pulled = ChevronEnergy.pull(level, pos, room, false);
+            if (pulled > 0) {
+                rings.energy.addEnergy(pulled);
+                rings.setChanged();
+            }
+        }
+        if (rings.progress < 0) {
             return;
         }
         if (!(level instanceof ServerLevel serverLevel)) {
@@ -137,12 +164,14 @@ public final class TransportRingsBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         progress = tag.getInt("Progress");
         target = tag.contains("TargetX") ? new BlockPos(tag.getInt("TargetX"), tag.getInt("TargetY"), tag.getInt("TargetZ")) : null;
+        energy.setEnergy(tag.getInt("Energy"));
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("Progress", progress);
+        tag.putInt("Energy", energy.getEnergyStored());
         if (target != null) {
             tag.putInt("TargetX", target.getX());
             tag.putInt("TargetY", target.getY());

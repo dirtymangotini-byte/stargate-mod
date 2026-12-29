@@ -415,7 +415,9 @@ def build_index(recipes, items, world_info, json_count):
     </div>
     <div class="callout">
       <b>FE mods to try:</b> Mekanism, Powah, Applied Energistics 2, Extreme Reactors, Flux Networks, Immersive Engineering, Ender IO, and Create: Crafts &amp; Additions or Create: New Age. Base Create uses rotation (stress), not FE, so connect it through an FE bridge addon. Chevron also publishes common material tags (<code>c:ingots/naquadah</code>, <code>c:ingots/trinium</code>, <code>c:ingots/naquadria</code>, raw materials, ores and storage blocks) so other mods' machines and recipes can use our metals.<br><br>
-      <b>Not tested yet:</b> the FE layer compiles and loads on the server, but no cable or machine from another mod has been connected in a running game.
+      <b>Machines on FE:</b> when an FE source is next to them, the <b>Transport Rings</b>, <b>Iris Control</b> and <b>City Shield Core</b> each fill their own FE buffer by one pull per tick, at the source's transfer rate. Costs come from the buffer: rings 5,000 FE per teleport (buffer 20,000 FE), iris 1,000 FE per move (buffer 5,000 FE), city shield 10,000 FE to raise plus 100 FE per second while raised (buffer 100,000 FE). If the buffer is too low, the action fails with a message that says how much FE it holds and that it is charging. A raised shield whose buffer runs empty lowers and tells nearby players. With no adjacent FE source, these blocks work free as before.<br><br>
+      <b>Automated check:</b> <code>tools/run_fe_selftest.sh</code> starts a headless server and checks 7 items: generator push (40 FE/t), reactor push (400 FE/t), ZPM cost (200 FE per 0.1%), single-pull source-rate limit, rings buffer charging at the source rate, iris buffer charging and its 1,000 FE cost, and shield buffer charging and its 10,000 FE raise cost. All 7 checks pass.<br><br>
+      <b>Not tested yet:</b> no cable or machine from another mod has been connected in a running game.
     </div>
   </section>
 
@@ -528,9 +530,9 @@ def build_index(recipes, items, world_info, json_count):
         <span class="step">06</span>
         <h3>Rings, iris and city shield</h3>
         <ol>
-          <li><b>Transport Rings:</b> place two <b>Transport Rings Platforms</b> within 64 blocks of each other, in the same dimension. Stand on one and right-click it. After a two-second charge, every living entity on the platform moves to the other one. The other platform must be within 32 blocks left/right and 32 blocks up of the first.</li>
-          <li><b>Iris Control:</b> place it within 12 blocks of a Stargate and right-click to toggle the iris. The chat message says if the iris is open or closed.</li>
-          <li><b>City Shield Core:</b> right-click to raise a 24-block shield zone. Hostile mobs inside it take damage. Right-click again to lower it. It has no dome model and does not stop projectiles.</li>
+          <li><b>Transport Rings:</b> place two <b>Transport Rings Platforms</b> within 64 blocks of each other, in the same dimension. Stand on one and right-click it. After a two-second charge, every living entity on the platform moves to the other one. The other platform must be within 32 blocks left/right and 32 blocks up of the first. With an FE source next to the platform, the platform charges its 20,000 FE buffer from the source once per tick (at the source's transfer rate) and each jump costs 5,000 FE from the buffer. If the buffer has less, you get a clear message and nothing happens; wait for it to charge. With no FE source it is free.</li>
+          <li><b>Iris Control:</b> place it within 12 blocks of a Stargate and right-click to toggle the iris. The chat message says if the iris is open or closed. With an FE source next to the console, the console charges its 5,000 FE buffer once per tick and each move costs 1,000 FE from the buffer; if the buffer has less, you get a clear message and the iris does not move. With no FE source it is free.</li>
+          <li><b>City Shield Core:</b> right-click to raise a 24-block shield zone. Hostile mobs inside it take damage. Right-click again to lower it. It has no dome model and does not stop projectiles. With an FE source next to the core, the core charges its 100,000 FE buffer once per tick. Raising costs 10,000 FE from the buffer and the raised shield drains 100 FE per second from it. If the buffer cannot pay, the shield does not raise, or lowers and tells nearby players when it runs out. With no FE source it is free.</li>
           <li><b>SGC Blast Door:</b> craft it from SGC blocks to close off your base.</li>
         </ol>
       </article>
@@ -619,6 +621,7 @@ def build_index(recipes, items, world_info, json_count):
           <li><code>./gradlew build</code> passes and makes <code>chevron-{MOD_VERSION}.jar</code>.</li>
           <li>The audit script passes for all 36 blocks, {len(items)} items, 12 entities, {len(recipes)} recipe files and {json_count} JSON files. Every block has a loot table, blockstate and block item. Every item has a recipe or a world source. Every mob has a spawn egg.</li>
           <li>The FE energy capability is registered on the generator and reactor, and the server loads with it. No tech mod was installed for the test.</li>
+          <li><code>tools/run_fe_selftest.sh</code> passes 7 headless checks: generator pushes 40 FE/t to a neighbour, online reactor pushes 400 FE/t, ZPM charging takes 200 FE per 0.1%, one pull respects the source's per-call transfer limit, and the rings, iris and shield buffers charge over ticks at the source rate and pay their FE costs.</li>
           <li>A headless 1.21.1 NeoForge server loaded the mod and the data pack, including the Destiny dimension, and reached <b>Done</b> with no errors. The test stopped the server by timeout.</li>
         </ul>
       </div>

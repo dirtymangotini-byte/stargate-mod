@@ -53,6 +53,7 @@ public final class Chevron {
         modEventBus.addListener(Chevron::registerCapabilities);
 
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.command.ChevronCommands::register);
+        NeoForge.EVENT_BUS.addListener(SelfTest::onServerStarted);
         LOGGER.info("Chevron {} loaded: Stargate mod for Minecraft 1.21.1, NeoForge 21.1.269", modContainer.getModInfo().getVersion());
     }
 

@@ -1,6 +1,7 @@
 package com.chevron.mod.block;
 
 import com.chevron.mod.block.entity.CityShieldBlockEntity;
+import com.chevron.mod.compat.ChevronEnergy;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,6 +55,17 @@ public final class CityShieldCoreBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
             boolean active = !state.getValue(ACTIVE);
+            if (active && ChevronEnergy.hasAdjacentFeSource(level, pos)
+                    && level.getBlockEntity(pos) instanceof CityShieldBlockEntity shield) {
+                int have = shield.getEnergyStorage().getEnergyStored();
+                if (have < CityShieldBlockEntity.RAISE_FE_COST) {
+                    player.displayClientMessage(Component.translatable("message.chevron.shield_no_power",
+                            CityShieldBlockEntity.RAISE_FE_COST, have), true);
+                    return InteractionResult.sidedSuccess(false);
+                }
+                shield.getEnergyStorage().useEnergy(CityShieldBlockEntity.RAISE_FE_COST);
+                shield.setChanged();
+            }
             level.setBlock(pos, state.setValue(ACTIVE, active), 3);
             player.displayClientMessage(Component.translatable(active
                     ? "message.chevron.shield_on" : "message.chevron.shield_off"), true);

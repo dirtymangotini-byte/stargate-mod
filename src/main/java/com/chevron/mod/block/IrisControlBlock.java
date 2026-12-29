@@ -1,6 +1,8 @@
 package com.chevron.mod.block;
 
+import com.chevron.mod.block.entity.IrisControlBlockEntity;
 import com.chevron.mod.block.entity.StargateBlockEntity;
+import com.chevron.mod.compat.ChevronEnergy;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,9 +12,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -21,8 +27,10 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * SGC iris control console. Right-click toggles the iris of a Stargate within 12 blocks.
+ * When an FE source is adjacent, the console charges its buffer once per tick and each
+ * iris move costs 1,000 FE from the buffer.
  */
-public final class IrisControlBlock extends HorizontalDirectionalBlock {
+public final class IrisControlBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final MapCodec<IrisControlBlock> CODEC = simpleCodec(IrisControlBlock::new);
 
     public IrisControlBlock(BlockBehaviour.Properties properties) {
@@ -62,6 +70,19 @@ public final class IrisControlBlock extends HorizontalDirectionalBlock {
             BlockPos gatePos = DhdBlock.findGate(level, pos, 12);
             if (gatePos == null || !(level.getBlockEntity(gatePos) instanceof StargateBlockEntity gate)) {
                 player.displayClientMessage(Component.translatable("message.chevron.iris_control_no_gate"), true);
+            } else if (ChevronEnergy.hasAdjacentFeSource(level, pos)
+                    && level.getBlockEntity(pos) instanceof IrisControlBlockEntity console) {
+                int have = console.getEnergyStorage().getEnergyStored();
+                if (have < IrisControlBlockEntity.IRIS_FE_COST) {
+                    player.displayClientMessage(Component.translatable("message.chevron.iris_no_power",
+                            IrisControlBlockEntity.IRIS_FE_COST, have), true);
+                } else {
+                    console.getEnergyStorage().useEnergy(IrisControlBlockEntity.IRIS_FE_COST);
+                    console.setChanged();
+                    gate.toggleIris();
+                    player.displayClientMessage(Component.translatable(gate.isIrisClosed()
+                            ? "message.chevron.iris_control_closed" : "message.chevron.iris_control_open"), true);
+                }
             } else {
                 gate.toggleIris();
                 player.displayClientMessage(Component.translatable(gate.isIrisClosed()
@@ -69,5 +90,21 @@ public final class IrisControlBlock extends HorizontalDirectionalBlock {
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new IrisControlBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return (tickLevel, tickPos, tickState, blockEntity) -> {
+            if (blockEntity instanceof IrisControlBlockEntity console) {
+                IrisControlBlockEntity.tick(tickLevel, tickPos, tickState, console);
+            }
+        };
     }
 }

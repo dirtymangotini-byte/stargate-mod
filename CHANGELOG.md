@@ -2,6 +2,23 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.14.0] - 2026-12-29
+
+### Added
+- **Automated FE self-test**: `tools/run_fe_selftest.sh` (with `./gradlew runServer -PchevronSelfTest`) runs a headless server and checks 7 items: generator push (40 FE/t to a neighbour), online reactor push (400 FE/t), ZPM charge cost (200 FE per 0.1%, including the 199 FE edge case), a single consumer pull respecting the source's per-call transfer limit, the rings buffer charging over ticks at the source rate, the iris console buffer charging and paying its 1,000 FE cost, and the city shield core buffer charging, paying its 10,000 FE raise cost and refilling further. It writes `build/chevron-selftest.txt` and stops the server. All 7 checks pass.
+- **Version 0.14.0** packages the machine FE buffers and the extended self-test.
+- **FE costs for machines (buffer model)**: when an adjacent FE source is present, Transport Rings, Iris Control and the City Shield Core each charge their own FE buffer by one pull per tick, at the source's transfer rate. Costs are paid from the buffer: Transport Rings 5,000 FE per teleport (buffer 20,000 FE, new block entity energy), Iris Control 1,000 FE per iris move (buffer 5,000 FE, now a block entity), City Shield Core 10,000 FE to raise plus 100 FE per second while raised (buffer 100,000 FE). Clear messages say how much FE the buffer has and that it is charging. With no adjacent FE source these blocks work free as before.
+
+### Fixed
+- **FE push bug found by the new self-test**: `ChevronEnergy.push` simulated the receiver and drained the producer, but never deposited the FE. It now deposits the accepted FE and returns any remainder to the producer.
+- **Transfer-rate bypass fixed**: consumer pulls no longer repeat `extractEnergy` inside one action. `consumeAdjacentFe` and `availableAdjacentFe` now make one call per source, so costs cannot bypass a source or cable transfer limit. Machines draw FE over time into buffers instead.
+
+### Tested
+- `./gradlew build` passes. `python3 tools/audit_registry.py` passes. `tools/run_fe_selftest.sh` passes 7 of 7 checks. Normal headless server smoke reaches `Done` with no errors.
+
+### Not tested
+- No other mod was installed for the tests. The rings, iris and shield buffer paths were built and compiled, but their block interactions, charging in play and messages were not exercised with a player in game.
+
 ## [v0.13.0] - 2026-12-29
 
 ### Added

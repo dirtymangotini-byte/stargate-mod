@@ -1,6 +1,7 @@
 package com.chevron.mod.block;
 
 import com.chevron.mod.block.entity.TransportRingsBlockEntity;
+import com.chevron.mod.compat.ChevronEnergy;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -47,6 +48,22 @@ public final class TransportRingsBlock extends Block implements EntityBlock {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof TransportRingsBlockEntity rings) {
             if (rings.isActive()) {
                 player.displayClientMessage(Component.translatable("message.chevron.rings_busy"), true);
+            } else if (!rings.hasPartner()) {
+                player.displayClientMessage(Component.translatable("message.chevron.rings_no_pair"), true);
+            } else if (ChevronEnergy.hasAdjacentFeSource(level, pos)) {
+                int have = rings.getEnergyStorage().getEnergyStored();
+                if (have < TransportRingsBlockEntity.TELEPORT_FE_COST) {
+                    player.displayClientMessage(Component.translatable("message.chevron.rings_no_power",
+                            TransportRingsBlockEntity.TELEPORT_FE_COST, have), true);
+                } else {
+                    rings.getEnergyStorage().useEnergy(TransportRingsBlockEntity.TELEPORT_FE_COST);
+                    rings.setChanged();
+                    if (rings.start()) {
+                        player.displayClientMessage(Component.translatable("message.chevron.rings_started"), true);
+                    } else {
+                        player.displayClientMessage(Component.translatable("message.chevron.rings_no_pair"), true);
+                    }
+                }
             } else if (rings.start()) {
                 player.displayClientMessage(Component.translatable("message.chevron.rings_started"), true);
             } else {

@@ -2,6 +2,7 @@ package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
 import com.chevron.mod.block.entity.CityShieldBlockEntity;
+import com.chevron.mod.block.entity.IrisControlBlockEntity;
 import com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity;
 import com.chevron.mod.block.entity.ReactorControllerBlockEntity;
 import com.chevron.mod.block.entity.StargateBlockEntity;
@@ -33,6 +34,11 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ReactorControllerBlockEntity>> REACTOR_CONTROLLER =
             BLOCK_ENTITIES.register("reactor_controller", () -> BlockEntityType.Builder
                     .of(ReactorControllerBlockEntity::new, ModBlocks.REACTOR_CONTROLLER.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IrisControlBlockEntity>> IRIS_CONTROL =
+            BLOCK_ENTITIES.register("iris_control", () -> BlockEntityType.Builder
+                    .of(IrisControlBlockEntity::new, ModBlocks.IRIS_CONTROL.get())
                     .build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransportRingsBlockEntity>> TRANSPORT_RINGS =

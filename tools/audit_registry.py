@@ -13,16 +13,21 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 JAVA = "\n".join(p.read_text() for p in (ROOT / "src/main/java").rglob("*.java"))
+MOD_BLOCKS = (ROOT / "src/main/java/com/chevron/mod/registry/ModBlocks.java").read_text()
+MOD_ITEMS = (ROOT / "src/main/java/com/chevron/mod/registry/ModItems.java").read_text()
 RES = ROOT / "src/main/resources"
 
-blocks = set(re.findall(r'BLOCKS\.register\("([a-z0-9_]+)"', JAVA))
-items = set(re.findall(r'ITEMS\.register\("([a-z0-9_]+)"', JAVA)) | set(
-    re.findall(r'registerSimpleBlockItem\("([a-z0-9_]+)"', JAVA))
+blocks = set(re.findall(r'BLOCKS\.register\("([a-z0-9_]+)"', MOD_BLOCKS))
+for helper in ("metalBlock", "sgcBlock", "shipCore", "atlantisBlock"):
+    blocks |= set(re.findall(helper + r'\("([a-z0-9_]+)"', MOD_BLOCKS))
+items = set(re.findall(r'ITEMS\.register\("([a-z0-9_]+)"', MOD_ITEMS)) | set(
+    re.findall(r'registerSimpleBlockItem\("([a-z0-9_]+)"', MOD_ITEMS)) | set(
+    re.findall(r'registerSimpleItem\("([a-z0-9_]+)"', MOD_ITEMS))
 entities = set(re.findall(r'ENTITY_TYPES\.register\("([a-z0-9_]+)"', JAVA))
 
 NO_RECIPE_OK = {
     "naquadah_ore", "deepslate_naquadah_ore", "naquadria_ore", "trinium_ore",
-    "deepslate_trinium_ore", "abydos_sand", "abydos_sandstone",
+    "deepslate_trinium_ore", "raw_naquadria", "raw_trinium", "abydos_sand", "abydos_sandstone",
 }
 NOT_A_MOB = {"ship", "bullet"}
 
@@ -44,7 +49,7 @@ problems += [f"block without blockstate: {b}" for b in sorted(blocks - blockstat
 problems += [f"block without block item: {b}" for b in sorted(blocks - items)]
 problems += [f"block without recipe (and not world-mined): {b}" for b in sorted(blocks - recipes - NO_RECIPE_OK)]
 problems += [f"item without recipe: {i}" for i in sorted(
-    i for i in items if i not in recipes and i not in blocks and not i.endswith("_spawn_egg"))]
+    i for i in items if i not in recipes and i not in blocks and i not in NO_RECIPE_OK and not i.endswith("_spawn_egg"))]
 problems += [f"mob without spawn egg: {e}" for e in sorted(
     e for e in entities if e not in NOT_A_MOB and e + "_spawn_egg" not in items)]
 problems += [f"item without language key: {i}" for i in sorted(
@@ -73,8 +78,8 @@ for path in (RES / "assets/chevron/models").rglob("*.json"):
             if key == "textures" and not (RES / "assets/chevron/textures" / f"{rel}.png").exists():
                 problems.append(f"missing texture {ref} in {path.name}")
 
-print(f"blocks: {len(blocks)}, items: {len(items)}, entities: {len(entities)}, "
-      f"recipes: {len(recipes)}, JSON files: {len(json_files)}")
+print(f"blocks: {len(blocks)}, items: {len(items)}, entities: {len(entities)}, recipe results: "
+      f"{len(recipes)}, JSON files: {len(json_files)}")
 if problems:
     print("AUDIT FAILED:")
     for problem in problems:

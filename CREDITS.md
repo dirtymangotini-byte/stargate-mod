@@ -1,6 +1,6 @@
 # Credits and third-party work
 
-Chevron's own code and original assets are MIT licensed (see [LICENSE](LICENSE)). Chevron also includes or adapts work from the open source projects below. Each project was checked by reading its licence file in the repository before use. v0.6.0 through v0.12.0 added no new third-party work; they only reuse the two projects below for the same parts.
+Chevron's own code and original assets are MIT licensed (see [LICENSE](LICENSE)). Chevron also includes or adapts work from the open source projects below. Each project was checked by reading its licence file in the repository before use. v0.6.0 through v0.12.0 added no new third-party work; they only reuse the two projects below for the same parts. The concept art on the project website (`docs/assets/art/`) is original art made for this project; the icon and recipe images on the site are copies of the mod's own textures and recipe files.
 
 ## Used in Chevron
 

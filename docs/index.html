@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chevron — Stargate mod for Minecraft 1.21.1 (NeoForge)</title>
+  <meta name="description" content="Chevron is an unofficial Stargate mod for Minecraft 1.21.1 on NeoForge. Gates, nine gate worlds, ships, mobs, machines, 58 recipes and full tutorials.">
+  <meta property="og:title" content="Chevron — Stargate mod for Minecraft 1.21.1">
+  <meta property="og:description" content="Dial the gate. Visit nine worlds. Fly ships. Build the SGC. Download v0.12.0.">
+  <meta property="og:image" content="assets/art/hero.png">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/icons/items/zpm.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="top">
+  <a class="brand" href="#top"><span class="brand-mark"></span> CHEVRON</a>
+  <nav aria-label="Main">
+    <a href="#about">About</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#worlds">Worlds</a>
+    <a href="#items">Items</a>
+    <a href="#recipes">Recipes</a>
+    <a href="#tutorials">Tutorials</a>
+    <a href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-bg" role="img" aria-label="Concept art of a Stargate with a blue event horizon in a bunker"></div>
+    <div class="hero-inner">
+      <p class="overline">Minecraft 1.21.1 · NeoForge 21.1.269 · Java 21</p>
+      <h1>Dial the gate.</h1>
+      <p class="lede">Chevron is an unofficial Stargate mod for Minecraft. Build a Stargate and a DHD. Enter a seven-, eight- or nine-symbol address. Step through to another world. Then build ships, meet the Asgard, fight the Wraith and raise the Atlantis shield.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/dirtymangotini-byte/stargate-mod/releases/download/v0.12.0/chevron-0.12.0.jar">Download v0.12.0 jar</a>
+        <a class="btn ghost" href="#tutorials">Start the tutorial</a>
+        <a class="btn ghost" href="https://github.com/dirtymangotini-byte/stargate-mod">Source on GitHub</a>
+      </div>
+      <p class="fine">Concept art below and in the gallery is original art for this project. It is not an in-game screenshot. No build from any phase has been tested in a game client yet. <a href="#testing">Read what was tested.</a></p>
+    </div>
+    <div class="stats" aria-label="Mod content numbers">
+      <div><b>36</b><span>blocks</span></div>
+      <div><b>67</b><span>items</span></div>
+      <div><b>12</b><span>mobs &amp; entities</span></div>
+      <div><b>9</b><span>gate worlds</span></div>
+      <div><b>7</b><span>ships</span></div>
+      <div><b>64</b><span>recipes</span></div>
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <div class="split">
+      <div class="split-text">
+        <p class="eyebrow">The mod</p>
+        <h2>A whole Stargate programme in one jar</h2>
+        <p>Chevron grows from a working gate and DHD into a full tech tree. Mine naquadah and trinium. Power the SGC base. Dial nine worlds, from Abydos to Destiny. Fight Jaffa, Replicators, Wraith and Ori Priors. Build Death Gliders, Ha'taks and a Daedalus-class cruiser.</p>
+        <p>Every address is real in the mod: the DHD and Address Book have buttons for ten destinations, and you can also type symbols by hand. Nine-chevron addresses (Destiny) need a charged ZPM. The mod adds 58 crafting recipes, loot tables and advancements.</p>
+        <ul class="check-list">
+          <li><b>Gates:</b> Stargate, Pegasus Stargate, DHD, Address Book, Iris, Iris Control.</li>
+          <li><b>Worlds:</b> Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny.</li>
+          <li><b>Mobs:</b> MALP, Jaffa, First Prime, System Lord, Tok'ra, Replicator, Wraith, Wraith Queen, Asgard, Ori Prior.</li>
+          <li><b>Ships:</b> Death Glider, Al'kesh, Ha'tak, Puddle Jumper, Wraith Dart, Hive Ship, Daedalus-class.</li>
+        </ul>
+        <p class="small">Third-party work is listed in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/CREDITS.md">CREDITS.md</a>. Chevron is a non-commercial fan project and is not affiliated with the owners of Stargate.</p>
+      </div>
+      <figure class="split-art">
+        <img src="assets/art/lantea.png" alt="Concept art of a small craft flying over the ocean toward a city on the water" loading="lazy">
+        <figcaption>Concept art: a Puddle Jumper on approach to Lantea. Not an in-game screenshot.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="gallery" class="section alt">
+    <div class="section-head">
+      <p class="eyebrow">Gallery</p>
+      <h2>Concept art and real mod textures</h2>
+      <p class="section-sub">The large pictures are original concept art, made for this page. The icon wall below uses the real textures shipped in the mod jar.</p>
+    </div>
+    <div class="gallery-grid">
+      <figure class="gallery-card wide">
+        <img src="assets/art/hero.png" alt="Concept art of a ring gate with a blue event horizon in a bunker" loading="lazy">
+        <figcaption><b>The gate room.</b> Concept art. Not an in-game screenshot.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="assets/art/lantea.png" alt="Concept art of a Puddle Jumper over the ocean near a city" loading="lazy">
+        <figcaption><b>Lantea.</b> Concept art. Not an in-game screenshot.</figcaption>
+      </figure>
+    </div>
+    <p class="small center">No gameplay screenshots exist yet. To see the real game look, run the jar on a PC and take screenshots. You can add them to <code>docs/assets/art</code> later.</p>
+  </section>
+
+  <section id="worlds" class="section">
+    <div class="section-head">
+      <p class="eyebrow">Gate worlds</p>
+      <h2>Nine worlds through the gate</h2>
+      <p class="section-sub">Every gate world has a fixed return gate and DHD at its landing site. Gate worlds are flat preset worlds. The Overworld is the tenth button, for the gate you build yourself.</p>
+    </div>
+    <div class="world-grid">
+        <article class="world-card" id="world-abydos">
+          <div class="world-top">
+            <h3>Abydos</h3>
+            <span class="world-id">chevron:abydos</span>
+          </div>
+          <p>Desert world of sand over sandstone. The first off-world address most players dial.</p>
+          <div class="chips"><span class="chip">7 symbols</span><span class="chip">sandstone, sand</span></div>
+          <p class="world-how">DHD button: <b>Abydos</b> · Command: <code>/chevron tp abydos</code></p>
+        </article>
+        <article class="world-card" id="world-chulak">
+          <div class="world-top">
+            <h3>Chulak</h3>
+            <span class="world-id">chevron:chulak</span>
+          </div>
+          <p>Grassy highland world of dirt and stone. A Jaffa and Goa'uld stronghold.</p>
+          <div class="chips"><span class="chip">7 symbols</span><span class="chip">stone, dirt, grass</span></div>
+          <p class="world-how">DHD button: <b>Chulak</b> · Command: <code>/chevron tp chulak</code></p>
+        </article>
+        <article class="world-card" id="world-dakara">
+          <div class="world-top">
+            <h3>Dakara</h3>
+            <span class="world-id">chevron:dakara</span>
+          </div>
+          <p>Ancient stone world. Jail cells and crystal labs are found here.</p>
+          <div class="chips"><span class="chip">7 symbols</span><span class="chip">stone, sandstone</span></div>
+          <p class="world-how">DHD button: <b>Dakara</b> · Command: <code>/chevron tp dakara</code></p>
+        </article>
+        <article class="world-card" id="world-cimmeria">
+          <div class="world-top">
+            <h3>Cimmeria</h3>
+            <span class="world-id">chevron:cimmeria</span>
+          </div>
+          <p>Highland home of the Tok'ra. Tok'ra spawn in this world.</p>
+          <div class="chips"><span class="chip">7 symbols</span><span class="chip">stone, dirt, grass</span></div>
+          <p class="world-how">DHD button: <b>Cimmeria</b> · Command: <code>/chevron tp cimmeria</code></p>
+        </article>
+        <article class="world-card" id="world-langara">
+          <div class="world-top">
+            <h3>Langara</h3>
+            <span class="world-id">chevron:langara</span>
+          </div>
+          <p>Replicator world. Replicators spawn near the gate and in the dark.</p>
+          <div class="chips"><span class="chip">7 symbols</span><span class="chip">stone</span></div>
+          <p class="world-how">DHD button: <b>Langara</b> · Command: <code>/chevron tp langara</code></p>
+        </article>
+        <article class="world-card" id="world-lantea">
+          <div class="world-top">
+            <h3>Lantea</h3>
+            <span class="world-id">chevron:lantea</span>
+          </div>
+          <p>Ocean world with an Atlantis-style platform and city blocks.</p>
+          <div class="chips"><span class="chip">7 symbols</span><span class="chip">stone</span></div>
+          <p class="world-how">DHD button: <b>Lantea</b> · Command: <code>/chevron tp lantea</code></p>
+        </article>
+        <article class="world-card" id="world-othala">
+          <div class="world-top">
+            <h3>Othala</h3>
+            <span class="world-id">chevron:othala</span>
+          </div>
+          <p>Highland home of the Asgard. Asgard wander near the gate.</p>
+          <div class="chips"><span class="chip">8 symbols</span><span class="chip">stone, dirt, grass</span></div>
+          <p class="world-how">DHD button: <b>Othala</b> · Command: <code>/chevron tp othala</code></p>
+        </article>
+        <article class="world-card" id="world-celestis">
+          <div class="world-top">
+            <h3>Celestis</h3>
+            <span class="world-id">chevron:celestis</span>
+          </div>
+          <p>Ancient stone-brick city world of the Ori. Ori Priors spawn in darkness.</p>
+          <div class="chips"><span class="chip">7 symbols</span><span class="chip">stone, stone brick</span></div>
+          <p class="world-how">DHD button: <b>Celestis</b> · Command: <code>/chevron tp celestis</code></p>
+        </article>
+        <article class="world-card" id="world-destiny">
+          <div class="world-top">
+            <h3>Destiny</h3>
+            <span class="world-id">chevron:destiny</span>
+          </div>
+          <p>Dark ancient-hull world with a deepslate tile floor. Needs a ZPM and a nine-symbol address.</p>
+          <div class="chips"><span class="chip">9 symbols</span><span class="chip">needs ZPM</span><span class="chip">stone, deepslate tile</span></div>
+          <p class="world-how">DHD button: <b>Destiny</b> · Command: <code>/chevron tp destiny</code></p>
+        </article></div>
+    <div class="callout">
+      <b>How to dial a world:</b> press the world button on the DHD and then <b>Dial</b>. Or stand within 16 blocks of a gate and run <code>/chevron dial &lt;world id&gt;</code>. To visit without dialling, use <code>/chevron tp &lt;world id&gt;</code>. Destiny needs a ZPM with at least 10% charge in your inventory.
+    </div>
+  </section>
+
+  <section id="items" class="section alt">
+    <div class="section-head">
+      <p class="eyebrow">Items</p>
+      <h2>67 items, real jar textures</h2>
+      <p class="section-sub">These are the actual 16×16 item textures from the mod, scaled up. Blocks also have block items.</p>
+    </div>
+    <div class="icon-grid">
+        <div class="icon-tile" title="abydos_sand">
+          <img src="assets/icons/blocks/abydos_sand.png" alt="Abydos Sand icon" loading="lazy" width="64" height="64">
+          <span>Abydos Sand</span>
+        </div>
+        <div class="icon-tile" title="abydos_sandstone">
+          <img src="assets/icons/blocks/abydos_sandstone_top.png" alt="Abydos Sandstone icon" loading="lazy" width="64" height="64">
+          <span>Abydos Sandstone</span>
+        </div>
+        <div class="icon-tile" title="address_book">
+          <img src="assets/icons/items/address_book.png" alt="Address Book icon" loading="lazy" width="64" height="64">
+          <span>Address Book</span>
+        </div>
+        <div class="icon-tile" title="alkesh_core">
+          <img src="assets/icons/blocks/alkesh_core_top.png" alt="Al'kesh Core icon" loading="lazy" width="64" height="64">
+          <span>Al'kesh Core</span>
+        </div>
+        <div class="icon-tile" title="asgard_beaming_device">
+          <img src="assets/icons/items/asgard_beaming_device.png" alt="Asgard Beaming Device icon" loading="lazy" width="64" height="64">
+          <span>Asgard Beaming Device</span>
+        </div>
+        <div class="icon-tile" title="asgard_spawn_egg">
+          <img src="assets/icons/items/asgard_spawn_egg.png" alt="Asgard Spawn Egg icon" loading="lazy" width="64" height="64">
+          <span>Asgard Spawn Egg</span>
+        </div>
+        <div class="icon-tile" title="atlantis_floor">
+          <img src="assets/icons/blocks/atlantis_floor.png" alt="Atlantis Floor Panel icon" loading="lazy" width="64" height="64">
+          <span>Atlantis Floor Panel</span>
+        </div>
+        <div class="icon-tile" title="atlantis_light">
+          <img src="assets/icons/blocks/atlantis_light.png" alt="Atlantis Ceiling Light icon" loading="lazy" width="64" height="64">
+          <span>Atlantis Ceiling Light</span>
+        </div>
+        <div class="icon-tile" title="atlantis_wall">
+          <img src="assets/icons/blocks/atlantis_wall.png" alt="Atlantis Wall Panel icon" loading="lazy" width="64" height="64">
+          <span>Atlantis Wall Panel</span>
+        </div>
+        <div class="icon-tile" title="city_shield_core">
+          <img src="assets/icons/blocks/city_shield_core.png" alt="City Shield Core icon" loading="lazy" width="64" height="64">
+          <span>City Shield Core</span>
+        </div>
+        <div class="icon-tile" title="control_crystal">
+          <img src="assets/icons/items/control_crystal.png" alt="Control Crystal icon" loading="lazy" width="64" height="64">
+          <span>Control Crystal</span>
+        </div>
+        <div class="icon-tile" title="crystal">
+          <img src="assets/icons/items/crystal.png" alt="Naquadah Crystal icon" loading="lazy" width="64" height="64">
+          <span>Naquadah Crystal</span>
+        </div>
+        <div class="icon-tile" title="daedalus_core">
+          <img src="assets/icons/blocks/daedalus_core_top.png" alt="Daedalus Core icon" loading="lazy" width="64" height="64">
+          <span>Daedalus Core</span>
+        </div>
+        <div class="icon-tile" title="death_glider_core">
+          <img src="assets/icons/blocks/death_glider_core_top.png" alt="Death Glider Core icon" loading="lazy" width="64" height="64">
+          <span>Death Glider Core</span>
+        </div>
+        <div class="icon-tile" title="deepslate_naquadah_ore">
+          <img src="assets/icons/blocks/deepslate_naquadah_ore.png" alt="Deepslate Naquadah Ore icon" loading="lazy" width="64" height="64">
+          <span>Deepslate Naquadah Ore</span>
+        </div>
+        <div class="icon-tile" title="deepslate_trinium_ore">
+          <img src="assets/icons/blocks/deepslate_trinium_ore.png" alt="Deepslate Trinium Ore icon" loading="lazy" width="64" height="64">
+          <span>Deepslate Trinium Ore</span>
+        </div>
+        <div class="icon-tile" title="dhd">
+          <img src="assets/icons/blocks/dhd_top.png" alt="DHD icon" loading="lazy" width="64" height="64">
+          <span>DHD</span>
+        </div>
+        <div class="icon-tile" title="first_prime_spawn_egg">
+          <img src="assets/icons/items/first_prime_spawn_egg.png" alt="First Prime Spawn Egg icon" loading="lazy" width="64" height="64">
+          <span>First Prime Spawn Egg</span>
+        </div>
+        <div class="icon-tile" title="haatak_core">
+          <img src="assets/icons/blocks/haatak_core_top.png" alt="Ha'tak Core icon" loading="lazy" width="64" height="64">
+          <span>Ha'tak Core</span>
+        </div>
+        <div class="icon-tile" title="healing_device">
+          <img src="assets/icons/items/healing_device.png" alt="Goa'uld Healing Device icon" loading="lazy" width="64" height="64">
+          <span>Goa'uld Healing Device</span>
+        </div>
+        <div class="icon-tile" title="hive_ship_core">
+          <img src="assets/icons/blocks/hive_ship_core_top.png" alt="Hive Ship Core icon" loading="lazy" width="64" height="64">
+          <span>Hive Ship Core</span>
+        </div>
+        <div class="icon-tile" title="iris_control">
+          <img src="assets/icons/blocks/iris_control_front.png" alt="Iris Control Console icon" loading="lazy" width="64" height="64">
+          <span>Iris Control Console</span>
+        </div>
+        <div class="icon-tile" title="jaffa_spawn_egg">
+          <img src="assets/icons/items/jaffa_spawn_egg.png" alt="Jaffa Spawn Egg icon" loading="lazy" width="64" height="64">
+          <span>Jaffa Spawn Egg</span>
+        </div>
+        <div class="icon-tile" title="malp_spawn_egg">
+          <img src="assets/icons/items/malp_spawn_egg.png" alt="MALP Spawn Egg icon" loading="lazy" width="64" height="64">
+          <span>MALP Spawn Egg</span>
+        </div>
+        <div class="icon-tile" title="mp5">
+          <img src="assets/icons/items/mp5.png" alt="MP5 icon" loading="lazy" width="64" height="64">
+          <span>MP5</span>
+        </div>
+        <div class="icon-tile" title="naquadah_block">
+          <img src="assets/icons/blocks/naquadah_block.png" alt="Block of Naquadah icon" loading="lazy" width="64" height="64">
+          <span>Block of Naquadah</span>
+        </div>
+        <div class="icon-tile" title="naquadah_generator">
+          <img src="assets/icons/blocks/generator_top.png" alt="Naquadah Generator icon" loading="lazy" width="64" height="64">
+          <span>Naquadah Generator</span>
+        </div>
+        <div class="icon-tile" title="naquadah_ingot">
+          <img src="assets/icons/items/naquadah_ingot.png" alt="Naquadah Ingot icon" loading="lazy" width="64" height="64">
+          <span>Naquadah Ingot</span>
+        </div>
+        <div class="icon-tile" title="naquadah_ore">
+          <img src="assets/icons/blocks/naquadah_ore.png" alt="Naquadah Ore icon" loading="lazy" width="64" height="64">
+          <span>Naquadah Ore</span>
+        </div>
+        <div class="icon-tile" title="naquadria_block">
+          <img src="assets/icons/blocks/naquadria_block.png" alt="Block of Naquadria icon" loading="lazy" width="64" height="64">
+          <span>Block of Naquadria</span>
+        </div>
+        <div class="icon-tile" title="naquadria_ingot">
+          <img src="assets/icons/items/naquadria_ingot.png" alt="Naquadria Ingot icon" loading="lazy" width="64" height="64">
+          <span>Naquadria Ingot</span>
+        </div>
+        <div class="icon-tile" title="naquadria_ore">
+          <img src="assets/icons/blocks/naquadria_ore.png" alt="Naquadria Ore icon" loading="lazy" width="64" height="64">
+          <span>Naquadria Ore</span>
+        </div>
+        <div class="icon-tile" title="ori_prior_spawn_egg">
+          <img src="assets/icons/items/ori_prior_spawn_egg.png" alt="Ori Prior Spawn Egg icon" loading="lazy" width="64" height="64">
+          <span>Ori Prior Spawn Egg</span>
+        </div>
+        <div class="icon-tile" title="p90">
+          <img src="assets/icons/items/p90.png" alt="P90 icon" loading="lazy" width="64" height="64">
+          <span>P90</span>
+        </div>
+        <div class="icon-tile" title="pegasus_stargate">
+          <img src="assets/icons/items/pegasus_stargate.png" alt="Pegasus Stargate icon" loading="lazy" width="64" height="64">
+          <span>Pegasus Stargate</span>
+        </div>
+        <div class="icon-tile" title="puddle_jumper_core">
+          <img src="assets/icons/blocks/puddle_jumper_core_top.png" alt="Puddle Jumper Core icon" loading="lazy" width="64" height="64">
+          <span>Puddle Jumper Core</span>
+        </div>
+        <div class="icon-tile" title="raw_naquadah">
+          <img src="assets/icons/items/raw_naquadah.png" alt="Raw Naquadah icon" loading="lazy" width="64" height="64">
+          <span>Raw Naquadah</span>
+        </div>
+        <div class="icon-tile" title="raw_naquadah_block">
+          <img src="assets/icons/blocks/raw_naquadah_block.png" alt="Block of Raw Naquadah icon" loading="lazy" width="64" height="64">
+          <span>Block of Raw Naquadah</span>
+        </div>
+        <div class="icon-tile" title="raw_naquadria">
+          <img src="assets/icons/items/raw_naquadria.png" alt="Raw Naquadria icon" loading="lazy" width="64" height="64">
+          <span>Raw Naquadria</span>
+        </div>
+        <div class="icon-tile" title="raw_trinium">
+          <img src="assets/icons/items/raw_trinium.png" alt="Raw Trinium icon" loading="lazy" width="64" height="64">
+          <span>Raw Trinium</span>
+        </div>
+        <div class="icon-tile" title="reactor_casing">
+          <img src="assets/icons/blocks/reactor_casing.png" alt="Reactor Casing icon" loading="lazy" width="64" height="64">
+          <span>Reactor Casing</span>
+        </div>
+        <div class="icon-tile" title="reactor_controller">
+          <img src="assets/icons/blocks/reactor_controller_top.png" alt="Reactor Controller icon" loading="lazy" width="64" height="64">
+          <span>Reactor Controller</span>
+        </div>
+        <div class="icon-tile" title="reactor_core">
+          <img src="assets/icons/blocks/reactor_core.png" alt="Reactor Core icon" loading="lazy" width="64" height="64">
+          <span>Reactor Core</span>
+        </div>
+        <div class="icon-tile" title="replicator_spawn_egg">
+          <img src="assets/icons/items/replicator_spawn_egg.png" alt="Replicator Spawn Egg icon" loading="lazy" width="64" height="64">
+          <span>Replicator Spawn Egg</span>
+        </div>
+        <div class="icon-tile" title="ribbon_device">
+          <img src="assets/icons/items/ribbon_device.png" alt="Ribbon Device icon" loading="lazy" width="64" height="64">
+          <span>Ribbon Device</span>
+        </div>
+        <div class="icon-tile" title="sgc_blast_door">
+          <img src="assets/icons/blocks/blast_door.png" alt="SGC Blast Door icon" loading="lazy" width="64" height="64">
+          <span>SGC Blast Door</span>
+        </div>
+        <div class="icon-tile" title="sgc_boots">
+          <img src="assets/icons/items/sgc_boots.png" alt="SGC Boots icon" loading="lazy" width="64" height="64">
+          <span>SGC Boots</span>
+        </div>
+        <div class="icon-tile" title="sgc_chestplate">
+          <img src="assets/icons/items/sgc_chestplate.png" alt="SGC Chestplate icon" loading="lazy" width="64" height="64">
+          <span>SGC Chestplate</span>
+        </div>
+        <div class="icon-tile" title="sgc_floor">
+          <img src="assets/icons/blocks/sgc_floor.png" alt="SGC Floor Panel icon" loading="lazy" width="64" height="64">
+          <span>SGC Floor Panel</span>
+        </div>
+        <div class="icon-tile" title="sgc_helmet">
+          <img src="assets/icons/items/sgc_helmet.png" alt="SGC Helmet icon" loading="lazy" width="64" height="64">
+          <span>SGC Helmet</span>
+        </div>
+        <div class="icon-tile" title="sgc_leggings">
+          <img src="assets/icons/items/sgc_leggings.png" alt="SGC Leggings icon" loading="lazy" width="64" height="64">
+          <span>SGC Leggings</span>
+        </div>
+        <div class="icon-tile" title="sgc_light">
+          <img src="assets/icons/blocks/sgc_light.png" alt="SGC Ceiling Light icon" loading="lazy" width="64" height="64">
+          <span>SGC Ceiling Light</span>
+        </div>
+        <div class="icon-tile" title="sgc_wall">
+          <img src="assets/icons/blocks/sgc_wall.png" alt="SGC Wall Panel icon" loading="lazy" width="64" height="64">
+          <span>SGC Wall Panel</span>
+        </div>
+        <div class="icon-tile" title="ship_hull">
+          <img src="assets/icons/blocks/ship_hull.png" alt="Ship Hull icon" loading="lazy" width="64" height="64">
+          <span>Ship Hull</span>
+        </div>
+        <div class="icon-tile" title="staff_weapon">
+          <img src="assets/icons/items/staff_weapon.png" alt="Staff Weapon icon" loading="lazy" width="64" height="64">
+          <span>Staff Weapon</span>
+        </div>
+        <div class="icon-tile" title="stargate">
+          <img src="assets/icons/items/stargate.png" alt="Stargate icon" loading="lazy" width="64" height="64">
+          <span>Stargate</span>
+        </div>
+        <div class="icon-tile" title="system_lord_spawn_egg">
+          <img src="assets/icons/items/system_lord_spawn_egg.png" alt="System Lord Spawn Egg icon" loading="lazy" width="64" height="64">
+          <span>System Lord Spawn Egg</span>
+        </div>
+        <div class="icon-tile" title="tokra_spawn_egg">
+          <img src="assets/icons/items/tokra_spawn_egg.png" alt="Tok'ra Spawn Egg icon" loading="lazy" width="64" height="64">
+          <span>Tok'ra Spawn Egg</span>
+        </div>
+        <div class="icon-tile" title="transport_rings">
+          <img src="assets/icons/blocks/transport_rings_off.png" alt="Transport Rings Platform icon" loading="lazy" width="64" height="64">
+          <span>Transport Rings Platform</span>
+        </div>
+        <div class="icon-tile" title="trinium_block">
+          <img src="assets/icons/blocks/trinium_block.png" alt="Block of Trinium icon" loading="lazy" width="64" height="64">
+          <span>Block of Trinium</span>
+        </div>
+        <div class="icon-tile" title="trinium_ingot">
+          <img src="assets/icons/items/trinium_ingot.png" alt="Trinium Ingot icon" loading="lazy" width="64" height="64">
+          <span>Trinium Ingot</span>
+        </div>
+        <div class="icon-tile" title="trinium_ore">
+          <img src="assets/icons/blocks/trinium_ore.png" alt="Trinium Ore icon" loading="lazy" width="64" height="64">
+          <span>Trinium Ore</span>
+        </div>
+        <div class="icon-tile" title="wraith_dart_core">
+          <img src="assets/icons/blocks/wraith_dart_core_top.png" alt="Wraith Dart Core icon" loading="lazy" width="64" height="64">
+          <span>Wraith Dart Core</span>
+        </div>
+        <div class="icon-tile" title="wraith_queen_spawn_egg">
+          <img src="assets/icons/items/wraith_queen_spawn_egg.png" alt="Wraith Queen Spawn Egg icon" loading="lazy" width="64" height="64">
+          <span>Wraith Queen Spawn Egg</span>
+        </div>
+        <div class="icon-tile" title="wraith_spawn_egg">
+          <img src="assets/icons/items/wraith_spawn_egg.png" alt="Wraith Spawn Egg icon" loading="lazy" width="64" height="64">
+          <span>Wraith Spawn Egg</span>
+        </div>
+        <div class="icon-tile" title="zat">
+          <img src="assets/icons/items/zat.png" alt="Zat'nik'tel icon" loading="lazy" width="64" height="64">
+          <span>Zat'nik'tel</span>
+        </div>
+        <div class="icon-tile" title="zpm">
+          <img src="assets/icons/items/zpm.png" alt="Zero Point Module (ZPM) icon" loading="lazy" width="64" height="64">
+          <span>Zero Point Module (ZPM)</span>
+        </div></div>
+    <p class="small center">Need the full block catalogue? Open the <b>Chevron</b> creative tab in game, or read the <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/README.md">README</a>.</p>
+  </section>
+
+  <section id="recipes" class="section">
+    <div class="section-head">
+      <p class="eyebrow">Crafting</p>
+      <h2>Every recipe in the mod</h2>
+      <p class="section-sub">All 64 recipe files (58 crafting and cooking results), drawn from the real recipe data. Use the search box or the category buttons. Gates &amp; travel (6), Power &amp; machines (8), Weapons &amp; devices (7), Ships (7), Armour (5), Building blocks (7), Materials (14), Mobs (10).</p>
+    </div>
+    <div class="recipe-controls">
+      <label class="search-wrap">
+        <span class="sr-only">Search recipes</span>
+        <input id="recipe-search" type="search" placeholder="Search: stargate, zpm, puddle jumper, naquadah…" autocomplete="off">
+      </label>
+      <div class="filter-row" id="recipe-filters" role="group" aria-label="Recipe categories">
+        <button class="filter active" data-filter="All">All <span>64</span></button>
+        <button class="filter" data-filter="Gates &amp; travel">Gates &amp; travel <span>6</span></button><button class="filter" data-filter="Power &amp; machines">Power &amp; machines <span>8</span></button><button class="filter" data-filter="Weapons &amp; devices">Weapons &amp; devices <span>7</span></button><button class="filter" data-filter="Ships">Ships <span>7</span></button><button class="filter" data-filter="Armour">Armour <span>5</span></button><button class="filter" data-filter="Building blocks">Building blocks <span>7</span></button><button class="filter" data-filter="Materials">Materials <span>14</span></button><button class="filter" data-filter="Mobs">Mobs <span>10</span></button>
+      </div>
+    </div>
+    <p class="small" id="recipe-count" aria-live="polite"></p>
+    <div class="recipe-grid" id="recipe-grid"></div>
+    <p class="empty" id="recipe-empty" hidden>No recipe matches that search. Try another word.</p>
+    <div class="callout">
+      <b>How to read a card:</b> a 3×3 grid is a crafting table pattern. Rows and columns do not have to line up with the table edge; put the shape anywhere in the grid. A flat row means a shapeless recipe. Smelting uses a furnace and blasting uses a blast furnace. Grey text chips are vanilla Minecraft items. Icon chips are Chevron items.
+    </div>
+  </section>
+
+  <section id="tutorials" class="section alt">
+    <div class="section-head">
+      <p class="eyebrow">Tutorials</p>
+      <h2>From first launch to your first fleet</h2>
+      <p class="section-sub">Short, plain steps for each part of the mod. Commands need cheats or operator rights unless you are the server owner.</p>
+    </div>
+
+    <div class="tutorial-grid">
+      <article class="tutorial-card">
+        <span class="step">01</span>
+        <h3>Install and start</h3>
+        <ol>
+          <li>Install NeoForge 21.1.269 for Minecraft 1.21.1. Use Minecraft Java Edition on a PC. Phones cannot run Java Edition mods.</li>
+          <li>Start the NeoForge 1.21.1 profile once, then close the game.</li>
+          <li>Put <code>chevron-0.12.0.jar</code> in your <code>mods</code> folder. On Windows that is <code>%APPDATA%\.minecraft\mods</code>.</li>
+          <li>Start the profile with Java 21. Open <b>Mods</b> and check for <b>Chevron 0.12.0</b>.</li>
+          <li>Find the <b>Chevron</b> creative tab. For survival, read the materials step below.</li>
+        </ol>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">02</span>
+        <h3>Build and dial a Stargate</h3>
+        <ol>
+          <li>Craft a <b>Stargate</b> from naquadah blocks and a <b>DHD</b>. Naquadah ingots come from smelting raw naquadah, which you mine from naquadah ore.</li>
+          <li>Place the Stargate on flat ground. Place the DHD within six blocks of the gate. The DHD searches up to six blocks for the nearest gate.</li>
+          <li>Right-click the DHD. Press an address button, then <b>Dial</b>. You can also pick symbols by hand: the dial screen has nine symbol slots.</li>
+          <li>Wait for the chevrons to lock. Walk into the blue event horizon to travel.</li>
+          <li>Right-click the DHD and press <b>Close</b> to shut the wormhole. <code>/chevron close</code> also works when you stand near a gate.</li>
+        </ol>
+        <p class="tip"><b>Iris:</b> place an <b>Iris Control</b> block within 12 blocks of the gate and right-click it to open or close the iris. <code>/chevron iris</code> does the same. A closed iris blocks travel.</p>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">03</span>
+        <h3>Nine chevrons and Destiny</h3>
+        <ol>
+          <li>Craft a <b>ZPM</b>. Charge it to full. A fresh ZPM in the creative tab is ready.</li>
+          <li>Keep the ZPM in your inventory. Dial <b>Destiny</b> from the DHD, or stand near a gate and run <code>/chevron dial destiny</code>.</li>
+          <li>Check that the ZPM loses 10% charge. Each successful nine-chevron dial costs 10%.</li>
+          <li>Walk through to the dark Destiny world. Use the return DHD there to get home. <code>/chevron tp destiny</code> jumps there directly for operators.</li>
+        </ol>
+        <p class="tip"><b>Messages:</b> a wrong nine-symbol address shows “That nine-chevron address is wrong.” No charged ZPM shows “A nine-chevron address needs a ZPM with at least 10% charge.”</p>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">04</span>
+        <h3>Survive and gather</h3>
+        <ol>
+          <li>Mine <b>naquadah ore</b>, <b>trinium ore</b> and <b>naquadria ore</b> in the Overworld. Naquadah and trinium need an iron pickaxe or better. Naquadria needs a diamond pickaxe or better.</li>
+          <li>Smelt or blast raw ore into ingots. Nine ingots make a block; a block gives nine ingots back.</li>
+          <li>Raw naquadah also makes a <b>Block of Raw Naquadah</b>: nine raw naquadah, and nine back.</li>
+          <li>Abydos gives <b>Abydos Sand</b> and <b>Abydos Sandstone</b> by mining. Those two blocks have no crafting recipe.</li>
+          <li>Craft <b>crystals</b> and a <b>Control Crystal</b> for machines. Craft a <b>ZPM</b> for nine-chevron dialling.</li>
+        </ol>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">05</span>
+        <h3>Power: generator and reactor</h3>
+        <ol>
+          <li>Place a <b>Naquadah Generator</b>. Right-click it with a fuel item: a naquadah ingot adds 60 seconds, raw naquadah adds 30 seconds, and a naquadah block adds 9 minutes.</li>
+          <li>Right-click the generator with an empty hand to read its fuel time. It sends a redstone signal while it has fuel.</li>
+          <li>Build a <b>3×3 wall</b> with eight <b>Reactor Casings</b> around one <b>Reactor Core</b> in the centre.</li>
+          <li>Place a <b>Reactor Controller</b> on the ground in front of the centre block. Keep a fuelled generator within six blocks.</li>
+          <li>Right-click the controller to use the reactor. The controller block shows an active state when it runs.</li>
+        </ol>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">06</span>
+        <h3>Rings, iris and city shield</h3>
+        <ol>
+          <li><b>Transport Rings:</b> place two <b>Transport Rings Platforms</b> within 64 blocks of each other, in the same dimension. Stand on one and right-click it. After a two-second charge, every living entity on the platform moves to the other one. The other platform must be within 32 blocks left/right and 32 blocks up of the first.</li>
+          <li><b>Iris Control:</b> place it within 12 blocks of a Stargate and right-click to toggle the iris. The chat message says if the iris is open or closed.</li>
+          <li><b>City Shield Core:</b> right-click to raise a 24-block shield zone. Hostile mobs inside it take damage. Right-click again to lower it. It has no dome model and does not stop projectiles.</li>
+          <li><b>SGC Blast Door:</b> craft it from SGC blocks to close off your base.</li>
+        </ol>
+      </article>
+
+      <article class="tutorial-card wide">
+        <span class="step">07</span>
+        <h3>Ships: build the hull, launch the core</h3>
+        <ol>
+          <li>Craft a <b>ship core</b> and a stack of <b>Ship Hull</b> blocks. Place the core where you want the ship to sit.</li>
+          <li>Fill a box around the core with Ship Hull blocks. The box is centred on the core left and right, goes forward and back from the core, and starts at the core's height. You need at least the minimum number of hull blocks shown in the table.</li>
+          <li>Right-click the core. If there is enough hull, the hull and core are used up and the ship spawns. You are placed in the pilot seat. If there is not enough hull, the chat tells you how many it found and how many it needs.</li>
+          <li>Pilot controls: <b>W / S</b> thrust, <b>A / D</b> turn, <b>Shift</b> descends while flying. Right-click the ship to board it again.</li>
+          <li><b>Puddle Jumper gate travel:</b> fly a piloted Puddle Jumper into an open, active, linked Stargate. The pilot and riders go through to the other gate.</li>
+        </ol>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ship</th><th>Core block</th><th>Hull needed</th><th>Build box (width × height × length)</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Death Glider</td><td>Death Glider Core</td><td>10</td><td>3 × 2 × 5</td><td>Fast small fighter</td></tr>
+              <tr><td>Al'kesh</td><td>Al'kesh Core</td><td>24</td><td>5 × 4 × 7</td><td>Mid-size bomber</td></tr>
+              <tr><td>Ha'tak</td><td>Ha'tak Core</td><td>48</td><td>7 × 6 × 9</td><td>Large mothership</td></tr>
+              <tr><td>Puddle Jumper</td><td>Puddle Jumper Core</td><td>12</td><td>3 × 2 × 5</td><td>Can fly through gates</td></tr>
+              <tr><td>Wraith Dart</td><td>Wraith Dart Core</td><td>10</td><td>3 × 2 × 5</td><td>Fast Wraith fighter</td></tr>
+              <tr><td>Hive Ship</td><td>Hive Ship Core</td><td>56</td><td>7 × 6 × 9</td><td>Largest Wraith ship</td></tr>
+              <tr><td>Daedalus-class</td><td>Daedalus Core</td><td>44</td><td>7 × 5 × 9</td><td>Earth cruiser</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tip">Ships have no weapons or storage yet. Only a piloted Puddle Jumper can use a gate.</p>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">08</span>
+        <h3>Weapons, armour and devices</h3>
+        <ol>
+          <li><b>P90 and MP5:</b> hold right-click to fire bullets. Craft the SGC armour set for protection.</li>
+          <li><b>Staff Weapon, Zat'nik'tel, Ribbon Device, Goa'uld Healing Device:</b> craft and right-click to use. The P90 and MP5 have no ammo system yet.</li>
+          <li><b>Asgard Beaming Device:</b> right-click to beam yourself to the block you are looking at, up to 32 blocks away. Sneak and right-click a mob within 16 blocks to beam that mob to the block you look at.</li>
+          <li>Beaming fails with a message when the target chunk is not loaded, the line of sight is blocked, or there is no room to stand (it needs a solid floor below and two empty blocks of space).</li>
+          <li>The device has a 10-second cooldown (200 ticks). It works within one dimension.</li>
+        </ol>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">09</span>
+        <h3>Mobs and where to find them</h3>
+        <ul class="plain-list">
+          <li><b>MALP</b> — peaceful rover.</li>
+          <li><b>Jaffa, First Prime, System Lord</b> — hostile. Use spawn eggs or <code>/summon</code>.</li>
+          <li><b>Tok'ra</b> — peaceful healer. Spawns in Cimmeria.</li>
+          <li><b>Replicator</b> — hostile. Spawns in Langara, in light level 7 or less.</li>
+          <li><b>Wraith and Wraith Queen</b> — hostile. Use spawn eggs or <code>/summon</code>.</li>
+          <li><b>Asgard</b> — peaceful. Spawn in Othala.</li>
+          <li><b>Ori Prior</b> — hostile, melee only. Spawns in Celestis, in light level 7 or less.</li>
+        </ul>
+        <p class="tip">Wraith, Wraith Queens, Jaffa and Goa'uld do not spawn naturally yet. Every mob has a spawn egg, and the spawn egg recipes are in the recipe grid above.</p>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">10</span>
+        <h3>Commands</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>/chevron dial &lt;address&gt;</code></td><td>Dials from the gate within 16 blocks of you. Addresses: abydos, chulak, dakara, cimmeria, langara, lantea, othala, celestis, destiny, overworld. Destiny needs a charged ZPM in your inventory.</td></tr>
+              <tr><td><code>/chevron close</code></td><td>Closes the nearby gate.</td></tr>
+              <tr><td><code>/chevron iris</code></td><td>Opens or closes the nearby gate's iris.</td></tr>
+              <tr><td><code>/chevron tp &lt;world&gt;</code></td><td>Teleports you to the landing site of that gate world: abydos, chulak, dakara, cimmeria, langara, lantea, othala, celestis, destiny or overworld.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="testing" class="section">
+    <div class="section-head">
+      <p class="eyebrow">Honest status</p>
+      <h2>What was tested, and what was not</h2>
+    </div>
+    <div class="two-col">
+      <div class="panel good">
+        <h3>Checked on the build machine</h3>
+        <ul>
+          <li><code>./gradlew build</code> passes and makes <code>chevron-0.12.0.jar</code>.</li>
+          <li>The audit script passes for all 36 blocks, 67 items, 12 entities, 64 recipes and 303 JSON files. Every block has a loot table, blockstate and block item. Every item has a recipe or a world source. Every mob has a spawn egg.</li>
+          <li>A headless 1.21.1 NeoForge server loaded the mod and the data pack, including the Destiny dimension, and reached <b>Done</b> with no errors. The test stopped the server by timeout.</li>
+        </ul>
+      </div>
+      <div class="panel warn">
+        <h3>Never tested in a game client</h3>
+        <ul>
+          <li>No game client was started and no player joined the test server.</li>
+          <li>No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen or action from any version, v0.1.0 to v0.12.0, has been seen or used in play.</li>
+          <li>Gate dialling, the nine-chevron and ZPM messages, travel, ship flight, Puddle Jumper gate travel, machines, beaming, the city shield, mob AI and balance all need a real play test on a PC.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="section alt">
+    <div class="download-card">
+      <div>
+        <p class="eyebrow">Download</p>
+        <h2>Chevron v0.12.0</h2>
+        <p>Minecraft Java 1.21.1 · NeoForge 21.1.269 or newer 21.1.x · Java 21 · PC only.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="https://github.com/dirtymangotini-byte/stargate-mod/releases/download/v0.12.0/chevron-0.12.0.jar">Download chevron-0.12.0.jar</a>
+          <a class="btn ghost" href="https://github.com/dirtymangotini-byte/stargate-mod/releases">All releases</a>
+          <a class="btn ghost" href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/CHANGELOG.md">Changelog</a>
+        </div>
+      </div>
+      <div class="release-notes">
+        <h3>Final release notes</h3>
+        <p>v0.12.0 is the final phase of the twelve-phase plan. It adds the registry audit, fixes, full docs and this site. v0.11.0 added 9-chevron addresses, the ZPM cost and Destiny.</p>
+        <p class="small">No version has been tested in a game client. The release notes and changelog say this plainly.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="#top"><span class="brand-mark"></span> CHEVRON</a>
+      <p>Unofficial Stargate mod for Minecraft 1.21.1 on NeoForge. Made as a non-commercial fan project. Stargate and its names belong to their owners.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod">GitHub</a>
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/README.md">README</a>
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/CREDITS.md">Credits</a>
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/LICENSE">Licence</a>
+    </div>
+    <p class="footer-fine">Code and original assets are MIT. Third-party work and its licences are in CREDITS.md. The adapted Simple Planes portion remains LGPL-3.0. Concept art on this page is original art, not in-game screenshots.</p>
+  </div>
+</footer>
+<script src="assets/recipes.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

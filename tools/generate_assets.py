@@ -1072,7 +1072,7 @@ def make_models():
             model = "chevron:block/sgc_blast_door_open" if open_value == "true" else "chevron:block/sgc_blast_door_closed"
             door_variants[f"facing={facing},open={open_value}"] = {"model": model, "y": y}
     write_json(ASSETS / "blockstates/sgc_blast_door.json", {"variants": door_variants})
-    for name in ("iris_control", "reactor_controller", "death_glider_core", "alkesh_core", "haatak_core"):
+    for name in ("iris_control", "reactor_controller", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core"):
         variants = {}
         for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
             variants[f"facing={facing}"] = {"model": f"chevron:block/{name}", "y": y}

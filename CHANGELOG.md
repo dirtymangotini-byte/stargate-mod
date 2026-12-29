@@ -6,15 +6,18 @@ All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
 ### Added
 - `tools/audit_registry.py`: repeatable full audit of every registered block, item, mob, recipe, loot table, blockstate, language key, model reference and JSON file.
+- GitHub Pages website in `docs/`, built by `tools/generate_site.py`: original concept art, real jar item textures, all 64 recipe cards, world guides and step-by-step tutorials. Live at <https://dirtymangotini-byte.github.io/stargate-mod/>.
 - Complete final README, CHANGELOG and CREDITS for the full mod, v0.1.0 to v0.12.0.
 
 ### Changed
-- Final registry and survival pass over all versions: verified every registered block has a loot table, blockstate and block item; every item has a recipe or a world mining source (ores and Abydos sand/sandstone); every mob has a spawn egg; every item and entity has a language key.
+- Final registry and survival pass over all versions: verified all 36 blocks have a loot table, blockstate and block item; all 67 items have a recipe or a world mining source (ores and Abydos sand/sandstone); all 12 entities include 10 mobs with spawn eggs; every item and entity has a language key.
+- Fixed blockstates for the Puddle Jumper, Wraith Dart, Hive Ship and Daedalus cores (the audit now checks helper-registered blocks and items too).
 - Version bumped to 0.12.0. This is the final release in the twelve-phase plan.
 
 ### Tested
 - `./gradlew build` passes and produces `chevron-0.12.0.jar`.
-- `python3 tools/audit_registry.py` passes: 21 blocks, 59 items, 12 entities, 58 recipes, 299 JSON files; all loot tables, blockstates, recipes, language keys and model references exist.
+- `python3 tools/audit_registry.py` passes: 36 blocks, 67 items, 12 entities, 58 recipe results, 303 JSON files; all loot tables, blockstates, recipes, language keys and model references exist.
+- Site checked in a browser preview: 64 recipe cards render, all 67 item icons load, no broken images, and recipe search and category filters work.
 - The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.12.0, loaded the data pack including the Destiny dimension, and reached `Done` with no errors. The test stopped the server by timeout.
 
 ### Not tested in game

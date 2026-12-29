@@ -4,6 +4,7 @@
 
 Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, weapons, ships and machines from the Stargate films and series (SG-1, Atlantis and Universe). Most code, textures and sounds are original works made for this project. Chevron also includes third-party open source work under compatible licences. See [CREDITS.md](CREDITS.md) for each project, its licence and exactly what was used. No assets are copied from the shows, films or other Stargate mods.
 
+- Website: <https://dirtymangotini-byte.github.io/stargate-mod/>
 - Repository: <https://github.com/dirtymangotini-byte/stargate-mod>
 - Releases and jars: <https://github.com/dirtymangotini-byte/stargate-mod/releases>
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
@@ -16,8 +17,9 @@ This is the full v1.0 content set built across twelve phases. It adds 9-chevron 
 - **9-chevron addresses**: gate addresses accept 7, 8 or 9 symbols. The dial screen has nine symbol slots. A wrong nine-symbol address shows a clear error message.
 - **ZPM requirement**: dialling a nine-chevron address needs a ZPM with at least 10% charge in the dialler's inventory. Dialling uses 10% charge. Without a suitable ZPM it shows a clear message and does not dial.
 - **Destiny**: a new gate world with a dark ancient-hull sky, deepslate tile floor, fixed gate and DHD. Dial it with the **Destiny** button on the DHD, `/chevron dial destiny` near a gate, or `/chevron tp destiny`.
-- **Audit pass**: `tools/audit_registry.py` checks all 21 blocks, 59 items and 12 entities. Every block has a loot table, blockstate and block item. Every item has a recipe or a world mining source. Every mob has a spawn egg. Every item and entity has a language key. All 299 JSON files parse and every model reference exists.
-- **Audit fixes**: added recipes for Block of Raw Naquadah and Raw Naquadah, and a block model and blockstate for the Pegasus Stargate.
+- **Website**: <https://dirtymangotini-byte.github.io/stargate-mod/> shows the mod with original concept art, real jar item textures, all 64 recipe files, world guides and step-by-step tutorials. The site is built from `tools/generate_site.py` into `docs/`.
+- **Audit pass**: `tools/audit_registry.py` checks all 36 blocks, 67 items and 12 entities. Every block has a loot table, blockstate and block item. Every item has a recipe or a world mining source. Every mob has a spawn egg. Every item and entity has a language key. All 303 JSON files parse and every model reference exists.
+- **Audit fixes**: added recipes for Block of Raw Naquadah and Raw Naquadah, a block model and blockstate for the Pegasus Stargate, and blockstates for the Puddle Jumper, Wraith Dart, Hive Ship and Daedalus cores.
 - DHD and Address Book screen holds ten addresses in one row: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny and Overworld.
 - **Reuse**: v0.11.0 and v0.12.0 add no new third-party code. Reuse is unchanged from v0.5.0: Bren-Reforged Unofficial (MIT) for gun patterns and Simple Planes (LGPL-3.0; adapted portion stays LGPL-3.0) for seat and pilot input patterns.
 
@@ -29,7 +31,7 @@ This is the full v1.0 content set built across twelve phases. It adds 9-chevron 
 - **Items**: crystals and control crystal, ZPM, P90, MP5, SGC armour set, Staff Weapon, Zat'nik'tel, Ribbon Device, Goa'uld Healing Device, Asgard Beaming Device, spawn eggs for every mob, raw metals and ingots.
 - **Mobs**: MALP rover (peaceful), Jaffa, First Prime, System Lord, Tok'ra (peaceful healer), Replicator, Wraith, Wraith Queen, Asgard (peaceful), Ori Prior.
 - **Ships**: Death Glider, Al'kesh, Ha'tak, Puddle Jumper (gate-capable), Wraith Dart, Hive Ship, Daedalus-class.
-- **Recipes and advancements**: 58 recipes, loot tables, block tags and advancements for gate building, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny, ships, ZPM and the Sheppard-style milestones.
+- **Recipes and advancements**: 64 recipe files (58 results), loot tables, block tags and advancements for gate building, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny, ships, ZPM and the Sheppard-style milestones.
 - **Sounds**: 13 original Ogg sound effects.
 
 ### Known limits in v0.12.0
@@ -73,7 +75,7 @@ For a server, install NeoForge 21.1.269 for the server and put the same jar in i
 The cloud build machine has no display. For v0.12.0:
 
 - `./gradlew build` compiles the mod and packages `chevron-0.12.0.jar`.
-- `python3 tools/audit_registry.py` passes: 21 blocks, 59 items, 12 entities, 58 recipes, 299 JSON files. All loot tables, blockstates, recipes, language keys and model references exist.
+- `python3 tools/audit_registry.py` passes: 36 blocks, 67 items, 12 entities, 58 recipe results, 303 JSON files. All loot tables, blockstates, recipes, language keys and model references exist.
 - A headless dedicated server for 1.21.1 with NeoForge 21.1.269 loaded the mod's data pack, including the Destiny dimension, and reached **Done** with no errors. It was stopped by timeout after the test.
 - **No game client was started and no player joined the test server.** No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen or gameplay action from **any version, v0.1.0 to v0.12.0**, has been seen or exercised in a running game. The mod has only been compiled, resource-audited and loaded on a headless server. Those need a real client on a PC. The release notes and [CHANGELOG.md](CHANGELOG.md) say this plainly.
 

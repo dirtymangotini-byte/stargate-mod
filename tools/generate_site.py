@@ -1,0 +1,664 @@
+#!/usr/bin/env python3
+"""Builds the GitHub Pages site for Chevron into docs/.
+
+The site uses only original project assets: real mod textures, real recipe files
+and the two original concept-art images in docs/assets/art. Run after
+tools/generate_assets.py and before publishing.
+"""
+import json
+import pathlib
+import re
+import shutil
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+RES = ROOT / "src/main/resources"
+DOCS = ROOT / "docs"
+ASSETS = DOCS / "assets"
+
+LANG = json.loads((RES / "assets/chevron/lang/en_us.json").read_text())
+ITEM_TEX = RES / "assets/chevron/textures/item"
+BLOCK_TEX = RES / "assets/chevron/textures/block"
+RECIPE_DIR = RES / "data/chevron/recipe"
+MODEL_ITEM_DIR = RES / "assets/chevron/models/item"
+
+MOD_VERSION = re.search(r"mod_version=(.+)", (ROOT / "gradle.properties").read_text()).group(1).strip()
+
+
+def pretty(name):
+    return name.replace("_", " ").title()
+
+
+def label_for(name):
+    for key in (f"item.chevron.{name}", f"block.chevron.{name}"):
+        if key in LANG:
+            return LANG[key]
+    return pretty(name)
+
+
+SPECIAL_BLOCK_TEXTURES = {
+    "naquadah_generator": "generator_top",
+    "sgc_blast_door": "blast_door",
+    "transport_rings": "transport_rings_off",
+    "generator_top": "generator_top",
+}
+
+
+def block_icon_file(name):
+    candidates = [name, f"{name}_top", f"{name}_side", f"{name}_front", f"{name}_base"]
+    if name in SPECIAL_BLOCK_TEXTURES:
+        candidates.insert(0, SPECIAL_BLOCK_TEXTURES[name])
+    for candidate in candidates:
+        if (BLOCK_TEX / f"{candidate}.png").exists():
+            return f"{candidate}.png"
+    return None
+
+
+def icon_for_chevron(name):
+    if (ITEM_TEX / f"{name}.png").exists():
+        return f"items/{name}.png"
+    block = block_icon_file(name)
+    if block:
+        return f"blocks/{block}"
+    return None
+
+
+def ingredient_label(raw):
+    if raw.startswith("#"):
+        tag = raw[1:]
+        tag = tag.split(":", 1)[-1]
+        return "Any " + pretty(tag.split("/")[-1])
+    if raw.startswith("chevron:"):
+        return label_for(raw.split(":", 1)[1])
+    return pretty(raw.split(":", 1)[-1])
+
+
+def ingredient_icon(raw):
+    if raw.startswith("chevron:"):
+        icon = icon_for_chevron(raw.split(":", 1)[1])
+        return f"assets/icons/{icon}" if icon else None
+    return None
+
+
+def recipe_category(name):
+    if name.endswith("_core") and name not in ("reactor_core", "city_shield_core"):
+        return "Ships"
+    if name.endswith("_spawn_egg"):
+        return "Mobs"
+    if name.startswith("sgc_") and name not in ("sgc_blast_door", "sgc_wall", "sgc_floor", "sgc_light"):
+        return "Armour" if name != "sgc_blast_door" else "Building blocks"
+    groups = {
+        "Gates & travel": {"stargate", "pegasus_stargate", "dhd", "address_book", "iris_control", "transport_rings"},
+        "Power & machines": {"naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller",
+                             "city_shield_core", "crystal", "control_crystal", "zpm"},
+        "Weapons & devices": {"p90", "mp5", "staff_weapon", "zat", "ribbon_device", "healing_device",
+                              "asgard_beaming_device"},
+        "Armour": {"sgc_helmet", "sgc_chestplate", "sgc_leggings", "sgc_boots", "ship_hull"},
+        "Building blocks": {"sgc_wall", "sgc_floor", "sgc_light", "sgc_blast_door", "atlantis_wall",
+                            "atlantis_floor", "atlantis_light"},
+        "Materials": {"naquadah_block", "naquadria_block", "trinium_block", "raw_naquadah_block",
+                      "naquadah_ingot_from_blasting", "naquadah_ingot_from_block", "naquadah_ingot_from_smelting",
+                      "naquadria_ingot_from_blasting", "naquadria_ingot_from_block", "naquadria_ingot_from_smelting",
+                      "trinium_ingot_from_blasting", "trinium_ingot_from_block", "trinium_ingot_from_smelting",
+                      "raw_naquadah_from_block"},
+    }
+    for category, members in groups.items():
+        if name in members:
+            return category
+    return "Building blocks"
+
+
+def result_name_from_file(name, data):
+    result = data.get("result", {})
+    rid = result.get("id") if isinstance(result, dict) else result
+    if not isinstance(rid, str):
+        return None
+    return rid.split(":", 1)[-1]
+
+
+def build_recipes():
+    recipes = []
+    for path in sorted(RECIPE_DIR.glob("*.json")):
+        data = json.loads(path.read_text())
+        name = path.stem
+        rname = result_name_from_file(name, data) or name
+        icon = icon_for_chevron(rname)
+        rtype = data.get("type", "")
+        entry = {
+            "file": name,
+            "category": recipe_category(name),
+            "resultName": label_for(rname),
+            "resultIcon": f"assets/icons/{icon}" if icon else None,
+            "resultCount": data.get("result", {}).get("count", 1) if isinstance(data.get("result"), dict) else 1,
+            "resultRaw": rname,
+        }
+        if rtype == "minecraft:crafting_shaped":
+            entry["kind"] = "shaped"
+            key = data.get("key", {})
+            cells = []
+            for row in data.get("pattern", []):
+                for ch in row:
+                    if ch == " ":
+                        cells.append(None)
+                    else:
+                        raw = key.get(ch)
+                        if isinstance(raw, dict):
+                            raw = raw.get("item") or raw.get("tag") or ""
+                        cells.append({"raw": raw, "label": ingredient_label(raw), "icon": ingredient_icon(raw)})
+            entry["cells"] = cells
+        elif rtype == "minecraft:crafting_shapeless":
+            entry["kind"] = "shapeless"
+            cells = []
+            for ing in data.get("ingredients", []):
+                raw = ing.get("item") or ing.get("tag") or "" if isinstance(ing, dict) else str(ing)
+                cells.append({"raw": raw, "label": ingredient_label(raw), "icon": ingredient_icon(raw)})
+            entry["cells"] = cells
+        elif rtype in ("minecraft:smelting", "minecraft:blasting"):
+            entry["kind"] = "smelting" if rtype.endswith("smelting") else "blasting"
+            raw = data["ingredient"].get("item") or data["ingredient"].get("tag")
+            entry["cells"] = [{"raw": raw, "label": ingredient_label(raw), "icon": ingredient_icon(raw)}]
+            entry["time"] = data.get("cookingtime")
+            entry["xp"] = data.get("experience")
+        else:
+            entry["kind"] = "other"
+            entry["cells"] = []
+        recipes.append(entry)
+    return recipes
+
+
+def parse_world_info():
+    """Reads real dimension files and gate address lengths."""
+    addr_src = (ROOT / "src/main/java/com/chevron/mod/gate/GateAddresses.java").read_text()
+    lengths = {}
+    for match in re.finditer(r'new GateAddress\("(\w+)",[^;]*?new int\[\]\{([^}]*)\}', addr_src, re.S):
+        lengths[match.group(1)] = len([s for s in match.group(2).split(",") if s.strip()])
+
+    material_names = {
+        "minecraft:bedrock": None, "minecraft:stone": "stone", "minecraft:dirt": "dirt",
+        "minecraft:grass_block": "grass", "chevron:abydos_sandstone": "sandstone",
+        "chevron:abydos_sand": "sand", "minecraft:deepslate_tiles": "deepslate tile",
+        "minecraft:stone_bricks": "stone brick", "minecraft:sandstone": "sandstone",
+        "minecraft:red_sand": "red sand", "minecraft:coarse_dirt": "coarse dirt",
+        "minecraft:ice": "ice", "minecraft:snow_block": "snow", "minecraft:gravel": "gravel",
+        "minecraft:prismarine": "prismarine", "minecraft:moss_block": "moss",
+        "minecraft:grass": "grass", "minecraft:stone_brick": "stone brick",
+        "minecraft:podzol": "podzol", "minecraft:clay": "clay",
+    }
+    info = {}
+    for world_id in ("abydos", "chulak", "dakara", "cimmeria", "langara", "lantea", "othala", "celestis", "destiny"):
+        path = RES / f"data/chevron/dimension/{world_id}.json"
+        surface = []
+        if path.exists():
+            data = json.loads(path.read_text())
+            layers = data.get("generator", {}).get("settings", {}).get("layers", [])
+            for layer in layers:
+                block = layer.get("block", "")
+                readable = material_names.get(block)
+                if readable and readable not in surface:
+                    surface.append(readable)
+        sky = ""
+        biome = {"abydos": "abydos_desert", "chulak": "chulak_highlands", "dakara": "dakara", "cimmeria": "cimmeria",
+                 "langara": "langara", "lantea": "lantea", "othala": "othala_highlands",
+                 "celestis": "celestis_city", "destiny": "destiny_hull"}.get(world_id)
+        if biome:
+            bp = RES / f"data/chevron/worldgen/biome/{biome}.json"
+            if bp.exists():
+                sky = json.loads(bp.read_text()).get("effects", {}).get("sky_color", "")
+        info[world_id] = {"symbols": lengths.get(world_id, 7), "terrain": ", ".join(surface) or "stone", "sky": sky}
+    return info
+
+
+def copy_icons():
+    items_out = ASSETS / "icons/items"
+    blocks_out = ASSETS / "icons/blocks"
+    for folder in (items_out, blocks_out):
+        if folder.exists():
+            shutil.rmtree(folder)
+        folder.mkdir(parents=True, exist_ok=True)
+    for png in ITEM_TEX.glob("*.png"):
+        shutil.copy2(png, items_out / png.name)
+    for png in BLOCK_TEX.glob("*.png"):
+        shutil.copy2(png, blocks_out / png.name)
+
+
+def build_item_gallery():
+    items = []
+    for model in sorted(MODEL_ITEM_DIR.glob("*.json")):
+        name = model.stem
+        icon = icon_for_chevron(name)
+        if not icon:
+            continue
+        items.append({"id": name, "name": label_for(name), "icon": f"assets/icons/{icon}"})
+    return items
+
+
+WORLDS = [
+    ("abydos", "Abydos", "Desert world of sand over sandstone. The first off-world address most players dial."),
+    ("chulak", "Chulak", "Grassy highland world of dirt and stone. A Jaffa and Goa'uld stronghold."),
+    ("dakara", "Dakara", "Ancient stone world. Jail cells and crystal labs are found here."),
+    ("cimmeria", "Cimmeria", "Highland home of the Tok'ra. Tok'ra spawn in this world."),
+    ("langara", "Langara", "Replicator world. Replicators spawn near the gate and in the dark."),
+    ("lantea", "Lantea", "Ocean world with an Atlantis-style platform and city blocks."),
+    ("othala", "Othala", "Highland home of the Asgard. Asgard wander near the gate."),
+    ("celestis", "Celestis", "Ancient stone-brick city world of the Ori. Ori Priors spawn in darkness."),
+    ("destiny", "Destiny", "Dark ancient-hull world with a deepslate tile floor. Needs a ZPM and a nine-symbol address."),
+]
+
+
+def html_escape(text):
+    return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;"))
+
+
+def build_index(recipes, items, world_info):
+    world_cards = []
+    for world_id, name, blurb in WORLDS:
+        info = world_info.get(world_id, {})
+        count = info.get("symbols", 9 if world_id == "destiny" else 8 if world_id == "othala" else 7)
+        badges = [f"{count} symbols"]
+        if world_id == "destiny":
+            badges.append("needs ZPM")
+        if info.get("terrain"):
+            badges.append(info["terrain"])
+        world_cards.append(f"""
+        <article class="world-card" id="world-{world_id}">
+          <div class="world-top">
+            <h3>{html_escape(name)}</h3>
+            <span class="world-id">chevron:{world_id}</span>
+          </div>
+          <p>{html_escape(blurb)}</p>
+          <div class="chips">{''.join(f'<span class="chip">{html_escape(b)}</span>' for b in badges)}</div>
+          <p class="world-how">DHD button: <b>{html_escape(name)}</b> · Command: <code>/chevron tp {world_id}</code></p>
+        </article>""")
+
+    item_tiles = []
+    for item in items:
+        item_tiles.append(f"""
+        <div class="icon-tile" title="{html_escape(item['id'])}">
+          <img src="{item['icon']}" alt="{html_escape(item['name'])} icon" loading="lazy" width="64" height="64">
+          <span>{html_escape(item['name'])}</span>
+        </div>""")
+
+    world_counts = {c: sum(1 for r in recipes if r["category"] == c) for c in sorted({r["category"] for r in recipes})}
+    category_order = ["Gates & travel", "Power & machines", "Weapons & devices", "Ships", "Armour",
+                      "Building blocks", "Materials", "Mobs"]
+    counts_text = ", ".join(f"{c} ({world_counts.get(c, 0)})" for c in category_order if world_counts.get(c))
+
+    page = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chevron — Stargate mod for Minecraft 1.21.1 (NeoForge)</title>
+  <meta name="description" content="Chevron is an unofficial Stargate mod for Minecraft 1.21.1 on NeoForge. Gates, nine gate worlds, ships, mobs, machines, 58 recipes and full tutorials.">
+  <meta property="og:title" content="Chevron — Stargate mod for Minecraft 1.21.1">
+  <meta property="og:description" content="Dial the gate. Visit nine worlds. Fly ships. Build the SGC. Download v{MOD_VERSION}.">
+  <meta property="og:image" content="assets/art/hero.png">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/icons/items/zpm.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="top">
+  <a class="brand" href="#top"><span class="brand-mark"></span> CHEVRON</a>
+  <nav aria-label="Main">
+    <a href="#about">About</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#worlds">Worlds</a>
+    <a href="#items">Items</a>
+    <a href="#recipes">Recipes</a>
+    <a href="#tutorials">Tutorials</a>
+    <a href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-bg" role="img" aria-label="Concept art of a Stargate with a blue event horizon in a bunker"></div>
+    <div class="hero-inner">
+      <p class="overline">Minecraft 1.21.1 · NeoForge 21.1.269 · Java 21</p>
+      <h1>Dial the gate.</h1>
+      <p class="lede">Chevron is an unofficial Stargate mod for Minecraft. Build a Stargate and a DHD. Enter a seven-, eight- or nine-symbol address. Step through to another world. Then build ships, meet the Asgard, fight the Wraith and raise the Atlantis shield.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/dirtymangotini-byte/stargate-mod/releases/download/v{MOD_VERSION}/chevron-{MOD_VERSION}.jar">Download v{MOD_VERSION} jar</a>
+        <a class="btn ghost" href="#tutorials">Start the tutorial</a>
+        <a class="btn ghost" href="https://github.com/dirtymangotini-byte/stargate-mod">Source on GitHub</a>
+      </div>
+      <p class="fine">Concept art below and in the gallery is original art for this project. It is not an in-game screenshot. No build from any phase has been tested in a game client yet. <a href="#testing">Read what was tested.</a></p>
+    </div>
+    <div class="stats" aria-label="Mod content numbers">
+      <div><b>36</b><span>blocks</span></div>
+      <div><b>{len(items)}</b><span>items</span></div>
+      <div><b>12</b><span>mobs &amp; entities</span></div>
+      <div><b>9</b><span>gate worlds</span></div>
+      <div><b>7</b><span>ships</span></div>
+      <div><b>{len(recipes)}</b><span>recipes</span></div>
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <div class="split">
+      <div class="split-text">
+        <p class="eyebrow">The mod</p>
+        <h2>A whole Stargate programme in one jar</h2>
+        <p>Chevron grows from a working gate and DHD into a full tech tree. Mine naquadah and trinium. Power the SGC base. Dial nine worlds, from Abydos to Destiny. Fight Jaffa, Replicators, Wraith and Ori Priors. Build Death Gliders, Ha'taks and a Daedalus-class cruiser.</p>
+        <p>Every address is real in the mod: the DHD and Address Book have buttons for ten destinations, and you can also type symbols by hand. Nine-chevron addresses (Destiny) need a charged ZPM. The mod adds 58 crafting recipes, loot tables and advancements.</p>
+        <ul class="check-list">
+          <li><b>Gates:</b> Stargate, Pegasus Stargate, DHD, Address Book, Iris, Iris Control.</li>
+          <li><b>Worlds:</b> Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny.</li>
+          <li><b>Mobs:</b> MALP, Jaffa, First Prime, System Lord, Tok'ra, Replicator, Wraith, Wraith Queen, Asgard, Ori Prior.</li>
+          <li><b>Ships:</b> Death Glider, Al'kesh, Ha'tak, Puddle Jumper, Wraith Dart, Hive Ship, Daedalus-class.</li>
+        </ul>
+        <p class="small">Third-party work is listed in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/CREDITS.md">CREDITS.md</a>. Chevron is a non-commercial fan project and is not affiliated with the owners of Stargate.</p>
+      </div>
+      <figure class="split-art">
+        <img src="assets/art/lantea.png" alt="Concept art of a small craft flying over the ocean toward a city on the water" loading="lazy">
+        <figcaption>Concept art: a Puddle Jumper on approach to Lantea. Not an in-game screenshot.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="gallery" class="section alt">
+    <div class="section-head">
+      <p class="eyebrow">Gallery</p>
+      <h2>Concept art and real mod textures</h2>
+      <p class="section-sub">The large pictures are original concept art, made for this page. The icon wall below uses the real textures shipped in the mod jar.</p>
+    </div>
+    <div class="gallery-grid">
+      <figure class="gallery-card wide">
+        <img src="assets/art/hero.png" alt="Concept art of a ring gate with a blue event horizon in a bunker" loading="lazy">
+        <figcaption><b>The gate room.</b> Concept art. Not an in-game screenshot.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="assets/art/lantea.png" alt="Concept art of a Puddle Jumper over the ocean near a city" loading="lazy">
+        <figcaption><b>Lantea.</b> Concept art. Not an in-game screenshot.</figcaption>
+      </figure>
+    </div>
+    <p class="small center">No gameplay screenshots exist yet. To see the real game look, run the jar on a PC and take screenshots. You can add them to <code>docs/assets/art</code> later.</p>
+  </section>
+
+  <section id="worlds" class="section">
+    <div class="section-head">
+      <p class="eyebrow">Gate worlds</p>
+      <h2>Nine worlds through the gate</h2>
+      <p class="section-sub">Every gate world has a fixed return gate and DHD at its landing site. Gate worlds are flat preset worlds. The Overworld is the tenth button, for the gate you build yourself.</p>
+    </div>
+    <div class="world-grid">{''.join(world_cards)}</div>
+    <div class="callout">
+      <b>How to dial a world:</b> press the world button on the DHD and then <b>Dial</b>. Or stand within 16 blocks of a gate and run <code>/chevron dial &lt;world id&gt;</code>. To visit without dialling, use <code>/chevron tp &lt;world id&gt;</code>. Destiny needs a ZPM with at least 10% charge in your inventory.
+    </div>
+  </section>
+
+  <section id="items" class="section alt">
+    <div class="section-head">
+      <p class="eyebrow">Items</p>
+      <h2>{len(items)} items, real jar textures</h2>
+      <p class="section-sub">These are the actual 16×16 item textures from the mod, scaled up. Blocks also have block items.</p>
+    </div>
+    <div class="icon-grid">{''.join(item_tiles)}</div>
+    <p class="small center">Need the full block catalogue? Open the <b>Chevron</b> creative tab in game, or read the <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/README.md">README</a>.</p>
+  </section>
+
+  <section id="recipes" class="section">
+    <div class="section-head">
+      <p class="eyebrow">Crafting</p>
+      <h2>Every recipe in the mod</h2>
+      <p class="section-sub">All {len(recipes)} recipe files (58 crafting and cooking results), drawn from the real recipe data. Use the search box or the category buttons. {html_escape(counts_text)}.</p>
+    </div>
+    <div class="recipe-controls">
+      <label class="search-wrap">
+        <span class="sr-only">Search recipes</span>
+        <input id="recipe-search" type="search" placeholder="Search: stargate, zpm, puddle jumper, naquadah…" autocomplete="off">
+      </label>
+      <div class="filter-row" id="recipe-filters" role="group" aria-label="Recipe categories">
+        <button class="filter active" data-filter="All">All <span>{len(recipes)}</span></button>
+        {''.join(f'<button class="filter" data-filter="{html_escape(c)}">{html_escape(c)} <span>{world_counts[c]}</span></button>' for c in category_order if c in world_counts)}
+      </div>
+    </div>
+    <p class="small" id="recipe-count" aria-live="polite"></p>
+    <div class="recipe-grid" id="recipe-grid"></div>
+    <p class="empty" id="recipe-empty" hidden>No recipe matches that search. Try another word.</p>
+    <div class="callout">
+      <b>How to read a card:</b> a 3×3 grid is a crafting table pattern. Rows and columns do not have to line up with the table edge; put the shape anywhere in the grid. A flat row means a shapeless recipe. Smelting uses a furnace and blasting uses a blast furnace. Grey text chips are vanilla Minecraft items. Icon chips are Chevron items.
+    </div>
+  </section>
+
+  <section id="tutorials" class="section alt">
+    <div class="section-head">
+      <p class="eyebrow">Tutorials</p>
+      <h2>From first launch to your first fleet</h2>
+      <p class="section-sub">Short, plain steps for each part of the mod. Commands need cheats or operator rights unless you are the server owner.</p>
+    </div>
+
+    <div class="tutorial-grid">
+      <article class="tutorial-card">
+        <span class="step">01</span>
+        <h3>Install and start</h3>
+        <ol>
+          <li>Install NeoForge 21.1.269 for Minecraft 1.21.1. Use Minecraft Java Edition on a PC. Phones cannot run Java Edition mods.</li>
+          <li>Start the NeoForge 1.21.1 profile once, then close the game.</li>
+          <li>Put <code>chevron-{MOD_VERSION}.jar</code> in your <code>mods</code> folder. On Windows that is <code>%APPDATA%\\.minecraft\\mods</code>.</li>
+          <li>Start the profile with Java 21. Open <b>Mods</b> and check for <b>Chevron {MOD_VERSION}</b>.</li>
+          <li>Find the <b>Chevron</b> creative tab. For survival, read the materials step below.</li>
+        </ol>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">02</span>
+        <h3>Build and dial a Stargate</h3>
+        <ol>
+          <li>Craft a <b>Stargate</b> from naquadah blocks and a <b>DHD</b>. Naquadah ingots come from smelting raw naquadah, which you mine from naquadah ore.</li>
+          <li>Place the Stargate on flat ground. Place the DHD within six blocks of the gate. The DHD searches up to six blocks for the nearest gate.</li>
+          <li>Right-click the DHD. Press an address button, then <b>Dial</b>. You can also pick symbols by hand: the dial screen has nine symbol slots.</li>
+          <li>Wait for the chevrons to lock. Walk into the blue event horizon to travel.</li>
+          <li>Right-click the DHD and press <b>Close</b> to shut the wormhole. <code>/chevron close</code> also works when you stand near a gate.</li>
+        </ol>
+        <p class="tip"><b>Iris:</b> place an <b>Iris Control</b> block within 12 blocks of the gate and right-click it to open or close the iris. <code>/chevron iris</code> does the same. A closed iris blocks travel.</p>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">03</span>
+        <h3>Nine chevrons and Destiny</h3>
+        <ol>
+          <li>Craft a <b>ZPM</b>. Charge it to full. A fresh ZPM in the creative tab is ready.</li>
+          <li>Keep the ZPM in your inventory. Dial <b>Destiny</b> from the DHD, or stand near a gate and run <code>/chevron dial destiny</code>.</li>
+          <li>Check that the ZPM loses 10% charge. Each successful nine-chevron dial costs 10%.</li>
+          <li>Walk through to the dark Destiny world. Use the return DHD there to get home. <code>/chevron tp destiny</code> jumps there directly for operators.</li>
+        </ol>
+        <p class="tip"><b>Messages:</b> a wrong nine-symbol address shows “That nine-chevron address is wrong.” No charged ZPM shows “A nine-chevron address needs a ZPM with at least 10% charge.”</p>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">04</span>
+        <h3>Survive and gather</h3>
+        <ol>
+          <li>Mine <b>naquadah ore</b>, <b>trinium ore</b> and <b>naquadria ore</b> in the Overworld. Naquadah and trinium need an iron pickaxe or better. Naquadria needs a diamond pickaxe or better.</li>
+          <li>Smelt or blast raw ore into ingots. Nine ingots make a block; a block gives nine ingots back.</li>
+          <li>Raw naquadah also makes a <b>Block of Raw Naquadah</b>: nine raw naquadah, and nine back.</li>
+          <li>Abydos gives <b>Abydos Sand</b> and <b>Abydos Sandstone</b> by mining. Those two blocks have no crafting recipe.</li>
+          <li>Craft <b>crystals</b> and a <b>Control Crystal</b> for machines. Craft a <b>ZPM</b> for nine-chevron dialling.</li>
+        </ol>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">05</span>
+        <h3>Power: generator and reactor</h3>
+        <ol>
+          <li>Place a <b>Naquadah Generator</b>. Right-click it with a fuel item: a naquadah ingot adds 60 seconds, raw naquadah adds 30 seconds, and a naquadah block adds 9 minutes.</li>
+          <li>Right-click the generator with an empty hand to read its fuel time. It sends a redstone signal while it has fuel.</li>
+          <li>Build a <b>3×3 wall</b> with eight <b>Reactor Casings</b> around one <b>Reactor Core</b> in the centre.</li>
+          <li>Place a <b>Reactor Controller</b> on the ground in front of the centre block. Keep a fuelled generator within six blocks.</li>
+          <li>Right-click the controller to use the reactor. The controller block shows an active state when it runs.</li>
+        </ol>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">06</span>
+        <h3>Rings, iris and city shield</h3>
+        <ol>
+          <li><b>Transport Rings:</b> place two <b>Transport Rings Platforms</b> within 64 blocks of each other, in the same dimension. Stand on one and right-click it. After a two-second charge, every living entity on the platform moves to the other one. The other platform must be within 32 blocks left/right and 32 blocks up of the first.</li>
+          <li><b>Iris Control:</b> place it within 12 blocks of a Stargate and right-click to toggle the iris. The chat message says if the iris is open or closed.</li>
+          <li><b>City Shield Core:</b> right-click to raise a 24-block shield zone. Hostile mobs inside it take damage. Right-click again to lower it. It has no dome model and does not stop projectiles.</li>
+          <li><b>SGC Blast Door:</b> craft it from SGC blocks to close off your base.</li>
+        </ol>
+      </article>
+
+      <article class="tutorial-card wide">
+        <span class="step">07</span>
+        <h3>Ships: build the hull, launch the core</h3>
+        <ol>
+          <li>Craft a <b>ship core</b> and a stack of <b>Ship Hull</b> blocks. Place the core where you want the ship to sit.</li>
+          <li>Fill a box around the core with Ship Hull blocks. The box is centred on the core left and right, goes forward and back from the core, and starts at the core's height. You need at least the minimum number of hull blocks shown in the table.</li>
+          <li>Right-click the core. If there is enough hull, the hull and core are used up and the ship spawns. You are placed in the pilot seat. If there is not enough hull, the chat tells you how many it found and how many it needs.</li>
+          <li>Pilot controls: <b>W / S</b> thrust, <b>A / D</b> turn, <b>Shift</b> descends while flying. Right-click the ship to board it again.</li>
+          <li><b>Puddle Jumper gate travel:</b> fly a piloted Puddle Jumper into an open, active, linked Stargate. The pilot and riders go through to the other gate.</li>
+        </ol>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ship</th><th>Core block</th><th>Hull needed</th><th>Build box (width × height × length)</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Death Glider</td><td>Death Glider Core</td><td>10</td><td>3 × 2 × 5</td><td>Fast small fighter</td></tr>
+              <tr><td>Al'kesh</td><td>Al'kesh Core</td><td>24</td><td>5 × 4 × 7</td><td>Mid-size bomber</td></tr>
+              <tr><td>Ha'tak</td><td>Ha'tak Core</td><td>48</td><td>7 × 6 × 9</td><td>Large mothership</td></tr>
+              <tr><td>Puddle Jumper</td><td>Puddle Jumper Core</td><td>12</td><td>3 × 2 × 5</td><td>Can fly through gates</td></tr>
+              <tr><td>Wraith Dart</td><td>Wraith Dart Core</td><td>10</td><td>3 × 2 × 5</td><td>Fast Wraith fighter</td></tr>
+              <tr><td>Hive Ship</td><td>Hive Ship Core</td><td>56</td><td>7 × 6 × 9</td><td>Largest Wraith ship</td></tr>
+              <tr><td>Daedalus-class</td><td>Daedalus Core</td><td>44</td><td>7 × 5 × 9</td><td>Earth cruiser</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tip">Ships have no weapons or storage yet. Only a piloted Puddle Jumper can use a gate.</p>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">08</span>
+        <h3>Weapons, armour and devices</h3>
+        <ol>
+          <li><b>P90 and MP5:</b> hold right-click to fire bullets. Craft the SGC armour set for protection.</li>
+          <li><b>Staff Weapon, Zat'nik'tel, Ribbon Device, Goa'uld Healing Device:</b> craft and right-click to use. The P90 and MP5 have no ammo system yet.</li>
+          <li><b>Asgard Beaming Device:</b> right-click to beam yourself to the block you are looking at, up to 32 blocks away. Sneak and right-click a mob within 16 blocks to beam that mob to the block you look at.</li>
+          <li>Beaming fails with a message when the target chunk is not loaded, the line of sight is blocked, or there is no room to stand (it needs a solid floor below and two empty blocks of space).</li>
+          <li>The device has a 10-second cooldown (200 ticks). It works within one dimension.</li>
+        </ol>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">09</span>
+        <h3>Mobs and where to find them</h3>
+        <ul class="plain-list">
+          <li><b>MALP</b> — peaceful rover.</li>
+          <li><b>Jaffa, First Prime, System Lord</b> — hostile. Use spawn eggs or <code>/summon</code>.</li>
+          <li><b>Tok'ra</b> — peaceful healer. Spawns in Cimmeria.</li>
+          <li><b>Replicator</b> — hostile. Spawns in Langara, in light level 7 or less.</li>
+          <li><b>Wraith and Wraith Queen</b> — hostile. Use spawn eggs or <code>/summon</code>.</li>
+          <li><b>Asgard</b> — peaceful. Spawn in Othala.</li>
+          <li><b>Ori Prior</b> — hostile, melee only. Spawns in Celestis, in light level 7 or less.</li>
+        </ul>
+        <p class="tip">Wraith, Wraith Queens, Jaffa and Goa'uld do not spawn naturally yet. Every mob has a spawn egg, and the spawn egg recipes are in the recipe grid above.</p>
+      </article>
+
+      <article class="tutorial-card">
+        <span class="step">10</span>
+        <h3>Commands</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>/chevron dial &lt;address&gt;</code></td><td>Dials from the gate within 16 blocks of you. Addresses: abydos, chulak, dakara, cimmeria, langara, lantea, othala, celestis, destiny, overworld. Destiny needs a charged ZPM in your inventory.</td></tr>
+              <tr><td><code>/chevron close</code></td><td>Closes the nearby gate.</td></tr>
+              <tr><td><code>/chevron iris</code></td><td>Opens or closes the nearby gate's iris.</td></tr>
+              <tr><td><code>/chevron tp &lt;world&gt;</code></td><td>Teleports you to the landing site of that gate world: abydos, chulak, dakara, cimmeria, langara, lantea, othala, celestis, destiny or overworld.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="testing" class="section">
+    <div class="section-head">
+      <p class="eyebrow">Honest status</p>
+      <h2>What was tested, and what was not</h2>
+    </div>
+    <div class="two-col">
+      <div class="panel good">
+        <h3>Checked on the build machine</h3>
+        <ul>
+          <li><code>./gradlew build</code> passes and makes <code>chevron-{MOD_VERSION}.jar</code>.</li>
+          <li>The audit script passes for all 36 blocks, {len(items)} items, 12 entities, {len(recipes)} recipes and 303 JSON files. Every block has a loot table, blockstate and block item. Every item has a recipe or a world source. Every mob has a spawn egg.</li>
+          <li>A headless 1.21.1 NeoForge server loaded the mod and the data pack, including the Destiny dimension, and reached <b>Done</b> with no errors. The test stopped the server by timeout.</li>
+        </ul>
+      </div>
+      <div class="panel warn">
+        <h3>Never tested in a game client</h3>
+        <ul>
+          <li>No game client was started and no player joined the test server.</li>
+          <li>No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen or action from any version, v0.1.0 to v0.12.0, has been seen or used in play.</li>
+          <li>Gate dialling, the nine-chevron and ZPM messages, travel, ship flight, Puddle Jumper gate travel, machines, beaming, the city shield, mob AI and balance all need a real play test on a PC.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="section alt">
+    <div class="download-card">
+      <div>
+        <p class="eyebrow">Download</p>
+        <h2>Chevron v{MOD_VERSION}</h2>
+        <p>Minecraft Java 1.21.1 · NeoForge 21.1.269 or newer 21.1.x · Java 21 · PC only.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="https://github.com/dirtymangotini-byte/stargate-mod/releases/download/v{MOD_VERSION}/chevron-{MOD_VERSION}.jar">Download chevron-{MOD_VERSION}.jar</a>
+          <a class="btn ghost" href="https://github.com/dirtymangotini-byte/stargate-mod/releases">All releases</a>
+          <a class="btn ghost" href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/CHANGELOG.md">Changelog</a>
+        </div>
+      </div>
+      <div class="release-notes">
+        <h3>Final release notes</h3>
+        <p>v0.12.0 is the final phase of the twelve-phase plan. It adds the registry audit, fixes, full docs and this site. v0.11.0 added 9-chevron addresses, the ZPM cost and Destiny.</p>
+        <p class="small">No version has been tested in a game client. The release notes and changelog say this plainly.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="#top"><span class="brand-mark"></span> CHEVRON</a>
+      <p>Unofficial Stargate mod for Minecraft 1.21.1 on NeoForge. Made as a non-commercial fan project. Stargate and its names belong to their owners.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod">GitHub</a>
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/README.md">README</a>
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/CREDITS.md">Credits</a>
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/LICENSE">Licence</a>
+    </div>
+    <p class="footer-fine">Code and original assets are MIT. Third-party work and its licences are in CREDITS.md. The adapted Simple Planes portion remains LGPL-3.0. Concept art on this page is original art, not in-game screenshots.</p>
+  </div>
+</footer>
+<script src="assets/recipes.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
+"""
+    return page
+
+
+def main():
+    copy_icons()
+    items = build_item_gallery()
+    recipes = build_recipes()
+    world_info = parse_world_info()
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    (DOCS / "index.html").write_text(build_index(recipes, items, world_info))
+    (ASSETS / "recipes.js").write_text("window.CHEVRON_RECIPES = " + json.dumps(recipes, indent=1) + ";\n")
+    (DOCS / ".nojekyll").write_text("")
+    unresolved = [r["file"] for r in recipes if not r["resultIcon"]]
+    print(f"Site generated: {len(items)} item icons, {len(recipes)} recipes, version {MOD_VERSION}")
+    if unresolved:
+        print("Recipes without a Chevron result icon:", ", ".join(unresolved))
+
+
+if __name__ == "__main__":
+    main()

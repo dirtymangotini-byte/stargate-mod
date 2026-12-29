@@ -62,6 +62,12 @@ public final class NaquadahGeneratorBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(ModItems.ZPM.get())) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof NaquadahGeneratorBlockEntity generator) {
+                generator.chargeZpm(stack, player);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         int ticks = fuelTicksFor(stack);
         if (ticks <= 0) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

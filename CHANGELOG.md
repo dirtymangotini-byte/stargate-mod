@@ -2,6 +2,40 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.13.0] - 2026-12-29
+
+### Added
+- **NeoForge Energy (FE) output**: the Naquadah Generator makes 40 FE per tick (buffer 100,000 FE, pushes up to 80 FE/t, accepts up to 1,000 FE/t) and the online Naquadah Reactor makes 400 FE per tick (buffer 1,000,000 FE, pushes up to 400 FE/t, accepts up to 4,000 FE/t). Both expose the standard FE capability on all sides, so any FE cable, battery or machine from another mod works with them. No tech mod is required.
+- **ZPM charging with FE**: hold a ZPM and right-click a generator or an online reactor to charge it from that block's FE buffer at 200 FE per 0.1% charge (20,000 FE per Destiny dial, 200,000 FE from empty to full). A clear message shows when the buffer has too little FE.
+- **Common material tags**: `c:ingots/...`, `c:raw_materials/...`, `c:ores/...`, `c:ores_in_ground/...` and `c:storage_blocks/...` for naquadah, naquadria and trinium (22 files under `data/c/`), so other mods' machines and recipes can use Chevron metals.
+- Website: new Power section and FE tutorial step.
+- No new third-party code: integration uses only NeoForge's own energy capability API.
+
+### Compatibility notes
+- Works through FE with Mekanism, Powah, Applied Energistics 2, Extreme Reactors, Flux Networks, Immersive Engineering, Ender IO and other FE mods.
+- Create itself uses rotation (stress), not FE. Use Create: Crafts & Additions or Create: New Age as an FE bridge.
+
+### Changed
+- Fuel values and redstone signal behaviour are unchanged. Reactor start conditions are unchanged.
+- Version bumped to 0.13.0.
+
+### Tested
+- `./gradlew build` passes and produces `chevron-0.13.0.jar`.
+- `python3 tools/audit_registry.py` passes: 36 blocks, 67 items, 12 entities, 58 recipe results, 325 JSON files.
+- The headless dedicated server for Minecraft 1.21.1 with NeoForge 21.1.269 loaded Chevron 0.13.0 and reached `Done` with no errors. The test stopped the server by timeout.
+
+### Not tested in game
+- No game client was started and no player joined the test server.
+- No other mod was installed for the test. FE transfer to and from real cables and machines (Mekanism, Powah, AE2 and others), the ZPM charging costs in play, and the common material tags in other mods' recipes were **not exercised**.
+- Earlier gameplay items remain untested in a client, as stated for v0.12.0.
+
+### Try it on a PC
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1 and put `chevron-0.13.0.jar` in `mods`. Add an FE tech mod if you want to test integration.
+2. Place a fuelled Naquadah Generator next to an FE cable, battery or machine. Check that the receiver gets 40 FE per tick.
+3. Build and start the reactor. Check that it outputs 400 FE per tick.
+4. Hold a ZPM and right-click the generator or online reactor. Check charging and the messages for a full ZPM or a low FE buffer.
+5. Check that other mods' machines accept Chevron ingots through the `c:` tags.
+
 ## [v0.12.0] - 2026-12-27
 
 ### Added

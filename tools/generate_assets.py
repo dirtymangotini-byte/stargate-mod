@@ -1264,6 +1264,26 @@ def make_tags():
     write_json(DATA / "tags/block/needs_iron_tool.json", {"replace": False, "values": [
         "chevron:naquadria_ore", "chevron:naquadria_block"
     ]})
+    # Common (c:) tags so other mods' machines, cables and recipes can use Chevron materials.
+    common = DATA.parent / "c"
+    stone_ores = []
+    deepslate_ores = []
+    for metal in ("naquadah", "naquadria", "trinium"):
+        write_json(common / f"tags/item/ingots/{metal}.json", {"replace": False, "values": [f"chevron:{metal}_ingot"]})
+        write_json(common / f"tags/item/raw_materials/{metal}.json", {"replace": False, "values": [f"chevron:raw_{metal}"]})
+        write_json(common / f"tags/item/storage_blocks/{metal}.json", {"replace": False, "values": [f"chevron:{metal}_block"]})
+        write_json(common / f"tags/block/storage_blocks/{metal}.json", {"replace": False, "values": [f"chevron:{metal}_block"]})
+        ore_values = [f"chevron:{metal}_ore"]
+        stone_ores.append(f"chevron:{metal}_ore")
+        if metal != "naquadria":
+            ore_values.append(f"chevron:deepslate_{metal}_ore")
+            deepslate_ores.append(f"chevron:deepslate_{metal}_ore")
+        write_json(common / f"tags/item/ores/{metal}.json", {"replace": False, "values": ore_values})
+        write_json(common / f"tags/block/ores/{metal}.json", {"replace": False, "values": ore_values})
+    write_json(common / "tags/block/ores_in_ground/stone.json", {"replace": False, "values": stone_ores})
+    write_json(common / "tags/block/ores_in_ground/deepslate.json", {"replace": False, "values": deepslate_ores})
+    write_json(common / "tags/item/storage_blocks/raw_naquadah.json", {"replace": False, "values": ["chevron:raw_naquadah_block"]})
+    write_json(common / "tags/block/storage_blocks/raw_naquadah.json", {"replace": False, "values": ["chevron:raw_naquadah_block"]})
 
 
 def make_worldgen():
@@ -1875,6 +1895,7 @@ def make_lang_and_sounds():
         "message.chevron.reactor_online_status": "Naquadah reactor is online. Hold a ZPM and use the controller to recharge it.",
         "message.chevron.reactor_zpm_recharged": "ZPM recharged to %s percent.",
         "message.chevron.reactor_zpm_full": "This ZPM is already fully charged.",
+        "message.chevron.zpm_needs_energy": "Not enough FE in this machine to charge the ZPM (needs %s FE for each 0.1 percent). Connect an FE power source or let the machine run.",
         "tooltip.chevron.zpm_charge": "Charge: %s%%",
         "message.chevron.rings_started": "Transport rings charging.",
         "message.chevron.rings_busy": "These transport rings are already active.",

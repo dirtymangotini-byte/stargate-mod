@@ -1,7 +1,8 @@
 package com.chevron.mod.block.entity;
 
-import com.chevron.mod.block.NaquadahGeneratorBlock;
 import com.chevron.mod.block.ReactorControllerBlock;
+import com.chevron.mod.compat.ChevronEnergy;
+import com.chevron.mod.compat.ChevronEnergyStorage;
 import com.chevron.mod.item.ZpmItem;
 import com.chevron.mod.registry.ModBlockEntities;
 import com.chevron.mod.registry.ModBlocks;
@@ -23,12 +24,21 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Checks the 3x3 reactor wall behind the controller and keeps it powered while a lit
- * naquadah generator is within 6 blocks.
+ * naquadah generator is within 6 blocks. While online it makes NeoForge Energy (FE),
+ * pushes FE to adjacent FE receivers and can charge a held ZPM with its FE buffer.
  */
 public final class ReactorControllerBlockEntity extends BlockEntity {
-    public static final int ZPM_RECHARGE_PER_USE = 100;
+    public static final int ENERGY_CAPACITY = 1_000_000;
+    public static final int FE_PER_TICK = 400;
+    public static final int MAX_PUSH_PER_TICK = 400;
+    public static final int MAX_RECEIVE_PER_TICK = 4_000;
+    /** FE needed for one ZPM charge unit. 100 units (10%) costs 20,000 FE. */
+    public static final int FE_PER_ZPM_CHARGE = 200;
+
     private boolean active;
     private int checkTimer;
+    private final ChevronEnergyStorage energy = new ChevronEnergyStorage(
+            ENERGY_CAPACITY, MAX_RECEIVE_PER_TICK, MAX_PUSH_PER_TICK);
 
     public ReactorControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.REACTOR_CONTROLLER.get(), pos, state);
@@ -41,13 +51,20 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
         if (!reactor.active) {
             return;
         }
+        int before = reactor.energy.getEnergyStored();
         reactor.checkTimer++;
         if (reactor.checkTimer >= 20) {
             reactor.checkTimer = 0;
             Direction facing = state.getValue(ReactorControllerBlock.FACING);
             if (!hasStructure(level, pos, facing) || !hasPower(level, pos)) {
                 reactor.setActive(false);
+                return;
             }
+        }
+        reactor.energy.addEnergy(FE_PER_TICK);
+        ChevronEnergy.push(level, pos, reactor.energy, MAX_PUSH_PER_TICK);
+        if (reactor.energy.getEnergyStored() != before) {
+            reactor.setChanged();
         }
     }
 
@@ -83,6 +100,10 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
         return false;
     }
 
+    public ChevronEnergyStorage getEnergyStorage() {
+        return energy;
+    }
+
     public boolean isActive() {
         return active;
     }
@@ -107,12 +128,7 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
         }
         ItemStack held = player.getMainHandItem();
         if (active && held.is(ModItems.ZPM.get())) {
-            if (ZpmItem.recharge(held, ZPM_RECHARGE_PER_USE)) {
-                player.displayClientMessage(Component.translatable("message.chevron.reactor_zpm_recharged",
-                        ZpmItem.getChargePercent(held)), true);
-            } else {
-                player.displayClientMessage(Component.translatable("message.chevron.reactor_zpm_full"), true);
-            }
+            chargeZpm(held, player);
             return;
         }
         if (active) {
@@ -132,16 +148,39 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
         player.displayClientMessage(Component.translatable("message.chevron.reactor_online"), true);
     }
 
+    /**
+     * Charges the held ZPM from this reactor's FE buffer.
+     */
+    public void chargeZpm(ItemStack zpm, Player player) {
+        if (ZpmItem.getCharge(zpm) >= ZpmItem.MAX_CHARGE) {
+            player.displayClientMessage(Component.translatable("message.chevron.reactor_zpm_full"), true);
+            return;
+        }
+        int missing = ZpmItem.MAX_CHARGE - ZpmItem.getCharge(zpm);
+        int units = Math.min(missing, energy.getEnergyStored() / FE_PER_ZPM_CHARGE);
+        if (units <= 0) {
+            player.displayClientMessage(Component.translatable("message.chevron.zpm_needs_energy", FE_PER_ZPM_CHARGE), true);
+            return;
+        }
+        int added = ZpmItem.addCharge(zpm, units);
+        energy.useEnergy(added * FE_PER_ZPM_CHARGE);
+        setChanged();
+        player.displayClientMessage(Component.translatable("message.chevron.reactor_zpm_recharged",
+                ZpmItem.getChargePercent(zpm)), true);
+    }
+
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         active = tag.getBoolean("Active");
+        energy.setEnergy(tag.getInt("Energy"));
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("Active", active);
+        tag.putInt("Energy", energy.getEnergyStored());
     }
 
     @Override

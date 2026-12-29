@@ -28,12 +28,20 @@ public final class ZpmItem extends Item {
     }
 
     public static boolean recharge(ItemStack stack, int amount) {
+        return addCharge(stack, amount) > 0;
+    }
+
+    /**
+     * Adds charge to a ZPM. Returns the number of charge units actually added.
+     */
+    public static int addCharge(ItemStack stack, int amount) {
         int damage = stack.getDamageValue();
-        if (damage <= 0) {
-            return false;
+        if (damage <= 0 || amount <= 0) {
+            return 0;
         }
-        stack.setDamageValue(Math.max(0, damage - amount));
-        return true;
+        int added = Math.min(damage, amount);
+        stack.setDamageValue(damage - added);
+        return added;
     }
 
     @Override

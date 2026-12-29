@@ -67,6 +67,7 @@
   "message.chevron.reactor_online_status": "Naquadah reactor is online. Hold a ZPM and use the controller to recharge it.",
   "message.chevron.reactor_zpm_recharged": "ZPM recharged to %s percent.",
   "message.chevron.reactor_zpm_full": "This ZPM is already fully charged.",
+  "message.chevron.zpm_needs_energy": "Not enough FE in this machine to charge the ZPM (needs %s FE for each 0.1 percent). Connect an FE power source or let the machine run.",
   "tooltip.chevron.zpm_charge": "Charge: %s%%",
   "message.chevron.rings_started": "Transport rings charging.",
   "message.chevron.rings_busy": "These transport rings are already active.",

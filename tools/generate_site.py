@@ -249,7 +249,7 @@ def html_escape(text):
             .replace('"', "&quot;"))
 
 
-def build_index(recipes, items, world_info):
+def build_index(recipes, items, world_info, json_count):
     world_cards = []
     for world_id, name, blurb in WORLDS:
         info = world_info.get(world_id, {})
@@ -305,6 +305,7 @@ def build_index(recipes, items, world_info):
     <a href="#about">About</a>
     <a href="#gallery">Gallery</a>
     <a href="#worlds">Worlds</a>
+    <a href="#power">Power</a>
     <a href="#items">Items</a>
     <a href="#recipes">Recipes</a>
     <a href="#tutorials">Tutorials</a>
@@ -389,7 +390,36 @@ def build_index(recipes, items, world_info):
     </div>
   </section>
 
-  <section id="items" class="section alt">
+  <section id="power" class="section alt">
+    <div class="section-head">
+      <p class="eyebrow">Tech mod power</p>
+      <h2>Works with NeoForge Energy (FE)</h2>
+      <p class="section-sub">Chevron uses the built-in NeoForge Energy capability. Any mod with FE cables, batteries or machines can pull power from our generator and reactor. Any FE source can fill them and charge your ZPM. No tech mod is required to install Chevron.</p>
+    </div>
+    <div class="world-grid">
+      <article class="world-card">
+        <div class="world-top"><h3>Naquadah Generator</h3><span class="world-id">40 FE per tick</span></div>
+        <p>Burns naquadah fuel to make FE. It keeps the redstone signal and fuels the reactor as before. Buffer: 100,000 FE. Pushes up to 80 FE per tick to adjacent FE blocks. Accepts up to 1,000 FE per tick from other mods.</p>
+        <div class="chips"><span class="chip">Naquadah ingot: 48,000 FE</span><span class="chip">Raw naquadah: 24,000 FE</span><span class="chip">Naquadah block: 432,000 FE</span></div>
+      </article>
+      <article class="world-card">
+        <div class="world-top"><h3>Naquadah Reactor</h3><span class="world-id">400 FE per tick</span></div>
+        <p>While online, the reactor controller makes 400 FE per tick. Buffer: 1,000,000 FE. Pushes up to 400 FE per tick to adjacent FE blocks. Accepts up to 4,000 FE per tick from other mods. It still needs the 3×3 casing wall, the core and a fuelled generator within 6 blocks to start.</p>
+        <div class="chips"><span class="chip">Buffer: 1,000,000 FE</span><span class="chip">Push: 400 FE/t</span><span class="chip">Standard FE capability</span></div>
+      </article>
+      <article class="world-card">
+        <div class="world-top"><h3>ZPM charging</h3><span class="world-id">200 FE per 0.1%</span></div>
+        <p>Hold a ZPM and right-click a generator or an online reactor. It charges from that block's FE buffer at 200 FE for each 0.1% of charge. One Destiny dial costs 10%, so 20,000 FE. A full charge from empty costs 200,000 FE.</p>
+        <div class="chips"><span class="chip">10% = 20,000 FE</span><span class="chip">Full = 200,000 FE</span><span class="chip">Works with stored FE</span></div>
+      </article>
+    </div>
+    <div class="callout">
+      <b>FE mods to try:</b> Mekanism, Powah, Applied Energistics 2, Extreme Reactors, Flux Networks, Immersive Engineering, Ender IO, and Create: Crafts &amp; Additions or Create: New Age. Base Create uses rotation (stress), not FE, so connect it through an FE bridge addon. Chevron also publishes common material tags (<code>c:ingots/naquadah</code>, <code>c:ingots/trinium</code>, <code>c:ingots/naquadria</code>, raw materials, ores and storage blocks) so other mods' machines and recipes can use our metals.<br><br>
+      <b>Not tested yet:</b> the FE layer compiles and loads on the server, but no cable or machine from another mod has been connected in a running game.
+    </div>
+  </section>
+
+  <section id="items" class="section">
     <div class="section-head">
       <p class="eyebrow">Items</p>
       <h2>{len(items)} items, real jar textures</h2>
@@ -399,7 +429,7 @@ def build_index(recipes, items, world_info):
     <p class="small center">Need the full block catalogue? Open the <b>Chevron</b> creative tab in game, or read the <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/README.md">README</a>.</p>
   </section>
 
-  <section id="recipes" class="section">
+  <section id="recipes" class="section alt">
     <div class="section-head">
       <p class="eyebrow">Crafting</p>
       <h2>Every recipe in the mod</h2>
@@ -423,7 +453,7 @@ def build_index(recipes, items, world_info):
     </div>
   </section>
 
-  <section id="tutorials" class="section alt">
+  <section id="tutorials" class="section">
     <div class="section-head">
       <p class="eyebrow">Tutorials</p>
       <h2>From first launch to your first fleet</h2>
@@ -460,7 +490,7 @@ def build_index(recipes, items, world_info):
         <span class="step">03</span>
         <h3>Nine chevrons and Destiny</h3>
         <ol>
-          <li>Craft a <b>ZPM</b>. Charge it to full. A fresh ZPM in the creative tab is ready.</li>
+          <li>Craft a <b>ZPM</b>. Charge it to full. A fresh ZPM in the creative tab is ready. To charge one in survival, hold it and right-click an online reactor or a generator with FE stored (200 FE per 0.1%), or let an FE mod fill the machine first.</li>
           <li>Keep the ZPM in your inventory. Dial <b>Destiny</b> from the DHD, or stand near a gate and run <code>/chevron dial destiny</code>.</li>
           <li>Check that the ZPM loses 10% charge. Each successful nine-chevron dial costs 10%.</li>
           <li>Walk through to the dark Destiny world. Use the return DHD there to get home. <code>/chevron tp destiny</code> jumps there directly for operators.</li>
@@ -482,14 +512,16 @@ def build_index(recipes, items, world_info):
 
       <article class="tutorial-card">
         <span class="step">05</span>
-        <h3>Power: generator and reactor</h3>
+        <h3>Power: generator, reactor and FE</h3>
         <ol>
-          <li>Place a <b>Naquadah Generator</b>. Right-click it with a fuel item: a naquadah ingot adds 60 seconds, raw naquadah adds 30 seconds, and a naquadah block adds 9 minutes.</li>
-          <li>Right-click the generator with an empty hand to read its fuel time. It sends a redstone signal while it has fuel.</li>
-          <li>Build a <b>3×3 wall</b> with eight <b>Reactor Casings</b> around one <b>Reactor Core</b> in the centre.</li>
-          <li>Place a <b>Reactor Controller</b> on the ground in front of the centre block. Keep a fuelled generator within six blocks.</li>
-          <li>Right-click the controller to use the reactor. The controller block shows an active state when it runs.</li>
+          <li>Place a <b>Naquadah Generator</b>. Right-click it with a fuel item: a naquadah ingot adds 60 seconds (48,000 FE), raw naquadah adds 30 seconds (24,000 FE), and a naquadah block adds 9 minutes (432,000 FE).</li>
+          <li>The generator makes 40 FE per tick, holds 100,000 FE, and pushes up to 80 FE per tick into adjacent FE cables, batteries or machines. It still sends a redstone signal while fuelled.</li>
+          <li>Build a <b>3×3 wall</b> with eight <b>Reactor Casings</b> around one <b>Reactor Core</b> in the centre. Place a <b>Reactor Controller</b> on the ground in front of the centre block, with a fuelled generator within six blocks.</li>
+          <li>Right-click the controller to start the reactor. While online it makes 400 FE per tick, holds 1,000,000 FE, and pushes up to 400 FE per tick to adjacent FE blocks.</li>
+          <li><b>FE from other mods:</b> the generator and reactor accept FE from cables (1,000 and 4,000 FE per tick) and expose the standard FE capability on all sides, so cables and batteries see them as normal power blocks.</li>
+          <li><b>Charge a ZPM:</b> hold a ZPM and right-click a generator or an online reactor. It takes 200 FE from the block's buffer for each 0.1% of ZPM charge (20,000 FE for 10%, 200,000 FE from empty to full).</li>
         </ol>
+        <p class="tip">Base Create uses rotation, not FE. Use Create: Crafts &amp; Additions or Create: New Age as the FE bridge. Mekanism, Powah, AE2, Extreme Reactors, Flux Networks, Immersive Engineering and Ender IO all speak FE.</p>
       </article>
 
       <article class="tutorial-card">
@@ -575,7 +607,7 @@ def build_index(recipes, items, world_info):
     </div>
   </section>
 
-  <section id="testing" class="section">
+  <section id="testing" class="section alt">
     <div class="section-head">
       <p class="eyebrow">Honest status</p>
       <h2>What was tested, and what was not</h2>
@@ -585,7 +617,8 @@ def build_index(recipes, items, world_info):
         <h3>Checked on the build machine</h3>
         <ul>
           <li><code>./gradlew build</code> passes and makes <code>chevron-{MOD_VERSION}.jar</code>.</li>
-          <li>The audit script passes for all 36 blocks, {len(items)} items, 12 entities, {len(recipes)} recipes and 303 JSON files. Every block has a loot table, blockstate and block item. Every item has a recipe or a world source. Every mob has a spawn egg.</li>
+          <li>The audit script passes for all 36 blocks, {len(items)} items, 12 entities, {len(recipes)} recipe files and {json_count} JSON files. Every block has a loot table, blockstate and block item. Every item has a recipe or a world source. Every mob has a spawn egg.</li>
+          <li>The FE energy capability is registered on the generator and reactor, and the server loads with it. No tech mod was installed for the test.</li>
           <li>A headless 1.21.1 NeoForge server loaded the mod and the data pack, including the Destiny dimension, and reached <b>Done</b> with no errors. The test stopped the server by timeout.</li>
         </ul>
       </div>
@@ -595,12 +628,13 @@ def build_index(recipes, items, world_info):
           <li>No game client was started and no player joined the test server.</li>
           <li>No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen or action from any version, v0.1.0 to v0.12.0, has been seen or used in play.</li>
           <li>Gate dialling, the nine-chevron and ZPM messages, travel, ship flight, Puddle Jumper gate travel, machines, beaming, the city shield, mob AI and balance all need a real play test on a PC.</li>
+          <li>FE transfer to and from other mods (Mekanism, Powah, AE2 and others), ZPM charging with FE, and the common material tags have not been tried in a running game with another mod.</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <section id="download" class="section alt">
+  <section id="download" class="section">
     <div class="download-card">
       <div>
         <p class="eyebrow">Download</p>
@@ -651,7 +685,8 @@ def main():
     recipes = build_recipes()
     world_info = parse_world_info()
     ASSETS.mkdir(parents=True, exist_ok=True)
-    (DOCS / "index.html").write_text(build_index(recipes, items, world_info))
+    json_count = len(list((RES / "assets").rglob("*.json"))) + len(list((RES / "data").rglob("*.json")))
+    (DOCS / "index.html").write_text(build_index(recipes, items, world_info, json_count))
     (ASSETS / "recipes.js").write_text("window.CHEVRON_RECIPES = " + json.dumps(recipes, indent=1) + ";\n")
     (DOCS / ".nojekyll").write_text("")
     unresolved = [r["file"] for r in recipes if not r["resultIcon"]]

@@ -10,7 +10,18 @@ Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, we
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Third-party credits and licences: [CREDITS.md](CREDITS.md)
 
-## Final release: v0.12.0 (complete mod, v0.1.0 to v0.12.0)
+## Latest release: v0.13.0 — power integration (NeoForge Energy / FE)
+
+v0.13.0 connects Chevron power to the standard power system of NeoForge tech mods: **NeoForge Energy (FE)**. FE is the common power unit used by Mekanism, Powah, Applied Energistics 2, Extreme Reactors, Flux Networks, Immersive Engineering, Ender IO and many others. Chevron uses only NeoForge's own energy API, so no tech mod is required to install or run Chevron.
+
+- **Naquadah Generator** now makes **40 FE per tick** while fuelled. Buffer: 100,000 FE. It pushes up to 80 FE per tick into adjacent FE blocks and accepts up to 1,000 FE per tick from other mods. Fuel values are unchanged: naquadah ingot 48,000 FE, raw naquadah 24,000 FE, naquadah block 432,000 FE. It still sends a redstone signal and still powers the reactor.
+- **Naquadah Reactor** (controller) now makes **400 FE per tick** while online. Buffer: 1,000,000 FE. It pushes up to 400 FE per tick into adjacent FE blocks and accepts up to 4,000 FE per tick from other mods. It still needs the 3×3 casing wall, core and a fuelled generator within six blocks to start.
+- **ZPM charging with FE**: hold a ZPM and right-click a generator or an online reactor. It charges from that block's FE buffer at **200 FE per 0.1% charge**. One Destiny dial (10%) costs 20,000 FE. A full charge from empty costs 200,000 FE. If the buffer is too low, the chat shows a clear message.
+- **Common material tags**: ingots, raw materials, ores, ore-in-ground tags and storage blocks for naquadah, naquadria and trinium are published under `c:` tags (`c:ingots/naquadah`, `c:raw_materials/trinium`, `c:ores/naquadria`, `c:storage_blocks/naquadah` and more), so other mods' machines and recipes can use our metals.
+- **Create note**: base Create uses rotation (stress), not FE. Connect it with Create: Crafts & Additions or Create: New Age, which bridge rotation to FE. Chevron then works with those bridges through the normal FE capability.
+- **Not tested with another mod yet**: the FE layer compiles and loads on the headless server, but no cable or machine from another mod has been connected in a running game.
+
+## v0.12.0 (complete content set, v0.1.0 to v0.12.0)
 
 This is the full v1.0 content set built across twelve phases. It adds 9-chevron addresses, the Destiny gate world and a full registry and survival-reachability audit.
 
@@ -18,7 +29,7 @@ This is the full v1.0 content set built across twelve phases. It adds 9-chevron 
 - **ZPM requirement**: dialling a nine-chevron address needs a ZPM with at least 10% charge in the dialler's inventory. Dialling uses 10% charge. Without a suitable ZPM it shows a clear message and does not dial.
 - **Destiny**: a new gate world with a dark ancient-hull sky, deepslate tile floor, fixed gate and DHD. Dial it with the **Destiny** button on the DHD, `/chevron dial destiny` near a gate, or `/chevron tp destiny`.
 - **Website**: <https://dirtymangotini-byte.github.io/stargate-mod/> shows the mod with original concept art, real jar item textures, all 64 recipe files, world guides and step-by-step tutorials. The site is built from `tools/generate_site.py` into `docs/`.
-- **Audit pass**: `tools/audit_registry.py` checks all 36 blocks, 67 items and 12 entities. Every block has a loot table, blockstate and block item. Every item has a recipe or a world mining source. Every mob has a spawn egg. Every item and entity has a language key. All 303 JSON files parse and every model reference exists.
+- **Audit pass**: `tools/audit_registry.py` checks all 36 blocks, 67 items and 12 entities. Every block has a loot table, blockstate and block item. Every item has a recipe or a world mining source. Every mob has a spawn egg. Every item and entity has a language key. All 325 JSON files parse and every model reference exists.
 - **Audit fixes**: added recipes for Block of Raw Naquadah and Raw Naquadah, a block model and blockstate for the Pegasus Stargate, and blockstates for the Puddle Jumper, Wraith Dart, Hive Ship and Daedalus cores.
 - DHD and Address Book screen holds ten addresses in one row: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny and Overworld.
 - **Reuse**: v0.11.0 and v0.12.0 add no new third-party code. Reuse is unchanged from v0.5.0: Bren-Reforged Unofficial (MIT) for gun patterns and Simple Planes (LGPL-3.0; adapted portion stays LGPL-3.0) for seat and pilot input patterns.
@@ -57,25 +68,26 @@ This is the full v1.0 content set built across twelve phases. It adds 9-chevron 
 1. Install NeoForge 21.1.269 for Minecraft 1.21.1. Use the official installer from <https://neoforged.net/> and choose **Install client**.
 2. Start the NeoForge 1.21.1 profile once, then close the game.
 3. Open your Minecraft folder (`%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux).
-4. Put `chevron-0.12.0.jar` (not `-sources.jar`) in the `mods` folder.
-5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.12.0**.
+4. Put `chevron-0.13.0.jar` (not `-sources.jar`) in the `mods` folder.
+5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.13.0**.
 
 For a server, install NeoForge 21.1.269 for the server and put the same jar in its `mods` folder.
 
-## Try v0.12.0 on a PC
+## Try v0.13.0 on a PC
 
 1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that ten address buttons fit in one row.
 2. Enter a wrong nine-symbol address and check the clear error message. Press **Destiny** with no ZPM in your inventory and check the ZPM message.
 3. Put a charged **ZPM** in your inventory. Press **Destiny** and **Dial**. Check that 10% charge is used, nine chevrons lock, and walking through lands you in the dark Destiny world with deepslate tiles. Check the return DHD and `/chevron tp destiny`.
 4. Check the new **Block of Raw Naquadah** recipe (9 raw naquadah, and 9 back) and the **Pegasus Stargate** base model.
+5. **FE check (v0.13.0):** with an FE tech mod installed, put an FE cable or battery next to a fuelled **Naquadah Generator** and check that it receives 40 FE per tick. Start the **reactor** and check that it outputs 400 FE per tick. Hold a **ZPM** and right-click the generator or online reactor. Check that it charges (200 FE per 0.1%) and that a ZPM with 0% charge drains 20,000 FE to reach 10%.
 5. Do a full pass over earlier phases: dial each gate world, craft each ship core and fly each ship, use the P90/MP5, SGC armour, staff weapons, devices, beaming, city shield and mobs. Check that every creative tab item has a recipe or a world source. The included `python3 tools/audit_registry.py` repeats the registry and resource audit.
 
 ## What was tested
 
 The cloud build machine has no display. For v0.12.0:
 
-- `./gradlew build` compiles the mod and packages `chevron-0.12.0.jar`.
-- `python3 tools/audit_registry.py` passes: 36 blocks, 67 items, 12 entities, 58 recipe results, 303 JSON files. All loot tables, blockstates, recipes, language keys and model references exist.
+- `./gradlew build` compiles the mod and packages `chevron-0.13.0.jar`.
+- `python3 tools/audit_registry.py` passes: 36 blocks, 67 items, 12 entities, 58 recipe results, 325 JSON files. All loot tables, blockstates, recipes, language keys and model references exist.
 - A headless dedicated server for 1.21.1 with NeoForge 21.1.269 loaded the mod's data pack, including the Destiny dimension, and reached **Done** with no errors. It was stopped by timeout after the test.
 - **No game client was started and no player joined the test server.** No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen or gameplay action from **any version, v0.1.0 to v0.12.0**, has been seen or exercised in a running game. The mod has only been compiled, resource-audited and loaded on a headless server. Those need a real client on a PC. The release notes and [CHANGELOG.md](CHANGELOG.md) say this plainly.
 

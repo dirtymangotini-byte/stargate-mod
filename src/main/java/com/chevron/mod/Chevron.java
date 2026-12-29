@@ -20,6 +20,8 @@ import com.chevron.mod.registry.ModTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -48,9 +50,17 @@ public final class Chevron {
         modEventBus.addListener(ChevronNetwork::register);
         modEventBus.addListener(Chevron::onEntityAttributes);
         modEventBus.addListener(Chevron::onSpawnPlacements);
+        modEventBus.addListener(Chevron::registerCapabilities);
 
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.command.ChevronCommands::register);
         LOGGER.info("Chevron {} loaded: Stargate mod for Minecraft 1.21.1, NeoForge 21.1.269", modContainer.getModInfo().getVersion());
+    }
+
+    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.NAQUADAH_GENERATOR.get(),
+                (generator, side) -> generator.getEnergyStorage());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.REACTOR_CONTROLLER.get(),
+                (reactor, side) -> reactor.getEnergyStorage());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {

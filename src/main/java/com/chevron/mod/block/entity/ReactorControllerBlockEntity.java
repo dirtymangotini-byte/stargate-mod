@@ -29,15 +29,12 @@ import org.jetbrains.annotations.Nullable;
  * pushes FE to adjacent FE receivers and can charge a held ZPM with its FE buffer.
  */
 public final class ReactorControllerBlockEntity extends BlockEntity {
-    public static final int ENERGY_CAPACITY = 1_000_000;
-    public static final int FE_PER_TICK = 400;
-    public static final int MAX_PUSH_PER_TICK = 400;
-    public static final int MAX_RECEIVE_PER_TICK = 4_000;
-
     private boolean active;
     private int checkTimer;
     private final ChevronEnergyStorage energy = new ChevronEnergyStorage(
-            ENERGY_CAPACITY, MAX_RECEIVE_PER_TICK, MAX_PUSH_PER_TICK);
+            com.chevron.mod.ChevronConfig.REACTOR_CAPACITY.get(),
+            com.chevron.mod.ChevronConfig.REACTOR_RECEIVE_PER_TICK.get(),
+            com.chevron.mod.ChevronConfig.REACTOR_PUSH_PER_TICK.get());
 
     public ReactorControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.REACTOR_CONTROLLER.get(), pos, state);
@@ -60,8 +57,8 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
                 return;
             }
         }
-        reactor.energy.addEnergy(FE_PER_TICK);
-        ChevronEnergy.push(level, pos, reactor.energy, MAX_PUSH_PER_TICK);
+        reactor.energy.addEnergy(com.chevron.mod.ChevronConfig.REACTOR_FE_PER_TICK.get());
+        ChevronEnergy.push(level, pos, reactor.energy, com.chevron.mod.ChevronConfig.REACTOR_PUSH_PER_TICK.get());
         if (reactor.energy.getEnergyStored() != before) {
             reactor.setChanged();
         }
@@ -158,7 +155,7 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
         int added = ZpmCharging.charge(energy, zpm);
         if (added <= 0) {
             player.displayClientMessage(Component.translatable("message.chevron.zpm_needs_energy",
-                    ZpmCharging.FE_PER_CHARGE_UNIT), true);
+                    com.chevron.mod.ChevronConfig.ZPM_FE_PER_UNIT.get()), true);
             return;
         }
         setChanged();

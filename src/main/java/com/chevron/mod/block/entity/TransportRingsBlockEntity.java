@@ -33,13 +33,10 @@ import java.util.Set;
  */
 public final class TransportRingsBlockEntity extends BlockEntity {
     public static final int CHARGE_TICKS = 40;
-    public static final int FE_CAPACITY = 20_000;
-    public static final int TELEPORT_FE_COST = 5_000;
-
     private int progress = -1;
     @Nullable
     private BlockPos target;
-    private final ChevronEnergyStorage energy = new ChevronEnergyStorage(FE_CAPACITY, 0, 0);
+    private final ChevronEnergyStorage energy = new ChevronEnergyStorage(com.chevron.mod.ChevronConfig.RINGS_CAPACITY.get(), 0, 0);
 
     public TransportRingsBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRANSPORT_RINGS.get(), pos, state);

@@ -39,6 +39,7 @@ public final class Chevron {
     public static final Logger LOGGER = LoggerFactory.getLogger("Chevron");
 
     public Chevron(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, ChevronConfig.SPEC);
         ModBlocks.BLOCKS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
@@ -54,6 +55,7 @@ public final class Chevron {
 
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.command.ChevronCommands::register);
         NeoForge.EVENT_BUS.addListener(SelfTest::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(com.chevron.mod.block.entity.CityShieldBlockEntity::onProjectileImpact);
         LOGGER.info("Chevron {} loaded: Stargate mod for Minecraft 1.21.1, NeoForge 21.1.269", modContainer.getModInfo().getVersion());
     }
 
@@ -65,6 +67,16 @@ public final class Chevron {
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(ModEntities.JAFFA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getRawBrightness(pos, 0) < 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.FIRST_PRIME.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getRawBrightness(pos, 0) < 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.SYSTEM_LORD.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getRawBrightness(pos, 0) < 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.WRAITH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getRawBrightness(pos, 0) < 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.WRAITH_QUEEN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getRawBrightness(pos, 0) < 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.TOKRA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, reason, pos, random) -> true, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.REPLICATOR.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

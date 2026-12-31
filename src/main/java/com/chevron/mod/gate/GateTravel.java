@@ -117,13 +117,10 @@ public final class GateTravel {
     }
 
     /**
-     * Moves a piloted Puddle Jumper through an open gate, with its rider, to the linked gate.
+     * Moves any piloted Chevron ship through an open gate, with its rider, to the linked gate.
      * Returns true when the ship moved.
      */
     public static boolean tryShipTravel(ShipEntity ship, ServerLevel level) {
-        if (ship.getKind() != ShipKind.PUDDLE_JUMPER) {
-            return false;
-        }
         if (!(ship.getControllingPassenger() instanceof ServerPlayer pilot)) {
             return false;
         }
@@ -148,7 +145,9 @@ public final class GateTravel {
             double along = dx * nx + dz * nz;
             double side = dx * (-nz) + dz * nx;
             double above = ship.getY() + ship.getBbHeight() * 0.5 - gatePos.getY();
-            if (!(along > -1.8 && along < 2.0 && Math.abs(side) < 1.6 && above > 0.4 && above < 4.2)) {
+            double reach = 1.6 + ship.getBbWidth() * 0.35;
+            double depth = 1.9 + ship.getBbWidth() * 0.25;
+            if (!(along > -depth && along < depth && Math.abs(side) < reach && above > 0.2 && above < 4.6 + ship.getBbHeight())) {
                 continue;
             }
             ServerLevel target = level.getServer().getLevel(gate.getLinkDim());
@@ -161,9 +160,10 @@ public final class GateTravel {
                 continue;
             }
             Direction exitFacing = destination.getBlockState().getValue(StargateBlock.FACING);
-            double exitX = destPos.getX() + 0.5 + exitFacing.getStepX() * 3.2;
+            double exitReach = 3.2 + ship.getBbWidth() * 0.4;
+            double exitX = destPos.getX() + 0.5 + exitFacing.getStepX() * exitReach;
             double exitY = destPos.getY() + 1.0;
-            double exitZ = destPos.getZ() + 0.5 + exitFacing.getStepZ() * 3.2;
+            double exitZ = destPos.getZ() + 0.5 + exitFacing.getStepZ() * exitReach;
             prepareLanding(target, destPos, exitFacing, exitX, exitY, exitZ);
             for (int dy = 1; dy <= 2; dy++) {
                 for (int ox = -1; ox <= 1; ox++) {
@@ -189,7 +189,7 @@ public final class GateTravel {
             ship.setDeltaMovement(0.0, 0.05, 0.0);
             level.playSound(null, gatePos, ModSounds.GATE_TRAVEL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             target.playSound(null, destPos, ModSounds.GATE_TRAVEL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-            pilot.displayClientMessage(Component.translatable("message.chevron.ship_travelled"), true);
+            pilot.displayClientMessage(Component.translatable("message.chevron.ship_travelled", ship.getKind().displayName()), true);
             return true;
         }
         return false;

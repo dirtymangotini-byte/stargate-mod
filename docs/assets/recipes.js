@@ -945,6 +945,46 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "mp5_magazine",
+  "category": "Weapons & devices",
+  "resultName": "MP5 Magazine",
+  "resultIcon": "assets/icons/items/mp5_magazine.png",
+  "resultCount": 2,
+  "resultRaw": "mp5_magazine",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:gunpowder",
+    "label": "Gunpowder",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "minecraft:flint",
+    "label": "Flint",
+    "icon": null
+   },
+   null
+  ]
+ },
+ {
   "file": "naquadah_block",
   "category": "Materials",
   "resultName": "Block of Naquadah",
@@ -1302,6 +1342,46 @@ window.CHEVRON_RECIPES = [
     "label": "Stick",
     "icon": null
    }
+  ]
+ },
+ {
+  "file": "p90_magazine",
+  "category": "Weapons & devices",
+  "resultName": "P90 Magazine",
+  "resultIcon": "assets/icons/items/p90_magazine.png",
+  "resultCount": 2,
+  "resultRaw": "p90_magazine",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:gunpowder",
+    "label": "Gunpowder",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   null
   ]
  },
  {

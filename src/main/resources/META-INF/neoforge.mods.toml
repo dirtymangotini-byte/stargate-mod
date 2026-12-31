@@ -5,7 +5,7 @@ issueTrackerURL="https://github.com/dirtymangotini-byte/stargate-mod/issues"
 
 [[mods]]
 modId="chevron"
-version="0.15.0"
+version="0.16.0"
 displayName="Chevron"
 authors="Mango"
 logoFile="chevron_logo.png"
@@ -27,4 +27,11 @@ modId="minecraft"
 type="required"
 versionRange="[1.21.1]"
 ordering="NONE"
+side="BOTH"
+
+[[dependencies.chevron]]
+modId="jei"
+type="optional"
+versionRange="[19.21.0,)"
+ordering="AFTER"
 side="BOTH"

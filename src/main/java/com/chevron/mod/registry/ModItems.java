@@ -108,6 +108,10 @@ public final class ModItems {
             () -> new GunItem(new Item.Properties().stacksTo(1), 4.5F, 2.4F, 0.022F, 3, ModSounds.GUN_P90));
     public static final DeferredItem<GunItem> MP5 = ITEMS.register("mp5",
             () -> new GunItem(new Item.Properties().stacksTo(1), 5.5F, 2.2F, 0.015F, 5, ModSounds.GUN_MP5));
+    public static final DeferredItem<Item> P90_MAGAZINE = ITEMS.register("p90_magazine",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> MP5_MAGAZINE = ITEMS.register("mp5_magazine",
+            () -> new Item(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<ArmorItem> SGC_HELMET = ITEMS.register("sgc_helmet",
             () -> new ArmorItem(ModArmorMaterials.SGC, ArmorItem.Type.HELMET, new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(28))));
     public static final DeferredItem<ArmorItem> SGC_CHESTPLATE = ITEMS.register("sgc_chestplate",

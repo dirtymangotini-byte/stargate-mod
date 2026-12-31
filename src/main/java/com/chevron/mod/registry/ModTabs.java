@@ -79,6 +79,8 @@ public final class ModTabs {
                         output.accept(ModItems.CITY_SHIELD_CORE.get());
                         output.accept(ModItems.P90.get());
                         output.accept(ModItems.MP5.get());
+                        output.accept(ModItems.P90_MAGAZINE.get());
+                        output.accept(ModItems.MP5_MAGAZINE.get());
                         output.accept(ModItems.SGC_HELMET.get());
                         output.accept(ModItems.SGC_CHESTPLATE.get());
                         output.accept(ModItems.SGC_LEGGINGS.get());

@@ -2,13 +2,19 @@ package com.chevron.mod.command;
 
 import com.chevron.mod.block.DhdBlock;
 import com.chevron.mod.block.StargateBlock;
+import com.chevron.mod.block.entity.CityShieldBlockEntity;
+import com.chevron.mod.block.entity.IrisControlBlockEntity;
+import com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity;
+import com.chevron.mod.block.entity.ReactorControllerBlockEntity;
 import com.chevron.mod.block.entity.StargateBlockEntity;
+import com.chevron.mod.block.entity.TransportRingsBlockEntity;
+import com.chevron.mod.compat.ChevronEnergyStorage;
 import com.chevron.mod.gate.Abydos;
 import com.chevron.mod.gate.Celestis;
 import com.chevron.mod.gate.Chulak;
-import com.chevron.mod.gate.Destiny;
 import com.chevron.mod.gate.Cimmeria;
 import com.chevron.mod.gate.Dakara;
+import com.chevron.mod.gate.Destiny;
 import com.chevron.mod.gate.GateAddress;
 import com.chevron.mod.gate.GateAddresses;
 import com.chevron.mod.gate.GatePower;
@@ -17,14 +23,22 @@ import com.chevron.mod.gate.GateTravel;
 import com.chevron.mod.gate.Langara;
 import com.chevron.mod.gate.Lantea;
 import com.chevron.mod.gate.Othala;
+import com.chevron.mod.item.ZpmItem;
+import com.chevron.mod.registry.ModBlocks;
+import com.chevron.mod.registry.ModItems;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,7 +58,7 @@ public final class ChevronCommands {
                                 ctx.getSource().sendFailure(Component.translatable("message.chevron.unknown_address"));
                                 return 0;
                             }
-                            net.minecraft.world.item.ItemStack zpm = null;
+                            ItemStack zpm = null;
                             if (address.requiresZpm()) {
                                 zpm = GatePower.findChargedZpm(player);
                                 if (zpm == null) {
@@ -205,7 +219,100 @@ public final class ChevronCommands {
                                 ctx.getSource().sendFailure(Component.translatable("message.chevron.unknown_address"));
                             }
                             return 0;
-                        }))));
+                        })))
+                // ---- Admin test helpers ----
+                .then(Commands.literal("fe")
+                        .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    int amount = IntegerArgumentType.getInteger(ctx, "amount");
+                                    int count = fillNearbyFe(player.serverLevel(), player.blockPosition(), 8, amount);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.admin_fe", count, amount), false);
+                                    return count > 0 ? 1 : 0;
+                                })))
+                .then(Commands.literal("zpm").executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    ItemStack held = player.getMainHandItem();
+                    if (!held.is(ModItems.ZPM.get())) {
+                        ctx.getSource().sendFailure(Component.translatable("message.chevron.admin_no_zpm"));
+                        return 0;
+                    }
+                    ZpmItem.addCharge(held, ZpmItem.MAX_CHARGE);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.admin_zpm"), false);
+                    return 1;
+                }))
+                .then(Commands.literal("rig").executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    buildRig(player.serverLevel(), player.blockPosition());
+                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.admin_rig"), false);
+                    return 1;
+                }))
+                .then(Commands.literal("rig_model").executes(ctx -> {
+                    // Headless model test: place one landmark structure in the overworld for structure checks.
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    BlockPos pos = player.blockPosition().offset(24, 0, 24);
+                    com.chevron.mod.gate.GateSites.ensure(player.serverLevel(), "abydos", pos, Direction.SOUTH);
+                    ctx.getSource().sendSuccess(() -> Component.literal("Placed model landmark at " + pos.toShortString()), false);
+                    return 1;
+                })));
+    }
+
+    /**
+     * Sets the FE buffers of Chevron machines in a cube around a point. Returns the number changed.
+     */
+    public static int fillNearbyFe(ServerLevel level, BlockPos centre, int radius, int amount) {
+        int count = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-radius, -radius, -radius), centre.offset(radius, radius, radius))) {
+            BlockEntity be = level.getBlockEntity(pos);
+            ChevronEnergyStorage storage = null;
+            if (be instanceof NaquadahGeneratorBlockEntity generator) {
+                storage = generator.getEnergyStorage();
+            } else if (be instanceof ReactorControllerBlockEntity reactor) {
+                storage = reactor.getEnergyStorage();
+            } else if (be instanceof TransportRingsBlockEntity rings) {
+                storage = rings.getEnergyStorage();
+            } else if (be instanceof IrisControlBlockEntity iris) {
+                storage = iris.getEnergyStorage();
+            } else if (be instanceof CityShieldBlockEntity shield) {
+                storage = shield.getEnergyStorage();
+            }
+            if (storage != null) {
+                storage.setEnergy(Math.min(amount, storage.getMaxEnergyStored()));
+                be.setChanged();
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Builds a small FE and machine test rig on a stone floor at the given position.
+     */
+    public static void buildRig(ServerLevel level, BlockPos centre) {
+        for (int dx = -4; dx <= 5; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                BlockPos floor = centre.offset(dx, -1, dz);
+                if (level.getBlockState(floor).isAir() || !level.getBlockState(floor).isSolidRender(level, floor)) {
+                    level.setBlock(floor, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                }
+                for (int dy = 0; dy <= 2; dy++) {
+                    BlockPos clear = centre.offset(dx, dy, dz);
+                    if (!level.getBlockState(clear).isAir()) {
+                        level.setBlock(clear, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
+        BlockState base = ModBlocks.NAQUADAH_GENERATOR.get().defaultBlockState();
+        level.setBlock(centre.offset(-3, 0, 0), base, 3);
+        if (level.getBlockEntity(centre.offset(-3, 0, 0)) instanceof NaquadahGeneratorBlockEntity generator) {
+            generator.addFuel(6000);
+        }
+        level.setBlock(centre.offset(-2, 0, 0), ModBlocks.REACTOR_CONTROLLER.get().defaultBlockState(), 3);
+        level.setBlock(centre.offset(0, 0, 0), ModBlocks.TRANSPORT_RINGS.get().defaultBlockState(), 3);
+        level.setBlock(centre.offset(4, 0, 0), ModBlocks.TRANSPORT_RINGS.get().defaultBlockState(), 3);
+        level.setBlock(centre.offset(-3, 0, 2), ModBlocks.IRIS_CONTROL.get().defaultBlockState(), 3);
+        level.setBlock(centre.offset(-1, 0, 2), ModBlocks.CITY_SHIELD_CORE.get().defaultBlockState(), 3);
     }
 
     @Nullable

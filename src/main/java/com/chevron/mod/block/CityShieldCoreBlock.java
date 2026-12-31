@@ -53,7 +53,7 @@ public final class CityShieldCoreBlock extends Block implements EntityBlock {
 
     public static Component noPowerMessage(int have) {
         return Component.translatable("message.chevron.shield_no_power",
-                CityShieldBlockEntity.RAISE_FE_COST, have);
+                com.chevron.mod.ChevronConfig.SHIELD_RAISE_COST.get(), have);
     }
 
     @Override
@@ -63,11 +63,11 @@ public final class CityShieldCoreBlock extends Block implements EntityBlock {
             if (active && ChevronEnergy.hasAdjacentFeSource(level, pos)
                     && level.getBlockEntity(pos) instanceof CityShieldBlockEntity shield) {
                 int have = shield.getEnergyStorage().getEnergyStored();
-                if (have < CityShieldBlockEntity.RAISE_FE_COST) {
+                if (have < com.chevron.mod.ChevronConfig.SHIELD_RAISE_COST.get()) {
                     player.displayClientMessage(noPowerMessage(have), true);
                     return InteractionResult.sidedSuccess(false);
                 }
-                shield.getEnergyStorage().useEnergy(CityShieldBlockEntity.RAISE_FE_COST);
+                shield.getEnergyStorage().useEnergy(com.chevron.mod.ChevronConfig.SHIELD_RAISE_COST.get());
                 shield.setChanged();
             }
             level.setBlock(pos, state.setValue(ACTIVE, active), 3);

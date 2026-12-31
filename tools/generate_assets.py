@@ -583,6 +583,19 @@ def make_item_textures():
     gun_icon("p90", (44, 48, 56), (156, 142, 108))
     gun_icon("mp5", (36, 40, 46), (72, 78, 88))
 
+    def magazine_icon(name, body, accent):
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([4, 2, 11, 14], radius=1, fill=body + (255,), outline=(25, 28, 32, 255))
+        d.rectangle([5, 1, 10, 3], fill=accent + (255,), outline=(25, 28, 32, 255))
+        for y in (5, 7, 9, 11):
+            d.line([(6, y), (9, y)], fill=accent + (255,))
+        d.point((5, 13), fill=(190, 198, 208, 255))
+        save_png(img, "textures/item/" + name + ".png")
+
+    magazine_icon("p90_magazine", (44, 48, 56), (156, 142, 108))
+    magazine_icon("mp5_magazine", (36, 40, 46), (120, 128, 140))
+
     # SGC armour item icons.
     def armor_icon(name, kind, seed):
         img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -914,6 +927,8 @@ ITEMS = {
     "asgard_beaming_device": "Asgard Beaming Device",
     "p90": "P90",
     "mp5": "MP5",
+    "p90_magazine": "P90 Magazine",
+    "mp5_magazine": "MP5 Magazine",
     "sgc_helmet": "SGC Helmet",
     "sgc_chestplate": "SGC Chestplate",
     "sgc_leggings": "SGC Leggings",
@@ -1247,6 +1262,10 @@ def make_recipes():
     # ---- v0.10.0: Ori Priors and Celestis ----
     shaped("ori_prior_spawn_egg", [" C ", "GJG", " N "], {"C": "minecraft:gold_block", "G": "chevron:trinium_ingot", "J": "minecraft:egg", "N": "chevron:naquadah_ingot"}, "chevron:ori_prior_spawn_egg")
 
+    # ---- v0.16.0: ammo magazines ----
+    shaped("p90_magazine", [" I ", "IGI", " I "], {"I": "minecraft:iron_ingot", "G": "minecraft:gunpowder"}, "chevron:p90_magazine", 2)
+    shaped("mp5_magazine", [" I ", "IGI", " F "], {"I": "minecraft:iron_ingot", "G": "minecraft:gunpowder", "F": "minecraft:flint"}, "chevron:mp5_magazine", 2)
+
 
 def make_tags():
     pickaxe = [
@@ -1352,7 +1371,7 @@ def make_worldgen():
             "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
         },
         "spawners": {
-            "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "monster": [{"type": "chevron:jaffa", "weight": 10, "minCount": 1, "maxCount": 2}, {"type": "chevron:first_prime", "weight": 2, "minCount": 1, "maxCount": 1}], "creature": [], "ambient": [], "axolotls": [],
             "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
         },
         "spawn_costs": {},
@@ -1538,7 +1557,7 @@ def make_worldgen():
             "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
         },
         "spawners": {
-            "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "monster": [{"type": "chevron:wraith", "weight": 8, "minCount": 1, "maxCount": 2}, {"type": "chevron:wraith_queen", "weight": 2, "minCount": 1, "maxCount": 1}], "creature": [], "ambient": [], "axolotls": [],
             "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
         },
         "spawn_costs": {},
@@ -1680,7 +1699,7 @@ def make_worldgen():
             "mood_sound": {"block_search_extent": 8, "offset": 2.0, "sound": "minecraft:ambient.cave", "tick_delay": 6000},
         },
         "spawners": {
-            "monster": [], "creature": [], "ambient": [], "axolotls": [],
+            "monster": [{"type": "chevron:jaffa", "weight": 8, "minCount": 1, "maxCount": 2}, {"type": "chevron:system_lord", "weight": 1, "minCount": 1, "maxCount": 1}], "creature": [], "ambient": [], "axolotls": [],
             "underground_water_creature": [], "water_creature": [], "water_ambient": [], "misc": [],
         },
         "spawn_costs": {},
@@ -1874,11 +1893,37 @@ def make_lang_and_sounds():
         "message.chevron.iris_no_power": "Iris control needs %s FE to move the iris. The buffer has only %s FE and is charging from the connected source. Wait, then try again.",
         "message.chevron.shield_no_power": "City shield needs %s FE to raise. The buffer has only %s FE and is charging from the connected source. Wait, then try again.",
         "message.chevron.shield_out_of_power": "City shield lowered: its FE buffer ran empty and the connected source could not refill it fast enough.",
-        "message.chevron.ship_travelled": "The Puddle Jumper passed through the gate.",
+        "message.chevron.ship_travelled": "%s passed through the gate.",
         "message.chevron.ship_need_hull": "%s needs at least %s Ship Hull blocks in a %sx%sx%s box around the core (found %s).",
-        "message.chevron.ship_assembled": "%s assembled. Right-click to board. W/S thrust, A/D turn, Shift descends while flying.",
+        "message.chevron.ship_assembled": "%s assembled. Right-click to board. W/S thrust, A/D turn, Shift descends while flying. G fires the ship weapon.",
         "message.chevron.ship_failed": "The ship could not be assembled.",
         "tooltip.chevron.gun_stats": "Damage: %s per shot",
+        "message.chevron.gun_empty": "The gun is empty. Press R to reload.",
+        "message.chevron.gun_no_ammo": "No matching magazine in your inventory.",
+        "message.chevron.gun_reloaded": "Reloaded: %s of %s rounds.",
+        "message.chevron.gun_full": "The gun is already full (%s of %s rounds).",
+        "message.chevron.gun_not_held": "Hold a P90 or MP5 to reload it.",
+        "message.chevron.ship_controls": "%s ready. W/S thrust, A/D turn, Shift descends, G fires the ship weapon. Shift-right-click the ship to open its cargo hold.",
+        "tooltip.chevron.gun_rounds": "Rounds: %s of %s",
+        "tooltip.chevron.gun_reload_key": "Press R to reload from a magazine.",
+        "key.categories.chevron": "Chevron",
+        "key.chevron.reload": "Reload gun",
+        "key.chevron.ship_fire": "Fire ship weapon",
+        "container.chevron.ship_cargo": "Ship Cargo",
+        "message.chevron.admin_fe": "Set FE in %s Chevron machines to %s FE.",
+        "message.chevron.admin_no_zpm": "Hold a ZPM in your main hand.",
+        "message.chevron.admin_zpm": "ZPM fully charged.",
+        "message.chevron.admin_rig": "Built a test rig: fuelled generator, reactor controller, two ring platforms, iris console and city shield core.",
+        "jei.chevron.generator": "Naquadah Generator: makes 40 FE per tick while fuelled (buffer 100,000 FE). Pushes up to 80 FE per tick to adjacent FE blocks. Fuel: naquadah ingot, raw naquadah or a naquadah block.",
+        "jei.chevron.reactor": "Naquadah Reactor: needs a 3x3 wall of reactor casings with a reactor core in the centre, a controller in front and a fuelled generator within 6 blocks. Makes 400 FE per tick (buffer 1,000,000 FE).",
+        "jei.chevron.zpm": "ZPM: hold it and right-click a generator or an online reactor. Charges at 200 FE per 0.1 percent. Dialling a nine-chevron address needs and uses 10 percent.",
+        "jei.chevron.rings": "Transport Rings: needs a second platform within 64 blocks. Costs 5,000 FE per teleport when an FE source is next to the platform (buffer 20,000 FE). Free with no FE source.",
+        "jei.chevron.iris": "Iris Control: toggles the iris of a Stargate within 12 blocks. Costs 1,000 FE per move when an FE source is next to the console (buffer 5,000 FE). Free with no FE source.",
+        "jei.chevron.shield": "City Shield Core: raises a 24-block shield. Costs 10,000 FE to raise and 100 FE per second while raised when an FE source is next to the core (buffer 100,000 FE). Hostile mobs take damage and projectiles are blocked inside.",
+        "jei.chevron.gun": "P90 / MP5: fires one round per shot. Press R to reload from a matching magazine in your inventory.",
+        "jei.chevron.magazine": "Magazine: hold the matching gun and press R to load 30 rounds.",
+        "jei.chevron.ship": "Ship: build hull blocks around a ship core, then right-click the core. W/S thrust, A/D turn, Shift descends, G fires the ship weapon. Every ship can use a Stargate. Shift-right-click a ship to open its 27-slot cargo hold.",
+
         "message.chevron.travelled": "Travelled to %s.",
         "message.chevron.address_cleared": "Address cleared.",
         "message.chevron.address_loaded": "%s address loaded. Press Dial.",

@@ -32,6 +32,7 @@ public final class ChevronClient {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.DHD.get(), DhdScreen::new);
+        event.register(ModMenus.SHIP_CARGO.get(), ShipCargoScreen::new);
     }
 
     private ChevronClient() {

@@ -14,6 +14,7 @@ import com.chevron.mod.compat.ZpmCharging;
 import com.chevron.mod.item.ZpmItem;
 import com.chevron.mod.registry.ModBlocks;
 import com.chevron.mod.registry.ModItems;
+import com.chevron.mod.registry.ModEntities;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
@@ -23,6 +24,11 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -46,6 +52,7 @@ public final class SelfTest {
     public static final String ENABLE_PROPERTY = "chevron.selftest";
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     private static final int EXPECTED_CHECKS = 9;
+    private static final int NEW_CHECKS = 7;
 
     public static void onServerStarted(ServerStartedEvent event) {
         if (!Boolean.getBoolean(ENABLE_PROPERTY)) {
@@ -205,7 +212,7 @@ public final class SelfTest {
             }
             int irisBufferAfterThree = irisConsole.getEnergyStorage().getEnergyStored();
             int irisSourceAfterThree = irisSource.getEnergyStorage().getEnergyStored();
-            int irisPaid = irisConsole.getEnergyStorage().useEnergy(IrisControlBlockEntity.IRIS_FE_COST);
+            int irisPaid = irisConsole.getEnergyStorage().useEnergy(ChevronConfig.IRIS_MOVE_COST.get());
             int irisAfterCost = irisBufferAfterThree - irisPaid;
             boolean irisOk = irisAfterOne == 400 && irisSourceAfterOne == 1_100
                     && irisBufferAfterThree == 1_200 && irisSourceAfterThree == 300
@@ -215,7 +222,7 @@ public final class SelfTest {
                             + "After 1 tick: buffer=" + irisAfterOne + ", source=" + irisSourceAfterOne
                             + " (expected 400 and 1100). After 3 ticks: buffer=" + irisBufferAfterThree
                             + ", source=" + irisSourceAfterThree + " (expected 1200 and 300). "
-                            + "After paying the " + IrisControlBlockEntity.IRIS_FE_COST + " FE iris cost: buffer="
+                            + "After paying the " + ChevronConfig.IRIS_MOVE_COST.get() + " FE iris cost: buffer="
                             + irisAfterCost + " (expected 200).");
 
             // 7. City shield core buffer charges over ticks at the source rate, then pays its 10,000 FE raise cost.
@@ -234,7 +241,7 @@ public final class SelfTest {
             }
             int shieldAfter25 = shield.getEnergyStorage().getEnergyStored();
             int shieldSourceAfter25 = shieldSource.getEnergyStorage().getEnergyStored();
-            int shieldPaid = shield.getEnergyStorage().useEnergy(CityShieldBlockEntity.RAISE_FE_COST);
+            int shieldPaid = shield.getEnergyStorage().useEnergy(ChevronConfig.SHIELD_RAISE_COST.get());
             int shieldAfterCost = shieldAfter25 - shieldPaid;
             for (int i = 0; i < 5; i++) {
                 CityShieldBlockEntity.tick(level, shieldPos, level.getBlockState(shieldPos), shield);
@@ -242,16 +249,16 @@ public final class SelfTest {
             int shieldAfter30 = shield.getEnergyStorage().getEnergyStored();
             int shieldSourceAfter30 = shieldSource.getEnergyStorage().getEnergyStored();
             boolean shieldOk = shieldAfter25 == 10_000 && shieldSourceAfter25 == 2_000
-                    && shieldPaid == 10_000 && CityShieldBlockEntity.DRAIN_FE_PER_SECOND == 100
+                    && shieldPaid == 10_000 && ChevronConfig.SHIELD_DRAIN_PER_SECOND.get() == 100
                     && shieldAfterCost == 0 && shieldAfter30 == 2_000 && shieldSourceAfter30 == 0;
             failed |= check(lines, "shield_buffer_charges_and_pays_10000_fe_raise_cost", shieldOk,
                     "Shield core next to a 12,000 FE source capped at 400 FE per extract call. "
                             + "After 25 ticks: buffer=" + shieldAfter25 + ", source=" + shieldSourceAfter25
                             + " (expected 10,000 and 2,000). After paying the "
-                            + CityShieldBlockEntity.RAISE_FE_COST + " FE raise cost: buffer=" + shieldAfterCost
+                            + ChevronConfig.SHIELD_RAISE_COST.get() + " FE raise cost: buffer=" + shieldAfterCost
                             + " (expected 0). After 5 more ticks: buffer=" + shieldAfter30 + ", source="
                             + shieldSourceAfter30 + " (expected 2,000 and 0). Drain constant="
-                            + CityShieldBlockEntity.DRAIN_FE_PER_SECOND + " FE/s (expected 100).");
+                            + ChevronConfig.SHIELD_DRAIN_PER_SECOND.get() + " FE/s (expected 100).");
 
             // 8. An active shield drains 100 FE per second from its buffer and lowers when it cannot pay.
             level.setBlock(shieldPos, level.getBlockState(shieldPos).setValue(CityShieldCoreBlock.ACTIVE, true), 3);
@@ -291,10 +298,160 @@ public final class SelfTest {
                             + ". Shield out-of-power message ok=" + outMsg
                             + ". Each must use its language key and show the right numbers and the word buffer.");
 
-            lines.add("SUMMARY " + (failed ? "FAIL" : "PASS") + " checks=" + EXPECTED_CHECKS);
+            // ---- v0.16.0 checks ----
+            // 10. Config defaults match the documented FE values.
+            boolean configOk = ChevronConfig.GENERATOR_FE_PER_TICK.get() == 40
+                    && ChevronConfig.GENERATOR_CAPACITY.get() == 100_000
+                    && ChevronConfig.REACTOR_FE_PER_TICK.get() == 400
+                    && ChevronConfig.REACTOR_CAPACITY.get() == 1_000_000
+                    && ChevronConfig.ZPM_FE_PER_UNIT.get() == 200
+                    && ChevronConfig.RINGS_TELEPORT_COST.get() == 5_000
+                    && ChevronConfig.IRIS_MOVE_COST.get() == 1_000
+                    && ChevronConfig.SHIELD_RAISE_COST.get() == 10_000
+                    && ChevronConfig.SHIELD_DRAIN_PER_SECOND.get() == 100;
+            failed |= check(lines, "config_defaults_match_documented_values", configOk,
+                    "Config defaults: generator " + ChevronConfig.GENERATOR_FE_PER_TICK.get() + " FE/t, reactor "
+                            + ChevronConfig.REACTOR_FE_PER_TICK.get() + " FE/t, ZPM " + ChevronConfig.ZPM_FE_PER_UNIT.get()
+                            + " FE/0.1%, rings " + ChevronConfig.RINGS_TELEPORT_COST.get() + " FE, iris "
+                            + ChevronConfig.IRIS_MOVE_COST.get() + " FE, shield raise " + ChevronConfig.SHIELD_RAISE_COST.get()
+                            + " FE, drain " + ChevronConfig.SHIELD_DRAIN_PER_SECOND.get() + " FE/s (expected 40, 400, 200, 5000, 1000, 10000, 100).");
+
+            // 11. Gun ammo: rounds go down on use, a matching magazine refills the gun.
+            ItemStack p90 = new ItemStack(ModItems.P90.get());
+            boolean gunStart = com.chevron.mod.entity.GunAmmo.getRounds(p90) == 0;
+            com.chevron.mod.entity.GunAmmo.setRounds(p90, 3);
+            boolean usedRound = com.chevron.mod.entity.GunAmmo.consumeRound(p90);
+            int afterRound = com.chevron.mod.entity.GunAmmo.getRounds(p90);
+            ItemStack mag = new ItemStack(ModItems.P90_MAGAZINE.get(), 2);
+            List<ItemStack> bag = new ArrayList<>(List.of(mag));
+            boolean wrongMag = com.chevron.mod.entity.GunAmmo.reloadFrom(p90, List.of(new ItemStack(ModItems.MP5_MAGAZINE.get())));
+            boolean reloaded = com.chevron.mod.entity.GunAmmo.reloadFrom(p90, bag);
+            int afterReload = com.chevron.mod.entity.GunAmmo.getRounds(p90);
+            boolean ammoOk = gunStart && usedRound && afterRound == 2 && !wrongMag && reloaded
+                    && afterReload == com.chevron.mod.entity.GunAmmo.P90_MAGAZINE && mag.getCount() == 1;
+            failed |= check(lines, "gun_ammo_and_reload_from_magazine", ammoOk,
+                    "New P90 has 0 rounds=" + gunStart + ". Set 3 rounds and fired: rounds=" + afterRound
+                            + " (expected 2). Wrong magazine loaded=" + wrongMag + " (expected false). P90 magazine loaded="
+                            + reloaded + ", rounds=" + afterReload + " (expected 30), magazines left=" + mag.getCount()
+                            + " (expected 1).");
+
+            // 12. Ship has a cargo hold that saves and loads, and every ship kind has a weapon.
+            com.chevron.mod.entity.ShipEntity ship = ModEntities.SHIP.get().create(level);
+            boolean shipOk = false;
+            boolean weaponOk = true;
+            if (ship != null) {
+                ship.setKind(com.chevron.mod.entity.ShipKind.HAATAK);
+                ship.getCargo().setItem(0, new ItemStack(ModItems.NAQUADAH_INGOT.get(), 7));
+                CompoundTag shipTag = new CompoundTag();
+                ship.saveWithoutId(shipTag);
+                com.chevron.mod.entity.ShipEntity copy = ModEntities.SHIP.get().create(level);
+                if (copy != null) {
+                    copy.load(shipTag);
+                    ItemStack cargoStack = copy.getCargo().getItem(0);
+                    shipOk = copy.getKind() == com.chevron.mod.entity.ShipKind.HAATAK
+                            && cargoStack.is(ModItems.NAQUADAH_INGOT.get()) && cargoStack.getCount() == 7;
+                }
+                ship.discard();
+            }
+            for (com.chevron.mod.entity.ShipKind kind : com.chevron.mod.entity.ShipKind.values()) {
+                weaponOk &= kind.weaponDamage() > 0.0F;
+            }
+            failed |= check(lines, "ship_cargo_saves_and_all_kinds_have_weapons", shipOk && weaponOk,
+                    "Ship cargo hold saved 7 naquadah ingots and loaded back=" + shipOk
+                            + ". All 7 ship kinds have a weapon damage above 0=" + weaponOk + ".");
+
+            // 13. Raised city shield reports its zone and removes projectiles inside it.
+            level.setBlock(shieldPos, level.getBlockState(shieldPos).setValue(CityShieldCoreBlock.ACTIVE, true), 3);
+            shield.getEnergyStorage().setEnergy(1_000);
+            CityShieldBlockEntity.tick(level, shieldPos, level.getBlockState(shieldPos), shield);
+            Vec3 inside = shieldPos.getCenter().add(5.0, 1.0, 0.0);
+            Vec3 outside = shieldPos.getCenter().add(30.0, 1.0, 0.0);
+            boolean shieldInside = CityShieldBlockEntity.isShielded(level, inside);
+            boolean shieldOutside = CityShieldBlockEntity.isShielded(level, outside);
+            net.minecraft.world.entity.projectile.Arrow arrow = new net.minecraft.world.entity.projectile.Arrow(level,
+                    shieldPos.getX() + 5.5, shieldPos.getY() + 1.0, shieldPos.getZ() + 0.5,
+                    ItemStack.EMPTY, new ItemStack(net.minecraft.world.item.Items.ARROW));
+            level.addFreshEntity(arrow);
+            int removedArrow = CityShieldBlockEntity.clearProjectiles(level, new AABB(shieldPos).inflate(CityShieldBlockEntity.SHIELD_RADIUS));
+            boolean projectileOk = shieldInside && !shieldOutside && removedArrow >= 1 && !arrow.isAlive();
+            failed |= check(lines, "city_shield_blocks_projectiles", projectileOk,
+                    "Raised shield at " + shieldPos.toShortString() + ": point 5 blocks away shielded=" + shieldInside
+                            + " (expected true), point 30 blocks away shielded=" + shieldOutside
+                            + " (expected false). Projectiles removed inside the zone=" + removedArrow
+                            + " (expected at least 1), arrow alive=" + arrow.isAlive() + " (expected false).");
+
+            // 14. Natural spawns: gate world biomes list local enemies.
+            var biomeRegistry = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+            boolean jaffaChulak = biomeHasMonster(biomeRegistry, "chulak_highlands", ModEntities.JAFFA.get());
+            boolean primeChulak = biomeHasMonster(biomeRegistry, "chulak_highlands", ModEntities.FIRST_PRIME.get());
+            boolean lordDakara = biomeHasMonster(biomeRegistry, "dakara_valley", ModEntities.SYSTEM_LORD.get());
+            boolean wraithLantea = biomeHasMonster(biomeRegistry, "lantea_sea", ModEntities.WRAITH.get());
+            boolean queenLantea = biomeHasMonster(biomeRegistry, "lantea_sea", ModEntities.WRAITH_QUEEN.get());
+            boolean spawnOk = jaffaChulak && primeChulak && lordDakara && wraithLantea && queenLantea;
+            failed |= check(lines, "natural_mob_spawns_in_gate_worlds", spawnOk,
+                    "Biome monster spawn lists: chulak jaffa=" + jaffaChulak + ", first prime=" + primeChulak
+                            + "; dakara system lord=" + lordDakara + "; lantea wraith=" + wraithLantea
+                            + ", wraith queen=" + queenLantea + " (all expected true).");
+
+            // 15. Gate world landmarks build once and leave a marker.
+            BlockPos landmark = base.offset(0, 30, 0);
+            com.chevron.mod.gate.GateSites.ensure(level, com.chevron.mod.gate.GateSites.ABYDOS, landmark.offset(-10, 0, 4), Direction.SOUTH);
+            boolean landmarkBuilt = level.getBlockState(landmark.below()).is(ModBlocks.ABYDOS_SANDSTONE.get())
+                    && level.getBlockState(landmark.offset(-3, 0, -3)).is(net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE)
+                    && level.getBlockState(landmark).is(net.minecraft.world.level.block.Blocks.CHISELED_SANDSTONE);
+            // A second call must not rebuild or replace a block.
+            level.setBlock(landmark.above(1), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+            com.chevron.mod.gate.GateSites.ensure(level, com.chevron.mod.gate.GateSites.ABYDOS, landmark.offset(-10, 0, 4), Direction.SOUTH);
+            boolean landmarkKept = level.getBlockState(landmark.above(1)).is(net.minecraft.world.level.block.Blocks.DIRT);
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dy = -1; dy <= 5; dy++) {
+                    for (int dz = -4; dz <= 4; dz++) {
+                        level.setBlock(landmark.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+            failed |= check(lines, "gate_world_landmark_builds_once", landmarkBuilt && landmarkKept,
+                    "Abydos landmark at " + landmark.toShortString() + ": floor, corner pillar and centre built="
+                            + landmarkBuilt + ", second call kept the block above=" + landmarkKept + " (both expected true).");
+
+            // 16. Admin helpers: /chevron fe fills nearby machine buffers and /chevron rig builds a working rig.
+            int filled = com.chevron.mod.command.ChevronCommands.fillNearbyFe(level, genPos, 3, 777);
+            int genAfterFill = generator.getEnergyStorage().getEnergyStored();
+            BlockPos rigPos = base.offset(0, 26, 0);
+            com.chevron.mod.command.ChevronCommands.buildRig(level, rigPos);
+            boolean rigBuilt = level.getBlockState(rigPos.offset(-3, 0, 0)).is(ModBlocks.NAQUADAH_GENERATOR.get())
+                    && level.getBlockState(rigPos.offset(-2, 0, 0)).is(ModBlocks.REACTOR_CONTROLLER.get())
+                    && level.getBlockState(rigPos.offset(0, 0, 0)).is(ModBlocks.TRANSPORT_RINGS.get())
+                    && level.getBlockState(rigPos.offset(4, 0, 0)).is(ModBlocks.TRANSPORT_RINGS.get())
+                    && level.getBlockState(rigPos.offset(-3, 0, 2)).is(ModBlocks.IRIS_CONTROL.get())
+                    && level.getBlockState(rigPos.offset(-1, 0, 2)).is(ModBlocks.CITY_SHIELD_CORE.get());
+            boolean rigFuelled = level.getBlockEntity(rigPos.offset(-3, 0, 0)) instanceof NaquadahGeneratorBlockEntity rigGen
+                    && rigGen.getFuelTicks() > 0;
+            for (int dx = -5; dx <= 6; dx++) {
+                for (int dy = -1; dy <= 2; dy++) {
+                    for (int dz = -4; dz <= 4; dz++) {
+                        level.setBlock(rigPos.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+            boolean adminOk = filled > 0 && genAfterFill == 777 && rigBuilt && rigFuelled;
+            failed |= check(lines, "admin_helpers_fill_fe_and_build_rig", adminOk,
+                    "fillNearbyFe filled " + filled + " machines, generator buffer=" + genAfterFill
+                            + " (expected 777). Rig blocks placed=" + rigBuilt + ", generator fuelled=" + rigFuelled
+                            + " (both expected true).");
+
+            // 17. Optional cross-mod FE transfer: runs when a known FE mod block is installed.
+            Boolean crossMod = crossModFeCheck(level, base.offset(0, 0, 60));
+            int totalChecks = EXPECTED_CHECKS + NEW_CHECKS;
+            if (crossMod != null) {
+                totalChecks++;
+                failed |= check(lines, "cross_mod_fe_transfer", crossMod,
+                        crossModDetail);
+            }
+            lines.add("SUMMARY " + (failed ? "FAIL" : "PASS") + " checks=" + totalChecks);
         } catch (Throwable t) {
             lines.add("FAIL self_test_exception " + t.getClass().getSimpleName() + ": " + t.getMessage());
-            lines.add("SUMMARY FAIL checks=" + EXPECTED_CHECKS);
+            lines.add("SUMMARY FAIL checks=" + (EXPECTED_CHECKS + NEW_CHECKS));
             failed = true;
             Chevron.LOGGER.error("Chevron FE self-test crashed", t);
         } finally {
@@ -312,6 +469,101 @@ public final class SelfTest {
             Chevron.LOGGER.info("Chevron FE self-test finished: {}", failed ? "FAIL" : "PASS");
             server.halt(false);
         }
+    }
+
+    private static String crossModDetail = "No known third-party FE block installed; check skipped.";
+
+    /**
+     * Tries to push FE from a fuelled Chevron generator into a real block from another mod.
+     * Returns true on transfer, false when a candidate block exists but took no FE, and null
+     * when no known FE mod block is installed.
+     */
+    private static Boolean crossModFeCheck(ServerLevel level, BlockPos spot) {
+        String[] candidates = {
+                "mekanism:energized_smelter", "mekanism:metallurgic_infuser", "mekanism:electrolytic_separator",
+                "mekanism:enrichment_chamber", "mekanism:basic_energy_cube",
+                "powah:energy_cell_starter", "powah:energy_cell_basic", "powah:energy_cell_hardened",
+                "powah:energy_hopper_starter", "fluxnetworks:flux_controller", "energymeter:energy_meter"
+        };
+        StringBuilder detail = new StringBuilder();
+        boolean found = false;
+        for (String id : candidates) {
+            var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+                    net.minecraft.resources.ResourceLocation.parse(id));
+            if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) {
+                continue;
+            }
+            found = true;
+            clear(level, spot);
+            BlockPos genPos = spot;
+            BlockPos otherPos = spot.east();
+            level.setBlock(genPos, ModBlocks.NAQUADAH_GENERATOR.get().defaultBlockState(), 3);
+            level.setBlock(otherPos, block.defaultBlockState(), 3);
+            if (!(level.getBlockEntity(genPos) instanceof NaquadahGeneratorBlockEntity gen)) {
+                detail.append(id).append(": no generator; ");
+                continue;
+            }
+            // Let the other mod's block entity tick a few times so it finishes setup (configs, energy object).
+            net.minecraft.world.level.block.entity.BlockEntity otherBe = level.getBlockEntity(otherPos);
+            if (otherBe != null && block instanceof net.minecraft.world.level.block.EntityBlock entityBlock) {
+                @SuppressWarnings({"rawtypes", "unchecked"})
+                net.minecraft.world.level.block.entity.BlockEntityTicker ticker = entityBlock.getTicker(
+                        level, otherBe.getBlockState(), (net.minecraft.world.level.block.entity.BlockEntityType) otherBe.getType());
+                if (ticker != null) {
+                    for (int t = 0; t < 3; t++) {
+                        ticker.tick(level, otherPos, otherBe.getBlockState(), otherBe);
+                    }
+                }
+            }
+            net.neoforged.neoforge.energy.IEnergyStorage other = level.getCapability(
+                    net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, otherPos, Direction.WEST);
+            if (other == null) {
+                other = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, otherPos, null);
+            }
+            if (other == null) {
+                detail.append(id).append(": no FE capability; ");
+                continue;
+            }
+            int before = other.getEnergyStored();
+            int simulated = other.receiveEnergy(80, true);
+            gen.getEnergyStorage().setEnergy(0);
+            gen.addFuel(100);
+            for (int i = 0; i < 5; i++) {
+                NaquadahGeneratorBlockEntity.tick(level, genPos, level.getBlockState(genPos), gen);
+            }
+            int after = other.getEnergyStored();
+            int direct = after == before ? other.receiveEnergy(80, false) : 0;
+            int afterDirect = other.getEnergyStored();
+            detail.append(id).append(": canReceive=").append(other.canReceive()).append(", simulated80=").append(simulated)
+                    .append(", FE ").append(before).append(" -> ").append(after)
+                    .append(", directReceive80=").append(direct).append(" -> ").append(afterDirect).append("; ");
+            if (after > before) {
+                crossModDetail = "Generator pushed FE into another mod's block. " + detail;
+                clear(level, spot);
+                return true;
+            }
+        }
+        clear(level, spot);
+        if (!found) {
+            return null;
+        }
+        crossModDetail = "A known FE mod block is installed but took no FE from the generator. " + detail;
+        return false;
+    }
+
+    private static boolean biomeHasMonster(net.minecraft.core.Registry<net.minecraft.world.level.biome.Biome> registry,
+                                           String biomeName, net.minecraft.world.entity.EntityType<?> type) {
+        var biome = registry.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, biomeName));
+        if (biome == null) {
+            return false;
+        }
+        for (net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData data
+                : biome.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.MONSTER).unwrap()) {
+            if (data.type == type) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean check(List<String> lines, String name, boolean ok, String detail) {

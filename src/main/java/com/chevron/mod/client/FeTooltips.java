@@ -28,20 +28,20 @@ public final class FeTooltips {
         ItemStack stack = event.getItemStack();
         List<Component> tooltip = event.getToolTip();
         if (stack.is(ModBlocks.TRANSPORT_RINGS.get().asItem())) {
-            bufferedMachine(tooltip, TransportRingsBlockEntity.FE_CAPACITY, "tooltip.chevron.rings_fe_cost",
-                    TransportRingsBlockEntity.TELEPORT_FE_COST);
+            bufferedMachine(tooltip, com.chevron.mod.ChevronConfig.RINGS_CAPACITY.get(), "tooltip.chevron.rings_fe_cost",
+                    com.chevron.mod.ChevronConfig.RINGS_TELEPORT_COST.get());
         } else if (stack.is(ModBlocks.IRIS_CONTROL.get().asItem())) {
-            bufferedMachine(tooltip, IrisControlBlockEntity.FE_CAPACITY, "tooltip.chevron.iris_fe_cost",
-                    IrisControlBlockEntity.IRIS_FE_COST);
+            bufferedMachine(tooltip, com.chevron.mod.ChevronConfig.IRIS_CAPACITY.get(), "tooltip.chevron.iris_fe_cost",
+                    com.chevron.mod.ChevronConfig.IRIS_MOVE_COST.get());
         } else if (stack.is(ModBlocks.CITY_SHIELD_CORE.get().asItem())) {
-            bufferedMachine(tooltip, CityShieldBlockEntity.FE_CAPACITY, "tooltip.chevron.shield_fe_cost",
-                    CityShieldBlockEntity.RAISE_FE_COST, CityShieldBlockEntity.DRAIN_FE_PER_SECOND);
+            bufferedMachine(tooltip, com.chevron.mod.ChevronConfig.SHIELD_CAPACITY.get(), "tooltip.chevron.shield_fe_cost",
+                    com.chevron.mod.ChevronConfig.SHIELD_RAISE_COST.get(), com.chevron.mod.ChevronConfig.SHIELD_DRAIN_PER_SECOND.get());
         } else if (stack.is(ModBlocks.NAQUADAH_GENERATOR.get().asItem())) {
             fe(tooltip, "tooltip.chevron.generator_fe",
-                    NaquadahGeneratorBlockEntity.FE_PER_TICK, NaquadahGeneratorBlockEntity.ENERGY_CAPACITY);
+                    com.chevron.mod.ChevronConfig.GENERATOR_FE_PER_TICK.get(), com.chevron.mod.ChevronConfig.GENERATOR_CAPACITY.get());
         } else if (stack.is(ModBlocks.REACTOR_CONTROLLER.get().asItem())) {
             fe(tooltip, "tooltip.chevron.reactor_fe",
-                    ReactorControllerBlockEntity.FE_PER_TICK, ReactorControllerBlockEntity.ENERGY_CAPACITY);
+                    com.chevron.mod.ChevronConfig.REACTOR_FE_PER_TICK.get(), com.chevron.mod.ChevronConfig.REACTOR_CAPACITY.get());
         }
     }
 

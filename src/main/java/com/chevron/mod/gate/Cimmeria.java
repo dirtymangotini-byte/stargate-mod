@@ -70,6 +70,7 @@ public final class Cimmeria {
             }
             level.setBlock(dhdPos, ModBlocks.DHD.get().defaultBlockState(), 3);
         }
+        GateSites.ensure(level, GateSites.CIMMERIA, gatePos, GATE_FACING);
         GateSavedData.get(level).register(level.dimension(), gatePos);
         return gatePos;
     }

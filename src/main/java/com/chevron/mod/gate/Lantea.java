@@ -69,6 +69,7 @@ public final class Lantea {
         if (!level.getBlockState(dhdPos).is(ModBlocks.DHD.get())) {
             level.setBlock(dhdPos, ModBlocks.DHD.get().defaultBlockState(), 3);
         }
+        GateSites.ensure(level, GateSites.LANTEA, gatePos, GATE_FACING);
         GateSavedData.get(level).register(level.dimension(), gatePos);
         return gatePos;
     }

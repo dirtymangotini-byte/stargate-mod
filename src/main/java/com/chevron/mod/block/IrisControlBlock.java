@@ -66,7 +66,7 @@ public final class IrisControlBlock extends HorizontalDirectionalBlock implement
 
     public static Component noPowerMessage(int have) {
         return Component.translatable("message.chevron.iris_no_power",
-                IrisControlBlockEntity.IRIS_FE_COST, have);
+                com.chevron.mod.ChevronConfig.IRIS_MOVE_COST.get(), have);
     }
 
     @Override
@@ -78,10 +78,10 @@ public final class IrisControlBlock extends HorizontalDirectionalBlock implement
             } else if (ChevronEnergy.hasAdjacentFeSource(level, pos)
                     && level.getBlockEntity(pos) instanceof IrisControlBlockEntity console) {
                 int have = console.getEnergyStorage().getEnergyStored();
-                if (have < IrisControlBlockEntity.IRIS_FE_COST) {
+                if (have < com.chevron.mod.ChevronConfig.IRIS_MOVE_COST.get()) {
                     player.displayClientMessage(noPowerMessage(have), true);
                 } else {
-                    console.getEnergyStorage().useEnergy(IrisControlBlockEntity.IRIS_FE_COST);
+                    console.getEnergyStorage().useEnergy(com.chevron.mod.ChevronConfig.IRIS_MOVE_COST.get());
                     console.setChanged();
                     gate.toggleIris();
                     player.displayClientMessage(Component.translatable(gate.isIrisClosed()

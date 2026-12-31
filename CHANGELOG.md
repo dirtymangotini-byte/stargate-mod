@@ -2,6 +2,32 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.16.0] - 2026-12-31
+
+### Added
+- **Gun ammo and reload**: P90 and MP5 now hold 30 rounds and start empty. Each shot uses a round. New items **P90 Magazine** and **MP5 Magazine** refill the matching gun (30 rounds). Hold the gun and press **R** (key binding `key.chevron.reload`) to reload. New recipes: P90 Magazine (iron ingots and gunpowder, 2) and MP5 Magazine (iron ingots, gunpowder and flint, 2). Gun tooltips show rounds.
+- **Ship weapons and cargo**: every ship fires a forward shot on **G** (`key.chevron.ship_fire`) with damage 6 to 14 by ship and an 8-tick cooldown. Every ship has a 27-slot cargo hold saved in NBT, opened with Shift-right-click through the new **Ship Cargo** screen (`ShipCargoMenu`, `ShipCargoScreen`).
+- **Gate travel for every ship**: Death Glider, Al'kesh, Ha'tak, Puddle Jumper, Wraith Dart, Hive Ship and Daedalus-class ships can all pass through an open gate. Entry and exit size scale with the ship width.
+- **City shield blocks projectiles**: a raised City Shield Core stops arrows and other projectiles that hit inside its 24-block zone (`ProjectileImpactEvent`) and clears projectiles inside the zone once per second.
+- **Natural mob spawns**: Chulak spawns Jaffa and First Prime; Dakara spawns Jaffa and System Lord; Lantea spawns Wraith and Wraith Queen. Spawn placements registered for all five mobs.
+- **Gate world landmarks**: `GateSites` builds one original structure near each gate world's gate (Abydos ruin, Chulak hall, Dakara temple, Cimmeria hall, Langara ruin, Lantea Atlantis tower, Othala hall, Celestis hall, Destiny corridor) and guards it with a marker block.
+- **FE config file**: `ChevronConfig` (common config at `config/chevron-common.toml`) sets FE outputs, capacities, push and receive rates, ZPM unit cost, rings and iris costs and buffers, and shield capacity, raise cost and drain. Machines, tooltips, messages and the self-test read the configured values. Defaults are unchanged.
+- **Optional JEI plugin**: `ChevronJeiPlugin` adds info pages for the generator, reactor controller, ZPM, rings, iris, shield core, guns, magazines and Ship Hull when JEI is installed. JEI is a compile-only optional dependency and is not bundled.
+- **Admin helpers**: `/chevron rig` builds a test rig (fuelled generator, reactor controller, two ring platforms, iris console, city shield core) on a stone floor; `/chevron fe <amount>` sets FE buffers of Chevron machines within 8 blocks; `/chevron zpm` fills the held ZPM.
+- **Test guide**: `TESTING.md` lists the client checklist, headless checks and admin commands.
+- **Version 0.16.0** packages all of the above.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.16.0.jar`. `python3 tools/audit_registry.py` passes: 36 blocks, 69 items, 12 entities, 60 recipe results, 329 JSON files.
+- `tools/run_fe_selftest.sh` passes 16 of 16 checks: the original 9 FE checks plus config defaults, gun ammo and magazine reload, ship cargo saving and ship weapon values, city shield projectile blocking, natural spawn lists, gate-world landmark building and the admin helpers.
+- `tools/run_crossmod_fe_test.sh` passes 17 of 17 checks with **Powah 6.2.10**, cloth-config 15.0.166 and GuideME 21.1.22 in `run/mods`: a fuelled Chevron generator pushed 200 FE in 5 ticks into a real Powah energy cell. The downloaded jars are removed after the test.
+- Mekanism 10.7.20 also loads beside Chevron without errors. Its machines accept FE only after a player sets their side configuration, so Mekanism was not used for the automated check.
+- A headless dedicated server reached `Done` with no errors.
+
+### Not tested
+- No game client was run. The tooltips, R and G key bindings, ship cargo screen, JEI info pages, ammo and reload in play, natural mob spawns in play, ship flight and city shield projectile blocking in play have not been seen on screen.
+- No player joined the test server. The full client checklist in `TESTING.md` still needs to be run on a PC.
+
 ## [v0.15.0] - 2026-12-31
 
 ### Added

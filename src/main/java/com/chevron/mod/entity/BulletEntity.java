@@ -43,6 +43,17 @@ public final class BulletEntity extends Projectile {
         return bullet;
     }
 
+    /** Creates a bullet at a fixed position, used by ship weapons and other emitters. */
+    public static BulletEntity createAt(Level level, Entity owner, Vec3 pos, Vec3 direction, float damage, float speed, int lifespan) {
+        BulletEntity bullet = new BulletEntity(com.chevron.mod.registry.ModEntities.BULLET.get(), level);
+        bullet.setPos(pos.x, pos.y, pos.z);
+        bullet.setOwner(owner);
+        bullet.setDeltaMovement(direction.normalize().scale(speed));
+        bullet.damage = damage;
+        bullet.lifespan = lifespan;
+        return bullet;
+    }
+
     @Override
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
     }
@@ -77,6 +88,8 @@ public final class BulletEntity extends Projectile {
             } else {
                 living.hurt(level().damageSources().mobAttack(shooter), this.damage);
             }
+        } else if (target instanceof LivingEntity living && owner != null) {
+            living.hurt(living.damageSources().magic(), this.damage);
         }
         this.discard();
     }

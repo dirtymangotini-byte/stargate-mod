@@ -52,6 +52,17 @@ public enum ShipKind {
         return displayName;
     }
 
+    /** Damage of one ship weapon shot. */
+    public float weaponDamage() {
+        return switch (this) {
+            case DEATH_GLIDER, PUDDLE_JUMPER -> 6.0F;
+            case WRAITH_DART -> 7.0F;
+            case ALKESH -> 8.0F;
+            case HAATAK, DAEDALUS -> 12.0F;
+            case HIVE_SHIP -> 14.0F;
+        };
+    }
+
     public float width() {
         return width;
     }

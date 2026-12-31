@@ -12,6 +12,18 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+repositories {
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+    }
+}
+
+dependencies {
+    // Optional JEI info pages. JEI is not required at runtime.
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.21.0.243"
+}
+
 neoForge {
     // Use NeoForge's binary-patched development jar. This skips the decompile step,
     // which needs more memory than small build machines have, and keeps builds fast.

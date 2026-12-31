@@ -16,6 +16,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public final class ChevronNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToServer(DialGatePayload.TYPE, DialGatePayload.STREAM_CODEC, ChevronNetwork::handleDial);
+        event.registrar("1").playToServer(ReloadGunPayload.TYPE, ReloadGunPayload.STREAM_CODEC, ChevronNetwork::handleReload);
+        event.registrar("1").playToServer(ShipFirePayload.TYPE, ShipFirePayload.STREAM_CODEC, ChevronNetwork::handleShipFire);
     }
 
     private static void handleDial(DialGatePayload payload, IPayloadContext context) {
@@ -65,6 +67,23 @@ public final class ChevronNetwork {
                     GatePower.drainZpm(zpm);
                 }
                 player.displayClientMessage(Component.translatable("message.chevron.dialling", address.displayName()), true);
+            }
+        });
+    }
+
+    private static void handleReload(ReloadGunPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.chevron.mod.item.GunItem.reload(player);
+            }
+        });
+    }
+
+    private static void handleShipFire(ShipFirePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.getVehicle() instanceof com.chevron.mod.entity.ShipEntity ship) {
+                ship.fireWeapon(player);
             }
         });
     }

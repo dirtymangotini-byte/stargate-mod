@@ -18,7 +18,15 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Ticks the Atlantis city shield zone. Active shields hurt hostile mobs within 24 blocks
@@ -29,12 +37,10 @@ import net.minecraft.world.phys.AABB;
  */
 public final class CityShieldBlockEntity extends BlockEntity {
     public static final double SHIELD_RADIUS = 24.0;
-    public static final int FE_CAPACITY = 100_000;
-    public static final int RAISE_FE_COST = 10_000;
-    /** FE drained per second while the shield is raised and an FE source is connected. */
-    public static final int DRAIN_FE_PER_SECOND = 100;
 
-    private final ChevronEnergyStorage energy = new ChevronEnergyStorage(FE_CAPACITY, 0, 0);
+    private final ChevronEnergyStorage energy = new ChevronEnergyStorage(
+            com.chevron.mod.ChevronConfig.SHIELD_CAPACITY.get(), 0, 0);
+    private static final Map<ResourceKey<Level>, Set<BlockPos>> ACTIVE_SHIELDS = new ConcurrentHashMap<>();
 
     public CityShieldBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CITY_SHIELD_CORE.get(), pos, state);
@@ -48,6 +54,13 @@ public final class CityShieldBlockEntity extends BlockEntity {
         if (level.isClientSide) {
             return;
         }
+        boolean active = state.getValue(CityShieldCoreBlock.ACTIVE);
+        Set<BlockPos> activeSet = ACTIVE_SHIELDS.computeIfAbsent(level.dimension(), key -> ConcurrentHashMap.newKeySet());
+        if (active) {
+            activeSet.add(pos.immutable());
+        } else {
+            activeSet.remove(pos);
+        }
         int room = shield.energy.getMaxEnergyStored() - shield.energy.getEnergyStored();
         if (room > 0) {
             int pulled = ChevronEnergy.pull(level, pos, room, false);
@@ -56,7 +69,7 @@ public final class CityShieldBlockEntity extends BlockEntity {
                 shield.setChanged();
             }
         }
-        if (!state.getValue(CityShieldCoreBlock.ACTIVE)) {
+        if (!active) {
             return;
         }
         if (level.getGameTime() % 20L != 0L) {
@@ -69,6 +82,7 @@ public final class CityShieldBlockEntity extends BlockEntity {
             return;
         }
         AABB area = new AABB(pos).inflate(SHIELD_RADIUS);
+        clearProjectiles(server, area);
         for (LivingEntity living : server.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAlive)) {
             if (living instanceof Enemy) {
                 living.hurt(server.damageSources().magic(), 2.0F);
@@ -78,6 +92,58 @@ public final class CityShieldBlockEntity extends BlockEntity {
         }
         server.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                 10, 5.0, 0.5, 5.0, 0.0);
+    }
+
+    /**
+     * Discards every live projectile inside the box. Returns how many were removed.
+     */
+    public static int clearProjectiles(ServerLevel server, AABB area) {
+        int removed = 0;
+        for (Projectile projectile : server.getEntitiesOfClass(Projectile.class, area, Projectile::isAlive)) {
+            projectile.discard();
+            server.sendParticles(ParticleTypes.END_ROD, projectile.getX(), projectile.getY(), projectile.getZ(),
+                    6, 0.1, 0.1, 0.1, 0.02);
+            removed++;
+        }
+        return removed;
+    }
+
+    /**
+     * True when the point is inside the 24-block zone of a raised city shield.
+     */
+    public static boolean isShielded(Level level, Vec3 point) {
+        Set<BlockPos> positions = ACTIVE_SHIELDS.get(level.dimension());
+        if (positions == null) {
+            return false;
+        }
+        for (BlockPos pos : positions) {
+            BlockState state = level.getBlockState(pos);
+            if (!state.is(com.chevron.mod.registry.ModBlocks.CITY_SHIELD_CORE.get())
+                    || !state.getValue(CityShieldCoreBlock.ACTIVE)) {
+                positions.remove(pos);
+                continue;
+            }
+            if (pos.getCenter().distanceTo(point) <= SHIELD_RADIUS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Stops arrows and other projectiles that hit inside an active city shield.
+     */
+    public static void onProjectileImpact(ProjectileImpactEvent event) {
+        Projectile projectile = event.getProjectile();
+        if (!(projectile.level() instanceof ServerLevel server)) {
+            return;
+        }
+        Vec3 hit = event.getRayTraceResult().getLocation();
+        if (isShielded(server, hit)) {
+            event.setCanceled(true);
+            projectile.discard();
+            server.sendParticles(ParticleTypes.END_ROD, hit.x, hit.y, hit.z, 6, 0.1, 0.1, 0.1, 0.02);
+        }
     }
 
     public static Component outOfPowerMessage() {
@@ -90,15 +156,20 @@ public final class CityShieldBlockEntity extends BlockEntity {
      * Returns true when the shield stays up.
      */
     public static boolean drainSecond(ServerLevel server, BlockPos pos, BlockState state, CityShieldBlockEntity shield) {
+        int drain = com.chevron.mod.ChevronConfig.SHIELD_DRAIN_PER_SECOND.get();
         if (ChevronEnergy.hasAdjacentFeSource(server, pos)) {
-            if (shield.energy.getEnergyStored() < DRAIN_FE_PER_SECOND) {
+            if (shield.energy.getEnergyStored() < drain) {
                 server.setBlock(pos, state.setValue(CityShieldCoreBlock.ACTIVE, false), 3);
+                Set<BlockPos> set = ACTIVE_SHIELDS.get(server.dimension());
+                if (set != null) {
+                    set.remove(pos);
+                }
                 for (ServerPlayer player : server.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(32.0))) {
                     player.displayClientMessage(outOfPowerMessage(), true);
                 }
                 return false;
             }
-            shield.energy.useEnergy(DRAIN_FE_PER_SECOND);
+            shield.energy.useEnergy(drain);
             shield.setChanged();
         }
         return true;

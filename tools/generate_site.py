@@ -90,8 +90,8 @@ def recipe_category(name):
         "Gates & travel": {"stargate", "pegasus_stargate", "dhd", "address_book", "iris_control", "transport_rings"},
         "Power & machines": {"naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller",
                              "city_shield_core", "crystal", "control_crystal", "zpm"},
-        "Weapons & devices": {"p90", "mp5", "staff_weapon", "zat", "ribbon_device", "healing_device",
-                              "asgard_beaming_device"},
+        "Weapons & devices": {"p90", "mp5", "p90_magazine", "mp5_magazine", "staff_weapon", "zat", "ribbon_device",
+                              "healing_device", "asgard_beaming_device"},
         "Armour": {"sgc_helmet", "sgc_chestplate", "sgc_leggings", "sgc_boots", "ship_hull"},
         "Building blocks": {"sgc_wall", "sgc_floor", "sgc_light", "sgc_blast_door", "atlantis_wall",
                             "atlantis_floor", "atlantis_light"},
@@ -232,15 +232,15 @@ def build_item_gallery():
 
 
 WORLDS = [
-    ("abydos", "Abydos", "Desert world of sand over sandstone. The first off-world address most players dial."),
-    ("chulak", "Chulak", "Grassy highland world of dirt and stone. A Jaffa and Goa'uld stronghold."),
-    ("dakara", "Dakara", "Ancient stone world. Jail cells and crystal labs are found here."),
-    ("cimmeria", "Cimmeria", "Highland home of the Tok'ra. Tok'ra spawn in this world."),
-    ("langara", "Langara", "Replicator world. Replicators spawn near the gate and in the dark."),
-    ("lantea", "Lantea", "Ocean world with an Atlantis-style platform and city blocks."),
-    ("othala", "Othala", "Highland home of the Asgard. Asgard wander near the gate."),
-    ("celestis", "Celestis", "Ancient stone-brick city world of the Ori. Ori Priors spawn in darkness."),
-    ("destiny", "Destiny", "Dark ancient-hull world with a deepslate tile floor. Needs a ZPM and a nine-symbol address."),
+    ("abydos", "Abydos", "Desert world of sand over sandstone. The first off-world address most players dial. A sandstone ruin stands near the gate."),
+    ("chulak", "Chulak", "Grassy highland world of dirt and stone. Jaffa and First Primes spawn here. A stone hall stands near the gate."),
+    ("dakara", "Dakara", "Ancient stone world. Jaffa and a rare System Lord spawn here. A temple arch stands near the gate."),
+    ("cimmeria", "Cimmeria", "Highland home of the Tok'ra. Tok'ra spawn in this world. A timber hall stands near the gate."),
+    ("langara", "Langara", "Replicator world. Replicators spawn near the gate and in the dark. A lab ruin stands near the gate."),
+    ("lantea", "Lantea", "Ocean world with an Atlantis-style platform, city blocks and a tall Atlantis tower near the gate. Wraith and Wraith Queens spawn here."),
+    ("othala", "Othala", "Highland home of the Asgard. Asgard wander near the gate. A quartz hall stands near the gate."),
+    ("celestis", "Celestis", "Ancient stone-brick city world of the Ori. Ori Priors spawn in darkness. A priory hall stands near the gate."),
+    ("destiny", "Destiny", "Dark ancient-hull world with a deepslate tile floor and a hull corridor near the gate. Needs a ZPM and a nine-symbol address."),
 ]
 
 
@@ -289,7 +289,7 @@ def build_index(recipes, items, world_info, json_count):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chevron — Stargate mod for Minecraft 1.21.1 (NeoForge)</title>
-  <meta name="description" content="Chevron is an unofficial Stargate mod for Minecraft 1.21.1 on NeoForge. Gates, nine gate worlds, ships, mobs, machines, 58 recipes and full tutorials.">
+  <meta name="description" content="Chevron is an unofficial Stargate mod for Minecraft 1.21.1 on NeoForge. Gates, nine gate worlds, ships, mobs, machines, 60 recipes and full tutorials.">
   <meta property="og:title" content="Chevron — Stargate mod for Minecraft 1.21.1">
   <meta property="og:description" content="Dial the gate. Visit nine worlds. Fly ships. Build the SGC. Download v{MOD_VERSION}.">
   <meta property="og:image" content="assets/art/hero.png">
@@ -309,6 +309,8 @@ def build_index(recipes, items, world_info, json_count):
     <a href="#items">Items</a>
     <a href="#recipes">Recipes</a>
     <a href="#tutorials">Tutorials</a>
+    <a href="#guide">Test guide</a>
+    <a href="#testing">Testing</a>
     <a href="#download">Download</a>
   </nav>
 </header>
@@ -343,7 +345,7 @@ def build_index(recipes, items, world_info, json_count):
         <p class="eyebrow">The mod</p>
         <h2>A whole Stargate programme in one jar</h2>
         <p>Chevron grows from a working gate and DHD into a full tech tree. Mine naquadah and trinium. Power the SGC base. Dial nine worlds, from Abydos to Destiny. Fight Jaffa, Replicators, Wraith and Ori Priors. Build Death Gliders, Ha'taks and a Daedalus-class cruiser.</p>
-        <p>Every address is real in the mod: the DHD and Address Book have buttons for ten destinations, and you can also type symbols by hand. Nine-chevron addresses (Destiny) need a charged ZPM. The mod adds 58 crafting recipes, loot tables and advancements.</p>
+        <p>Every address is real in the mod: the DHD and Address Book have buttons for ten destinations, and you can also type symbols by hand. Nine-chevron addresses (Destiny) need a charged ZPM. The mod adds {len(recipes)} recipes, loot tables and advancements.</p>
         <ul class="check-list">
           <li><b>Gates:</b> Stargate, Pegasus Stargate, DHD, Address Book, Iris, Iris Control.</li>
           <li><b>Worlds:</b> Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny.</li>
@@ -417,8 +419,9 @@ def build_index(recipes, items, world_info, json_count):
       <b>FE mods to try:</b> Mekanism, Powah, Applied Energistics 2, Extreme Reactors, Flux Networks, Immersive Engineering, Ender IO, and Create: Crafts &amp; Additions or Create: New Age. Base Create uses rotation (stress), not FE, so connect it through an FE bridge addon. Chevron also publishes common material tags (<code>c:ingots/naquadah</code>, <code>c:ingots/trinium</code>, <code>c:ingots/naquadria</code>, raw materials, ores and storage blocks) so other mods' machines and recipes can use our metals.<br><br>
       <b>Machines on FE:</b> when an FE source is next to them, the <b>Transport Rings</b>, <b>Iris Control</b> and <b>City Shield Core</b> each fill their own FE buffer by one pull per tick, at the source's transfer rate. Costs come from the buffer: rings 5,000 FE per teleport (buffer 20,000 FE), iris 1,000 FE per move (buffer 5,000 FE), city shield 10,000 FE to raise plus 100 FE per second while raised (buffer 100,000 FE). If the buffer is too low, the action fails with a message that says how much FE it holds and that it is charging. A raised shield whose buffer runs empty lowers and tells nearby players. With no adjacent FE source, these blocks work free as before.<br><br>
       <b>In-game info:</b> hover over the rings, iris control, city shield core, generator, reactor controller or a ZPM to see its FE buffer, charging rule and costs in the item tooltip.<br><br>
-      <b>Automated check:</b> <code>tools/run_fe_selftest.sh</code> starts a headless server and checks 9 items: generator push (40 FE/t), reactor push (400 FE/t), ZPM cost (200 FE per 0.1%), single-pull source-rate limit, rings buffer charging at the source rate, iris buffer charging and its 1,000 FE cost, shield buffer charging and its 10,000 FE raise cost, shield drain of 100 FE/s with auto-lower when empty, and the power failure messages. All 9 checks pass.<br><br>
-      <b>Not tested yet:</b> no cable or machine from another mod has been connected in a running game, and the item tooltips have not been viewed in a game client.
+      <b>Config file:</b> server owners can change FE rates, buffer sizes and costs in <code>config/chevron-common.toml</code>. The tooltips and messages read the configured values. Defaults are the values shown on this page.<br><br>
+      <b>Automated check:</b> <code>tools/run_fe_selftest.sh</code> starts a headless server and checks 16 items: generator push (40 FE/t), reactor push (400 FE/t), ZPM cost (200 FE per 0.1%), single-pull source-rate limit, rings buffer charging at the source rate, iris buffer charging and its 1,000 FE cost, shield buffer charging and its 10,000 FE raise cost, shield drain of 100 FE/s with auto-lower when empty, the power failure messages, config defaults, gun ammo and magazine reload, ship cargo and weapons, city shield projectile blocking, natural mob spawns in gate worlds, gate-world landmarks, and the admin helper commands. All 16 checks pass. A 17th check, <code>tools/run_crossmod_fe_test.sh</code>, loads Chevron with <b>Powah 6.2.10</b> and its libraries and confirms that a Chevron generator pushes FE into a real Powah energy cell (200 FE in 5 ticks).<br><br>
+      <b>Still not tested in a game client:</b> the FE tooltips, key bindings (R reload, G ship weapon), the ship cargo screen, JEI info pages and the ledgers/recipes in the recipe book have only been compiled and checked on a headless server. Mekanism was also loaded with Chevron without errors, but its machines accept FE only after their side settings are set by a player, so Powah is the mod used for the automated cross-mod proof.
     </div>
   </section>
 
@@ -562,14 +565,14 @@ def build_index(recipes, items, world_info, json_count):
             </tbody>
           </table>
         </div>
-        <p class="tip">Ships have no weapons or storage yet. Only a piloted Puddle Jumper can use a gate.</p>
+        <p class="tip">Every ship can use a Stargate when piloted. Press <b>G</b> to fire the ship weapon (damage 6 to 14 by ship). Shift-right-click a ship you are not riding to open its 27-slot cargo hold.</p>
       </article>
 
       <article class="tutorial-card">
         <span class="step">08</span>
         <h3>Weapons, armour and devices</h3>
         <ol>
-          <li><b>P90 and MP5:</b> hold right-click to fire bullets. Craft the SGC armour set for protection.</li>
+          <li><b>P90 and MP5:</b> hold right-click to fire bullets. Each gun holds 30 rounds and starts empty. Craft a matching magazine (P90 Magazine or MP5 Magazine) and press <b>R</b> to reload. Craft the SGC armour set for protection.</li>
           <li><b>Staff Weapon, Zat'nik'tel, Ribbon Device, Goa'uld Healing Device:</b> craft and right-click to use. The P90 and MP5 have no ammo system yet.</li>
           <li><b>Asgard Beaming Device:</b> right-click to beam yourself to the block you are looking at, up to 32 blocks away. Sneak and right-click a mob within 16 blocks to beam that mob to the block you look at.</li>
           <li>Beaming fails with a message when the target chunk is not loaded, the line of sight is blocked, or there is no room to stand (it needs a solid floor below and two empty blocks of space).</li>
@@ -610,6 +613,41 @@ def build_index(recipes, items, world_info, json_count):
     </div>
   </section>
 
+  <section id="guide" class="section">
+    <div class="section-head">
+      <p class="eyebrow">Test guide</p>
+      <h2>Check the build on your PC</h2>
+      <p class="section-sub">The build machine has no display, so the client checklist has not been run yet. A full written guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Client checklist (PC with a display)</h3>
+        <ol>
+          <li>Install the jar, start Minecraft 1.21.1 with NeoForge 21.1.269, and check <b>Mods</b> for Chevron {MOD_VERSION}.</li>
+          <li>Creative tab: check the <b>P90 Magazine</b> and <b>MP5 Magazine</b> icons and the new ammo recipes.</li>
+          <li>Place a Stargate and a DHD. Dial Abydos and walk through. Check the sandstone ruin near the gate, then check the other worlds for their landmarks.</li>
+          <li>Chulak, Dakara and Lantea: wait for dusk and check that Jaffa, First Prime, System Lord, Wraith and Wraith Queen spawn.</li>
+          <li>Take a P90. Try to fire (it starts empty). Craft a P90 Magazine, hold the P90 and press <b>R</b>. Check the tooltip rounds and fire.</li>
+          <li>Build a ship from hull blocks and a core. Board it, press <b>G</b> to fire. Shift-right-click it to open the 27-slot cargo hold. Fly it through a gate.</li>
+          <li>Raise the City Shield Core and shoot an arrow or bullet into the 24-block zone. Check that the projectile is stopped.</li>
+          <li>Hover the machine items for FE tooltips. If JEI is installed, open the info page for the generator, ZPM or rings.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>Admin test helpers and scripts</h3>
+        <ul>
+          <li><code>/chevron rig</code>: builds a fuelled generator, a reactor controller, two ring platforms, an iris console and a city shield core on a stone floor.</li>
+          <li><code>/chevron fe &lt;amount&gt;</code>: sets the FE buffer of Chevron machines within 8 blocks.</li>
+          <li><code>/chevron zpm</code>: fills the ZPM in your main hand.</li>
+          <li><code>tools/run_fe_selftest.sh</code>: 16 headless checks without other mods.</li>
+          <li><code>tools/run_crossmod_fe_test.sh</code>: 17 checks with Powah 6.2.10 loaded; checks real FE transfer.</li>
+          <li><code>python3 tools/audit_registry.py</code>: registry and resource audit.</li>
+          <li>Config values for FE rates and costs are in <code>config/chevron-common.toml</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section id="testing" class="section alt">
     <div class="section-head">
       <p class="eyebrow">Honest status</p>
@@ -622,7 +660,8 @@ def build_index(recipes, items, world_info, json_count):
           <li><code>./gradlew build</code> passes and makes <code>chevron-{MOD_VERSION}.jar</code>.</li>
           <li>The audit script passes for all 36 blocks, {len(items)} items, 12 entities, {len(recipes)} recipe files and {json_count} JSON files. Every block has a loot table, blockstate and block item. Every item has a recipe or a world source. Every mob has a spawn egg.</li>
           <li>The FE energy capability is registered on the generator and reactor, and the server loads with it. No tech mod was installed for the test.</li>
-          <li><code>tools/run_fe_selftest.sh</code> passes 9 headless checks: generator pushes 40 FE/t to a neighbour, online reactor pushes 400 FE/t, ZPM charging takes 200 FE per 0.1%, one pull respects the source's per-call transfer limit, the rings, iris and shield buffers charge over ticks at the source rate and pay their FE costs, the raised shield drains 100 FE/s and lowers when empty, and the power failure messages show the right text and numbers.</li>
+          <li><code>tools/run_fe_selftest.sh</code> passes 16 headless checks: generator pushes 40 FE/t to a neighbour, online reactor pushes 400 FE/t, ZPM charging takes 200 FE per 0.1%, one pull respects the source's per-call transfer limit, the rings, iris and shield buffers charge over ticks at the source rate and pay their FE costs, the raised shield drains 100 FE/s and lowers when empty, the power failure messages show the right text and numbers, config defaults match, gun ammo and magazine reload work, ship cargo saves and all ship kinds have weapons, the raised city shield reports its zone and removes projectiles, natural spawns are listed in gate-world biomes, a gate-world landmark builds once, and the admin helpers fill FE and build a rig.</li>
+          <li><code>tools/run_crossmod_fe_test.sh</code> loads Chevron with <b>Powah 6.2.10</b> (plus cloth-config and GuideME) and passes 17 of 17 checks, including <b>cross_mod_fe_transfer</b>: a fuelled Chevron generator pushed 200 FE into a real Powah energy cell in 5 ticks. The 34 downloaded jars are removed after the test; Chevron does not bundle Powah.</li>
           <li>A headless 1.21.1 NeoForge server loaded the mod and the data pack, including the Destiny dimension, and reached <b>Done</b> with no errors. The test stopped the server by timeout.</li>
         </ul>
       </div>
@@ -633,7 +672,8 @@ def build_index(recipes, items, world_info, json_count):
           <li>No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen or action from any version, v0.1.0 to v0.12.0, has been seen or used in play.</li>
           <li>Gate dialling, the nine-chevron and ZPM messages, travel, ship flight, Puddle Jumper gate travel, machines, beaming, the city shield, mob AI and balance all need a real play test on a PC.</li>
           <li>FE transfer to and from other mods (Mekanism, Powah, AE2 and others), ZPM charging with FE, and the common material tags have not been tried in a running game with another mod.</li>
-          <li>The FE item tooltips were not viewed in a game client.</li>
+          <li>The FE item tooltips, the R and G key bindings, the ship cargo screen, the JEI info pages, ammo/reload in play and the natural mob spawns in play were not seen in a game client.</li>
+          <li>No real client play test has been done. Use the client checklist in the test guide below.</li>
         </ul>
       </div>
     </div>
@@ -653,7 +693,8 @@ def build_index(recipes, items, world_info, json_count):
       </div>
       <div class="release-notes">
         <h3>Release notes</h3>
-        <p>v0.15.0 adds in-game FE tooltips and extends the FE self-test to 9 checks. v0.14.0 added FE buffers and costs for the rings, iris console and city shield core. v0.13.0 connected Chevron to NeoForge Energy.</p>
+        <p>v0.16.0 adds gun ammo and reload (R), ship weapons (G) and cargo holds, gate travel for all ships, city shield projectile blocking, natural mob spawns in gate worlds, gate-world landmarks, FE config values, optional JEI info pages, admin test helpers and a written test guide. It also proves real cross-mod FE transfer with Powah 6.2.10 in the headless self-test (17 checks).</p>
+        <p>v0.15.0 added FE tooltips and the 9-check FE self-test. v0.14.0 added FE buffers and costs for the rings, iris console and city shield core. v0.13.0 connected Chevron to NeoForge Energy.</p>
         <p class="small">No version has been tested in a game client. The release notes and changelog say this plainly.</p>
       </div>
     </div>

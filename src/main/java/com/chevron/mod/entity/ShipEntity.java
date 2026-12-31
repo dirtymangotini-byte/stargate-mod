@@ -1,15 +1,21 @@
 package com.chevron.mod.entity;
 
 import com.chevron.mod.gate.GateTravel;
+import com.chevron.mod.menu.ShipCargoMenu;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -23,6 +29,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Flyable Stargate ship. Built from Ship Hull blocks and a Ship Core.
+ * Every ship has a forward weapon (default key G) and a 27-slot cargo hold
+ * (Shift-right-click a ship you are not riding).
  *
  * Seat, passenger and flight control structure is adapted from Simple Planes'
  * PlaneEntity (LGPL-3.0, Copyright przemykomo / SappyInsane):
@@ -32,6 +40,11 @@ import org.jetbrains.annotations.Nullable;
 public final class ShipEntity extends Entity {
     private static final EntityDataAccessor<String> KIND =
             SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.STRING);
+    public static final int CARGO_SLOTS = 27;
+    public static final int WEAPON_COOLDOWN_TICKS = 8;
+
+    private final SimpleContainer cargo = new SimpleContainer(CARGO_SLOTS);
+    private int fireCooldown;
 
     public ShipEntity(EntityType<? extends ShipEntity> type, Level level) {
         super(type, level);
@@ -45,6 +58,36 @@ public final class ShipEntity extends Entity {
     public void setKind(ShipKind kind) {
         entityData.set(KIND, kind.id());
         refreshDimensions();
+    }
+
+    public SimpleContainer getCargo() {
+        return cargo;
+    }
+
+    public int getFireCooldown() {
+        return fireCooldown;
+    }
+
+    /**
+     * Fires one weapon shot from the ship in the pilot's look direction.
+     */
+    public boolean fireWeapon(ServerPlayer pilot) {
+        if (fireCooldown > 0) {
+            return false;
+        }
+        Vec3 direction = pilot.getLookAngle();
+        ShipKind kind = getKind();
+        Vec3 pos = new Vec3(getX(), getY() + getBbHeight() * 0.55, getZ()).add(direction.scale(getBbWidth() * 0.5 + 0.4));
+        BulletEntity bullet = BulletEntity.createAt(level(), this, pos, direction, kind.weaponDamage(), 3.2F, 50);
+        level().addFreshEntity(bullet);
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.FLAME, pos.x, pos.y, pos.z, 3, 0.05, 0.05, 0.05, 0.01);
+            serverLevel.sendParticles(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 3, 0.05, 0.05, 0.05, 0.01);
+        }
+        level().playSound(null, getX(), getY(), getZ(), kind == ShipKind.WRAITH_DART || kind == ShipKind.HIVE_SHIP
+                ? SoundEvents.BLAZE_SHOOT : SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0F, 0.8F);
+        fireCooldown = WEAPON_COOLDOWN_TICKS;
+        return true;
     }
 
     @Override
@@ -70,8 +113,15 @@ public final class ShipEntity extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
+        if (!level().isClientSide && player.isShiftKeyDown() && !getPassengers().contains(player)) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                ShipCargoMenu.open(serverPlayer, this);
+            }
+            return InteractionResult.CONSUME;
+        }
         if (!level().isClientSide && getPassengers().isEmpty()) {
             player.startRiding(this);
+            player.displayClientMessage(Component.translatable("message.chevron.ship_controls", getKind().displayName()), true);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
@@ -104,6 +154,9 @@ public final class ShipEntity extends Entity {
         this.xRotO = getXRot();
         if (level().isClientSide) {
             return;
+        }
+        if (fireCooldown > 0) {
+            fireCooldown--;
         }
         ShipKind kind = getKind();
         Player pilot = getControllingPassenger() instanceof Player player ? player : null;
@@ -152,7 +205,7 @@ public final class ShipEntity extends Entity {
             level().addParticle(ParticleTypes.CLOUD, getX() - forwardVec.x * 0.5, getY() + 0.2, getZ() - forwardVec.z * 0.5,
                     0.0, 0.02, 0.0);
         }
-        if (kind == ShipKind.PUDDLE_JUMPER && level() instanceof ServerLevel serverLevel) {
+        if (level() instanceof ServerLevel serverLevel) {
             if (GateTravel.tryShipTravel(this, serverLevel)) {
                 return;
             }
@@ -162,10 +215,16 @@ public final class ShipEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         setKind(ShipKind.byId(tag.getString("ShipKind")));
+        fireCooldown = tag.getInt("FireCooldown");
+        if (level() != null && tag.contains("Cargo", 9)) {
+            cargo.fromTag(tag.getList("Cargo", 10), level().registryAccess());
+        }
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putString("ShipKind", getKind().id());
+        tag.putInt("FireCooldown", fireCooldown);
+        tag.put("Cargo", cargo.createTag(level().registryAccess()));
     }
 }

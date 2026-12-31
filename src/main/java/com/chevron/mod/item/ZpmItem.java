@@ -65,6 +65,6 @@ public final class ZpmItem extends Item {
         tooltip.add(Component.translatable("tooltip.chevron.zpm_charge", getChargePercent(stack))
                 .withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("tooltip.chevron.zpm_fe",
-                ZpmCharging.FE_PER_CHARGE_UNIT).withStyle(ChatFormatting.GRAY));
+                ZpmCharging.fePerChargeUnit()).withStyle(ChatFormatting.GRAY));
     }
 }

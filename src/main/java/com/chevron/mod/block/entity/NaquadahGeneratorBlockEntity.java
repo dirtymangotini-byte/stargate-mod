@@ -25,14 +25,11 @@ import org.jetbrains.annotations.Nullable;
  * adjacent FE receivers and can charge a held ZPM with its FE buffer.
  */
 public final class NaquadahGeneratorBlockEntity extends BlockEntity {
-    public static final int ENERGY_CAPACITY = 100_000;
-    public static final int FE_PER_TICK = 40;
-    public static final int MAX_PUSH_PER_TICK = 80;
-    public static final int MAX_RECEIVE_PER_TICK = 1_000;
-
     private int fuelTicks;
     private final ChevronEnergyStorage energy = new ChevronEnergyStorage(
-            ENERGY_CAPACITY, MAX_RECEIVE_PER_TICK, MAX_PUSH_PER_TICK);
+            com.chevron.mod.ChevronConfig.GENERATOR_CAPACITY.get(),
+            com.chevron.mod.ChevronConfig.GENERATOR_RECEIVE_PER_TICK.get(),
+            com.chevron.mod.ChevronConfig.GENERATOR_PUSH_PER_TICK.get());
 
     public NaquadahGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.NAQUADAH_GENERATOR.get(), pos, state);
@@ -45,12 +42,12 @@ public final class NaquadahGeneratorBlockEntity extends BlockEntity {
         int before = generator.energy.getEnergyStored();
         if (generator.fuelTicks > 0) {
             generator.fuelTicks--;
-            generator.energy.addEnergy(FE_PER_TICK);
+            generator.energy.addEnergy(com.chevron.mod.ChevronConfig.GENERATOR_FE_PER_TICK.get());
             if (generator.fuelTicks == 0 && state.getValue(NaquadahGeneratorBlock.LIT)) {
                 level.setBlock(pos, state.setValue(NaquadahGeneratorBlock.LIT, false), 3);
             }
         }
-        ChevronEnergy.push(level, pos, generator.energy, MAX_PUSH_PER_TICK);
+        ChevronEnergy.push(level, pos, generator.energy, com.chevron.mod.ChevronConfig.GENERATOR_PUSH_PER_TICK.get());
         if (generator.energy.getEnergyStored() != before || generator.fuelTicks > 0) {
             generator.setChanged();
         }
@@ -94,7 +91,7 @@ public final class NaquadahGeneratorBlockEntity extends BlockEntity {
         int added = ZpmCharging.charge(energy, zpm);
         if (added <= 0) {
             player.displayClientMessage(Component.translatable("message.chevron.zpm_needs_energy",
-                    ZpmCharging.FE_PER_CHARGE_UNIT), true);
+                    com.chevron.mod.ChevronConfig.ZPM_FE_PER_UNIT.get()), true);
             return;
         }
         setChanged();

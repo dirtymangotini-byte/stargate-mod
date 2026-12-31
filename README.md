@@ -10,9 +10,9 @@ Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, we
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Third-party credits and licences: [CREDITS.md](CREDITS.md)
 
-## Latest release: v0.14.0 — power buffers, machine FE costs and FE self-test
+## Latest release: v0.15.0 — FE tooltips and a 9-check FE self-test
 
-v0.14.0 adds FE buffers for the Transport Rings, Iris Control and City Shield Core, respects each source's transfer rate, and extends the headless FE self-test to 7 checks.
+v0.15.0 adds in-game FE tooltips for Chevron machines and ZPMs, and extends the headless FE self-test to 9 checks with shield drain and power message checks. v0.14.0 added FE buffers for the Transport Rings, Iris Control and City Shield Core and respects each source's transfer rate.
 
 v0.13.0 connected Chevron power to the standard power system of NeoForge tech mods: **NeoForge Energy (FE)**. FE is the common power unit used by Mekanism, Powah, Applied Energistics 2, Extreme Reactors, Flux Networks, Immersive Engineering, Ender IO and many others. Chevron uses only NeoForge's own energy API, so no tech mod is required to install or run Chevron.
 
@@ -23,7 +23,8 @@ v0.13.0 connected Chevron power to the standard power system of NeoForge tech mo
 - **Create note**: base Create uses rotation (stress), not FE. Connect it with Create: Crafts & Additions or Create: New Age, which bridge rotation to FE. Chevron then works with those bridges through the normal FE capability.
 - **Machines on FE**: when an FE source (cable, battery, generator) is next to them, **Transport Rings**, **Iris Control** and the **City Shield Core** each charge their own FE buffer by one pull per tick, at the source's transfer rate. Costs are paid from that buffer: **Transport Rings** 5,000 FE per teleport (buffer 20,000 FE), **Iris Control** 1,000 FE per iris move (buffer 5,000 FE), and the **City Shield Core** 10,000 FE to raise plus 100 FE per second while raised (buffer 100,000 FE). If the buffer is too low, the action fails with a clear message that says how much FE the buffer has and that it is charging; a raised shield whose buffer runs empty lowers and tells nearby players. With no adjacent FE source these blocks work free as before.
 - **FE transfer rate respected**: a single FE pull never calls `extractEnergy` more than once per source, so a source or cable with a low transfer rate sets the charging speed. A 5,000 FE jump from an 80 FE/t generator takes about 63 ticks to fill the buffer.
-- **Automated FE check**: `tools/run_fe_selftest.sh` runs a headless server and checks 7 items: generator pushes 40 FE/t to a neighbour, online reactor pushes 400 FE/t, ZPM charging takes 200 FE per 0.1% (with the 199 FE edge case), a single consumer pull respects the source's per-call limit, the rings buffer charges over ticks at the source rate (400 FE after 1 tick, 1,000 FE after 3 ticks), the iris console buffer charges and pays its 1,000 FE cost, and the shield core buffer charges, pays its 10,000 FE raise cost and refills further. It writes `build/chevron-selftest.txt` and exits non-zero on failure.
+- **Tooltips in game**: hover over the Transport Rings, Iris Control, City Shield Core, Naquadah Generator, Reactor Controller or a ZPM to see its FE buffer, output or charging rule and costs. The tooltip text is in `en_us.json` and can be translated.
+- **Automated FE check (v0.15.0, 9 checks)**: `tools/run_fe_selftest.sh` runs a headless server and checks: generator pushes 40 FE/t to a neighbour, online reactor pushes 400 FE/t, ZPM charging takes 200 FE per 0.1% (with the 199 FE edge case), a single consumer pull respects the source's per-call limit, the rings buffer charges at the source rate, the iris console buffer charges and pays its 1,000 FE cost, the shield core buffer charges, pays its 10,000 FE raise cost and refills further, an active shield drains 100 FE per second and lowers when the buffer cannot pay, and the four power failure messages use the right language text with the right numbers. It writes `build/chevron-selftest.txt` and exits non-zero on failure.
 - **Not tested with another mod yet**: the FE layer compiles and loads on the headless server, but no cable or machine from another mod has been connected in a running game.
 
 ## v0.12.0 (complete content set, v0.1.0 to v0.12.0)
@@ -73,28 +74,29 @@ This is the full v1.0 content set built across twelve phases. It adds 9-chevron 
 1. Install NeoForge 21.1.269 for Minecraft 1.21.1. Use the official installer from <https://neoforged.net/> and choose **Install client**.
 2. Start the NeoForge 1.21.1 profile once, then close the game.
 3. Open your Minecraft folder (`%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux).
-4. Put `chevron-0.14.0.jar` (not `-sources.jar`) in the `mods` folder.
-5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.14.0**.
+4. Put `chevron-0.15.0.jar` (not `-sources.jar`) in the `mods` folder.
+5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.15.0**.
 
 For a server, install NeoForge 21.1.269 for the server and put the same jar in its `mods` folder.
 
-## Try v0.14.0 on a PC
+## Try v0.15.0 on a PC
 
 1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that ten address buttons fit in one row.
 2. Enter a wrong nine-symbol address and check the clear error message. Press **Destiny** with no ZPM in your inventory and check the ZPM message.
 3. Put a charged **ZPM** in your inventory. Press **Destiny** and **Dial**. Check that 10% charge is used, nine chevrons lock, and walking through lands you in the dark Destiny world with deepslate tiles. Check the return DHD and `/chevron tp destiny`.
 4. Check the new **Block of Raw Naquadah** recipe (9 raw naquadah, and 9 back) and the **Pegasus Stargate** base model.
 5. **FE check:** with an FE tech mod installed, put an FE cable or battery next to a fuelled **Naquadah Generator** and check that it receives 40 FE per tick. Start the **reactor** and check that it outputs 400 FE per tick. Hold a **ZPM** and right-click the generator or online reactor. Check that it charges (200 FE per 0.1%) and that a ZPM with 0% charge drains 20,000 FE to reach 10%.
-6. **Machine FE check (v0.14.0):** put an FE cable or battery next to a **Transport Rings** platform, an **Iris Control** console, and a **City Shield Core**. Check that each fills its buffer at the source's transfer rate, that rings cost 5,000 FE per jump, iris 1,000 FE per move, and the shield 10,000 FE to raise plus 100 FE per second. Try a low source and check the clear charging message and dropped shield message. Run `tools/run_fe_selftest.sh` to repeat the 7 headless checks.
-5. Do a full pass over earlier phases: dial each gate world, craft each ship core and fly each ship, use the P90/MP5, SGC armour, staff weapons, devices, beaming, city shield and mobs. Check that every creative tab item has a recipe or a world source. The included `python3 tools/audit_registry.py` repeats the registry and resource audit.
+6. **Machine FE check (v0.15.0):** put an FE cable or battery next to a **Transport Rings** platform, an **Iris Control** console, and a **City Shield Core**. Check that each fills its buffer at the source's transfer rate, that rings cost 5,000 FE per jump, iris 1,000 FE per move, and the shield 10,000 FE to raise plus 100 FE per second. Try a low source and check the clear charging message and dropped shield message. Hover over the items and check the FE tooltip lines. Run `tools/run_fe_selftest.sh` to repeat the 9 headless checks.
+7. Do a full pass over earlier phases: dial each gate world, craft each ship core and fly each ship, use the P90/MP5, SGC armour, staff weapons, devices, beaming, city shield and mobs. Check that every creative tab item has a recipe or a world source. The included `python3 tools/audit_registry.py` repeats the registry and resource audit.
 
 ## What was tested
 
 The cloud build machine has no display. For v0.12.0:
 
-- `./gradlew build` compiles the mod and packages `chevron-0.14.0.jar`.
+- `./gradlew build` compiles the mod and packages `chevron-0.15.0.jar`.
 - `python3 tools/audit_registry.py` passes: 36 blocks, 67 items, 12 entities, 58 recipe results, 325 JSON files. All loot tables, blockstates, recipes, language keys and model references exist.
 - A headless dedicated server for 1.21.1 with NeoForge 21.1.269 loaded the mod's data pack, including the Destiny dimension, and reached **Done** with no errors. It was stopped by timeout after the test.
+- `tools/run_fe_selftest.sh` passes 9 of 9 checks. The FE tooltips compile and load, but they were **not viewed in a game client**.
 - **No game client was started and no player joined the test server.** No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen or gameplay action from **any version, v0.1.0 to v0.12.0**, has been seen or exercised in a running game. The mod has only been compiled, resource-audited and loaded on a headless server. Those need a real client on a PC. The release notes and [CHANGELOG.md](CHANGELOG.md) say this plainly.
 
 ## Build from source

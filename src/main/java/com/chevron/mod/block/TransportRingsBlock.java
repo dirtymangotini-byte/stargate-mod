@@ -43,6 +43,11 @@ public final class TransportRingsBlock extends Block implements EntityBlock {
         builder.add(ACTIVE);
     }
 
+    public static Component noPowerMessage(int have) {
+        return Component.translatable("message.chevron.rings_no_power",
+                TransportRingsBlockEntity.TELEPORT_FE_COST, have);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof TransportRingsBlockEntity rings) {
@@ -53,8 +58,7 @@ public final class TransportRingsBlock extends Block implements EntityBlock {
             } else if (ChevronEnergy.hasAdjacentFeSource(level, pos)) {
                 int have = rings.getEnergyStorage().getEnergyStored();
                 if (have < TransportRingsBlockEntity.TELEPORT_FE_COST) {
-                    player.displayClientMessage(Component.translatable("message.chevron.rings_no_power",
-                            TransportRingsBlockEntity.TELEPORT_FE_COST, have), true);
+                    player.displayClientMessage(noPowerMessage(have), true);
                 } else {
                     rings.getEnergyStorage().useEnergy(TransportRingsBlockEntity.TELEPORT_FE_COST);
                     rings.setChanged();

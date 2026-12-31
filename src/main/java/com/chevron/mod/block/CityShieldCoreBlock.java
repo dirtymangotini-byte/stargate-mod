@@ -51,6 +51,11 @@ public final class CityShieldCoreBlock extends Block implements EntityBlock {
         return defaultBlockState().setValue(ACTIVE, false);
     }
 
+    public static Component noPowerMessage(int have) {
+        return Component.translatable("message.chevron.shield_no_power",
+                CityShieldBlockEntity.RAISE_FE_COST, have);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
@@ -59,8 +64,7 @@ public final class CityShieldCoreBlock extends Block implements EntityBlock {
                     && level.getBlockEntity(pos) instanceof CityShieldBlockEntity shield) {
                 int have = shield.getEnergyStorage().getEnergyStored();
                 if (have < CityShieldBlockEntity.RAISE_FE_COST) {
-                    player.displayClientMessage(Component.translatable("message.chevron.shield_no_power",
-                            CityShieldBlockEntity.RAISE_FE_COST, have), true);
+                    player.displayClientMessage(noPowerMessage(have), true);
                     return InteractionResult.sidedSuccess(false);
                 }
                 shield.getEnergyStorage().useEnergy(CityShieldBlockEntity.RAISE_FE_COST);

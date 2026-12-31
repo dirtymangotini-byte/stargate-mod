@@ -65,16 +65,8 @@ public final class CityShieldBlockEntity extends BlockEntity {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-        if (ChevronEnergy.hasAdjacentFeSource(level, pos)) {
-            if (shield.energy.getEnergyStored() < DRAIN_FE_PER_SECOND) {
-                level.setBlock(pos, state.setValue(CityShieldCoreBlock.ACTIVE, false), 3);
-                for (ServerPlayer player : server.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(32.0))) {
-                    player.displayClientMessage(Component.translatable("message.chevron.shield_out_of_power"), true);
-                }
-                return;
-            }
-            shield.energy.useEnergy(DRAIN_FE_PER_SECOND);
-            shield.setChanged();
+        if (!drainSecond(server, pos, state, shield)) {
+            return;
         }
         AABB area = new AABB(pos).inflate(SHIELD_RADIUS);
         for (LivingEntity living : server.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAlive)) {
@@ -86,6 +78,30 @@ public final class CityShieldBlockEntity extends BlockEntity {
         }
         server.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                 10, 5.0, 0.5, 5.0, 0.0);
+    }
+
+    public static Component outOfPowerMessage() {
+        return Component.translatable("message.chevron.shield_out_of_power");
+    }
+
+    /**
+     * One second of shield upkeep. Drains 100 FE from the buffer when an adjacent FE source
+     * exists. If the buffer cannot pay, lowers the shield and tells nearby players.
+     * Returns true when the shield stays up.
+     */
+    public static boolean drainSecond(ServerLevel server, BlockPos pos, BlockState state, CityShieldBlockEntity shield) {
+        if (ChevronEnergy.hasAdjacentFeSource(server, pos)) {
+            if (shield.energy.getEnergyStored() < DRAIN_FE_PER_SECOND) {
+                server.setBlock(pos, state.setValue(CityShieldCoreBlock.ACTIVE, false), 3);
+                for (ServerPlayer player : server.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(32.0))) {
+                    player.displayClientMessage(outOfPowerMessage(), true);
+                }
+                return false;
+            }
+            shield.energy.useEnergy(DRAIN_FE_PER_SECOND);
+            shield.setChanged();
+        }
+        return true;
     }
 
     @Override

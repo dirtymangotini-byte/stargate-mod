@@ -1,6 +1,9 @@
 package com.chevron.mod;
 
+import com.chevron.mod.block.CityShieldCoreBlock;
+import com.chevron.mod.block.IrisControlBlock;
 import com.chevron.mod.block.ReactorControllerBlock;
+import com.chevron.mod.block.TransportRingsBlock;
 import com.chevron.mod.block.entity.CityShieldBlockEntity;
 import com.chevron.mod.block.entity.IrisControlBlockEntity;
 import com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity;
@@ -11,8 +14,12 @@ import com.chevron.mod.compat.ZpmCharging;
 import com.chevron.mod.item.ZpmItem;
 import com.chevron.mod.registry.ModBlocks;
 import com.chevron.mod.registry.ModItems;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +28,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -35,7 +45,7 @@ import java.util.List;
 public final class SelfTest {
     public static final String ENABLE_PROPERTY = "chevron.selftest";
     public static final String OUT_PROPERTY = "chevron.selftest.out";
-    private static final int EXPECTED_CHECKS = 7;
+    private static final int EXPECTED_CHECKS = 9;
 
     public static void onServerStarted(ServerStartedEvent event) {
         if (!Boolean.getBoolean(ENABLE_PROPERTY)) {
@@ -195,11 +205,11 @@ public final class SelfTest {
             }
             int irisBufferAfterThree = irisConsole.getEnergyStorage().getEnergyStored();
             int irisSourceAfterThree = irisSource.getEnergyStorage().getEnergyStored();
-            int irisAfterCost = irisBufferAfterThree - irisConsole.getEnergyStorage()
-                    .useEnergy(IrisControlBlockEntity.IRIS_FE_COST);
+            int irisPaid = irisConsole.getEnergyStorage().useEnergy(IrisControlBlockEntity.IRIS_FE_COST);
+            int irisAfterCost = irisBufferAfterThree - irisPaid;
             boolean irisOk = irisAfterOne == 400 && irisSourceAfterOne == 1_100
                     && irisBufferAfterThree == 1_200 && irisSourceAfterThree == 300
-                    && IrisControlBlockEntity.IRIS_FE_COST == 1_000 && irisAfterCost == 200;
+                    && irisPaid == 1_000 && irisAfterCost == 200;
             failed |= check(lines, "iris_buffer_charges_and_pays_1000_fe_cost", irisOk,
                     "Iris console next to a 1500 FE source capped at 400 FE per extract call. "
                             + "After 1 tick: buffer=" + irisAfterOne + ", source=" + irisSourceAfterOne
@@ -224,16 +234,15 @@ public final class SelfTest {
             }
             int shieldAfter25 = shield.getEnergyStorage().getEnergyStored();
             int shieldSourceAfter25 = shieldSource.getEnergyStorage().getEnergyStored();
-            int shieldAfterCost = shieldAfter25 - shield.getEnergyStorage()
-                    .useEnergy(CityShieldBlockEntity.RAISE_FE_COST);
+            int shieldPaid = shield.getEnergyStorage().useEnergy(CityShieldBlockEntity.RAISE_FE_COST);
+            int shieldAfterCost = shieldAfter25 - shieldPaid;
             for (int i = 0; i < 5; i++) {
                 CityShieldBlockEntity.tick(level, shieldPos, level.getBlockState(shieldPos), shield);
             }
             int shieldAfter30 = shield.getEnergyStorage().getEnergyStored();
             int shieldSourceAfter30 = shieldSource.getEnergyStorage().getEnergyStored();
             boolean shieldOk = shieldAfter25 == 10_000 && shieldSourceAfter25 == 2_000
-                    && CityShieldBlockEntity.RAISE_FE_COST == 10_000
-                    && CityShieldBlockEntity.DRAIN_FE_PER_SECOND == 100
+                    && shieldPaid == 10_000 && CityShieldBlockEntity.DRAIN_FE_PER_SECOND == 100
                     && shieldAfterCost == 0 && shieldAfter30 == 2_000 && shieldSourceAfter30 == 0;
             failed |= check(lines, "shield_buffer_charges_and_pays_10000_fe_raise_cost", shieldOk,
                     "Shield core next to a 12,000 FE source capped at 400 FE per extract call. "
@@ -243,6 +252,44 @@ public final class SelfTest {
                             + " (expected 0). After 5 more ticks: buffer=" + shieldAfter30 + ", source="
                             + shieldSourceAfter30 + " (expected 2,000 and 0). Drain constant="
                             + CityShieldBlockEntity.DRAIN_FE_PER_SECOND + " FE/s (expected 100).");
+
+            // 8. An active shield drains 100 FE per second from its buffer and lowers when it cannot pay.
+            level.setBlock(shieldPos, level.getBlockState(shieldPos).setValue(CityShieldCoreBlock.ACTIVE, true), 3);
+            shield.getEnergyStorage().setEnergy(250);
+            boolean drain1 = CityShieldBlockEntity.drainSecond(level, shieldPos, level.getBlockState(shieldPos), shield);
+            int shieldAfterDrain1 = shield.getEnergyStorage().getEnergyStored();
+            boolean drain2 = CityShieldBlockEntity.drainSecond(level, shieldPos, level.getBlockState(shieldPos), shield);
+            int shieldAfterDrain2 = shield.getEnergyStorage().getEnergyStored();
+            boolean drain3 = CityShieldBlockEntity.drainSecond(level, shieldPos, level.getBlockState(shieldPos), shield);
+            int shieldAfterDrain3 = shield.getEnergyStorage().getEnergyStored();
+            boolean shieldLowered = !level.getBlockState(shieldPos).getValue(CityShieldCoreBlock.ACTIVE);
+            boolean drainOk = drain1 && drain2 && !drain3 && shieldAfterDrain1 == 150
+                    && shieldAfterDrain2 == 50 && shieldAfterDrain3 == 50 && shieldLowered;
+            failed |= check(lines, "shield_drains_100_fe_per_second_and_lowers_when_empty", drainOk,
+                    "Active shield with 250 FE in its buffer and an adjacent (empty) FE source. "
+                            + "After 1 second: up=" + drain1 + ", buffer=" + shieldAfterDrain1
+                            + " (expected true and 150). After 2 seconds: up=" + drain2 + ", buffer="
+                            + shieldAfterDrain2 + " (expected true and 50). At 50 FE, below the 100 FE upkeep: up="
+                            + drain3 + ", buffer=" + shieldAfterDrain3 + " (expected false, buffer unchanged 50). "
+                            + "Shield block active after empty=" + !shieldLowered + " (expected false).");
+
+            // 9. The power failure messages select the right language keys and fill in the numbers.
+            JsonObject lang = loadLang();
+            boolean ringsMsg = messageMatches(lang, TransportRingsBlock.noPowerMessage(800),
+                    "message.chevron.rings_no_power", "5000", "800", "buffer");
+            boolean irisMsg = messageMatches(lang, IrisControlBlock.noPowerMessage(300),
+                    "message.chevron.iris_no_power", "1000", "300", "buffer");
+            boolean shieldMsg = messageMatches(lang, CityShieldCoreBlock.noPowerMessage(4000),
+                    "message.chevron.shield_no_power", "10000", "4000", "buffer");
+            boolean outMsg = messageMatches(lang, CityShieldBlockEntity.outOfPowerMessage(),
+                    "message.chevron.shield_out_of_power", "buffer");
+            boolean messagesOk = ringsMsg && irisMsg && shieldMsg && outMsg;
+            failed |= check(lines, "machine_power_messages_match_language_text", messagesOk,
+                    "Rings no-power message (5000 needed, 800 in buffer) ok=" + ringsMsg
+                            + ". Iris no-power message (1000 needed, 300 in buffer) ok=" + irisMsg
+                            + ". Shield no-power message (10000 needed, 4000 in buffer) ok=" + shieldMsg
+                            + ". Shield out-of-power message ok=" + outMsg
+                            + ". Each must use its language key and show the right numbers and the word buffer.");
 
             lines.add("SUMMARY " + (failed ? "FAIL" : "PASS") + " checks=" + EXPECTED_CHECKS);
         } catch (Throwable t) {
@@ -270,6 +317,41 @@ public final class SelfTest {
     private static boolean check(List<String> lines, String name, boolean ok, String detail) {
         lines.add((ok ? "PASS " : "FAIL ") + name + " - " + detail);
         return !ok;
+    }
+
+    private static JsonObject loadLang() {
+        try (InputStream in = SelfTest.class.getResourceAsStream("/assets/chevron/lang/en_us.json")) {
+            if (in == null) {
+                return null;
+            }
+            try (InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+                return JsonParser.parseReader(reader).getAsJsonObject();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static boolean messageMatches(JsonObject lang, Component component, String expectedKey, String... expectedParts) {
+        if (lang == null || !(component.getContents() instanceof TranslatableContents contents)) {
+            return false;
+        }
+        if (!expectedKey.equals(contents.getKey()) || !lang.has(expectedKey)) {
+            return false;
+        }
+        Object[] args = contents.getArgs();
+        String text;
+        try {
+            text = String.format(lang.get(expectedKey).getAsString(), args);
+        } catch (RuntimeException e) {
+            return false;
+        }
+        for (String part : expectedParts) {
+            if (!text.contains(part)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void clear(ServerLevel level, BlockPos base) {

@@ -2,6 +2,21 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.15.0] - 2026-12-31
+
+### Added
+- **FE tooltips**: hovering over the Transport Rings, Iris Control, City Shield Core, Naquadah Generator, Reactor Controller or a ZPM now shows its FE buffer, charging rule and costs in game (client side, `FeTooltips`). All text uses translation keys in `en_us.json`.
+- **Self-test checks 8 and 9**: the shield drain is now testable without waiting for a game tick (`CityShieldBlockEntity.drainSecond`). The self-test checks that an active shield drains 100 FE per second from its buffer and lowers at 50 FE with an adjacent empty source. It also checks the rings, iris and shield no-power messages and the shield out-of-power message against `en_us.json`, including the right numbers and the word buffer.
+- **Version 0.15.0** packages the FE tooltips and the 9-check self-test.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.15.0.jar`. `python3 tools/audit_registry.py` passes. `tools/run_fe_selftest.sh` passes 9 of 9 checks. The headless server smoke reaches `Done` with no errors.
+- A headless dedicated server with **Mekanism 10.7.20** installed alongside Chevron 0.14.0 loaded both mods and reached `Done` with no errors.
+
+### Not tested
+- No game client was run. The FE tooltips were not viewed on screen, and no player joined the Mekanism test server.
+- FE transfer with Mekanism did not happen in the server test: the test cubes' default side settings moved no FE in either direction, so real cross-mod FE transfer is still unverified.
+
 ## [v0.14.0] - 2026-12-29
 
 ### Added

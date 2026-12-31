@@ -1,5 +1,6 @@
 package com.chevron.mod.item;
 
+import com.chevron.mod.compat.ZpmCharging;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -63,5 +64,7 @@ public final class ZpmItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.chevron.zpm_charge", getChargePercent(stack))
                 .withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.translatable("tooltip.chevron.zpm_fe",
+                ZpmCharging.FE_PER_CHARGE_UNIT).withStyle(ChatFormatting.GRAY));
     }
 }

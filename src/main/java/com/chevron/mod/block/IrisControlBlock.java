@@ -64,6 +64,11 @@ public final class IrisControlBlock extends HorizontalDirectionalBlock implement
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
+    public static Component noPowerMessage(int have) {
+        return Component.translatable("message.chevron.iris_no_power",
+                IrisControlBlockEntity.IRIS_FE_COST, have);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
@@ -74,8 +79,7 @@ public final class IrisControlBlock extends HorizontalDirectionalBlock implement
                     && level.getBlockEntity(pos) instanceof IrisControlBlockEntity console) {
                 int have = console.getEnergyStorage().getEnergyStored();
                 if (have < IrisControlBlockEntity.IRIS_FE_COST) {
-                    player.displayClientMessage(Component.translatable("message.chevron.iris_no_power",
-                            IrisControlBlockEntity.IRIS_FE_COST, have), true);
+                    player.displayClientMessage(noPowerMessage(have), true);
                 } else {
                     console.getEnergyStorage().useEnergy(IrisControlBlockEntity.IRIS_FE_COST);
                     console.setChanged();

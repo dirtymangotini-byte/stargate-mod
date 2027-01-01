@@ -94,6 +94,11 @@ public final class GateTravel {
             boolean moved = entity.teleportTo(target, exitX, exitY, exitZ, Set.of(), exitFacing.toYRot(), 0.0F);
             if (moved) {
                 entity.getPersistentData().putLong(COOLDOWN_TAG, target.getGameTime() + 80L);
+                gate.ripple();
+                destination.ripple();
+                String who = entity.getName().getString();
+                access.addLog("Travel " + who + " from " + level.dimension().location() + " " + base.toShortString()
+                        + " to " + target.dimension().location() + " " + exitBase.toShortString());
                 level.playSound(null, base, ModSounds.GATE_TRAVEL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 target.playSound(null, exitBase, ModSounds.GATE_TRAVEL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             }
@@ -206,6 +211,11 @@ public final class GateTravel {
                 }
             }
             ship.getPersistentData().putLong(COOLDOWN_TAG, target.getGameTime() + 100L);
+            gate.ripple();
+            destination.ripple();
+            GateSavedData.get(level).addLog("Ship " + ship.getKind().displayName() + " from "
+                    + level.dimension().location() + " " + gatePos.toShortString() + " to "
+                    + target.dimension().location() + " " + destPos.toShortString());
             ship.setDeltaMovement(0.0, 0.05, 0.0);
             level.playSound(null, gatePos, ModSounds.GATE_TRAVEL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             target.playSound(null, destPos, ModSounds.GATE_TRAVEL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -228,6 +238,9 @@ public final class GateTravel {
         double z = gateBase.getZ() + 0.5 + facing.getStepZ() * 2.2;
         prepareLanding(target, gateBase, facing, x, y, z);
         player.getPersistentData().putLong(COOLDOWN_TAG, target.getGameTime() + 80L);
+        if (target.getBlockEntity(gateBase) instanceof StargateBlockEntity gate) {
+            gate.ripple();
+        }
         return player.teleportTo(target, x, y, z, Set.of(), facing.toYRot(), 0.0F);
     }
 

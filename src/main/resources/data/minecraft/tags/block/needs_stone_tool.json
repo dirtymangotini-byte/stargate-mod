@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "chevron:naquadah_ore",
+    "chevron:deepslate_naquadah_ore",
+    "chevron:raw_naquadah_block",
+    "chevron:naquadah_block"
+  ]
+}

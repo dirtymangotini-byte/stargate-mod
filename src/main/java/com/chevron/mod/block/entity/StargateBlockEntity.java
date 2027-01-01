@@ -66,6 +66,7 @@ public final class StargateBlockEntity extends BlockEntity {
     private boolean incoming;
     private boolean warned;
     private boolean syncNow = true;
+    private int rippleTicks;
 
     public StargateBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STARGATE.get(), pos, state);
@@ -74,6 +75,12 @@ public final class StargateBlockEntity extends BlockEntity {
     public static void tick(Level level, BlockPos pos, BlockState state, StargateBlockEntity gate) {
         if (level.isClientSide) {
             return;
+        }
+        if (gate.rippleTicks > 0) {
+            gate.rippleTicks--;
+            if (gate.rippleTicks % 4 == 0) {
+                gate.syncNow = true;
+            }
         }
         switch (gate.state) {
             case IDLE -> {
@@ -168,6 +175,9 @@ public final class StargateBlockEntity extends BlockEntity {
     private void tickActive(Level level) {
         activeTicks++;
         GateTravel.tick(this);
+        if (activeTicks % 8 == 0 && level instanceof ServerLevel serverLevel) {
+            spawnActiveParticles(serverLevel, worldPosition);
+        }
         int openTicks = Math.max(0, ChevronConfig.GATE_OPEN_SECONDS.get()) * 20;
         if (openTicks <= 0) {
             return;
@@ -179,6 +189,30 @@ public final class StargateBlockEntity extends BlockEntity {
         if (activeTicks >= openTicks) {
             close(true, true);
         }
+    }
+
+    private void spawnActiveParticles(ServerLevel level, BlockPos pos) {
+        Direction facing = getBlockState().getValue(StargateBlock.FACING);
+        double nx = facing.getStepX();
+        double nz = facing.getStepZ();
+        double cx = pos.getX() + 0.5 + nx * 1.20;
+        double cy = pos.getY() + 2.0;
+        double cz = pos.getZ() + 0.5 + nz * 1.20;
+        double sideX = Math.abs(-nz);
+        double sideZ = Math.abs(nx);
+        level.sendParticles(ParticleTypes.PORTAL, cx, cy, cz, 3,
+                sideX * 1.2 + 0.1, 1.0, sideZ * 1.2 + 0.1, 0.02);
+    }
+
+    /** Marks a short arrival or departure ripple on the event horizon. */
+    public void ripple() {
+        this.rippleTicks = 20;
+        this.syncNow = true;
+        setChanged();
+    }
+
+    public int getRippleTicks() {
+        return rippleTicks;
     }
 
     /**
@@ -264,6 +298,8 @@ public final class StargateBlockEntity extends BlockEntity {
         this.linkDim = address.dimension();
         setLit(false);
         playSound(ModSounds.GATE_DIAL.get(), 1.0F, 1.0F);
+        saved.addLog("Dial " + address.id() + " from " + serverLevel.dimension().location() + " "
+                + worldPosition.toShortString() + " by " + (dialler == null ? "redstone" : dialler.getGameProfile().getName()));
         syncNow = true;
         setChanged();
         return null;
@@ -288,6 +324,8 @@ public final class StargateBlockEntity extends BlockEntity {
         setLit(true);
         playSound(ModSounds.GATE_OPEN.get(), 1.4F, 1.0F);
         other.beginIncoming(worldPosition.immutable(), serverLevel.dimension(), dialSymbols.length, dialSymbols);
+        GateSavedData.get(target).addLog("Incoming from " + serverLevel.dimension().location() + " "
+                + worldPosition.toShortString());
         syncNow = true;
     }
 
@@ -316,6 +354,10 @@ public final class StargateBlockEntity extends BlockEntity {
         BlockPos partnerPos = linkPos;
         ResourceKey<Level> partnerDim = linkDim;
         boolean wasOpen = state != GateState.IDLE;
+        if (wasOpen && level instanceof ServerLevel serverLevel) {
+            GateSavedData.get(serverLevel).addLog("Close at " + serverLevel.dimension().location() + " "
+                    + worldPosition.toShortString());
+        }
         resetToIdle();
         if (playCloseSound) {
             playSound(ModSounds.GATE_SHUTDOWN.get(), 0.9F, 0.85F);
@@ -436,6 +478,7 @@ public final class StargateBlockEntity extends BlockEntity {
         irisClosed = tag.getBoolean("IrisClosed");
         incoming = tag.getBoolean("Incoming");
         warned = tag.getBoolean("Warned");
+        rippleTicks = tag.getInt("RippleTicks");
         if (tag.contains("LinkPos")) {
             linkPos = BlockPos.of(tag.getLong("LinkPos"));
         } else {
@@ -476,6 +519,7 @@ public final class StargateBlockEntity extends BlockEntity {
         tag.putBoolean("IrisClosed", irisClosed);
         tag.putBoolean("Incoming", incoming);
         tag.putBoolean("Warned", warned);
+        tag.putInt("RippleTicks", rippleTicks);
         if (linkPos != null) {
             tag.putLong("LinkPos", linkPos.asLong());
         }

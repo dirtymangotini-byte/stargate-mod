@@ -711,6 +711,20 @@ def make_item_textures():
     d.rectangle([6, 8, 9, 10], fill=(46, 58, 40, 255))
     save_png(img, "textures/item/grenade.png")
 
+    # MALP remote.
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([4, 2, 11, 14], fill=(58, 70, 86, 255), outline=(26, 32, 42, 255))
+    d.rectangle([4, 2, 11, 2], fill=(150, 168, 190, 255))
+    d.rectangle([5, 3, 10, 5], fill=(14, 38, 46, 255))
+    d.rectangle([6, 4, 9, 4], fill=(96, 226, 236, 255))
+    d.rectangle([5, 8, 6, 9], fill=(228, 180, 78, 255))
+    d.rectangle([8, 8, 9, 9], fill=(228, 180, 78, 255))
+    d.rectangle([5, 11, 10, 12], fill=(206, 78, 62, 255))
+    d.rectangle([11, 0, 11, 1], fill=(160, 172, 188, 255))
+    d.point((12, 0), fill=(230, 238, 248, 255))
+    save_png(img, "textures/item/malp_remote.png")
+
 
 def make_gate_textures():
     # Ring: 64x64 annulus with 39 original glyph plates.

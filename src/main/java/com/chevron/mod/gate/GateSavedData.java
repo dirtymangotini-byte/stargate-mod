@@ -28,9 +28,11 @@ import java.util.UUID;
 public final class GateSavedData extends SavedData {
     private static final String DATA_NAME = "chevron_gates";
     private static final int MAX_HISTORY = 5;
+    private static final int MAX_LOG = 50;
     private final Map<String, List<BlockPos>> gates = new HashMap<>();
     private final Map<String, GateAccess> access = new HashMap<>();
     private final List<HistoryEntry> history = new ArrayList<>();
+    private final List<String> log = new ArrayList<>();
 
     public record HistoryEntry(String id, String csv) {
     }
@@ -116,6 +118,10 @@ public final class GateSavedData extends SavedData {
                 data.history.add(new HistoryEntry(raw.substring(0, split), raw.substring(split + 1)));
             }
         }
+        ListTag logTag = tag.getList("Log", Tag.TAG_STRING);
+        for (int i = 0; i < logTag.size() && data.log.size() < MAX_LOG; i++) {
+            data.log.add(logTag.getString(i));
+        }
         return data;
     }
 
@@ -138,6 +144,11 @@ public final class GateSavedData extends SavedData {
             historyTag.add(StringTag.valueOf(entry.id() + "|" + entry.csv()));
         }
         tag.put("History", historyTag);
+        ListTag logTag = new ListTag();
+        for (String entry : log) {
+            logTag.add(StringTag.valueOf(entry));
+        }
+        tag.put("Log", logTag);
         return tag;
     }
 
@@ -207,8 +218,23 @@ public final class GateSavedData extends SavedData {
         if (gate.owner == null) {
             gate.owner = player.getUUID();
             gate.ownerName = player.getGameProfile().getName();
+            addLog("Owner " + gate.ownerName + " at " + level.dimension().location() + " " + pos.toShortString());
             setDirty();
         }
+    }
+
+    /** Adds one line to the gate activity log. Newest lines come first. */
+    public void addLog(String entry) {
+        log.add(0, entry);
+        while (log.size() > MAX_LOG) {
+            log.remove(log.size() - 1);
+        }
+        setDirty();
+    }
+
+    /** Copy of the gate activity log, newest first. */
+    public List<String> log() {
+        return List.copyOf(log);
     }
 
     @Nullable
@@ -232,6 +258,7 @@ public final class GateSavedData extends SavedData {
         GateAccess gate = accessForWrite(level, pos);
         if (gate.allowed.stream().noneMatch(name -> name.equalsIgnoreCase(playerName))) {
             gate.allowed.add(playerName);
+            addLog("Allow " + playerName + " at " + level.dimension().location() + " " + pos.toShortString());
             setDirty();
         }
     }
@@ -241,6 +268,7 @@ public final class GateSavedData extends SavedData {
         if (gate != null) {
             boolean removed = gate.allowed.removeIf(name -> name.equalsIgnoreCase(playerName));
             if (removed) {
+                addLog("Remove " + playerName + " at " + level.dimension().location() + " " + pos.toShortString());
                 setDirty();
             }
             return removed;
@@ -252,6 +280,7 @@ public final class GateSavedData extends SavedData {
         GateAccess gate = accessForWrite(level, pos);
         if (gate.locked != locked) {
             gate.locked = locked;
+            addLog((locked ? "Lockdown on" : "Lockdown off") + " at " + level.dimension().location() + " " + pos.toShortString());
             setDirty();
         }
     }

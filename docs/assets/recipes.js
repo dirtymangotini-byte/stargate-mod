@@ -1075,6 +1075,62 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "malp_remote",
+  "category": "Building blocks",
+  "resultName": "MALP Remote",
+  "resultIcon": "assets/icons/items/malp_remote.png",
+  "resultCount": 1,
+  "resultRaw": "malp_remote",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   }
+  ]
+ },
+ {
   "file": "malp_spawn_egg",
   "category": "Mobs",
   "resultName": "MALP Spawn Egg",

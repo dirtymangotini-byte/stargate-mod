@@ -2,6 +2,32 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.18.0] - 2027-01-01
+
+### Added
+- **MALP remote**: new `malp_remote` item. Right-click a MALP to link it. Use to open a control screen (Forward, Back, Turn left, Turn right, Stop, Scan). Sneak + use scans the linked MALP and prints health, position, world, blocks around it and light level to chat. Recipe uses iron, gold, control crystal and redstone.
+- **Gate tools**: DHD screen access row with a player-name box and Allow, Remove and Lock/Unlock buttons (server checks owner or operator). Gate activity log saved in `GateSavedData`. New commands `/chevron gate list` and `/chevron gate log`. New `/chevron selftest` command runs five live checks on the server without stopping it.
+- **Ship shields and combat**: every ship has shield points that absorb damage before hull, recharge after a delay (`shipShieldBase`, `shipShieldRegenDelay`, `shipShieldRegenPerSecond` config), and save in NBT. Ship bullets damage other ships. New `/chevron ship enemy <kind>` (operator) spawns a hostile empty ship that chases and fires at piloted ships.
+- **Gate visuals and redstone**: `ripple()` on `StargateBlockEntity` plays a short event-horizon ripple on entity, ship and `/chevron tp` travel; open gates emit ambient portal particles. Comparator output on DHD, Dialing Computer and Stargate: 0 idle, 3 dialling, 5 incoming, 6 opening, 10 active, 15 active with iris closed.
+- **Tool tiers**: new block tags `mineable/pickaxe`, `needs_stone_tool` (naquadah ore and block), `needs_iron_tool` (trinium, machines, ship blocks) and `needs_diamond_tool` (naquadria ore and block). Block tooltips show the required pickaxe.
+- **Tests**: five new headless checks (26 to 30): `malp_remote_links_scans_and_moves`, `gate_ripple_and_comparator_signal`, `gate_access_actions_and_log_save`, `ship_shield_absorbs_regenerates_and_saves`, `ore_tool_tier_tags`. Base count: 30. Cross-mod count with Powah 6.2.10: 31.
+
+### Fixed (from client test)
+- **DHD screen**: the 700x232 canvas now scales to fit small GUI sizes and mouse clicks map to the scaled widgets. The typed name stays after Allow/Remove/Lock/Unlock. 7- and 8-symbol addresses dial again (the dial check required all 9 slots). Address buttons are wide enough to show "Overworld" without clipping.
+- **Ship shields**: a hit that removes the last shield point now reports "Ship shield down!" (float rounding left a tiny sliver before). The shield-down message is sent after the hull message so it is not overwritten. Hull hits reset the recharge delay. Hostile ships keep a 6 to 10 block stand-off and bullets spawn outside the ship at close range.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.18.0.jar`.
+- `python3 tools/audit_registry.py` passes: 38 blocks, 80 items, 13 entities, 71 recipe results, 372 JSON files.
+- `tools/run_fe_selftest.sh` passes 30 of 30 checks.
+- `tools/run_crossmod_fe_test.sh` passes 31 of 31 checks with Powah 6.2.10 (both directions).
+- Headless dedicated server reaches `Done` with no errors.
+- `/chevron selftest` ran on the live headless server through RCON and passed 5 of 5 checks.
+- A real game client ran under Xvfb with software OpenGL and joined a local test server. It checked the MALP remote screen (all 7 buttons, Forward/Stop/Scan, link), DHD access buttons with real mouse clicks and state messages, dialling Abydos, the open-gate ripple for 19 ticks, and ship shield actionbar messages down to "Ship shield down!". Screenshots are in `run/chevron-clienttest/` on the build machine.
+
+### Not tested
+- No person played the game manually. Audio was not available (OpenAL failed to open a device). Ship shield visual effects, ore tooltips, held-gun arm pose, key bindings, manual pages, config screen, JEI/Jade/EMI plugins, particles, terrain, mob AI beyond the hostile ship stand-off and ship flight were not exercised in the client.
+
 ## [v0.17.1] - 2027-01-01
 
 ### Added

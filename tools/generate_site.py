@@ -330,7 +330,7 @@ def build_index(recipes, items, world_info, json_count):
         <a class="btn ghost" href="#tutorials">Start the tutorial</a>
         <a class="btn ghost" href="https://github.com/dirtymangotini-byte/stargate-mod">Source on GitHub</a>
       </div>
-      <p class="fine">Concept art below and in the gallery is original art for this project. It is not an in-game screenshot. No build from any phase has been tested in a game client yet. <a href="#testing">Read what was tested.</a></p>
+      <p class="fine">Concept art below and in the gallery is original art for this project. It is not an in-game screenshot. A real client test of four v0.18.0 features ran under Xvfb with software OpenGL; screenshots are in the gallery. <a href="#testing">Read what was tested.</a></p>
     </div>
     <div class="stats" aria-label="Mod content numbers">
       <div><b>38</b><span>blocks</span></div>
@@ -367,8 +367,8 @@ def build_index(recipes, items, world_info, json_count):
   <section id="gallery" class="section alt">
     <div class="section-head">
       <p class="eyebrow">Gallery</p>
-      <h2>Concept art and real mod textures</h2>
-      <p class="section-sub">The large pictures are original concept art, made for this page. The icon wall below uses the real textures shipped in the mod jar.</p>
+      <h2>Client test screenshots, concept art and real mod textures</h2>
+      <p class="section-sub">The first block holds real game-client screenshots from the v0.18.0 test. The large pictures below are original concept art, made for this page. The icon wall uses the real textures shipped in the mod jar.</p>
     </div>
     <div class="gallery-grid">
       <figure class="gallery-card wide">
@@ -380,7 +380,75 @@ def build_index(recipes, items, world_info, json_count):
         <figcaption><b>Lantea.</b> Concept art. Not an in-game screenshot.</figcaption>
       </figure>
     </div>
-    <p class="small center">No gameplay screenshots exist yet. To see the real game look, run the jar on a PC and take screenshots. You can add them to <code>docs/assets/art</code> later.</p>
+    <h3>v0.18.0 client test screenshots</h3>
+    <p class="small center">Real client under Xvfb with software OpenGL, joined to a local test server. Captions say which feature each picture shows. The full test log is in <a href="screenshots/v0.18.0/report.txt">report.txt</a>.</p>
+    <div class="gallery-grid">
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/01_malp_screen.png" alt="MALP remote screen in the game client with seven control buttons" loading="lazy">
+        <figcaption><b>MALP remote screen.</b> All seven buttons fit inside the screen.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/overlay_1.png" alt="MALP remote screen with the MALP stopped overlay" loading="lazy">
+        <figcaption><b>MALP remote screen.</b> The Stop button shows the &quot;MALP stopped.&quot; overlay.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/02_malp_scan_chat.png" alt="Chat output from the MALP remote Scan button" loading="lazy">
+        <figcaption><b>MALP remote screen.</b> Scan prints health, position and light in chat.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/03_dhd_screen.png" alt="DHD screen with address buttons and the access row" loading="lazy">
+        <figcaption><b>DHD access buttons.</b> The screen fits and the &quot;Overworld&quot; label is visible.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/04_dhd_allowed.png" alt="DHD screen after the Allow button was clicked" loading="lazy">
+        <figcaption><b>DHD access buttons.</b> Allow adds the typed player, here Guest.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/05_dhd_removed.png" alt="DHD screen after the Remove button was clicked" loading="lazy">
+        <figcaption><b>DHD access buttons.</b> Remove works without retyping the name.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/06_dhd_locked.png" alt="DHD screen after the Lock button was clicked" loading="lazy">
+        <figcaption><b>DHD access buttons.</b> Lock turns lockdown on and becomes Unlock.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/07_dhd_unlocked.png" alt="DHD screen after the Unlock button was clicked" loading="lazy">
+        <figcaption><b>DHD access buttons.</b> Unlock turns lockdown off again.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/08_dhd_dialing.png" alt="DHD screen dialling Abydos" loading="lazy">
+        <figcaption><b>Gate ripple.</b> Dialling Abydos from the DHD; chevron one is encoded.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/09_gate_open_no_ripple.png" alt="Open Abydos gate before the ripple test" loading="lazy">
+        <figcaption><b>Gate ripple.</b> The open Abydos gate before the ripple test.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/11_ripple_abydos_b.png" alt="Ripple overlay on the open Abydos gate" loading="lazy">
+        <figcaption><b>Gate ripple.</b> Ripple on the open gate, 16 ticks left.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/12_ripple_abydos_c.png" alt="Ripple overlay on the open Abydos gate" loading="lazy">
+        <figcaption><b>Gate ripple.</b> Ripple on the open gate, 12 ticks left.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/13_ripple_abydos_late.png" alt="Late ripple overlay on the open Abydos gate" loading="lazy">
+        <figcaption><b>Gate ripple.</b> Ripple on the open gate, 8 ticks left.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/14_after_ripple.png" alt="Open Abydos gate after the ripple cleared" loading="lazy">
+        <figcaption><b>Gate ripple.</b> The ripple is gone at 0 ticks; the gate stays open.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/20_ship_shield_message.png" alt="Ship shield actionbar message in the game client" loading="lazy">
+        <figcaption><b>Ship shield messages.</b> A hit shows the shield message, here 24 of 30.</figcaption>
+      </figure>
+      <figure class="gallery-card">
+        <img src="screenshots/v0.18.0/21_ship_shield_down.png" alt="Ship shield down actionbar message in the game client" loading="lazy">
+        <figcaption><b>Ship shield messages.</b> The last hit shows &quot;Ship shield down!&quot;.</figcaption>
+      </figure>
+    </div>
+    <p class="small center">The rest of the game still needs a person to play it on a PC and check the remaining screens, keys, sounds, particles, mobs, ships and tooltips.</p>
   </section>
 
   <section id="worlds" class="section">
@@ -423,8 +491,9 @@ def build_index(recipes, items, world_info, json_count):
       <b>Machines on FE:</b> when an FE source is next to them, the <b>Transport Rings</b>, <b>Iris Control</b> and <b>City Shield Core</b> each fill their own FE buffer by one pull per tick, at the source's transfer rate. Costs come from the buffer: rings 5,000 FE per teleport (buffer 20,000 FE), iris 1,000 FE per move (buffer 5,000 FE), city shield 10,000 FE to raise plus 100 FE per second while raised (buffer 100,000 FE). If the buffer is too low, the action fails with a message that says how much FE it holds and that it is charging. A raised shield whose buffer runs empty lowers and tells nearby players. With no adjacent FE source, these blocks work free as before.<br><br>
       <b>In-game info:</b> hover over the rings, iris control, city shield core, generator, reactor controller or a ZPM to see its FE buffer, charging rule and costs in the item tooltip.<br><br>
       <b>Config file:</b> server owners can change FE rates, buffer sizes, costs, gate open time, ship hull and crash damage, reactor max heat and relay values in <code>config/chevron-common.toml</code> or the in-game config screen (Options &gt; Mods &gt; Chevron &gt; Config). Tooltips and messages read the configured values. Defaults are the values shown on this page.<br><br>
-      <b>Automated check:</b> <code>tools/run_fe_selftest.sh</code> starts a headless server and checks 25 items: the original 16 (generator, reactor, ZPM, buffers, shield, messages, config defaults, gun ammo, ship cargo, shield projectiles, spawns, landmarks, admin helpers), the v0.17 checks (config defaults, reactor heat and overheat, power relay transfer and linking, ship hull repair, random and data-pack gate addresses, dialing computer), and the v0.17.1 checks (gate lockdown access, gate-room protection, living-gate incoming and timer flow). All 25 pass. <code>tools/run_crossmod_fe_test.sh</code> loads <b>Powah 6.2.10</b> and its libraries and passes 26 of 26 checks: Chevron generator to Powah cell (200 FE in 5 ticks) and Powah cell to Chevron generator (40 FE).<br><br>
-      <b>Still not tested in a game client:</b> all screens, key bindings, the field manual, config screen, JEI/Jade/EMI plugins, tooltips, sounds, particles, terrain in play, mob AI and ship flight have only been compiled and checked on a headless server. Jade and EMI were compiled against their APIs but not run with those mods installed. The held-gun arm pose is compiled only and has not been seen in a game client.
+      <b>Automated check:</b> <code>tools/run_fe_selftest.sh</code> starts a headless server and checks 30 items, including the v0.18.0 checks for the MALP remote, gate ripple and comparator signal, gate access log save, ship shield and ore tool tiers. All 30 pass. <code>tools/run_crossmod_fe_test.sh</code> loads <b>Powah 6.2.10</b> and its libraries and passes 31 of 31 checks: Chevron generator to Powah cell (200 FE in 5 ticks) and Powah cell to Chevron generator (40 FE).<br><br>
+      <b>Client smoke test (Xvfb, software OpenGL):</b> a real client joined a local test server and checked the MALP remote screen (all 7 buttons, Forward/Stop/Scan, link), DHD access buttons (Allow, Remove, Lock, Unlock with mouse clicks), dialling Abydos and the ripple on the open gate, and ship shield actionbar messages down to &quot;Ship shield down!&quot;. It found and fixed DHD scale-to-fit and mouse mapping, DHD name persistence, 7/8-symbol dial prefix, a clipped address label, and ship shield message, recharge-delay and close-range bullet issues. The run used no audio (OpenAL failed).<br><br>
+      <b>Still not tested in a game client:</b> the rest of the screens, key bindings, the field manual, config screen, JEI/Jade/EMI plugins, tooltips, sounds, particles, terrain in play, mob AI beyond the hostile ship stand-off and ship flight have only been compiled and checked on a headless server or not viewed. No person played the game manually. Jade and EMI were compiled against their APIs but not run with those mods installed. The held-gun arm pose has not been seen in a game client.
     </div>
   </section>
 
@@ -621,7 +690,7 @@ def build_index(recipes, items, world_info, json_count):
     <div class="section-head">
       <p class="eyebrow">Test guide</p>
       <h2>Check the build on your PC</h2>
-      <p class="section-sub">The build machine has no display, so the client checklist has not been run yet. A full written guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
+      <p class="section-sub">A client smoke test of four v0.18.0 features ran under Xvfb with software OpenGL; screenshots are in the gallery. The full client checklist still needs a person on a PC. A full written guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
     </div>
     <div class="two-col">
       <div class="panel">
@@ -646,8 +715,8 @@ def build_index(recipes, items, world_info, json_count):
           <li><code>/chevron rig</code>, <code>/chevron fe &lt;amount&gt;</code>, <code>/chevron zpm</code>, <code>/chevron rig_model</code>.</li>
           <li><code>/chevron gate allow &lt;player&gt;</code>, <code>/chevron gate remove &lt;player&gt;</code>, <code>/chevron gate lockdown &lt;on|off&gt;</code>, <code>/chevron gate info</code>.</li>
           <li><code>/chevron ship recall</code>, <code>/chevron ship repair</code>.</li>
-          <li><code>tools/run_fe_selftest.sh</code>: 25 headless checks without other mods.</li>
-          <li><code>tools/run_crossmod_fe_test.sh</code>: 26 checks with Powah 6.2.10 loaded; checks FE transfer in both directions.</li>
+          <li><code>tools/run_fe_selftest.sh</code>: 30 headless checks without other mods.</li>
+          <li><code>tools/run_crossmod_fe_test.sh</code>: 31 checks with Powah 6.2.10 loaded; checks FE transfer in both directions.</li>
           <li><code>python3 tools/audit_registry.py</code>: registry and resource audit.</li>
           <li>Config values are in <code>config/chevron-common.toml</code> or the in-game config screen.</li>
         </ul>
@@ -667,20 +736,20 @@ def build_index(recipes, items, world_info, json_count):
           <li><code>./gradlew build</code> passes and makes <code>chevron-{MOD_VERSION}.jar</code>.</li>
           <li>The audit script passes for all 38 blocks, {len(items)} items, 13 entities, {len(recipes)} recipe files and {json_count} JSON files. Every block has a loot table, blockstate and block item. Every item has a recipe or a world source. Every mob has a spawn egg.</li>
           <li>The FE energy capability is registered on the generator, reactor, power relay and dialing computer, plus an FE item capability for the ZPM.</li>
-          <li><code>tools/run_fe_selftest.sh</code> passes 25 headless checks: the original 16, the v0.17 checks (config defaults, reactor heat and overheat, power relay transfer and linking, ship hull repair, random and data-pack gate addresses, dialing computer state) and the v0.17.1 checks (gate lockdown access, gate-room protection, living-gate incoming and timer flow).</li>
-          <li><code>tools/run_crossmod_fe_test.sh</code> loads Chevron with <b>Powah 6.2.10</b> (plus cloth-config and GuideME) and passes 26 of 26 checks, including <b>cross_mod_fe_transfer</b>: a fuelled Chevron generator pushed 200 FE into a real Powah energy cell in 5 ticks, and FE moved back from the Powah cell into a Chevron generator (40 FE). The downloaded jars are removed after the test; Chevron does not bundle Powah.</li>
+          <li><code>tools/run_fe_selftest.sh</code> passes 30 headless checks: the original 16, the v0.17 and v0.17.1 gate checks, and five v0.18.0 checks (MALP remote, gate ripple and comparator signal, gate access log save, ship shield and ore tool tiers).</li>
+          <li><code>tools/run_crossmod_fe_test.sh</code> loads Chevron with <b>Powah 6.2.10</b> (plus cloth-config and GuideME) and passes 31 of 31 checks, including <b>cross_mod_fe_transfer</b>: a fuelled Chevron generator pushed 200 FE into a real Powah energy cell in 5 ticks, and FE moved back from the Powah cell into a Chevron generator (40 FE). The downloaded jars are removed after the test; Chevron does not bundle Powah.</li>
           <li>A headless 1.21.1 NeoForge server loaded the mod, the data pack and the noise gate worlds, and reached <b>Done</b> with no errors. The test stopped the server by timeout.</li>
         </ul>
       </div>
       <div class="panel warn">
         <h3>Never tested in a game client</h3>
         <ul>
-          <li>No game client was started and no player joined the test server.</li>
-          <li>No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen or action from any version, v0.1.0 to v0.17.1, has been seen or used in play.</li>
-          <li>Living gate behaviour, gate access, the dialing computer, noise terrain, loot chests, random addresses, the field manual, config screen, mob AI, ship hull, combat gear, reactor heat, relays and redstone iris all need a real play test on a PC.</li>
+          <li>A real client ran under Xvfb with software OpenGL and joined a local test server, but no person played manually. It checked the MALP remote screen, DHD access buttons, gate dialling and ripple on an open gate, and ship shield messages. Audio was not available (OpenAL failed).</li>
+          <li>Most blocks, items, mobs, ships, worlds, recipes, advancements, sounds, textures, models, screens and actions from v0.1.0 to v0.18.0 have not been seen or used in play.</li>
+          <li>Living gate behaviour beyond dial and ripple, the dialing computer, noise terrain, loot chests, random addresses, the field manual, config screen, mob AI beyond the hostile ship stand-off, ship hull, combat gear, reactor heat, relays, redstone iris, ship shield effects and ore tooltips all need a real play test on a PC.</li>
           <li>Jade and EMI plugins were compiled against their APIs but not run with those mods installed. Cross-mod FE is proven with Powah in both directions; other FE mods need a play test.</li>
           <li>Held-gun arm pose was compiled only and has not been seen in a game client.</li>
-          <li>No real client play test has been done. Use the client checklist in the test guide above.</li>
+          <li>No full manual client play test has been done. Use the client checklist in the test guide above.</li>
         </ul>
       </div>
     </div>
@@ -700,7 +769,7 @@ def build_index(recipes, items, world_info, json_count):
       </div>
       <div class="release-notes">
         <h3>Release notes</h3>
-        <p>v0.17.1 adds the held-gun arm pose (third-person forward hold on the gun arm and first-person lowered, tilted angle) and three gate self-test checks (lockdown access, gate-room protection, living-gate incoming and timer flow), with 25 base checks and 26 Powah checks. It includes all v0.17.0 content: the living Stargate (incoming warning, vortex, timer, shutdown, DHD Close and history), gate access control and room protection, the Dialing Computer, noise terrain for all nine gate worlds, landmark loot chests and random Address Notes, Refined Naquadah progression and ten advancements, the 8-page Field Manual, faction AI, ship hull and repair, AP ammo and gun attachments, grenades, staff bolts, Zat combos, armour set bonus, reactor heat, wireless Power Relays, ZPM FE charging, redstone iris, data-pack gate addresses, six new sounds, optional Jade/EMI/JEI info, an in-game config screen and the two-way Powah FE test.</p>
+        <p>v0.18.0 adds the MALP remote (link, control screen and scan), gate logs plus DHD access buttons and `/chevron gate list|log`, the live `/chevron selftest` command, ship shields and hostile ship AI with `/chevron ship enemy`, event-horizon travel ripples, comparator output on gates and dialling blocks, and clear pickaxe tiers with tooltips, with 30 base checks and 31 Powah checks. It includes all v0.17.0 content: the living Stargate (incoming warning, vortex, timer, shutdown, DHD Close and history), gate access control and room protection, the Dialing Computer, noise terrain for all nine gate worlds, landmark loot chests and random Address Notes, Refined Naquadah progression and ten advancements, the 8-page Field Manual, faction AI, ship hull and repair, AP ammo and gun attachments, grenades, staff bolts, Zat combos, armour set bonus, reactor heat, wireless Power Relays, ZPM FE charging, redstone iris, data-pack gate addresses, six new sounds, optional Jade/EMI/JEI info, an in-game config screen and the two-way Powah FE test.</p>
         <p>v0.16.0 added gun ammo and reload (R), ship weapons (G) and cargo holds, gate travel for all ships, city shield projectile blocking, natural mob spawns, gate-world landmarks, FE config values, optional JEI info pages, admin helpers and the test guide. v0.15.0 added FE tooltips and the 9-check FE self-test. v0.14.0 added FE buffers and costs for the rings, iris console and city shield core. v0.13.0 connected Chevron to NeoForge Energy.</p>
         <p class="small">No version has been tested in a game client. The release notes and changelog say this plainly.</p>
       </div>

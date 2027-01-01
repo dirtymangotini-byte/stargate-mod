@@ -23,7 +23,10 @@ public final class ChevronNetwork {
         event.registrar("1").playToServer(CloseGatePayload.TYPE, CloseGatePayload.STREAM_CODEC, ChevronNetwork::handleClose);
         event.registrar("1").playToServer(ReloadGunPayload.TYPE, ReloadGunPayload.STREAM_CODEC, ChevronNetwork::handleReload);
         event.registrar("1").playToServer(ShipFirePayload.TYPE, ShipFirePayload.STREAM_CODEC, ChevronNetwork::handleShipFire);
+        event.registrar("1").playToServer(MalpCommandPayload.TYPE, MalpCommandPayload.STREAM_CODEC, ChevronNetwork::handleMalpCommand);
+        event.registrar("1").playToServer(GateAccessPayload.TYPE, GateAccessPayload.STREAM_CODEC, ChevronNetwork::handleGateAccess);
         event.registrar("1").playToClient(GateHistoryPayload.TYPE, GateHistoryPayload.STREAM_CODEC, ChevronNetwork::handleHistory);
+        event.registrar("1").playToClient(GateAccessStatePayload.TYPE, GateAccessStatePayload.STREAM_CODEC, ChevronNetwork::handleAccessState);
     }
 
     private static void handleHistory(GateHistoryPayload payload, IPayloadContext context) {
@@ -31,6 +34,100 @@ public final class ChevronNetwork {
             if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
                 DhdScreen.setHistory(payload.data());
             }
+        });
+    }
+
+    private static void handleAccessState(GateAccessStatePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+                DhdScreen.setAccess(payload.owner(), payload.locked(), payload.allowed());
+            }
+        });
+    }
+
+    private static void handleMalpCommand(MalpCommandPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            ServerLevel level = player.serverLevel();
+            com.chevron.mod.entity.MalpEntity malp =
+                    com.chevron.mod.item.MalpRemoteItem.findInHand(level, player);
+            if (malp == null) {
+                player.displayClientMessage(Component.translatable("message.chevron.malp_missing"), true);
+                return;
+            }
+            if (malp.distanceToSqr(player) > 256.0 * 256.0) {
+                player.displayClientMessage(Component.translatable("message.chevron.malp_out_of_range"), true);
+                return;
+            }
+            if (payload.action() == 5) {
+                com.chevron.mod.item.MalpRemoteItem.scan(level, player, malp);
+                return;
+            }
+            malp.applyRemote(payload.action());
+            if (payload.action() == 0) {
+                player.displayClientMessage(Component.translatable("message.chevron.malp_stopped"), true);
+            }
+        });
+    }
+
+    private static void handleGateAccess(GateAccessPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            ServerLevel level = player.serverLevel();
+            BlockPos gatePos;
+            if (payload.book()) {
+                gatePos = DhdBlock.findGate(level, player.blockPosition(), 8);
+            } else if (level.getBlockState(payload.anchor()).is(ModBlocks.DHD.get())
+                    || level.getBlockState(payload.anchor()).is(ModBlocks.DIALING_COMPUTER.get())) {
+                gatePos = DhdBlock.findGate(level, payload.anchor(), 6);
+            } else {
+                gatePos = null;
+            }
+            if (gatePos == null || !(level.getBlockEntity(gatePos) instanceof StargateBlockEntity gate)) {
+                player.displayClientMessage(Component.translatable("message.chevron.no_gate_nearby"), true);
+                return;
+            }
+            GateSavedData saved = GateSavedData.get(level);
+            if (!saved.isOwnerOrOp(level, gatePos, player)) {
+                player.displayClientMessage(Component.translatable("message.chevron.gate_not_owner"), true);
+                return;
+            }
+            String actionName = payload.playerName() == null ? "" : payload.playerName().trim();
+            switch (payload.action()) {
+                case 0 -> {
+                    if (actionName.isBlank() || actionName.length() > 16) {
+                        player.displayClientMessage(Component.translatable("message.chevron.gate_name_invalid"), true);
+                        return;
+                    }
+                    saved.allow(level, gatePos, actionName);
+                    player.displayClientMessage(Component.translatable("message.chevron.gate_allowed", actionName), true);
+                }
+                case 1 -> {
+                    if (actionName.isBlank()) {
+                        player.displayClientMessage(Component.translatable("message.chevron.gate_name_invalid"), true);
+                        return;
+                    }
+                    boolean removed = saved.removeAllowed(level, gatePos, actionName);
+                    player.displayClientMessage(Component.translatable(removed
+                            ? "message.chevron.gate_removed" : "message.chevron.gate_not_allowed", actionName), true);
+                }
+                case 2 -> {
+                    boolean lock = !saved.isLocked(level, gatePos);
+                    saved.setLocked(level, gatePos, lock);
+                    player.displayClientMessage(Component.translatable(lock
+                            ? "message.chevron.gate_lockdown_on" : "message.chevron.gate_lockdown_off"), true);
+                }
+                default -> {
+                }
+            }
+            String owner = saved.getOwnerName(level, gatePos);
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new GateAccessStatePayload(
+                    owner == null ? "" : owner, saved.isLocked(level, gatePos),
+                    String.join(", ", saved.getAllowed(level, gatePos))));
         });
     }
 

@@ -1,6 +1,8 @@
 package com.chevron.mod.menu;
 
+import com.chevron.mod.block.DhdBlock;
 import com.chevron.mod.gate.GateSavedData;
+import com.chevron.mod.network.GateAccessStatePayload;
 import com.chevron.mod.network.GateHistoryPayload;
 import com.chevron.mod.registry.ModBlocks;
 import com.chevron.mod.registry.ModMenus;
@@ -52,8 +54,17 @@ public final class DhdMenu extends AbstractContainerMenu {
         try {
             PacketDistributor.sendToPlayer(player, new GateHistoryPayload(
                     GateSavedData.historyCsv(GateSavedData.get(player.serverLevel()).history())));
+            BlockPos gatePos = book
+                    ? DhdBlock.findGate(player.serverLevel(), player.blockPosition(), 8)
+                    : DhdBlock.findGate(player.serverLevel(), anchor, 6);
+            GateSavedData saved = GateSavedData.get(player.serverLevel());
+            String owner = gatePos == null ? null : saved.getOwnerName(player.serverLevel(), gatePos);
+            String allowed = gatePos == null ? "" : String.join(", ", saved.getAllowed(player.serverLevel(), gatePos));
+            PacketDistributor.sendToPlayer(player, new GateAccessStatePayload(
+                    owner == null ? "" : owner,
+                    gatePos != null && saved.isLocked(player.serverLevel(), gatePos), allowed));
         } catch (RuntimeException ignored) {
-            // History is optional UI data.
+            // History and access state are optional UI data.
         }
     }
 

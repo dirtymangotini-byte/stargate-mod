@@ -41,6 +41,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.jetbrains.annotations.Nullable;
+import java.util.List;
 
 public final class ChevronCommands {
     public static void register(RegisterCommandsEvent event) {
@@ -304,6 +305,50 @@ public final class ChevronCommands {
                                     locked,
                                     allowed.isBlank() ? Component.translatable("message.chevron.gate_no_players") : allowed), false);
                             return 1;
+                        }))
+                        .then(Commands.literal("list").executes(ctx -> {
+                            MinecraftServer server = ctx.getSource().getServer();
+                            GateSavedData saved = GateSavedData.get(ctx.getSource().getLevel());
+                            int count = 0;
+                            for (ServerLevel level : server.getAllLevels()) {
+                                for (BlockPos pos : saved.positions(level)) {
+                                    if (!(level.getBlockEntity(pos) instanceof StargateBlockEntity gate)) {
+                                        continue;
+                                    }
+                                    count++;
+                                    if (count <= 20) {
+                                        final int index = count;
+                                        String owner = saved.getOwnerName(level, pos);
+                                        boolean locked = saved.isLocked(level, pos);
+                                        String dim = level.dimension().location().toString();
+                                        ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.gate_list_entry",
+                                                index, dim, pos.toShortString(),
+                                                owner == null ? Component.translatable("message.chevron.gate_no_owner") : owner,
+                                                Component.translatable(locked ? "message.chevron.gate_locked_yes" : "message.chevron.gate_locked_no"),
+                                                gate.getState().name()), false);
+                                    }
+                                }
+                            }
+                            final int total = count;
+                            if (total == 0) {
+                                ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.gate_list_empty"), false);
+                            } else {
+                                ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.gate_list_header", total), false);
+                            }
+                            return count;
+                        }))
+                        .then(Commands.literal("log").executes(ctx -> {
+                            List<String> log = GateSavedData.get(ctx.getSource().getLevel()).log();
+                            ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.gate_log_header", log.size()), false);
+                            if (log.isEmpty()) {
+                                ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.gate_log_empty"), false);
+                                return 0;
+                            }
+                            for (int i = 0; i < Math.min(10, log.size()); i++) {
+                                final String line = log.get(i);
+                                ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+                            }
+                            return 1;
                         })))
                 // ---- Admin test helpers ----
                 .then(Commands.literal("fe")
@@ -339,7 +384,9 @@ public final class ChevronCommands {
                     com.chevron.mod.gate.GateSites.ensure(player.serverLevel(), "abydos", pos, Direction.SOUTH);
                     ctx.getSource().sendSuccess(() -> Component.literal("Placed model landmark at " + pos.toShortString()), false);
                     return 1;
-                })));
+                }))
+                .then(Commands.literal("selftest").executes(ctx ->
+                        com.chevron.mod.LiveSelfTest.run(ctx.getSource()))));
     }
 
     /**

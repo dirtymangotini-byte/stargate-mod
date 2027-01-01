@@ -75,6 +75,8 @@ public final class ModItems {
             () -> new GrenadeItem(new Item.Properties().stacksTo(8)));
     public static final DeferredItem<DeferredSpawnEggItem> MALP_SPAWN_EGG = ITEMS.register("malp_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.MALP, 0x5c6b73, 0xffb43c, new Item.Properties()));
+    public static final DeferredItem<com.chevron.mod.item.MalpRemoteItem> MALP_REMOTE = ITEMS.register("malp_remote",
+            () -> new com.chevron.mod.item.MalpRemoteItem(new Item.Properties().stacksTo(1)));
 
     // ---- Chulak, Jaffa, Goa'uld and weapons ----
     public static final DeferredItem<StaffWeaponItem> STAFF_WEAPON = ITEMS.register("staff_weapon",

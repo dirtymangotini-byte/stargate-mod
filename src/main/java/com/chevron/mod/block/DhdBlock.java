@@ -100,6 +100,16 @@ public final class DhdBlock extends HorizontalDirectionalBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return com.chevron.mod.gate.GateSignal.near(level, pos, 6);
+    }
+
     @Nullable
     public static BlockPos findGate(Level level, BlockPos around, int radius) {
         BlockPos best = null;

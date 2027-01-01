@@ -46,6 +46,8 @@ public final class ShipEntity extends Entity {
             SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> HULL =
             SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SHIELD =
+            SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.FLOAT);
     public static final int CARGO_SLOTS = 27;
     public static final int WEAPON_COOLDOWN_TICKS = 8;
     public static final float REPAIR_PER_HULL_BLOCK = 25.0F;
@@ -54,6 +56,9 @@ public final class ShipEntity extends Entity {
     private int fireCooldown;
     private int crashCooldown;
     private int engineSoundCooldown;
+    private int shieldRegenCooldown;
+    private int aiFireCooldown;
+    private boolean hostile;
 
     public ShipEntity(EntityType<? extends ShipEntity> type, Level level) {
         super(type, level);
@@ -71,7 +76,32 @@ public final class ShipEntity extends Entity {
         } else {
             entityData.set(HULL, Math.min(entityData.get(HULL), getMaxHull()));
         }
+        if (entityData.get(SHIELD) <= 0.0F) {
+            entityData.set(SHIELD, getMaxShield());
+        } else {
+            entityData.set(SHIELD, Math.min(entityData.get(SHIELD), getMaxShield()));
+        }
         refreshDimensions();
+    }
+
+    public float getShield() {
+        return entityData.get(SHIELD);
+    }
+
+    public void setShield(float value) {
+        entityData.set(SHIELD, Mth.clamp(value, 0.0F, getMaxShield()));
+    }
+
+    public float getMaxShield() {
+        return Math.max(0.0F, ChevronConfig.SHIP_SHIELD_BASE.get() * getKind().hullScale());
+    }
+
+    public boolean isHostile() {
+        return hostile;
+    }
+
+    public void setHostile(boolean hostile) {
+        this.hostile = hostile;
     }
 
     public float getHull() {
@@ -102,6 +132,33 @@ public final class ShipEntity extends Entity {
         if (isDisabled() || amount <= 0.0F) {
             return;
         }
+        // Any hit, on shield or hull, delays shield recharge.
+        shieldRegenCooldown = ChevronConfig.SHIP_SHIELD_REGEN_DELAY.get();
+        boolean shieldBroken = false;
+        float shield = getShield();
+        if (shield > 0.0F) {
+            float absorbed = Math.min(shield, amount);
+            float remainingShield = shield - absorbed;
+            if (remainingShield <= 0.05F) {
+                remainingShield = 0.0F;
+                shieldBroken = true;
+            }
+            setShield(remainingShield);
+            amount -= absorbed;
+            level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + getBbHeight() * 0.5, getZ(),
+                    8, getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0.03);
+            level.playSound(null, getX(), getY(), getZ(), ModSounds.SHIELD_HIT.get(), SoundSource.PLAYERS, 0.8F, 1.2F);
+            if (getFirstPassenger() instanceof Player pilot) {
+                pilot.displayClientMessage(Component.translatable("message.chevron.ship_shield",
+                        String.format("%.0f", getShield()), String.format("%.0f", getMaxShield())), true);
+            }
+            if (amount <= 0.001F) {
+                if (shieldBroken && getFirstPassenger() instanceof Player pilot) {
+                    pilot.displayClientMessage(Component.translatable("message.chevron.ship_shield_down"), true);
+                }
+                return;
+            }
+        }
         setHull(getHull() - amount);
         level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight() * 0.5, getZ(),
                 10, getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0.04);
@@ -111,6 +168,10 @@ public final class ShipEntity extends Entity {
         if (getFirstPassenger() instanceof Player pilot) {
             pilot.displayClientMessage(Component.translatable("message.chevron.ship_crash",
                     String.format("%.0f", getHull()), String.format("%.0f", getMaxHull())), true);
+            if (shieldBroken) {
+                // Send this last so the pilot sees the shield failure first.
+                pilot.displayClientMessage(Component.translatable("message.chevron.ship_shield_down"), true);
+            }
         }
         if (isDisabled()) {
             ejectPassengers();
@@ -118,6 +179,62 @@ public final class ShipEntity extends Entity {
                     1, 0.0, 0.0, 0.0, 0.0);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
         }
+    }
+
+    /** Recharges the shield after the delay since the last hit. */
+    public void tickShield() {
+        if (shieldRegenCooldown > 0) {
+            shieldRegenCooldown--;
+            return;
+        }
+        if (!isDisabled() && getShield() < getMaxShield()) {
+            float perTick = ChevronConfig.SHIP_SHIELD_REGEN_PER_SECOND.get() / 20.0F;
+            setShield(getShield() + perTick);
+        }
+    }
+
+    /** Fires one weapon shot at another entity's centre. */
+    public boolean fireAt(Entity target) {
+        if (fireCooldown > 0 || isDisabled() || target == null) {
+            return false;
+        }
+        Vec3 from = new Vec3(getX(), getY() + getBbHeight() * 0.55, getZ());
+        Vec3 aim = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+        Vec3 direction = aim.subtract(from);
+        double distance = direction.length();
+        if (distance < 0.01) {
+            return false;
+        }
+        direction = direction.scale(1.0 / distance);
+        // Do not spawn the shot past the target at point-blank range.
+        double offset = getBbWidth() * 0.5 + 0.4;
+        offset = Math.min(offset, Math.max(0.05, distance - target.getBbWidth() * 0.5 - 0.2));
+        Vec3 pos = from.add(direction.scale(offset));
+        BulletEntity bullet = BulletEntity.createAt(level(), this, pos, direction, getKind().weaponDamage(), 3.2F, 50);
+        level().addFreshEntity(bullet);
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.FLAME, pos.x, pos.y, pos.z, 3, 0.05, 0.05, 0.05, 0.01);
+            serverLevel.sendParticles(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 3, 0.05, 0.05, 0.05, 0.01);
+        }
+        level().playSound(null, getX(), getY(), getZ(), getKind() == ShipKind.WRAITH_DART || getKind() == ShipKind.HIVE_SHIP
+                ? SoundEvents.BLAZE_SHOOT : SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0F, 0.8F);
+        fireCooldown = WEAPON_COOLDOWN_TICKS;
+        return true;
+    }
+
+    @Nullable
+    private ShipEntity findAiTarget(ServerLevel level) {
+        ShipEntity best = null;
+        double bestDist = 32.0 * 32.0;
+        for (ShipEntity other : level.getEntitiesOfClass(ShipEntity.class, getBoundingBox().inflate(32.0),
+                e -> e != this && e.isAlive() && e.getControllingPassenger() instanceof Player)) {
+            double d = distanceToSqr(other);
+            if (d < bestDist) {
+                bestDist = d;
+                best = other;
+            }
+        }
+        return best;
     }
 
     public SimpleContainer getCargo() {
@@ -154,6 +271,7 @@ public final class ShipEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(KIND, ShipKind.DEATH_GLIDER.id());
         builder.define(HULL, 0.0F);
+        builder.define(SHIELD, 0.0F);
     }
 
     @Override
@@ -260,11 +378,22 @@ public final class ShipEntity extends Entity {
         if (engineSoundCooldown > 0) {
             engineSoundCooldown--;
         }
+        tickShield();
         ShipKind kind = getKind();
         Player pilot = getControllingPassenger() instanceof Player player ? player : null;
         Vec3 motion = getDeltaMovement();
         if (Double.isNaN(motion.lengthSqr())) {
             motion = Vec3.ZERO;
+        }
+        ShipEntity aiTarget = null;
+        if (pilot == null && hostile) {
+            aiTarget = findAiTarget((ServerLevel) level());
+            if (aiTarget != null) {
+                Vec3 to = aiTarget.position().subtract(position());
+                float targetYaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+                float delta = Mth.clamp(Mth.wrapDegrees(targetYaw - getYRot()), -kind.turnSpeed(), kind.turnSpeed());
+                setYRot(getYRot() + delta);
+            }
         }
         float forward = pilot == null ? 0.0F : pilot.zza;
         float strafe = pilot == null ? 0.0F : pilot.xxa;
@@ -286,8 +415,25 @@ public final class ShipEntity extends Entity {
             if (pilot.isShiftKeyDown()) {
                 motion = motion.add(0.0, -0.06, 0.0);
             }
+        } else if (aiTarget != null) {
+            double targetDistanceSqr = distanceToSqr(aiTarget);
+            if (targetDistanceSqr < 6.0 * 6.0) {
+                motion = motion.add(forwardVec.scale(-kind.speed() * 0.05));
+            } else if (targetDistanceSqr > 10.0 * 10.0) {
+                motion = motion.add(forwardVec.scale(kind.speed() * 0.05));
+            }
+            Vec3 to = aiTarget.position().subtract(position());
+            motion = motion.add(0.0, Mth.clamp(to.y * 0.02, -0.05, 0.05), 0.0);
         } else {
             motion = motion.add(0.0, -0.035, 0.0);
+        }
+        if (aiTarget != null && distanceToSqr(aiTarget) < 28.0 * 28.0 && aiFireCooldown <= 0) {
+            if (fireAt(aiTarget)) {
+                aiFireCooldown = 30;
+            }
+        }
+        if (aiFireCooldown > 0) {
+            aiFireCooldown--;
         }
         motion = motion.scale(0.82);
         if (this.horizontalCollision) {
@@ -332,6 +478,11 @@ public final class ShipEntity extends Entity {
         if (tag.contains("Hull")) {
             setHull(tag.getFloat("Hull"));
         }
+        if (tag.contains("Shield")) {
+            setShield(tag.getFloat("Shield"));
+        }
+        hostile = tag.getBoolean("Hostile");
+        shieldRegenCooldown = tag.getInt("ShieldRegenCooldown");
         if (level() != null && tag.contains("Cargo", 9)) {
             cargo.fromTag(tag.getList("Cargo", 10), level().registryAccess());
         }
@@ -342,6 +493,9 @@ public final class ShipEntity extends Entity {
         tag.putString("ShipKind", getKind().id());
         tag.putInt("FireCooldown", fireCooldown);
         tag.putFloat("Hull", getHull());
+        tag.putFloat("Shield", getShield());
+        tag.putBoolean("Hostile", hostile);
+        tag.putInt("ShieldRegenCooldown", shieldRegenCooldown);
         tag.put("Cargo", cargo.createTag(level().registryAccess()));
     }
 }

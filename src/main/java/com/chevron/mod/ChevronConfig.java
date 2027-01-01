@@ -34,6 +34,9 @@ public final class ChevronConfig {
     public static final ModConfigSpec.IntValue GATE_OPEN_SECONDS;
     public static final ModConfigSpec.IntValue SHIP_HULL_HEALTH;
     public static final ModConfigSpec.IntValue SHIP_CRASH_DAMAGE;
+    public static final ModConfigSpec.IntValue SHIP_SHIELD_BASE;
+    public static final ModConfigSpec.IntValue SHIP_SHIELD_REGEN_DELAY;
+    public static final ModConfigSpec.IntValue SHIP_SHIELD_REGEN_PER_SECOND;
     public static final ModConfigSpec.IntValue REACTOR_MAX_HEAT;
     public static final ModConfigSpec.IntValue RELAY_CAPACITY;
     public static final ModConfigSpec.IntValue RELAY_TRANSFER;
@@ -82,6 +85,12 @@ public final class ChevronConfig {
                 .defineInRange("shipHullHealth", 100, 10, 100000);
         SHIP_CRASH_DAMAGE = builder.comment("Hull damage from one fast crash.")
                 .defineInRange("shipCrashDamage", 8, 0, 100000);
+        SHIP_SHIELD_BASE = builder.comment("Base shield points of a ship, scaled by ship size.")
+                .defineInRange("shipShieldBase", 50, 0, 100000);
+        SHIP_SHIELD_REGEN_DELAY = builder.comment("Ticks after a shield hit before it starts to recharge.")
+                .defineInRange("shipShieldRegenDelay", 80, 0, 100000);
+        SHIP_SHIELD_REGEN_PER_SECOND = builder.comment("Shield points recharged each second after the delay.")
+                .defineInRange("shipShieldRegenPerSecond", 10, 0, 100000);
         REACTOR_MAX_HEAT = builder.comment("Heat at which the reactor overheats and goes offline.")
                 .defineInRange("reactorMaxHeat", 100, 10, 100000);
         RELAY_CAPACITY = builder.comment("FE buffer size of a Power Relay.")

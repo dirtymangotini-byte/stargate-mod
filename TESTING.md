@@ -1,19 +1,19 @@
 # Chevron test guide
 
-This guide lists every test step for Chevron v0.17.1. The cloud build machine has no display, so the **client checklist has not been run yet**. Run it on a PC with a display and report what breaks.
+This guide lists every test step for Chevron v0.18.0. A client smoke test of four v0.18.0 features ran on the build machine under Xvfb with software OpenGL (see below). The full **client checklist has not been run yet**. Run it on a PC with a display and report what breaks.
 
 ## What the build machine checks
 
-| Check | Command | Result for v0.17.1 |
+| Check | Command | Result for v0.18.0 |
 | --- | --- | --- |
-| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.17.1.jar` |
-| Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 38 blocks, 79 items, 13 entities, 70 recipe results, 366 JSON files |
-| Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 25 of 25 checks |
-| Cross-mod FE test | `bash tools/run_crossmod_fe_test.sh` | Pass. 26 of 26 checks with Powah 6.2.10: generator to Powah cell and Powah cell to generator |
+| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.18.0.jar` |
+| Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 38 blocks, 80 items, 13 entities, 71 recipe results, 372 JSON files |
+| Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 30 of 30 checks |
+| Cross-mod FE test | `bash tools/run_crossmod_fe_test.sh` | Pass. 31 of 31 checks with Powah 6.2.10: generator to Powah cell and Powah cell to generator |
 | Server smoke | `./gradlew runServer` | Reaches `Done` with no errors |
-| Game client | (not possible on the build machine) | Not run |
+| Game client (Xvfb, software OpenGL) | `./gradlew runServer` + `./gradlew runClient` with a temporary probe | Pass for MALP remote screen, DHD access buttons, gate ripple on an open gate and ship shield messages. No audio (OpenAL failed). |
 
-The 25 base self-test checks are:
+The 30 base self-test checks are:
 
 1. `generator_pushes_fe` - 40 FE per tick to a neighbour.
 2. `reactor_pushes_fe_while_online` - 400 FE per tick.
@@ -40,16 +40,21 @@ The 25 base self-test checks are:
 23. `gate_lockdown_access` - owner, allowed list, redstone and locked target rules.
 24. `gate_room_protection` - nearby block breaks by non-allowed players are cancelled; the owner and far positions are not protected.
 25. `living_gate_incoming_timer_flow` - dial starts, the target shows the incoming warning, opens, and both gates close at the 30-second timer.
+26. `malp_remote_links_scans_and_moves` - remote link finds the MALP; forward sets a target and stop clears it.
+27. `gate_ripple_and_comparator_signal` - ripple ticks down and saves; comparator values 0/3/5/6/10/15 match gate states.
+28. `gate_access_actions_and_log_save` - lock, allow and remove change use rights; log lines save.
+29. `ship_shield_absorbs_regenerates_and_saves` - shield absorbs damage before hull, recharges after the delay, and saves with the hostile flag.
+30. `ore_tool_tier_tags` - naquadah needs stone, trinium needs iron, naquadria needs diamond; ores are pickaxe-mineable.
 
-With Powah 6.2.10, cloth-config 15.0.166 and GuideME 21.1.22 in `run/mods`, check 26 is `cross_mod_fe_transfer`. It tests both directions: a fuelled Chevron generator pushed 200 FE into a Powah energy cell in 5 ticks, and FE moved back from the Powah cell into a Chevron generator (40 FE). The downloaded jars are removed after the run; Chevron does not bundle Powah.
+With Powah 6.2.10, cloth-config 15.0.166 and GuideME 21.1.22 in `run/mods`, check 31 is `cross_mod_fe_transfer`. It tests both directions: a fuelled Chevron generator pushed 200 FE into a Powah energy cell in 5 ticks, and FE moved back from the Powah cell into a Chevron generator (40 FE). The downloaded jars are removed after the run; Chevron does not bundle Powah.
 
 ## Client checklist (PC with a display)
 
 Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 
 ### 1. Install and start
-1. Put `chevron-0.17.1.jar` in the `mods` folder.
-2. Start the game. Open **Mods** and check for **Chevron 0.17.1**.
+1. Put `chevron-0.18.0.jar` in the `mods` folder.
+2. Start the game. Open **Mods** and check for **Chevron 0.18.0**.
 3. Open **Options > Mods > Chevron > Config** and check the new config screen shows the FE, gate, ship and relay values.
 4. Open the **Chevron** creative tab. Check the new items: Refined Naquadah, Field Manual, Address Note, AP magazines, Gun Scope, Gun Suppressor, Grenade, Dialing Computer, Power Relay.
 
@@ -110,7 +115,27 @@ Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 ### 11. Admin commands
 1. `/chevron rig`, `/chevron fe <amount>`, `/chevron zpm`, `/chevron rig_model`, `/chevron ship recall`, `/chevron ship repair`, `/chevron gate ...` all work.
 
+### 12. v0.18.0 checks
+1. Craft a **MALP Remote** (iron, gold, control crystal, redstone). Spawn a MALP, right-click it with the remote and check the link message. Use the remote, try Forward, Back, Turn left, Turn right, Stop and Scan. Check the scan message in chat. Sneak + use the remote to scan without opening the screen.
+2. Open a DHD screen. Check the access row fits under the address buttons. Type a player name and press Allow, then Remove. Press Lock and Unlock. Check the owner/locked/allowed summary updates. As a second player, check you cannot change access. Run `/chevron gate list` and `/chevron gate log`.
+3. Put a redstone comparator next to a DHD, Dialing Computer and Stargate. Check the output changes: 0 idle, 3 dialling, 5 incoming, 6 opening, 10 open, 15 open with iris closed.
+4. Watch a gate during travel (player, ship and `/chevron tp`). Check the short ripple on the event horizon and the ambient particles on an open gate.
+5. Hit a ship and check the shield message and shield particles; check the hull stays the same until the shield is empty. Wait without hits and check the shield recharges. Save and reload and check the shield value stays. Run `/chevron ship enemy wraith_dart` as an operator, pilot another ship nearby and check the hostile ship chases and fires.
+6. Hover a naquadah, trinium and naquadria ore or block and check the pickaxe tier line. Try to mine naquadria with an iron pickaxe and check that it drops nothing.
+7. Run `/chevron selftest` and check the five PASS lines and the summary. Check the temporary pad high in the sky is cleared.
+
+## Live command check
+`/chevron selftest` ran on a live headless server through RCON and passed 5 of 5 checks: `live_gate_access_and_log`, `live_gate_signal`, `live_ship_shield_and_hostile`, `live_ore_tool_tags` and `live_malp_remote`. The temporary pad at build height was cleared after the run.
+
+## Client smoke test (Xvfb)
+A real client joined a local dedicated server under Xvfb with Mesa software OpenGL. The run used the real screens and mouse clicks:
+- **MALP remote screen**: opened from the linked remote, all 7 buttons inside the screen, Forward moved the MALP, Stop showed "MALP stopped.", Scan printed health, and link worked.
+- **DHD access buttons**: Allow added the typed name, Remove worked without retyping, Lock and Unlock changed the gate, and chat messages matched.
+- **Gate ripple**: dialling Abydos opened the gate; `/chevron tp abydos` showed the ripple overlay for 19 ticks on the open gate, then cleared.
+- **Ship shield messages**: actionbar showed 24, 18, 12 and 6 of 30, then "Ship shield down!".
+- Issues fixed from this run: DHD screen scale-to-fit and mouse mapping, DHD name box persistence, DHD 7/8-symbol dial prefix, clipped address button label, ship shield-zero rounding, shield-down message order, shield recharge delay reset on hull hits, and hostile ship close-range bullet spawn.
+
 ## Known not tested
-- No game client has been started for any version from v0.1.0 to v0.17.1.
-- Key presses, screens, manual pages, config screen, JEI/Jade/EMI plugins, sounds and particles, terrain in play, mob AI, ship flight, and new commands are compiled and loaded on a headless server only.
+- No person has played the game manually through the full client checklist for any version from v0.1.0 to v0.18.0.
+- The Xvfb client run did not test audio, held-gun arm pose, ship shield visual effects, ore tooltips, key bindings, manual pages, config screen, JEI/Jade/EMI plugins, particles, terrain in play, mob AI beyond the hostile ship stand-off, or ship flight.
 - Held-gun arm pose (third-person forward hold on the gun arm, first-person lowered angle) was compiled only and not viewed in a game client.

@@ -59,7 +59,7 @@ public final class SelfTest {
     public static final String ENABLE_PROPERTY = "chevron.selftest";
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 16;
+    private static final int NEW_CHECKS = 21;
 
     public static void onServerStarted(ServerStartedEvent event) {
         if (!Boolean.getBoolean(ENABLE_PROPERTY)) {
@@ -607,6 +607,123 @@ public final class SelfTest {
 
             // 23-25. v0.17 gate checks: lockdown access, gate-room protection and the living gate flow.
             failed |= runGateChecks(lines, level, server, base);
+
+            // ---- v0.18.0 checks ----
+            // 26. MALP remote links, scans and accepts movement commands.
+            com.chevron.mod.entity.MalpEntity testMalp = ModEntities.MALP.get().create(level);
+            boolean malpOk = false;
+            if (testMalp != null) {
+                testMalp.setPos(genPos.getX() + 2.0, genPos.getY() + 1.0, genPos.getZ() + 0.5);
+                level.addFreshEntity(testMalp);
+                ItemStack malpRemote = new ItemStack(ModItems.MALP_REMOTE.get());
+                com.chevron.mod.item.MalpRemoteItem.setLinked(malpRemote, testMalp.getUUID());
+                boolean found = com.chevron.mod.item.MalpRemoteItem.findLinked(level, malpRemote) == testMalp;
+                testMalp.applyRemote(1);
+                boolean forward = testMalp.getRemoteTicks() > 0 && testMalp.getRemoteTarget() != null;
+                Component scan = com.chevron.mod.item.MalpRemoteItem.scanMessage(level, testMalp);
+                testMalp.applyRemote(0);
+                malpOk = found && forward && scan != null && testMalp.getRemoteTicks() == 0;
+                testMalp.discard();
+            }
+            failed |= check(lines, "malp_remote_links_scans_and_moves", malpOk,
+                    "MALP remote link found the MALP=" + malpOk + " (expected true). A forward command sets a target and a stop command clears it.");
+
+            // 27. Gate ripple effect ticks down and comparator signal matches every gate state.
+            BlockPos ripplePos = base.offset(0, 16, 6);
+            level.setBlock(ripplePos, ModBlocks.STARGATE.get().defaultBlockState(), 3);
+            boolean rippleOk = false;
+            if (level.getBlockEntity(ripplePos) instanceof StargateBlockEntity rippleGate) {
+                rippleGate.ripple();
+                int rippleStart = rippleGate.getRippleTicks();
+                CompoundTag rippleTag = rippleGate.getUpdateTag(level.registryAccess());
+                StargateBlockEntity.tick(level, ripplePos, level.getBlockState(ripplePos), rippleGate);
+                int rippleAfter = rippleGate.getRippleTicks();
+                boolean signalOk = com.chevron.mod.gate.GateSignal.value(GateState.IDLE, false, false) == 0
+                        && com.chevron.mod.gate.GateSignal.value(GateState.DIALING, false, false) == 3
+                        && com.chevron.mod.gate.GateSignal.value(GateState.DIALING, true, false) == 5
+                        && com.chevron.mod.gate.GateSignal.value(GateState.OPENING, false, false) == 6
+                        && com.chevron.mod.gate.GateSignal.value(GateState.ACTIVE, false, false) == 10
+                        && com.chevron.mod.gate.GateSignal.value(GateState.ACTIVE, false, true) == 15;
+                rippleOk = rippleStart == 20 && rippleAfter == 19 && rippleTag.getInt("RippleTicks") == 20 && signalOk;
+                level.setBlock(ripplePos, Blocks.AIR.defaultBlockState(), 3);
+            }
+            failed |= check(lines, "gate_ripple_and_comparator_signal", rippleOk,
+                    "Ripple set to 20, ticked down to 19, saved in NBT, and comparator values 0/3/5/6/10/15 matched=" + rippleOk + ".");
+
+            // 28. Gate access actions change use rights and add log lines that save.
+            GateSavedData logData = GateSavedData.get(level);
+            BlockPos logPos = base.offset(4, 16, 6);
+            FakePlayer logOwner = fakePlayer(level, "11111111-1111-1111-1111-111111111111", "LogOwner");
+            FakePlayer logGuest = fakePlayer(level, "22222222-2222-2222-2222-222222222222", "LogGuest");
+            logData.setOwnerIfAbsent(level, logPos, logOwner);
+            logData.setLocked(level, logPos, true);
+            boolean lockBlocks = !logData.canUse(level, logPos, logGuest) && logData.canUse(level, logPos, logOwner);
+            logData.allow(level, logPos, "LogGuest");
+            boolean allowWorks = logData.canUse(level, logPos, logGuest);
+            logData.removeAllowed(level, logPos, "LogGuest");
+            boolean removeWorks = !logData.canUse(level, logPos, logGuest);
+            CompoundTag savedLogTag = logData.save(new CompoundTag(), level.registryAccess());
+            boolean logSaved = savedLogTag.getList("Log", 8).size() >= 4
+                    && logData.log().stream().anyMatch(line -> line.startsWith("Allow LogGuest"))
+                    && logData.log().stream().anyMatch(line -> line.startsWith("Lockdown on"));
+            logData.unregister(level.dimension(), logPos);
+            boolean logOk = lockBlocks && allowWorks && removeWorks && logSaved;
+            failed |= check(lines, "gate_access_actions_and_log_save", logOk,
+                    "Lock blocks guest and allows owner=" + lockBlocks + ", allow lets guest use=" + allowWorks
+                            + ", remove blocks guest again=" + removeWorks + ", log lines saved=" + logSaved + ".");
+
+            // 29. Ship shield absorbs damage before hull, recharges after the delay and saves.
+            com.chevron.mod.entity.ShipEntity shieldShip = ModEntities.SHIP.get().create(level);
+            boolean shipShieldOk = false;
+            if (shieldShip != null) {
+                shieldShip.setKind(com.chevron.mod.entity.ShipKind.DEATH_GLIDER);
+                float maxShield = shieldShip.getMaxShield();
+                float hullStart = shieldShip.getHull();
+                shieldShip.setShield(20.0F);
+                shieldShip.hurtHull(5.0F, level);
+                boolean absorbed = Math.abs(shieldShip.getShield() - 15.0F) < 0.01F
+                        && Math.abs(shieldShip.getHull() - hullStart) < 0.01F;
+                shieldShip.setShield(10.0F);
+                shieldShip.hurtHull(5.0F, level);
+                for (int i = 0; i < 100; i++) {
+                    shieldShip.tickShield();
+                }
+                boolean recharged = shieldShip.getShield() > 5.0F;
+                shieldShip.setHostile(true);
+                CompoundTag shieldTag = new CompoundTag();
+                shieldShip.saveWithoutId(shieldTag);
+                com.chevron.mod.entity.ShipEntity shieldCopy = ModEntities.SHIP.get().create(level);
+                boolean loaded = false;
+                if (shieldCopy != null) {
+                    shieldCopy.load(shieldTag);
+                    loaded = shieldCopy.isHostile()
+                            && Math.abs(shieldCopy.getShield() - shieldShip.getShield()) < 0.01F;
+                    shieldCopy.discard();
+                }
+                shipShieldOk = maxShield > 0.0F && absorbed && recharged && loaded;
+                shieldShip.discard();
+            }
+            failed |= check(lines, "ship_shield_absorbs_regenerates_and_saves", shipShieldOk,
+                    "Shield absorbed 5 damage with no hull loss, recharged after the delay, and the shield value and hostile flag saved and loaded="
+                            + shipShieldOk + " (expected true).");
+
+            // 30. Ore and metal blocks have the right tool tier tags.
+            boolean naquadahStone = ModBlocks.NAQUADAH_ORE.get().defaultBlockState().is(net.minecraft.tags.BlockTags.NEEDS_STONE_TOOL)
+                    && ModBlocks.DEEPSLATE_NAQUADAH_ORE.get().defaultBlockState().is(net.minecraft.tags.BlockTags.NEEDS_STONE_TOOL)
+                    && ModBlocks.NAQUADAH_BLOCK.get().defaultBlockState().is(net.minecraft.tags.BlockTags.NEEDS_STONE_TOOL);
+            boolean triniumIron = ModBlocks.TRINIUM_ORE.get().defaultBlockState().is(net.minecraft.tags.BlockTags.NEEDS_IRON_TOOL)
+                    && ModBlocks.DEEPSLATE_TRINIUM_ORE.get().defaultBlockState().is(net.minecraft.tags.BlockTags.NEEDS_IRON_TOOL)
+                    && ModBlocks.TRINIUM_BLOCK.get().defaultBlockState().is(net.minecraft.tags.BlockTags.NEEDS_IRON_TOOL);
+            boolean naquadriaDiamond = ModBlocks.NAQUADRIA_ORE.get().defaultBlockState().is(net.minecraft.tags.BlockTags.NEEDS_DIAMOND_TOOL)
+                    && ModBlocks.NAQUADRIA_BLOCK.get().defaultBlockState().is(net.minecraft.tags.BlockTags.NEEDS_DIAMOND_TOOL);
+            boolean pickaxe = ModBlocks.NAQUADAH_ORE.get().defaultBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
+                    && ModBlocks.NAQUADRIA_ORE.get().defaultBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
+                    && ModBlocks.TRINIUM_ORE.get().defaultBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)
+                    && ModBlocks.SHIP_HULL.get().defaultBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE);
+            boolean toolsOk = naquadahStone && triniumIron && naquadriaDiamond && pickaxe;
+            failed |= check(lines, "ore_tool_tier_tags", toolsOk,
+                    "Naquadah needs stone=" + naquadahStone + ", trinium needs iron=" + triniumIron
+                            + ", naquadria needs diamond=" + naquadriaDiamond + ", all are pickaxe-mineable=" + pickaxe + ".");
 
             // 17. Optional cross-mod FE transfer: runs when a known FE mod block is installed.
             Boolean crossMod = crossModFeCheck(level, base.offset(0, 0, 60));

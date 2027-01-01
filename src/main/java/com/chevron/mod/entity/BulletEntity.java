@@ -97,6 +97,12 @@ public final class BulletEntity extends Projectile {
         super.onHitEntity(result);
         Entity target = result.getEntity();
         Entity owner = this.getOwner();
+        if (target instanceof ShipEntity ship && owner != target
+                && level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            ship.hurtHull(this.damage, serverLevel);
+            this.discard();
+            return;
+        }
         if (target instanceof LivingEntity living && owner instanceof LivingEntity shooter) {
             if (owner instanceof Player player) {
                 living.hurt(level().damageSources().playerAttack(player), this.damage);

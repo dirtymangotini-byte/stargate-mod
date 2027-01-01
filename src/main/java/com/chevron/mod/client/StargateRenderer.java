@@ -69,6 +69,9 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
             drawIris(pose, buffers, overlay);
         } else if (open) {
             drawHorizon(gate, partialTick, pose, buffers);
+            if (gate.getRippleTicks() > 0) {
+                drawRipple(gate, pose, buffers);
+            }
             if (state == GateState.OPENING) {
                 drawKawoosh(gate, partialTick, pose, buffers);
             }
@@ -215,6 +218,27 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
             vertex(consumer, matrix, rc1 * radius, rs1 * radius, z - 0.02F, u1, v1, 105, 185, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             vertex(consumer, matrix, rc0 * radius, rs0 * radius, z - 0.02F, u0, v0, 105, 185, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             vertex(consumer, matrix, rc0 * radius, rs0 * radius, z - 0.02F, u0, v0, 105, 185, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        }
+    }
+
+    private static void drawRipple(StargateBlockEntity gate, PoseStack pose, MultiBufferSource buffers) {
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucentEmissive(HORIZON));
+        Matrix4f matrix = pose.last().pose();
+        float fade = Mth.clamp(gate.getRippleTicks() / 20.0F, 0.0F, 1.0F);
+        int alpha = (int) (150.0F * fade);
+        float radius = 1.50F + 0.06F * (1.0F - fade);
+        float z = 0.085F;
+        for (int i = 0; i < DISC_SEGMENTS; i++) {
+            float a0 = i * TAU / DISC_SEGMENTS;
+            float a1 = (i + 1) * TAU / DISC_SEGMENTS;
+            float c0 = Mth.cos(a0);
+            float s0 = Mth.sin(a0);
+            float c1 = Mth.cos(a1);
+            float s1 = Mth.sin(a1);
+            vertex(consumer, matrix, 0.0F, 0.0F, z, 0.5F, 0.5F, 235, 250, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, c0 * radius, s0 * radius, z, 0.5F + c0 * 0.5F, 0.5F - s0 * 0.5F, 190, 235, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, c1 * radius, s1 * radius, z, 0.5F + c1 * 0.5F, 0.5F - s1 * 0.5F, 190, 235, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, c1 * radius, s1 * radius, z, 0.5F + c1 * 0.5F, 0.5F - s1 * 0.5F, 190, 235, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
     }
 

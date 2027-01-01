@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "chevron:trinium_ore",
+    "chevron:deepslate_trinium_ore",
+    "chevron:trinium_block",
+    "chevron:sgc_wall",
+    "chevron:sgc_floor",
+    "chevron:sgc_blast_door",
+    "chevron:iris_control",
+    "chevron:naquadah_generator",
+    "chevron:reactor_casing",
+    "chevron:reactor_core",
+    "chevron:reactor_controller",
+    "chevron:transport_rings",
+    "chevron:ship_hull",
+    "chevron:death_glider_core",
+    "chevron:alkesh_core",
+    "chevron:haatak_core",
+    "chevron:puddle_jumper_core",
+    "chevron:wraith_dart_core",
+    "chevron:hive_ship_core",
+    "chevron:daedalus_core",
+    "chevron:atlantis_wall",
+    "chevron:atlantis_floor",
+    "chevron:city_shield_core",
+    "chevron:dialing_computer",
+    "chevron:power_relay"
+  ]
+}

@@ -1,0 +1,239 @@
+[t53] START name=Dev pos=(64.5, 68.0, 66.7) dim=chevron:abydos gui=427x240 guiScale=3.0 window=1280x720 padY=150 gate=0, 151, -6 dhd=4, 151, -3
+[t56] CMD execute in minecraft:overworld run gamemode creative Dev
+[t60] CMD execute in minecraft:overworld run tp Dev 0.5 151 0.5
+[t60] CHAT Teleported Dev to 0.500000, 151.000000, 0.500000
+[t91] SETUP dim=minecraft:overworld pos=(64.5, 68.0, 66.7)
+[t91] CMD kill @e[type=!player,distance=..100]
+[t91] CHAT Killed 26 entities
+[t95] CMD fill -12 150 -12 12 150 12 minecraft:stone
+[t95] CHAT No blocks were filled
+[t99] CMD tp Dev 0.5 151 0.5
+[t99] CHAT Teleported Dev to 0.500000, 151.000000, 0.500000
+[t110] CMD setblock 0 151 -6 chevron:stargate[facing=south]
+[t110] CHAT Could not set the block
+[t113] CMD setblock 4 151 -3 chevron:dhd[facing=south]
+[t113] CHAT Could not set the block
+[t116] CMD give Dev chevron:malp_remote 1
+[t116] CHAT Gave 1 [MALP Remote] to Dev
+[t119] CMD summon chevron:malp 3 151 0
+[t119] CHAT Summoned new MALP
+[t122] CMD summon chevron:ship 6 151 5 {ShipKind:"death_glider"}
+[t122] CHAT Summoned new Stargate Ship
+[t143] MALP found id=559 pos=(3.453369140625, 151.0, 0.5)
+[t143] SELECT slot=0 item=chevron:malp_remote
+[t147] LINK attempt held=chevron:malp_remote malp=(3.453369140625, 151.0, 0.5) dist=2.9533691
+[t151] LINK interactAt result=PASS
+[t151] LINK interact fallback result=SUCCESS
+[t151] CHAT MALP linked to this remote.
+[t152] ACTIONBAR MALP linked to this remote.
+[t162] LINK linked=true uuid=5b4632f6-2196-4ccf-835d-0af40db34bcf overlay=MALP linked to this remote.
+[t162] OPEN_MALP useItem held=chevron:malp_remote
+[t168] MALP screen=com.chevron.mod.client.MalpScreen
+[t168] MALP screenGui=427x240 widgets=7
+[t168] MALP widget Button 'Forward' bounds=[173,73 80x20] right=253 bottom=93 physical=[173.0,73.0 253.0x93.0] inScreen=true
+[t168] MALP widget Button 'Turn left' bounds=[123,97 60x20] right=183 bottom=117 physical=[123.0,97.0 183.0x117.0] inScreen=true
+[t168] MALP widget Button 'Stop' bounds=[188,97 50x20] right=238 bottom=117 physical=[188.0,97.0 238.0x117.0] inScreen=true
+[t168] MALP widget Button 'Turn right' bounds=[243,97 60x20] right=303 bottom=117 physical=[243.0,97.0 303.0x117.0] inScreen=true
+[t168] MALP widget Button 'Back' bounds=[173,121 80x20] right=253 bottom=141 physical=[173.0,121.0 253.0x141.0] inScreen=true
+[t168] MALP widget Button 'Scan' bounds=[123,149 80x20] right=203 bottom=169 physical=[123.0,149.0 203.0x169.0] inScreen=true
+[t168] MALP widget Button 'Done' bounds=[223,149 80x20] right=303 bottom=169 physical=[223.0,149.0 303.0x169.0] inScreen=true
+[t168] MALP clippedWidgets=0
+[t168] SHOT 01_malp_screen.png 1280x720
+[t172] CLICK button 'Forward' viaMouse=true at=213.0,83.0
+[t172] MALP click Forward viaMouse=true before=(3.453369140625, 151.0, 0.5)
+[t203] MALP forward after pos=(1.656494140625, 151.0, 0.92578125) delta=(-1.796875, 0.0, 0.42578125)
+[t206] CLICK button 'Stop' viaMouse=true at=213.0,107.0
+[t206] MALP click Stop viaMouse=true
+[t206] CHAT MALP stopped.
+[t207] ACTIONBAR MALP stopped.
+[t215] MALP after stop overlay=MALP stopped.
+[t217] SHOT overlay_1.png 1280x720
+[t220] CLICK button 'Scan' viaMouse=true at=163.0,159.0
+[t220] MALP click Scan viaMouse=true
+[t220] CHAT MALP scan: health 40/40 at 1.7, 151.0, 0.9 in minecraft:overworld. Below: Stone. Body: Air. Light: 4.
+[t225] SHOT 02_malp_scan_chat.png 1280x720
+[t229] CLICK button 'Done' viaMouse=true at=263.0,159.0
+[t229] MALP click Done viaMouse=true
+[t235] MALP screen after done=null
+[t235] CMD tp Dev 0.5 151 -3.0
+[t235] CHAT Teleported Dev to 0.500000, 151.000000, -3.000000
+[t244] SELECT slot=5 item=chevron:malp_remote
+[t252] GATE shift-click claim result=PASS
+[t263] GATE first interact overlay=MALP stopped. shifting=true
+[t263] GATE second shift-click result=PASS
+[t279] GATE iris overlay after toggle=MALP stopped.
+[t279] CMD chevron gate info
+[t279] CHAT Gate owner: Dev. Lockdown: 0. Allowed: none.
+[t288] CMD tp Dev 4.5 151 -1.5
+[t288] CHAT Teleported Dev to 4.500000, 151.000000, -1.500000
+[t297] SELECT slot=5 item=chevron:malp_remote
+[t301] DHD useItemOn result=SUCCESS
+[t312] DHD screen=com.chevron.mod.client.DhdScreen
+[t312] DHD screenGui=427x240 widgets=58
+[t312] DHD widget Button 'Abydos' bounds=[9,22 60x20] right=69 bottom=42 physical=[5.4900002,62.659996 42.09x74.86] inScreen=true
+[t312] DHD widget Button 'Chulak' bounds=[71,22 60x20] right=131 bottom=42 physical=[43.31,62.659996 79.91x74.86] inScreen=true
+[t312] DHD widget Button 'Dakara' bounds=[133,22 60x20] right=193 bottom=42 physical=[81.130005,62.659996 117.73x74.86] inScreen=true
+[t312] DHD widget Button 'Cimmeria' bounds=[195,22 60x20] right=255 bottom=42 physical=[118.950005,62.659996 155.55x74.86] inScreen=true
+[t312] DHD widget Button 'Langara' bounds=[257,22 60x20] right=317 bottom=42 physical=[156.77,62.659996 193.37001x74.86] inScreen=true
+[t312] DHD widget Button 'Lantea' bounds=[319,22 60x20] right=379 bottom=42 physical=[194.59001,62.659996 231.19x74.86] inScreen=true
+[t312] DHD widget Button 'Othala' bounds=[381,22 60x20] right=441 bottom=42 physical=[232.41,62.659996 269.01x74.86] inScreen=true
+[t312] DHD widget Button 'Celestis' bounds=[443,22 60x20] right=503 bottom=42 physical=[270.23,62.659996 306.83002x74.86] inScreen=true
+[t312] DHD widget Button 'Destiny' bounds=[505,22 60x20] right=565 bottom=42 physical=[308.05002,62.659996 344.65x74.86] inScreen=true
+[t312] DHD widget Button 'Overworld' bounds=[567,22 60x20] right=627 bottom=42 physical=[345.87,62.659996 382.47x74.86] inScreen=true
+[t312] DHD widget Button '01' bounds=[20,84 18x18] right=38 bottom=102 physical=[12.200001,100.479996 23.18x111.46] inScreen=true
+[t312] DHD widget Button '02' bounds=[40,84 18x18] right=58 bottom=102 physical=[24.400002,100.479996 35.38x111.46] inScreen=true
+[t312] DHD widget Button '03' bounds=[60,84 18x18] right=78 bottom=102 physical=[36.600002,100.479996 47.58x111.46] inScreen=true
+[t312] DHD widget Button '04' bounds=[80,84 18x18] right=98 bottom=102 physical=[48.800003,100.479996 59.780003x111.46] inScreen=true
+[t312] DHD widget Button '05' bounds=[100,84 18x18] right=118 bottom=102 physical=[61.0,100.479996 71.98x111.46] inScreen=true
+[t312] DHD widget Button '06' bounds=[120,84 18x18] right=138 bottom=102 physical=[73.200005,100.479996 84.18x111.46] inScreen=true
+[t312] DHD widget Button '07' bounds=[140,84 18x18] right=158 bottom=102 physical=[85.4,100.479996 96.380005x111.46] inScreen=true
+[t312] DHD widget Button '08' bounds=[160,84 18x18] right=178 bottom=102 physical=[97.600006,100.479996 108.58x111.46] inScreen=true
+[t312] DHD widget Button '09' bounds=[180,84 18x18] right=198 bottom=102 physical=[109.8,100.479996 120.78001x111.46] inScreen=true
+[t312] DHD widget Button '10' bounds=[200,84 18x18] right=218 bottom=102 physical=[122.0,100.479996 132.98x111.46] inScreen=true
+[t312] DHD widget Button '11' bounds=[220,84 18x18] right=238 bottom=102 physical=[134.2,100.479996 145.18001x111.46] inScreen=true
+[t312] DHD widget Button '12' bounds=[240,84 18x18] right=258 bottom=102 physical=[146.40001,100.479996 157.38x111.46] inScreen=true
+[t312] DHD widget Button '13' bounds=[260,84 18x18] right=278 bottom=102 physical=[158.6,100.479996 169.58x111.46] inScreen=true
+[t312] DHD widget Button '14' bounds=[20,104 18x18] right=38 bottom=122 physical=[12.200001,112.68 23.18x123.659996] inScreen=true
+[t312] DHD widget Button '15' bounds=[40,104 18x18] right=58 bottom=122 physical=[24.400002,112.68 35.38x123.659996] inScreen=true
+[t312] DHD widget Button '16' bounds=[60,104 18x18] right=78 bottom=122 physical=[36.600002,112.68 47.58x123.659996] inScreen=true
+[t312] DHD widget Button '17' bounds=[80,104 18x18] right=98 bottom=122 physical=[48.800003,112.68 59.780003x123.659996] inScreen=true
+[t312] DHD widget Button '18' bounds=[100,104 18x18] right=118 bottom=122 physical=[61.0,112.68 71.98x123.659996] inScreen=true
+[t312] DHD widget Button '19' bounds=[120,104 18x18] right=138 bottom=122 physical=[73.200005,112.68 84.18x123.659996] inScreen=true
+[t312] DHD widget Button '20' bounds=[140,104 18x18] right=158 bottom=122 physical=[85.4,112.68 96.380005x123.659996] inScreen=true
+[t312] DHD widget Button '21' bounds=[160,104 18x18] right=178 bottom=122 physical=[97.600006,112.68 108.58x123.659996] inScreen=true
+[t312] DHD widget Button '22' bounds=[180,104 18x18] right=198 bottom=122 physical=[109.8,112.68 120.78001x123.659996] inScreen=true
+[t312] DHD widget Button '23' bounds=[200,104 18x18] right=218 bottom=122 physical=[122.0,112.68 132.98x123.659996] inScreen=true
+[t312] DHD widget Button '24' bounds=[220,104 18x18] right=238 bottom=122 physical=[134.2,112.68 145.18001x123.659996] inScreen=true
+[t312] DHD widget Button '25' bounds=[240,104 18x18] right=258 bottom=122 physical=[146.40001,112.68 157.38x123.659996] inScreen=true
+[t312] DHD widget Button '26' bounds=[260,104 18x18] right=278 bottom=122 physical=[158.6,112.68 169.58x123.659996] inScreen=true
+[t312] DHD widget Button '27' bounds=[20,124 18x18] right=38 bottom=142 physical=[12.200001,124.88 23.18x135.86] inScreen=true
+[t312] DHD widget Button '28' bounds=[40,124 18x18] right=58 bottom=142 physical=[24.400002,124.88 35.38x135.86] inScreen=true
+[t312] DHD widget Button '29' bounds=[60,124 18x18] right=78 bottom=142 physical=[36.600002,124.88 47.58x135.86] inScreen=true
+[t312] DHD widget Button '30' bounds=[80,124 18x18] right=98 bottom=142 physical=[48.800003,124.88 59.780003x135.86] inScreen=true
+[t312] DHD widget Button '31' bounds=[100,124 18x18] right=118 bottom=142 physical=[61.0,124.88 71.98x135.86] inScreen=true
+[t312] DHD widget Button '32' bounds=[120,124 18x18] right=138 bottom=142 physical=[73.200005,124.88 84.18x135.86] inScreen=true
+[t312] DHD widget Button '33' bounds=[140,124 18x18] right=158 bottom=142 physical=[85.4,124.88 96.380005x135.86] inScreen=true
+[t312] DHD widget Button '34' bounds=[160,124 18x18] right=178 bottom=142 physical=[97.600006,124.88 108.58x135.86] inScreen=true
+[t312] DHD widget Button '35' bounds=[180,124 18x18] right=198 bottom=142 physical=[109.8,124.88 120.78001x135.86] inScreen=true
+[t312] DHD widget Button '36' bounds=[200,124 18x18] right=218 bottom=142 physical=[122.0,124.88 132.98x135.86] inScreen=true
+[t312] DHD widget Button '37' bounds=[220,124 18x18] right=238 bottom=142 physical=[134.2,124.88 145.18001x135.86] inScreen=true
+[t312] DHD widget Button '38' bounds=[240,124 18x18] right=258 bottom=142 physical=[146.40001,124.88 157.38x135.86] inScreen=true
+[t312] DHD widget Button '39' bounds=[260,124 18x18] right=278 bottom=142 physical=[158.6,124.88 169.58x135.86] inScreen=true
+[t312] DHD widget Button 'Clear' bounds=[20,152 80x20] right=100 bottom=172 physical=[12.200001,141.95999 61.0x154.16] inScreen=true
+[t312] DHD widget Button 'Back' bounds=[106,152 84x20] right=190 bottom=172 physical=[64.66,141.95999 115.9x154.16] inScreen=true
+[t312] DHD widget Button 'Dial' bounds=[196,152 84x20] right=280 bottom=172 physical=[119.560005,141.95999 170.8x154.16] inScreen=true
+[t312] DHD widget Button 'Close' bounds=[286,152 70x20] right=356 bottom=172 physical=[174.46,141.95999 217.16x154.16] inScreen=true
+[t312] DHD widget Button 'Abydos' bounds=[372,152 60x20] right=432 bottom=172 physical=[226.92,141.95999 263.52002x154.16] inScreen=true
+[t312] DHD widget EditBox 'EDIT:' bounds=[20,182 96x18] right=116 bottom=200 physical=[12.200001,160.26001 70.76x171.23999] inScreen=true
+[t312] DHD widget Button 'Allow' bounds=[120,182 58x18] right=178 bottom=200 physical=[73.200005,160.26001 108.58x171.23999] inScreen=true
+[t312] DHD widget Button 'Remove' bounds=[181,182 62x18] right=243 bottom=200 physical=[110.41,160.26001 148.23001x171.23999] inScreen=true
+[t312] DHD widget Button 'Lock' bounds=[246,182 66x18] right=312 bottom=200 physical=[150.06,160.26001 190.32x171.23999] inScreen=true
+[t312] DHD clippedWidgets=0
+[t312] SHOT 03_dhd_screen.png 1280x720
+[t316] DHD name box set to Guest
+[t316] PRESS button 'Allow' bounds=[120,182 58x18] physical=[73.200005,160.26001 108.58x171.23999] screen=427x240 inScreen=true
+[t316] PRESS button 'Allow' mouseClicked=true at=90.88999938964844,165.75
+[t316] CHAT Guest may now use this gate.
+[t317] ACTIONBAR Guest may now use this gate.
+[t329] DHD after Allow state=owner=Dev locked=false allowed=Guest overlay=Guest may now use this gate.
+[t329] SHOT 04_dhd_allowed.png 1280x720
+[t332] PRESS button 'Remove' bounds=[181,182 62x18] physical=[110.41,160.26001 148.23001x171.23999] screen=427x240 inScreen=true
+[t332] PRESS button 'Remove' mouseClicked=true at=129.32000732421875,165.75
+[t332] CHAT Guest was removed from this gate's allowed list.
+[t333] ACTIONBAR Guest was removed from this gate's allowed list.
+[t345] DHD after Remove state=owner=Dev locked=false allowed= overlay=Guest was removed from this gate's allowed list.
+[t345] SHOT 05_dhd_removed.png 1280x720
+[t348] PRESS button 'Lock' bounds=[246,182 66x18] physical=[150.06,160.26001 190.32x171.23999] screen=427x240 inScreen=true
+[t348] PRESS button 'Lock' mouseClicked=true at=170.19000244140625,165.75
+[t348] CHAT Gate lockdown is on. Only the owner, allowed players, their team and operators may use this gate.
+[t349] ACTIONBAR Gate lockdown is on. Only the owner, allowed players, their team and operators may use this gate.
+[t361] DHD after Lock state=owner=Dev locked=true allowed= overlay=Gate lockdown is on. Only the owner, allowed players, their team and operators may use this gate. hasUnlockButton=true
+[t361] SHOT 06_dhd_locked.png 1280x720
+[t364] PRESS button 'Unlock' bounds=[246,182 66x18] physical=[150.06,160.26001 190.32x171.23999] screen=427x240 inScreen=true
+[t364] PRESS button 'Unlock' mouseClicked=true at=170.19000244140625,165.75
+[t366] CHAT Gate lockdown is off.
+[t367] ACTIONBAR Gate lockdown is off.
+[t377] DHD after Unlock state=owner=Dev locked=false allowed= overlay=Gate lockdown is off. hasLockButton=true
+[t377] SHOT 07_dhd_unlocked.png 1280x720
+[t387] SHIP entities=1
+[t387] CMD ride Dev mount @e[type=chevron:ship,limit=1]
+[t387] CHAT Dev started riding Stargate Ship
+[t388] ACTIONBAR Press Left Shift to Dismount
+[t398] SHIP vehicle=com.chevron.mod.entity.ShipEntity
+[t398] SHIP kind=death_glider hull=60.000004 shield=30.000002 maxShield=30.000002 pos=(6.5, 151.0, 5.5)
+[t398] SHIP holding forward input to lift off
+[t398] INPUT forward=1.0
+[t469] INPUT forward=0.0
+[t469] SHIP after lift vehicle=ShipEntity['Stargate Ship'/560, l='ClientLevel', x=6.50, y=151.00, z=5.50] pos=(6.5, 151.0, 5.5) shield=30.000002
+[t474] CMD chevron ship enemy death_glider
+[t474] CHAT Spawned hostile Death Glider.
+[t475] ACTIONBAR Spawned hostile Death Glider.
+[t477] CHAT Shield: 24 of 30.
+[t478] ACTIONBAR Shield: 24 of 30.
+[t483] SHOT 20_ship_shield_message.png 1280x720
+[t506] CHAT Shield: 18 of 30.
+[t507] ACTIONBAR Shield: 18 of 30.
+[t536] CHAT Shield: 12 of 30.
+[t537] ACTIONBAR Shield: 12 of 30.
+[t566] CHAT Shield: 6 of 30.
+[t567] ACTIONBAR Shield: 6 of 30.
+[t596] CHAT Shield: 0 of 30.
+[t596] CHAT Ship shield down!
+[t597] ACTIONBAR Ship shield down!
+[t600] SHOT 21_ship_shield_down.png 1280x720
+[t602] SHIP shield-down message seen; waiting 10 ticks
+[t613] SHIP finish vehicle=ShipEntity['Stargate Ship'/560, l='ClientLevel', x=6.50, y=151.00, z=5.50] shield=0.0 overlay=Ship shield down!
+[t613] CMD ride Dev dismount
+[t613] CHAT Dev stopped riding Stargate Ship
+[t619] CMD kill @e[type=chevron:ship,distance=..80]
+[t619] CHAT Killed 2 entities
+[t626] SHIP after cleanup vehicle=null
+[t626] DIAL open DHD for gate test
+[t626] CMD tp Dev 4.5 151 -1.5
+[t626] CHAT Teleported Dev to 4.500000, 151.000000, -1.500000
+[t635] SELECT slot=5 item=chevron:malp_remote
+[t650] DIAL screen=com.chevron.mod.client.DhdScreen
+[t650] PRESS button 'Abydos' bounds=[9,22 60x20] physical=[5.4900002,62.659996 42.09x74.86] screen=427x240 inScreen=true
+[t650] PRESS button 'Abydos' mouseClicked=true at=23.790000915527344,68.75999450683594
+[t655] PRESS button 'Dial' bounds=[196,152 84x20] physical=[119.560005,141.95999 170.8x154.16] screen=427x240 inScreen=true
+[t655] PRESS button 'Dial' mouseClicked=true at=145.1800079345703,148.05999755859375
+[t657] CHAT Dialling Abydos. Chevron one is encoded.
+[t658] ACTIONBAR Dialling Abydos. Chevron one is encoded.
+[t662] DIAL after click overlay=Dialling Abydos. Chevron one is encoded.
+[t662] SHOT 08_dhd_dialing.png 1280x720
+[t671] GATE state DIALING chevrons=0 iris=false
+[t693] GATE state DIALING chevrons=1 iris=false
+[t726] GATE state DIALING chevrons=2 iris=false
+[t748] GATE state DIALING chevrons=3 iris=false
+[t770] GATE state DIALING chevrons=4 iris=false
+[t792] GATE state DIALING chevrons=5 iris=false
+[t825] GATE state DIALING chevrons=6 iris=false
+[t847] GATE state DIALING chevrons=7 iris=false
+[t869] GATE state OPENING chevrons=7 iris=false
+[t902] GATE state ACTIVE chevrons=7 iris=false
+[t906] CMD tp Dev 0.5 151 -0.5
+[t906] CHAT Teleported Dev to 0.500000, 151.000000, -0.500000
+[t923] GATE open view state=ACTIVE rippleTicks=0 iris=false
+[t923] SHOT 09_gate_open_no_ripple.png 1280x720
+[t928] RIPPLE attempt=1 from=minecraft:overworld pos=(0.5, 151.0, -0.5) vehicle=null
+[t928] CMD chevron tp abydos
+[t928] CHAT Travelled to Abydos.
+[t935] RIPPLE teleported to=chevron:abydos pos=(64.5, 68.0, 66.7)
+[t939] RIPPLE on arrival dim=chevron:abydos pos=(64.5, 68.0, 66.7)
+[t939] RIPPLE wait gate state=DIALING ticks=8
+[t969] RIPPLE wait gate state=DIALING ticks=0
+[t999] RIPPLE wait gate state=OPENING ticks=0
+[t1011] RIPPLE gate active at=64, 68, 64 ticks=0; triggering second tp for a ripple on the open gate
+[t1011] RIPPLE retest tp
+[t1011] CMD chevron tp abydos
+[t1011] CHAT Travelled to Abydos.
+[t1015] RIPPLE view state=ACTIVE rippleTicks=19
+[t1018] RIPPLE b ticks=16
+[t1018] SHOT 11_ripple_abydos_b.png 1280x720
+[t1021] RIPPLE c ticks=12
+[t1021] SHOT 12_ripple_abydos_c.png 1280x720
+[t1026] RIPPLE late ticks=8
+[t1026] SHOT 13_ripple_abydos_late.png 1280x720
+[t1042] RIPPLE after ticks=0
+[t1042] SHOT 14_after_ripple.png 1280x720
+[t1048] PROBE_DONE

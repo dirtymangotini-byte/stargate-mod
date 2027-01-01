@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chevron — Client screenshot gallery (v0.18.0)</title>
+  <title>Chevron — Client screenshot gallery (v0.18.1)</title>
   <meta name="description" content="Phone-readable screenshots from the Chevron headless client self-test: every feature, old and new, with a one-line caption.">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="icon" type="image/png" href="assets/icons/items/zpm.png">
@@ -40,10 +40,10 @@
   <a class="shot-back" href="index.html#gallery">← Back to the Chevron site</a>
   <p class="eyebrow">Client screenshot gallery</p>
   <h1>Every feature, one caption each</h1>
-  <p class="lede">Real game-client screenshots from the Chevron headless client self-test (<code>tools/run_client_test.sh</code> and <code>ClientSelfTest.java</code>) on v0.18.0 under Xvfb with Mesa software OpenGL. Tap any picture to open the full 1280×720 PNG. The complete PASS/FAIL log is in <a href="screenshots/client/result.txt">result.txt</a> and the guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
+  <p class="lede">Real game-client screenshots from the Chevron headless client self-test (<code>tools/run_client_test.sh</code> and <code>ClientSelfTest.java</code>) on v0.18.1 under Xvfb with Mesa software OpenGL. Tap any picture to open the full 1280×720 PNG. The complete PASS/FAIL log is in <a href="screenshots/client/result.txt">result.txt</a> and the guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
   <div class="shot-summary">
-    <strong>Automated client suite:</strong> SUMMARY FAIL checks=161 - 159 passed, 2 failed.
-    <details open><summary>2 failing check(s)</summary><ul><li><code>target_abydos_gate_active</code> The target Abydos gate did not become active within 7 seconds. Last state=ACTIVE, target=DIALING.</li><li><code>gate_travel_to_abydos</code> Client did not move into the Abydos dimension.</li></ul></details>
+    <strong>Automated client suite:</strong> SUMMARY PASS checks=162 - 162 passed, 0 failed.
+    
   </div>
   <div class="shot-grid">
       <figure class="shot-card">
@@ -73,6 +73,10 @@
       <figure class="shot-card">
         <a href="screenshots/client/gate_active.png"><img src="screenshots/client/gate_active.png" alt="Gate open" loading="lazy"></a>
         <figcaption><b>Gate open.</b> The Abydos gate is active with a blue event horizon.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/gate_arrival_abydos.png"><img src="screenshots/client/gate_arrival_abydos.png" alt="Arrival in Abydos" loading="lazy"></a>
+        <figcaption><b>Arrival in Abydos.</b> The player travels through the open gate and arrives in the Abydos gate world.</figcaption>
       </figure>
       <figure class="shot-card">
         <a href="screenshots/client/gate_iris_closed.png"><img src="screenshots/client/gate_iris_closed.png" alt="Iris closed" loading="lazy"></a>

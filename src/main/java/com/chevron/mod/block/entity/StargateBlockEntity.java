@@ -23,6 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -65,6 +66,7 @@ public final class StargateBlockEntity extends BlockEntity {
     private boolean irisClosed;
     private boolean incoming;
     private boolean warned;
+    private boolean forcedLinkChunk;
     private boolean syncNow = true;
     private int rippleTicks;
 
@@ -323,10 +325,26 @@ public final class StargateBlockEntity extends BlockEntity {
         this.warned = false;
         setLit(true);
         playSound(ModSounds.GATE_OPEN.get(), 1.4F, 1.0F);
+        // Keep the destination chunk loaded so the receiving gate can tick through
+        // incoming, opening and active even when no player is near it.
+        this.forcedLinkChunk = true;
+        setLinkChunkForced(true);
         other.beginIncoming(worldPosition.immutable(), serverLevel.dimension(), dialSymbols.length, dialSymbols);
         GateSavedData.get(target).addLog("Incoming from " + serverLevel.dimension().location() + " "
                 + worldPosition.toShortString());
         syncNow = true;
+    }
+
+    private void setLinkChunkForced(boolean forced) {
+        if (!(level instanceof ServerLevel serverLevel) || linkPos == null || linkDim == null) {
+            return;
+        }
+        ServerLevel target = serverLevel.getServer().getLevel(linkDim);
+        if (target == null) {
+            return;
+        }
+        ChunkPos chunk = new ChunkPos(linkPos);
+        target.setChunkForced(chunk.x, chunk.z, forced);
     }
 
     private void beginIncoming(BlockPos origin, ResourceKey<Level> originDim, int chevrons, int[] symbols) {
@@ -375,6 +393,10 @@ public final class StargateBlockEntity extends BlockEntity {
     }
 
     private void resetToIdle() {
+        if (forcedLinkChunk) {
+            setLinkChunkForced(false);
+            forcedLinkChunk = false;
+        }
         this.state = GateState.IDLE;
         this.incoming = false;
         this.dialTicks = 0;
@@ -478,6 +500,7 @@ public final class StargateBlockEntity extends BlockEntity {
         irisClosed = tag.getBoolean("IrisClosed");
         incoming = tag.getBoolean("Incoming");
         warned = tag.getBoolean("Warned");
+        forcedLinkChunk = tag.getBoolean("ForcedLinkChunk");
         rippleTicks = tag.getInt("RippleTicks");
         if (tag.contains("LinkPos")) {
             linkPos = BlockPos.of(tag.getLong("LinkPos"));
@@ -505,6 +528,12 @@ public final class StargateBlockEntity extends BlockEntity {
         if (dialSymbols.length > 9) {
             dialSymbols = Arrays.copyOf(dialSymbols, 9);
         }
+        if ((state == GateState.OPENING || state == GateState.ACTIVE) && forcedLinkChunk) {
+            setLinkChunkForced(true);
+        } else if (forcedLinkChunk) {
+            setLinkChunkForced(false);
+            forcedLinkChunk = false;
+        }
     }
 
     @Override
@@ -519,6 +548,7 @@ public final class StargateBlockEntity extends BlockEntity {
         tag.putBoolean("IrisClosed", irisClosed);
         tag.putBoolean("Incoming", incoming);
         tag.putBoolean("Warned", warned);
+        tag.putBoolean("ForcedLinkChunk", forcedLinkChunk);
         tag.putInt("RippleTicks", rippleTicks);
         if (linkPos != null) {
             tag.putLong("LinkPos", linkPos.asLong());

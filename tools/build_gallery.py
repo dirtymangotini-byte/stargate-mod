@@ -8,6 +8,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+MOD_VERSION = re.search(r"mod_version=(.+)", (ROOT / "gradle.properties").read_text()).group(1).strip()
 SHOTS = ROOT / "build" / "chevron-client-shots" / "screenshots"
 DOCS = ROOT / "docs"
 OUT_DIR = DOCS / "screenshots" / "client"
@@ -21,6 +22,7 @@ CAPTIONS = {
     "dhd_manual_dialing.png": ("DHD dialling", "Manual 7-symbol entry starts the gate; chevrons begin to lock."),
     "gate_kawoosh.png": ("Gate kawoosh", "The Abydos gate opens with the kawoosh."),
     "gate_active.png": ("Gate open", "The Abydos gate is active with a blue event horizon."),
+    "gate_arrival_abydos.png": ("Arrival in Abydos", "The player travels through the open gate and arrives in the Abydos gate world."),
     "gate_iris_closed.png": ("Iris closed", "The iris closes over the active event horizon and blocks travel."),
     "dhd_othala.png": ("Othala address", "An 8-symbol Othala address fills eight slots and leaves the ninth empty."),
     "dhd_othala_active.png": ("Othala gate active", "The Othala gate is open after the 8-symbol dial."),
@@ -104,7 +106,7 @@ def build():
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chevron — Client screenshot gallery (v0.18.0)</title>
+  <title>Chevron — Client screenshot gallery (v{MOD_VERSION})</title>
   <meta name="description" content="Phone-readable screenshots from the Chevron headless client self-test: every feature, old and new, with a one-line caption.">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="icon" type="image/png" href="assets/icons/items/zpm.png">
@@ -141,7 +143,7 @@ def build():
   <a class="shot-back" href="index.html#gallery">← Back to the Chevron site</a>
   <p class="eyebrow">Client screenshot gallery</p>
   <h1>Every feature, one caption each</h1>
-  <p class="lede">Real game-client screenshots from the Chevron headless client self-test (<code>tools/run_client_test.sh</code> and <code>ClientSelfTest.java</code>) on v0.18.0 under Xvfb with Mesa software OpenGL. Tap any picture to open the full 1280×720 PNG. The complete PASS/FAIL log is in <a href="screenshots/client/result.txt">result.txt</a> and the guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
+  <p class="lede">Real game-client screenshots from the Chevron headless client self-test (<code>tools/run_client_test.sh</code> and <code>ClientSelfTest.java</code>) on v{MOD_VERSION} under Xvfb with Mesa software OpenGL. Tap any picture to open the full 1280×720 PNG. The complete PASS/FAIL log is in <a href="screenshots/client/result.txt">result.txt</a> and the guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
   <div class="shot-summary">
     <strong>Automated client suite:</strong> {html.escape(head)}
     {fail_html}

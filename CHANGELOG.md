@@ -2,6 +2,20 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.18.1] - 2027-01-01
+
+### Fixed
+- **Destination gate now opens when its chunk is not loaded**: when a wormhole opens, the source gate keeps the destination gate's chunk loaded until the wormhole closes. The destination gate now ticks through incoming, opening and active on its own, so normal gate travel works without `/chevron tp`. The forced-chunk state saves with the gate and is released when the gate closes or is broken.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.18.1.jar`.
+- `python3 tools/audit_registry.py` passes: 38 blocks, 80 items, 13 entities, 71 recipe results, 372 JSON files.
+- `tools/run_fe_selftest.sh` passes 30 of 30 checks.
+- `tools/run_client_test.sh` passes 162 of 162 checks with 45 screenshots, including `target_abydos_gate_active`, `gate_travel_to_abydos` and the new `gate_arrival_abydos.png` screenshot. The gallery is rebuilt at `docs/gallery.html`.
+
+### Not tested
+- No person played the game manually. Audio was not available (OpenAL failed). The full manual client checklist still needs a PC pass.
+
 ## [v0.18.0] - 2027-01-01
 
 ### Added

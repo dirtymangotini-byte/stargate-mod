@@ -331,7 +331,7 @@ def build_index(recipes, items, world_info, json_count):
         <a class="btn ghost" href="#tutorials">Start the tutorial</a>
         <a class="btn ghost" href="https://github.com/dirtymangotini-byte/stargate-mod">Source on GitHub</a>
       </div>
-      <p class="fine">Concept art below and in the gallery is original art for this project. It is not an in-game screenshot. A real client test of four v0.18.0 features ran under Xvfb with software OpenGL; screenshots are in the gallery. <a href="#testing">Read what was tested.</a></p>
+      <p class="fine">Concept art below and in the gallery is original art for this project. It is not an in-game screenshot. The full automatic client test suite ran under Xvfb with software OpenGL; screenshots are in the gallery. <a href="#testing">Read what was tested.</a></p>
     </div>
     <div class="stats" aria-label="Mod content numbers">
       <div><b>38</b><span>blocks</span></div>
@@ -369,7 +369,7 @@ def build_index(recipes, items, world_info, json_count):
     <div class="section-head">
       <p class="eyebrow">Gallery</p>
       <h2>Client test screenshots, concept art and real mod textures</h2>
-      <p class="section-sub">The first block holds real game-client screenshots from the v0.18.0 test. The large pictures below are original concept art, made for this page. The icon wall uses the real textures shipped in the mod jar.</p>
+      <p class="section-sub">The first block holds real game-client screenshots from the v0.18.1 test. The large pictures below are original concept art, made for this page. The icon wall uses the real textures shipped in the mod jar.</p>
     </div>
     <div class="gallery-grid">
       <figure class="gallery-card wide">
@@ -381,7 +381,7 @@ def build_index(recipes, items, world_info, json_count):
         <figcaption><b>Lantea.</b> Concept art. Not an in-game screenshot.</figcaption>
       </figure>
     </div>
-    <h3>v0.18.0 client test screenshots</h3>
+    <h3>v0.18.1 client test screenshots</h3>
     <p class="small center">Real client under Xvfb with software OpenGL, joined to a local test server. Captions say which feature each picture shows. The full test log is in <a href="screenshots/v0.18.0/report.txt">report.txt</a>. <a href="gallery.html"><b>Open the full single-link screenshot gallery of every feature →</b></a></p>
     <div class="gallery-grid">
       <figure class="gallery-card">
@@ -691,7 +691,7 @@ def build_index(recipes, items, world_info, json_count):
     <div class="section-head">
       <p class="eyebrow">Test guide</p>
       <h2>Check the build on your PC</h2>
-      <p class="section-sub">A client smoke test of four v0.18.0 features ran under Xvfb with software OpenGL; screenshots are in the gallery. The full client checklist still needs a person on a PC. A full written guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
+      <p class="section-sub">The full automatic client test suite ran under Xvfb with software OpenGL; screenshots are in the gallery. The full client checklist still needs a person on a PC. A full written guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
     </div>
     <div class="two-col">
       <div class="panel">
@@ -745,8 +745,8 @@ def build_index(recipes, items, world_info, json_count):
       <div class="panel warn">
         <h3>Never tested in a game client</h3>
         <ul>
-          <li>A real client ran under Xvfb with software OpenGL and joined a local test server, but no person played manually. It checked the MALP remote screen, DHD access buttons, gate dialling and ripple on an open gate, and ship shield messages. Audio was not available (OpenAL failed).</li>
-          <li>Most blocks, items, mobs, ships, worlds, recipes, advancements, sounds, textures, models, screens and actions from v0.1.0 to v0.18.0 have not been seen or used in play.</li>
+          <li>A real client ran under Xvfb with software OpenGL and joined a local test server, but no person played manually. The 162-check suite passed all 162 checks, including screens, DHD flows, gate travel into Abydos, MALP remote, ships, shields, tools and commands. Audio was not available (OpenAL failed).</li>
+          <li>Most blocks, items, mobs, ships, worlds, recipes, advancements, sounds, textures, models, screens and actions from v0.1.0 to v0.18.1 have not been seen or used in play.</li>
           <li>Living gate behaviour beyond dial and ripple, the dialing computer, noise terrain, loot chests, random addresses, the field manual, config screen, mob AI beyond the hostile ship stand-off, ship hull, combat gear, reactor heat, relays, redstone iris, ship shield effects and ore tooltips all need a real play test on a PC.</li>
           <li>Jade and EMI plugins were compiled against their APIs but not run with those mods installed. Cross-mod FE is proven with Powah in both directions; other FE mods need a play test.</li>
           <li>Held-gun arm pose was compiled only and has not been seen in a game client.</li>
@@ -770,9 +770,9 @@ def build_index(recipes, items, world_info, json_count):
       </div>
       <div class="release-notes">
         <h3>Release notes</h3>
-        <p>v0.18.0 adds the MALP remote (link, control screen and scan), gate logs plus DHD access buttons and `/chevron gate list|log`, the live `/chevron selftest` command, ship shields and hostile ship AI with `/chevron ship enemy`, event-horizon travel ripples, comparator output on gates and dialling blocks, and clear pickaxe tiers with tooltips, with 30 base checks and 31 Powah checks. It includes all v0.17.0 content: the living Stargate (incoming warning, vortex, timer, shutdown, DHD Close and history), gate access control and room protection, the Dialing Computer, noise terrain for all nine gate worlds, landmark loot chests and random Address Notes, Refined Naquadah progression and ten advancements, the 8-page Field Manual, faction AI, ship hull and repair, AP ammo and gun attachments, grenades, staff bolts, Zat combos, armour set bonus, reactor heat, wireless Power Relays, ZPM FE charging, redstone iris, data-pack gate addresses, six new sounds, optional Jade/EMI/JEI info, an in-game config screen and the two-way Powah FE test.</p>
+        <p>v0.18.1 fixes destination gate loading so gate travel opens the far gate without `/chevron tp`. v0.18.0 adds the MALP remote (link, control screen and scan), gate logs plus DHD access buttons and `/chevron gate list|log`, the live `/chevron selftest` command, ship shields and hostile ship AI with `/chevron ship enemy`, event-horizon travel ripples, comparator output on gates and dialling blocks, and clear pickaxe tiers with tooltips, with 30 base checks and 31 Powah checks. It includes all v0.17.0 content: the living Stargate (incoming warning, vortex, timer, shutdown, DHD Close and history), gate access control and room protection, the Dialing Computer, noise terrain for all nine gate worlds, landmark loot chests and random Address Notes, Refined Naquadah progression and ten advancements, the 8-page Field Manual, faction AI, ship hull and repair, AP ammo and gun attachments, grenades, staff bolts, Zat combos, armour set bonus, reactor heat, wireless Power Relays, ZPM FE charging, redstone iris, data-pack gate addresses, six new sounds, optional Jade/EMI/JEI info, an in-game config screen and the two-way Powah FE test.</p>
         <p>v0.16.0 added gun ammo and reload (R), ship weapons (G) and cargo holds, gate travel for all ships, city shield projectile blocking, natural mob spawns, gate-world landmarks, FE config values, optional JEI info pages, admin helpers and the test guide. v0.15.0 added FE tooltips and the 9-check FE self-test. v0.14.0 added FE buffers and costs for the rings, iris console and city shield core. v0.13.0 connected Chevron to NeoForge Energy.</p>
-        <p class="small">No version has been tested in a game client. The release notes and changelog say this plainly.</p>
+        <p class="small">The automatic client suite passed 162 of 162 checks under Xvfb. No person has played the full manual checklist yet. The release notes and changelog say this plainly.</p>
       </div>
     </div>
   </section>

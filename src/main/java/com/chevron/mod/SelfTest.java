@@ -1,6 +1,7 @@
 package com.chevron.mod;
 
 import com.chevron.mod.block.CityShieldCoreBlock;
+import com.chevron.mod.block.DialingComputerBlock;
 import com.chevron.mod.block.IrisControlBlock;
 import com.chevron.mod.block.ReactorControllerBlock;
 import com.chevron.mod.block.TransportRingsBlock;
@@ -52,7 +53,7 @@ public final class SelfTest {
     public static final String ENABLE_PROPERTY = "chevron.selftest";
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 7;
+    private static final int NEW_CHECKS = 13;
 
     public static void onServerStarted(ServerStartedEvent event) {
         if (!Boolean.getBoolean(ENABLE_PROPERTY)) {
@@ -440,6 +441,164 @@ public final class SelfTest {
                             + " (expected 777). Rig blocks placed=" + rigBuilt + ", generator fuelled=" + rigFuelled
                             + " (both expected true).");
 
+            // ---- v0.17.0 checks ----
+            // 17. New config defaults for v0.17.0.
+            boolean v17ConfigOk = ChevronConfig.GATE_OPEN_SECONDS.get() == 30
+                    && ChevronConfig.SHIP_HULL_HEALTH.get() == 100
+                    && ChevronConfig.SHIP_CRASH_DAMAGE.get() == 8
+                    && ChevronConfig.REACTOR_MAX_HEAT.get() == 100
+                    && ChevronConfig.RELAY_CAPACITY.get() == 5_000
+                    && ChevronConfig.RELAY_TRANSFER.get() == 200
+                    && ChevronConfig.COMPUTER_DIAL_COST.get() == 500;
+            failed |= check(lines, "v17_config_defaults", v17ConfigOk,
+                    "New config defaults: gateOpenSeconds=" + ChevronConfig.GATE_OPEN_SECONDS.get()
+                            + ", shipHullHealth=" + ChevronConfig.SHIP_HULL_HEALTH.get()
+                            + ", shipCrashDamage=" + ChevronConfig.SHIP_CRASH_DAMAGE.get()
+                            + ", reactorMaxHeat=" + ChevronConfig.REACTOR_MAX_HEAT.get()
+                            + ", relayCapacity=" + ChevronConfig.RELAY_CAPACITY.get()
+                            + ", relayTransfer=" + ChevronConfig.RELAY_TRANSFER.get()
+                            + ", computerDialCost=" + ChevronConfig.COMPUTER_DIAL_COST.get()
+                            + " (expected 30, 100, 8, 100, 5000, 200, 500).");
+
+            // 18. Reactor heat rises while running, overheats at the limit, then cools when offline.
+            BlockPos heatPos = base.offset(0, 12, 3);
+            level.setBlock(heatPos, ModBlocks.REACTOR_CONTROLLER.get().defaultBlockState()
+                    .setValue(ReactorControllerBlock.FACING, Direction.NORTH), 3);
+            ReactorControllerBlockEntity heatReactor = (ReactorControllerBlockEntity) level.getBlockEntity(heatPos);
+            heatReactor.setHeat(0);
+            heatReactor.setActive(true);
+            for (int i = 0; i < 10; i++) {
+                ReactorControllerBlockEntity.tick(level, heatPos, level.getBlockState(heatPos), heatReactor);
+            }
+            int heatAfterRun = heatReactor.getHeat();
+            heatReactor.setActive(false);
+            for (int i = 0; i < 20; i++) {
+                ReactorControllerBlockEntity.tick(level, heatPos, level.getBlockState(heatPos), heatReactor);
+            }
+            int heatAfterCool = heatReactor.getHeat();
+            heatReactor.setHeat(ChevronConfig.REACTOR_MAX_HEAT.get());
+            heatReactor.setActive(true);
+            ReactorControllerBlockEntity.tick(level, heatPos, level.getBlockState(heatPos), heatReactor);
+            boolean overheatedOff = !heatReactor.isActive();
+            boolean heatOk = heatAfterRun == 1 && heatAfterCool == 0 && overheatedOff;
+            failed |= check(lines, "reactor_heat_rises_cools_and_overheats", heatOk,
+                    "Reactor ran 10 ticks: heat=" + heatAfterRun + " (expected 1). Offline for 20 ticks: heat="
+                            + heatAfterCool + " (expected 0). At max heat it went offline=" + overheatedOff
+                            + " (expected true).");
+
+            // 19. Power Relay pushes FE to an adjacent machine and balances FE with a linked relay.
+            BlockPos relayPos = base.offset(0, 6, 0);
+            BlockPos relaySinkPos = relayPos.east();
+            level.setBlock(relayPos, ModBlocks.POWER_RELAY.get().defaultBlockState(), 3);
+            level.setBlock(relaySinkPos, ModBlocks.NAQUADAH_GENERATOR.get().defaultBlockState(), 3);
+            com.chevron.mod.block.entity.PowerRelayBlockEntity relay =
+                    (com.chevron.mod.block.entity.PowerRelayBlockEntity) level.getBlockEntity(relayPos);
+            NaquadahGeneratorBlockEntity relaySink = (NaquadahGeneratorBlockEntity) level.getBlockEntity(relaySinkPos);
+            relay.getEnergyStorage().setEnergy(1_000);
+            relaySink.getEnergyStorage().setEnergy(0);
+            com.chevron.mod.block.entity.PowerRelayBlockEntity.tick(level, relayPos,
+                    level.getBlockState(relayPos), relay);
+            int relayLeft = relay.getEnergyStorage().getEnergyStored();
+            int relayGiven = relaySink.getEnergyStorage().getEnergyStored();
+            BlockPos relayBPos = base.offset(0, 6, 3);
+            BlockPos relayCPos = base.offset(3, 6, 3);
+            level.setBlock(relayBPos, ModBlocks.POWER_RELAY.get().defaultBlockState(), 3);
+            level.setBlock(relayCPos, ModBlocks.POWER_RELAY.get().defaultBlockState(), 3);
+            com.chevron.mod.block.entity.PowerRelayBlockEntity relayB =
+                    (com.chevron.mod.block.entity.PowerRelayBlockEntity) level.getBlockEntity(relayBPos);
+            com.chevron.mod.block.entity.PowerRelayBlockEntity relayC =
+                    (com.chevron.mod.block.entity.PowerRelayBlockEntity) level.getBlockEntity(relayCPos);
+            CompoundTag relayBTag = new CompoundTag();
+            relayBTag.putInt("Energy", 1_000);
+            relayBTag.putLong("Partner", relayCPos.asLong());
+            relayB.loadWithComponents(relayBTag, level.registryAccess());
+            CompoundTag relayCTag = new CompoundTag();
+            relayCTag.putInt("Energy", 0);
+            relayCTag.putLong("Partner", relayBPos.asLong());
+            relayC.loadWithComponents(relayCTag, level.registryAccess());
+            com.chevron.mod.block.entity.PowerRelayBlockEntity.tick(level, relayBPos,
+                    level.getBlockState(relayBPos), relayB);
+            int relayBLeft = relayB.getEnergyStorage().getEnergyStored();
+            int relayCGot = relayC.getEnergyStorage().getEnergyStored();
+            boolean relayOk = relayLeft == 800 && relayGiven == 200 && relayB.hasPartner()
+                    && relayBLeft == 800 && relayCGot == 200;
+            failed |= check(lines, "power_relay_transfers_and_links", relayOk,
+                    "Relay with 1000 FE next to an empty generator: relay=" + relayLeft + ", sink=" + relayGiven
+                            + " (expected 800 and 200). Linked relay with 1000 FE balancing with an empty relay: donor="
+                            + relayBLeft + ", receiver=" + relayCGot + ", partner set=" + relayB.hasPartner()
+                            + " (expected 800, 200, true).");
+
+            // 20. Ship hull saves and Ship Hull blocks repair damage.
+            com.chevron.mod.entity.ShipEntity hullShip = ModEntities.SHIP.get().create(level);
+            boolean hullOk = false;
+            if (hullShip != null) {
+                hullShip.setKind(com.chevron.mod.entity.ShipKind.DEATH_GLIDER);
+                float maxHull = hullShip.getMaxHull();
+                hullShip.setHull(10.0F);
+                boolean repaired = hullShip.repair(com.chevron.mod.entity.ShipEntity.REPAIR_PER_HULL_BLOCK);
+                float afterRepair = hullShip.getHull();
+                CompoundTag hullTag = new CompoundTag();
+                hullShip.saveWithoutId(hullTag);
+                com.chevron.mod.entity.ShipEntity hullCopy = ModEntities.SHIP.get().create(level);
+                boolean loaded = false;
+                if (hullCopy != null) {
+                    hullCopy.load(hullTag);
+                    loaded = Math.abs(hullCopy.getHull() - afterRepair) < 0.01F;
+                    hullCopy.discard();
+                }
+                hullOk = maxHull >= 35.0F && repaired && Math.abs(afterRepair - 35.0F) < 0.01F && loaded;
+                hullShip.discard();
+            }
+            failed |= check(lines, "ship_hull_repairs_and_saves", hullOk,
+                    "Death Glider hull set to 10, repaired by one Ship Hull block (+25), saved and loaded back with the same hull="
+                            + hullOk + " (expected true).");
+
+            // 21. Random gate addresses resolve to gate worlds; data-pack address registry works.
+            int[] randomSymbols = {0, 1, 2, 3, 4, 5, 6};
+            com.chevron.mod.gate.GateAddress randomResolved = com.chevron.mod.gate.GateAddresses.resolve(randomSymbols);
+            boolean randomOk = com.chevron.mod.gate.GateAddresses.bySymbols(randomSymbols) == null
+                    && randomResolved != null
+                    && randomResolved.dimension().location().getNamespace().equals(Chevron.MOD_ID);
+            boolean knownOk = com.chevron.mod.gate.GateAddresses.resolve(com.chevron.mod.gate.GateAddresses.ABYDOS.symbols())
+                    .dimension().equals(com.chevron.mod.gate.GateAddresses.ABYDOS.dimension());
+            int[] badSymbols = {1, 2, 3, 4, 5, 6, 99};
+            boolean invalidOk = com.chevron.mod.gate.GateAddresses.resolve(badSymbols) == null;
+            int extraBefore = com.chevron.mod.compat.ExtraGateAddresses.all().size();
+            int[] extraSymbols = {1, 2, 3, 4, 5, 6, 7};
+            com.chevron.mod.compat.ExtraGateAddresses.add(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "selftest_address"),
+                    com.chevron.mod.gate.Abydos.DIMENSION, extraSymbols, "Selftest");
+            boolean extraOk = com.chevron.mod.compat.ExtraGateAddresses.all().size() == extraBefore + 1
+                    && com.chevron.mod.compat.ExtraGateAddresses.all().stream().anyMatch(e ->
+                    e.symbols().length == 7 && e.dimension().equals(com.chevron.mod.gate.Abydos.DIMENSION)
+                            && java.util.Arrays.equals(e.symbols(), extraSymbols));
+            com.chevron.mod.compat.ExtraGateAddresses.clear();
+            failed |= check(lines, "random_and_datapack_gate_addresses", randomOk && knownOk && invalidOk && extraOk,
+                    "Unknown 7-symbol address resolves to " + (randomResolved == null ? "null"
+                            : randomResolved.dimension().location()) + "=" + randomOk
+                            + ", known Abydos still resolves=" + knownOk + ", invalid symbols return null=" + invalidOk
+                            + ", ExtraGateAddresses add/list/clear=" + extraOk + ".");
+
+            // 22. Dialing computer stores FE and a stored address, and lights while charged.
+            BlockPos computerPos = base.offset(0, 14, 0);
+            level.setBlock(computerPos, ModBlocks.DIALING_COMPUTER.get().defaultBlockState()
+                    .setValue(DialingComputerBlock.FACING, Direction.NORTH), 3);
+            com.chevron.mod.block.entity.DialingComputerBlockEntity computer =
+                    (com.chevron.mod.block.entity.DialingComputerBlockEntity) level.getBlockEntity(computerPos);
+            computer.getEnergyStorage().setEnergy(500);
+            computer.setStoredAddress(com.chevron.mod.gate.GateAddresses.ABYDOS);
+            com.chevron.mod.block.entity.DialingComputerBlockEntity.tick(level, computerPos,
+                    level.getBlockState(computerPos), computer);
+            boolean computerPowered = level.getBlockState(computerPos).getValue(DialingComputerBlock.POWERED);
+            boolean computerOk = computer.getEnergyStorage().getEnergyStored() == 500
+                    && com.chevron.mod.gate.GateAddresses.ABYDOS.csv().equals(computer.getStoredCsv())
+                    && computerPowered;
+            failed |= check(lines, "dialing_computer_state", computerOk,
+                    "Dialing computer with 500 FE and stored Abydos address: FE="
+                            + computer.getEnergyStorage().getEnergyStored() + ", stored=" + computer.getStoredCsv()
+                            + ", powered state=" + computerPowered + " (expected 500, " + com.chevron.mod.gate.GateAddresses.ABYDOS.csv()
+                            + ", true).");
+
             // 17. Optional cross-mod FE transfer: runs when a known FE mod block is installed.
             Boolean crossMod = crossModFeCheck(level, base.offset(0, 0, 60));
             int totalChecks = EXPECTED_CHECKS + NEW_CHECKS;
@@ -538,9 +697,41 @@ public final class SelfTest {
                     .append(", FE ").append(before).append(" -> ").append(after)
                     .append(", directReceive80=").append(direct).append(" -> ").append(afterDirect).append("; ");
             if (after > before) {
-                crossModDetail = "Generator pushed FE into another mod's block. " + detail;
+                // Reverse direction: pull FE from the other mod's block into the Chevron generator.
+                int canGive = 0;
+                net.neoforged.neoforge.energy.IEnergyStorage donor = other;
+                for (Direction side : Direction.values()) {
+                    net.neoforged.neoforge.energy.IEnergyStorage candidate = level.getCapability(
+                            net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, otherPos, side);
+                    if (candidate != null && candidate.extractEnergy(40, true) > 0) {
+                        donor = candidate;
+                        canGive = candidate.extractEnergy(40, true);
+                        break;
+                    }
+                }
+                if (canGive == 0) {
+                    canGive = other.extractEnergy(40, true);
+                }
+                gen.getEnergyStorage().setEnergy(0);
+                net.neoforged.neoforge.energy.IEnergyStorage genCap = level.getCapability(
+                        net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, genPos, Direction.WEST);
+                if (genCap == null) {
+                    genCap = gen.getEnergyStorage();
+                }
+                int accepted = canGive > 0 ? genCap.receiveEnergy(canGive, true) : 0;
+                int reverseMoved = 0;
+                if (accepted > 0) {
+                    int got = genCap.receiveEnergy(accepted, false);
+                    reverseMoved = donor.extractEnergy(got, false);
+                }
+                boolean reverseOk = reverseMoved > 0 && gen.getEnergyStorage().getEnergyStored() > 0;
+                detail.append(id).append(": reverse extractSim=").append(canGive).append(", genReceiveSim=")
+                        .append(accepted).append(", reverseMoved=").append(reverseMoved)
+                        .append(", generatorFE=").append(gen.getEnergyStorage().getEnergyStored()).append("; ");
+                crossModDetail = "Generator pushed FE into another mod's block and reverse transfer ok=" + reverseOk
+                        + ". " + detail;
                 clear(level, spot);
-                return true;
+                return reverseOk;
             }
         }
         clear(level, spot);

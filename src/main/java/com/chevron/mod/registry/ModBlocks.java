@@ -4,6 +4,8 @@ import com.chevron.mod.Chevron;
 import com.chevron.mod.block.BlastDoorBlock;
 import com.chevron.mod.block.CityShieldCoreBlock;
 import com.chevron.mod.block.DhdBlock;
+import com.chevron.mod.block.DialingComputerBlock;
+import com.chevron.mod.block.PowerRelayBlock;
 import com.chevron.mod.block.IrisControlBlock;
 import com.chevron.mod.block.NaquadahGeneratorBlock;
 import com.chevron.mod.block.ReactorControllerBlock;
@@ -196,6 +198,22 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(CityShieldCoreBlock.ACTIVE) ? 13 : 4)));
+
+    public static final DeferredBlock<DialingComputerBlock> DIALING_COMPUTER = BLOCKS.register("dialing_computer",
+            () -> new DialingComputerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5F, 1200.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(DialingComputerBlock.POWERED) ? 9 : 5)));
+
+    public static final DeferredBlock<PowerRelayBlock> POWER_RELAY = BLOCKS.register("power_relay",
+            () -> new PowerRelayBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(PowerRelayBlock.LIT) ? 10 : 3)));
 
     private static DeferredBlock<Block> atlantisBlock(String name, float strength, MapColor color) {
         return BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of()

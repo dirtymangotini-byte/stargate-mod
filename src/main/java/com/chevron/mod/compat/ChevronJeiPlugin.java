@@ -12,8 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Optional JEI plugin. When JEI is installed, hovering an item and opening its uses/info
- * page shows the FE costs, buffer sizes and charging rules. JEI is not required.
+ * Optional JEI plugin. When JEI is installed, opening the info page of a Chevron item shows
+ * the FE costs, buffer sizes, crafting rules and commands. JEI is not required.
  */
 @JeiPlugin
 public final class ChevronJeiPlugin implements IModPlugin {
@@ -35,6 +35,16 @@ public final class ChevronJeiPlugin implements IModPlugin {
         info(registration, new ItemStack(ModItems.P90.get()), "jei.chevron.gun");
         info(registration, new ItemStack(ModItems.P90_MAGAZINE.get()), "jei.chevron.magazine");
         info(registration, new ItemStack(ModItems.MP5_MAGAZINE.get()), "jei.chevron.magazine");
+        info(registration, new ItemStack(ModItems.P90_AP_MAGAZINE.get()), "jei.chevron.ap_magazine");
+        info(registration, new ItemStack(ModItems.MP5_AP_MAGAZINE.get()), "jei.chevron.ap_magazine");
+        info(registration, new ItemStack(ModItems.GUN_SCOPE.get()), "jei.chevron.gun_scope");
+        info(registration, new ItemStack(ModItems.GUN_SUPPRESSOR.get()), "jei.chevron.gun_suppressor");
+        info(registration, new ItemStack(ModItems.GRENADE.get()), "jei.chevron.grenade");
+        info(registration, new ItemStack(ModBlocks.DIALING_COMPUTER.get()), "jei.chevron.dialing_computer");
+        info(registration, new ItemStack(ModBlocks.POWER_RELAY.get()), "jei.chevron.power_relay");
+        info(registration, new ItemStack(ModItems.GATE_MANUAL.get()), "jei.chevron.gate_manual");
+        info(registration, new ItemStack(ModItems.ADDRESS_NOTE.get()), "jei.chevron.address_note");
+        info(registration, new ItemStack(ModItems.REFINED_NAQUADAH.get()), "jei.chevron.refined_naquadah");
         info(registration, new ItemStack(ModItems.SHIP_HULL.get()), "jei.chevron.ship");
     }
 

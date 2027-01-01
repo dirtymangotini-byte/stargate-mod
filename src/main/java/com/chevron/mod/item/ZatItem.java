@@ -97,6 +97,12 @@ public final class ZatItem extends Item {
             }
         } else {
             target.hurt(level.damageSources().playerAttack(shooter), 1.0F);
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
+            target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0));
+            if (target instanceof Player targetPlayer) {
+                targetPlayer.displayClientMessage(Component.translatable("message.chevron.zat_hit"), true);
+            }
         }
         data.putInt(HITS_TAG, hits);
         data.putLong(UNTIL_TAG, now + HIT_WINDOW_TICKS);

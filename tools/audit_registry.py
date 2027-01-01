@@ -29,7 +29,7 @@ NO_RECIPE_OK = {
     "naquadah_ore", "deepslate_naquadah_ore", "naquadria_ore", "trinium_ore",
     "deepslate_trinium_ore", "raw_naquadria", "raw_trinium", "abydos_sand", "abydos_sandstone",
 }
-NOT_A_MOB = {"ship", "bullet"}
+NOT_A_MOB = {"ship", "bullet", "grenade"}
 
 recipes = set()
 for path in (RES / "data/chevron/recipe").glob("*.json"):

@@ -8,14 +8,14 @@
     "C": {
       "item": "chevron:control_crystal"
     },
-    "N": {
-      "item": "chevron:naquadah_block"
+    "F": {
+      "item": "chevron:refined_naquadah"
     }
   },
   "pattern": [
     " T ",
     "TCT",
-    " N "
+    " F "
   ],
   "result": {
     "count": 1,

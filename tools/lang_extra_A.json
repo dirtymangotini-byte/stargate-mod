@@ -1,0 +1,22 @@
+{
+  "container.chevron.dialing_computer": "Dialing Computer",
+  "button.chevron.close_gate": "Close",
+  "label.chevron.recent": "Recent",
+  "message.chevron.gate_locked": "That Stargate is locked down. Only its owner and allowed players may use it.",
+  "message.chevron.gate_not_open": "This Stargate is not open.",
+  "message.chevron.computer_no_fe": "The dialing computer needs %s FE to dial. Connect an FE source.",
+  "message.chevron.close_request_sent": "Close request sent.",
+  "message.chevron.gate_not_owner": "Only the gate owner, its team or an operator can change access.",
+  "message.chevron.gate_allowed": "%s may now use this gate.",
+  "message.chevron.gate_removed": "%s was removed from this gate's allowed list.",
+  "message.chevron.gate_not_allowed": "%s was not on this gate's allowed list.",
+  "message.chevron.gate_lockdown_on": "Gate lockdown is on. Only the owner, allowed players, their team and operators may use this gate.",
+  "message.chevron.gate_lockdown_off": "Gate lockdown is off.",
+  "message.chevron.gate_lockdown_usage": "Use /chevron gate lockdown on or /chevron gate lockdown off.",
+  "message.chevron.gate_info": "Gate owner: %s. Lockdown: %s. Allowed: %s.",
+  "message.chevron.gate_no_owner": "none",
+  "message.chevron.gate_no_players": "none",
+  "subtitles.chevron.gate_incoming": "Incoming wormhole",
+  "subtitles.chevron.gate_shutdown": "Stargate shuts down",
+  "message.chevron.gate_room_protected": "This Stargate is locked down. You cannot change blocks in its room."
+}

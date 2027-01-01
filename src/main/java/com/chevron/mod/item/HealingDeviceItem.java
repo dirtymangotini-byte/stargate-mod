@@ -15,8 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Hand-held healing device. Right-click heals the user and nearby living entities, then
- * applies a short regeneration effect. A cooldown prevents spam.
+ * Hand-held healing device. Right-click heals the user and nearby living entities, cures
+ * poison and wither, and applies regeneration and absorption. A cooldown prevents spam.
  */
 public class HealingDeviceItem extends Item {
     private final float healAmount;
@@ -37,11 +37,18 @@ public class HealingDeviceItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide) {
             player.heal(healAmount);
+            player.removeEffect(MobEffects.POISON);
+            player.removeEffect(MobEffects.WITHER);
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, regenTicks, 1));
+            player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, Math.max(60, regenTicks), 0));
             if (radius > 0.0) {
                 for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
-                        entity -> entity != player && entity.isAlive() && entity.getHealth() < entity.getMaxHealth())) {
-                    other.heal(healAmount * 0.5F);
+                        entity -> entity != player && entity.isAlive())) {
+                    if (other.getHealth() < other.getMaxHealth()) {
+                        other.heal(healAmount * 0.5F);
+                    }
+                    other.removeEffect(MobEffects.POISON);
+                    other.removeEffect(MobEffects.WITHER);
                     other.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Math.max(20, regenTicks / 2), 0));
                 }
             }

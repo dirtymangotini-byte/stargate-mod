@@ -35,7 +35,7 @@ else
   echo "  (no result file written)"
 fi
 
-if [ "$GRADLE_EXIT" -eq 0 ] && [ "$PASS_COUNT" -ge 16 ] && [ "$FAIL_COUNT" -eq 0 ] && grep -q '^SUMMARY PASS' "$OUT"; then
+if [ "$GRADLE_EXIT" -eq 0 ] && [ "$PASS_COUNT" -ge 22 ] && [ "$FAIL_COUNT" -eq 0 ] && grep -q '^SUMMARY PASS' "$OUT"; then
   echo "FE self-test PASSED ($PASS_COUNT checks)."
   exit 0
 fi

@@ -63,6 +63,25 @@ public enum ShipKind {
         };
     }
 
+    /** Number of player seats (pilot plus passengers). */
+    public int passengerSeats() {
+        return switch (this) {
+            case DEATH_GLIDER, PUDDLE_JUMPER, WRAITH_DART -> 1;
+            case ALKESH -> 2;
+            case HAATAK, HIVE_SHIP, DAEDALUS -> 4;
+        };
+    }
+
+    /** Hull health multiplier by ship size. */
+    public float hullScale() {
+        return switch (this) {
+            case DEATH_GLIDER, PUDDLE_JUMPER, WRAITH_DART -> 0.6F;
+            case ALKESH -> 1.4F;
+            case HAATAK, DAEDALUS -> 2.4F;
+            case HIVE_SHIP -> 3.0F;
+        };
+    }
+
     public float width() {
         return width;
     }

@@ -3,10 +3,12 @@ package com.chevron.mod.gate;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
  * Known gate addresses. All symbol numbers are original Chevron choices.
+ * Unknown seven- or eight-symbol addresses hash to one of the eight gate worlds.
  */
 public final class GateAddresses {
     public static final int SYMBOL_COUNT = 39;
@@ -38,6 +40,12 @@ public final class GateAddresses {
 
     public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA, LANGARA, LANTEA, OTHALA, CELESTIS, DESTINY, OVERWORLD);
 
+    /** Gate worlds that unknown addresses can reach (Destiny stays nine-symbol only). */
+    private static final ResourceKey<Level>[] UNKNOWN_WORLDS = new ResourceKey[]{
+            Abydos.DIMENSION, Chulak.DIMENSION, Dakara.DIMENSION, Cimmeria.DIMENSION,
+            Langara.DIMENSION, Lantea.DIMENSION, Othala.DIMENSION, Celestis.DIMENSION
+    };
+
     public static GateAddress byId(String id) {
         for (GateAddress address : ALL) {
             if (address.id().equalsIgnoreCase(id)) {
@@ -54,6 +62,32 @@ public final class GateAddresses {
             }
         }
         return null;
+    }
+
+    /**
+     * Finds the dial destination for a symbol list. Known addresses match exactly.
+     * Any other valid seven- or eight-symbol address maps to a gate world by a stable hash.
+     * Returns null for invalid symbol lists and for unknown nine-symbol addresses.
+     */
+    public static GateAddress resolve(int[] symbols) {
+        if (!validSymbols(symbols)) {
+            return null;
+        }
+        GateAddress known = bySymbols(symbols);
+        if (known != null) {
+            return known;
+        }
+        for (com.chevron.mod.compat.ExtraGateAddresses.Entry entry : com.chevron.mod.compat.ExtraGateAddresses.all()) {
+            if (Arrays.equals(entry.symbols(), symbols)) {
+                return new GateAddress(entry.id().getPath(), entry.dimension(), symbols);
+            }
+        }
+        if (symbols.length == 9) {
+            return null;
+        }
+        int hash = Arrays.hashCode(symbols);
+        ResourceKey<Level> dimension = UNKNOWN_WORLDS[Math.floorMod(hash, UNKNOWN_WORLDS.length)];
+        return new GateAddress("unknown", dimension, symbols);
     }
 
     public static GateAddress forDimension(ResourceKey<Level> dimension) {

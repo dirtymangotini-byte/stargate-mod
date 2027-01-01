@@ -1,25 +1,11 @@
 {
   "type": "chevron:destiny",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "chevron:destiny_hull",
-      "features": false,
-      "lakes": false,
-      "layers": [
-        {
-          "block": "minecraft:bedrock",
-          "height": 1
-        },
-        {
-          "block": "minecraft:stone",
-          "height": 59
-        },
-        {
-          "block": "minecraft:deepslate_tiles",
-          "height": 8
-        }
-      ]
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "chevron:destiny_hull"
     }
   }
 }

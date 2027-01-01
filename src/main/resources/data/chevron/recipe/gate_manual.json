@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "B": {
+      "item": "minecraft:book"
+    },
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    }
+  },
+  "pattern": [
+    " C ",
+    "CB ",
+    " N "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:gate_manual"
+  }
+}

@@ -8,13 +8,13 @@
     "C": {
       "item": "chevron:control_crystal"
     },
-    "T": {
-      "item": "chevron:trinium_block"
+    "F": {
+      "item": "chevron:refined_naquadah"
     }
   },
   "pattern": [
     "NCN",
-    "CTC",
+    "CFC",
     "NCN"
   ],
   "result": {

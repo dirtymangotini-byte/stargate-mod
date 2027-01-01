@@ -2,6 +2,8 @@ package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
 import com.chevron.mod.block.entity.CityShieldBlockEntity;
+import com.chevron.mod.block.entity.DialingComputerBlockEntity;
+import com.chevron.mod.block.entity.PowerRelayBlockEntity;
 import com.chevron.mod.block.entity.IrisControlBlockEntity;
 import com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity;
 import com.chevron.mod.block.entity.ReactorControllerBlockEntity;
@@ -44,6 +46,16 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransportRingsBlockEntity>> TRANSPORT_RINGS =
             BLOCK_ENTITIES.register("transport_rings", () -> BlockEntityType.Builder
                     .of(TransportRingsBlockEntity::new, ModBlocks.TRANSPORT_RINGS.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DialingComputerBlockEntity>> DIALING_COMPUTER =
+            BLOCK_ENTITIES.register("dialing_computer", () -> BlockEntityType.Builder
+                    .of(DialingComputerBlockEntity::new, ModBlocks.DIALING_COMPUTER.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PowerRelayBlockEntity>> POWER_RELAY =
+            BLOCK_ENTITIES.register("power_relay", () -> BlockEntityType.Builder
+                    .of(PowerRelayBlockEntity::new, ModBlocks.POWER_RELAY.get())
                     .build(null));
 
     private ModBlockEntities() {

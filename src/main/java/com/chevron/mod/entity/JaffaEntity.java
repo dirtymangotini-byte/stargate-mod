@@ -1,11 +1,12 @@
 package com.chevron.mod.entity;
 
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
 
 /**
- * Jaffa warrior. Patrols and attacks players on sight.
+ * Jaffa warrior. Patrols and attacks players on sight, with staff blasts.
  */
 public class JaffaEntity extends PathfinderMob {
     public JaffaEntity(EntityType<? extends PathfinderMob> type, Level level) {
@@ -14,7 +15,18 @@ public class JaffaEntity extends PathfinderMob {
 
     @Override
     protected void registerGoals() {
-        GoauldMobs.addWarriorGoals(this);
+        GoauldMobs.addJaffaGoals(this);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.level().isClientSide) {
+            LivingEntity target = this.getTarget();
+            if (target != null) {
+                GoauldMobs.alertSquad(this, target);
+            }
+        }
     }
 
     @Override

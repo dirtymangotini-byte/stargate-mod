@@ -33,9 +33,15 @@
     [],
     [],
     [],
+    [
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_gold_lower"
+    ],
     [],
     [],
-    [],
-    []
+    [
+      "minecraft:patch_cactus_desert"
+    ]
   ]
 }

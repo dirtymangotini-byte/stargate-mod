@@ -17,11 +17,21 @@ repositories {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
     }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+    }
+    maven {
+        name = 'Sleeping Town'
+        url = 'https://repo.sleeping.town'
+    }
 }
 
 dependencies {
     // Optional JEI info pages. JEI is not required at runtime.
     compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.21.0.243"
+    compileOnly "maven.modrinth:jade:15.11.0+neoforge"
+    compileOnly "dev.emi:emi-neoforge:1.1.24+1.21.1"
 }
 
 neoForge {

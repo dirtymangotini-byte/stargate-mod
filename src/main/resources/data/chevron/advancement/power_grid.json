@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:power_relay"
+    },
+    "title": {
+      "translate": "advancement.chevron.power_grid.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.power_grid.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_relay": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:power_relay"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_relay"
+    ]
+  ],
+  "parent": "chevron:sgc_engineer"
+}

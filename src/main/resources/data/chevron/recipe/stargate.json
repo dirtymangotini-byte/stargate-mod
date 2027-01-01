@@ -4,10 +4,13 @@
   "key": {
     "N": {
       "item": "chevron:naquadah_block"
+    },
+    "F": {
+      "item": "chevron:refined_naquadah"
     }
   },
   "pattern": [
-    "NNN",
+    "NFN",
     "N N",
     "NNN"
   ],

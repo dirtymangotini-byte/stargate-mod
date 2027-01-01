@@ -1,25 +1,11 @@
 {
   "type": "chevron:celestis",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "chevron:celestis_city",
-      "features": false,
-      "lakes": false,
-      "layers": [
-        {
-          "block": "minecraft:bedrock",
-          "height": 1
-        },
-        {
-          "block": "minecraft:stone",
-          "height": 59
-        },
-        {
-          "block": "minecraft:stone_bricks",
-          "height": 8
-        }
-      ]
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "chevron:celestis_city"
     }
   }
 }

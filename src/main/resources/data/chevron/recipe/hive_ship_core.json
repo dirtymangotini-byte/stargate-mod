@@ -16,12 +16,15 @@
     },
     "H": {
       "item": "chevron:puddle_jumper_core"
+    },
+    "F": {
+      "item": "chevron:refined_naquadah"
     }
   },
   "pattern": [
     "TGT",
     "NCN",
-    "THT"
+    "THF"
   ],
   "result": {
     "count": 1,

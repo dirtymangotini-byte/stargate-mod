@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:gun_scope"
+    },
+    "title": {
+      "translate": "advancement.chevron.gunsmith.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.gunsmith.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_scope": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:gun_scope"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_scope"
+    ]
+  ],
+  "parent": "chevron:ap_ammo"
+}

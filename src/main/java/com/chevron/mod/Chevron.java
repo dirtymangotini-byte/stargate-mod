@@ -64,6 +64,10 @@ public final class Chevron {
                 (generator, side) -> generator.getEnergyStorage());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.REACTOR_CONTROLLER.get(),
                 (reactor, side) -> reactor.getEnergyStorage());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.POWER_RELAY.get(),
+                (relay, side) -> relay.getEnergyStorage());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.DIALING_COMPUTER.get(),
+                (computer, side) -> computer.getEnergyStorage());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {

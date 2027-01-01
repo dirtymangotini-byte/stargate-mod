@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "chevron:sgc_wall"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    }
+  },
+  "pattern": [
+    " S ",
+    "SCS",
+    "GRN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:dialing_computer"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "chevron:block/dialing_computer_front",
+    "side": "chevron:block/dialing_computer_side",
+    "top": "chevron:block/sgc_floor"
+  }
+}

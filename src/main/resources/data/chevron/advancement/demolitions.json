@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:grenade"
+    },
+    "title": {
+      "translate": "advancement.chevron.demolitions.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.demolitions.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_grenade": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:grenade"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_grenade"
+    ]
+  ],
+  "parent": "chevron:sgc_engineer"
+}

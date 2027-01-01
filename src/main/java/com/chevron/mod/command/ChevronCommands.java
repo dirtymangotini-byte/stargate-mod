@@ -53,7 +53,14 @@ public final class ChevronCommands {
                                 ctx.getSource().sendFailure(Component.translatable("message.chevron.no_gate_nearby"));
                                 return 0;
                             }
-                            GateAddress address = GateAddresses.byId(StringArgumentType.getString(ctx, "address"));
+                            String addressArg = StringArgumentType.getString(ctx, "address");
+                            GateAddress address = GateAddresses.byId(addressArg);
+                            if (address == null) {
+                                int[] noteSymbols = GateAddresses.parse(addressArg);
+                                if (GateAddresses.validSymbols(noteSymbols)) {
+                                    address = com.chevron.mod.network.ChevronNetwork.resolveAddress(noteSymbols);
+                                }
+                            }
                             if (address == null) {
                                 ctx.getSource().sendFailure(Component.translatable("message.chevron.unknown_address"));
                                 return 0;
@@ -66,7 +73,7 @@ public final class ChevronCommands {
                                     return 0;
                                 }
                             }
-                            String failure = gate.startDial(address, address.symbols());
+                            String failure = gate.startDial(address, address.symbols(), player);
                             if (failure != null) {
                                 ctx.getSource().sendFailure(Component.translatable(failure));
                                 return 0;
@@ -74,7 +81,9 @@ public final class ChevronCommands {
                             if (zpm != null) {
                                 GatePower.drainZpm(zpm);
                             }
-                            ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.dialling", address.displayName()), false);
+                            GateSavedData.get(player.serverLevel()).addHistory(address);
+                            GateAddress finalAddress = address;
+                            ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.dialling", finalAddress.displayName()), false);
                             return 1;
                         })))
                 .then(Commands.literal("close").executes(ctx -> {
@@ -220,6 +229,82 @@ public final class ChevronCommands {
                             }
                             return 0;
                         })))
+                // ---- Gate access control ----
+                .then(Commands.literal("gate")
+                        .then(Commands.literal("allow")
+                                .then(Commands.argument("player", StringArgumentType.word()).executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    GateAccessTarget target = gateForCommand(ctx.getSource());
+                                    if (target == null) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.no_gate_nearby"));
+                                        return 0;
+                                    }
+                                    if (!GateSavedData.get(target.level()).isOwnerOrOp(target.level(), target.pos(), player)) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.gate_not_owner"));
+                                        return 0;
+                                    }
+                                    String name = StringArgumentType.getString(ctx, "player");
+                                    GateSavedData.get(target.level()).allow(target.level(), target.pos(), name);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.gate_allowed", name), true);
+                                    return 1;
+                                })))
+                        .then(Commands.literal("remove")
+                                .then(Commands.argument("player", StringArgumentType.word()).executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    GateAccessTarget target = gateForCommand(ctx.getSource());
+                                    if (target == null) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.no_gate_nearby"));
+                                        return 0;
+                                    }
+                                    if (!GateSavedData.get(target.level()).isOwnerOrOp(target.level(), target.pos(), player)) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.gate_not_owner"));
+                                        return 0;
+                                    }
+                                    String name = StringArgumentType.getString(ctx, "player");
+                                    boolean removed = GateSavedData.get(target.level()).removeAllowed(target.level(), target.pos(), name);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable(removed
+                                            ? "message.chevron.gate_removed" : "message.chevron.gate_not_allowed", name), true);
+                                    return removed ? 1 : 0;
+                                })))
+                        .then(Commands.literal("lockdown")
+                                .then(Commands.argument("state", StringArgumentType.word()).executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    GateAccessTarget target = gateForCommand(ctx.getSource());
+                                    if (target == null) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.no_gate_nearby"));
+                                        return 0;
+                                    }
+                                    if (!GateSavedData.get(target.level()).isOwnerOrOp(target.level(), target.pos(), player)) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.gate_not_owner"));
+                                        return 0;
+                                    }
+                                    String state = StringArgumentType.getString(ctx, "state");
+                                    boolean lock = state.equalsIgnoreCase("on") || state.equalsIgnoreCase("true");
+                                    if (!lock && !state.equalsIgnoreCase("off") && !state.equalsIgnoreCase("false")) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.gate_lockdown_usage"));
+                                        return 0;
+                                    }
+                                    GateSavedData.get(target.level()).setLocked(target.level(), target.pos(), lock);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable(lock
+                                            ? "message.chevron.gate_lockdown_on" : "message.chevron.gate_lockdown_off"), true);
+                                    return 1;
+                                })))
+                        .then(Commands.literal("info").executes(ctx -> {
+                            GateAccessTarget target = gateForCommand(ctx.getSource());
+                            if (target == null) {
+                                ctx.getSource().sendFailure(Component.translatable("message.chevron.no_gate_nearby"));
+                                return 0;
+                            }
+                            GateSavedData saved = GateSavedData.get(target.level());
+                            String owner = saved.getOwnerName(target.level(), target.pos());
+                            boolean locked = saved.isLocked(target.level(), target.pos());
+                            String allowed = String.join(", ", saved.getAllowed(target.level(), target.pos()));
+                            ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.gate_info",
+                                    owner == null ? Component.translatable("message.chevron.gate_no_owner") : owner,
+                                    locked,
+                                    allowed.isBlank() ? Component.translatable("message.chevron.gate_no_players") : allowed), false);
+                            return 1;
+                        })))
                 // ---- Admin test helpers ----
                 .then(Commands.literal("fe")
                         .then(Commands.argument("amount", IntegerArgumentType.integer(0))
@@ -313,6 +398,22 @@ public final class ChevronCommands {
         level.setBlock(centre.offset(4, 0, 0), ModBlocks.TRANSPORT_RINGS.get().defaultBlockState(), 3);
         level.setBlock(centre.offset(-3, 0, 2), ModBlocks.IRIS_CONTROL.get().defaultBlockState(), 3);
         level.setBlock(centre.offset(-1, 0, 2), ModBlocks.CITY_SHIELD_CORE.get().defaultBlockState(), 3);
+    }
+
+    private record GateAccessTarget(ServerLevel level, BlockPos pos) {
+    }
+
+    @Nullable
+    private static GateAccessTarget gateForCommand(CommandSourceStack source) {
+        ServerLevel level = source.getLevel();
+        BlockPos around;
+        try {
+            around = source.getPlayerOrException().blockPosition();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException ex) {
+            around = BlockPos.containing(source.getPosition());
+        }
+        BlockPos gatePos = DhdBlock.findGate(level, around, 16);
+        return gatePos == null ? null : new GateAccessTarget(level, gatePos);
     }
 
     @Nullable

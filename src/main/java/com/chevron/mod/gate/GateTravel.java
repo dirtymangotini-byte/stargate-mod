@@ -61,7 +61,15 @@ public final class GateTravel {
         List<Entity> entities = level.getEntitiesOfClass(Entity.class, search,
                 entity -> entity.isAlive() && !entity.isSpectator() && !(entity instanceof ShipEntity));
 
+        GateSavedData access = GateSavedData.get(level);
         for (Entity entity : entities) {
+            if (entity instanceof ServerPlayer traveller
+                    && (!access.canUse(level, base, traveller) || !access.canUse(target, linkPos, traveller))) {
+                if (traveller.tickCount % 40 == 0) {
+                    traveller.displayClientMessage(Component.translatable("message.chevron.gate_locked"), true);
+                }
+                continue;
+            }
             double dx = entity.getX() - centerX;
             double dz = entity.getZ() - centerZ;
             double along = dx * nx + dz * nz;
@@ -135,6 +143,12 @@ public final class GateTravel {
                     || gate.getLinkPos() == null || gate.getLinkDim() == null) {
                 continue;
             }
+            if (!GateSavedData.get(level).canUse(level, gatePos, pilot)) {
+                if (pilot.tickCount % 40 == 0) {
+                    pilot.displayClientMessage(Component.translatable("message.chevron.gate_locked"), true);
+                }
+                continue;
+            }
             Direction facing = gate.getBlockState().getValue(StargateBlock.FACING);
             double centerX = gatePos.getX() + 0.5;
             double centerZ = gatePos.getZ() + 0.5;
@@ -157,6 +171,12 @@ public final class GateTravel {
             BlockPos destPos = gate.getLinkPos();
             if (!(target.getBlockEntity(destPos) instanceof StargateBlockEntity destination)
                     || destination.getState() != GateState.ACTIVE || destination.isIrisClosed()) {
+                continue;
+            }
+            if (!GateSavedData.get(target).canUse(target, destPos, pilot)) {
+                if (pilot.tickCount % 40 == 0) {
+                    pilot.displayClientMessage(Component.translatable("message.chevron.gate_locked"), true);
+                }
                 continue;
             }
             Direction exitFacing = destination.getBlockState().getValue(StargateBlock.FACING);

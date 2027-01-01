@@ -42,9 +42,15 @@
     [],
     [],
     [],
+    [
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_coal_upper"
+    ],
     [],
     [],
-    [],
-    []
+    [
+      "minecraft:trees_taiga",
+      "minecraft:patch_grass_taiga"
+    ]
   ]
 }

@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:gate_manual"
+    },
+    "title": {
+      "translate": "advancement.chevron.field_guide.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.field_guide.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_manual": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:gate_manual"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_manual"
+    ]
+  ],
+  "parent": "chevron:root"
+}

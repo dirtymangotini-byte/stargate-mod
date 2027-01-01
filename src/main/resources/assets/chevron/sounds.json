@@ -115,5 +115,59 @@
         "stream": false
       }
     ]
+  },
+  "gate_incoming": {
+    "subtitle": "subtitles.chevron.gate_incoming",
+    "sounds": [
+      {
+        "name": "chevron:gate_incoming",
+        "stream": false
+      }
+    ]
+  },
+  "gate_shutdown": {
+    "subtitle": "subtitles.chevron.gate_shutdown",
+    "sounds": [
+      {
+        "name": "chevron:gate_shutdown",
+        "stream": false
+      }
+    ]
+  },
+  "ship_engine": {
+    "subtitle": "subtitles.chevron.ship_engine",
+    "sounds": [
+      {
+        "name": "chevron:ship_engine",
+        "stream": false
+      }
+    ]
+  },
+  "shield_hit": {
+    "subtitle": "subtitles.chevron.shield_hit",
+    "sounds": [
+      {
+        "name": "chevron:shield_hit",
+        "stream": false
+      }
+    ]
+  },
+  "grenade_explode": {
+    "subtitle": "subtitles.chevron.grenade_explode",
+    "sounds": [
+      {
+        "name": "chevron:grenade_explode",
+        "stream": false
+      }
+    ]
+  },
+  "manual_page": {
+    "subtitle": "subtitles.chevron.manual_page",
+    "sounds": [
+      {
+        "name": "chevron:manual_page",
+        "stream": false
+      }
+    ]
   }
 }

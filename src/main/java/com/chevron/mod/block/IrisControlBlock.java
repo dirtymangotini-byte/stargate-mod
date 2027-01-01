@@ -96,6 +96,32 @@ public final class IrisControlBlock extends HorizontalDirectionalBlock implement
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        if (level.isClientSide) {
+            return;
+        }
+        BlockPos gatePos = DhdBlock.findGate(level, pos, 12);
+        if (gatePos == null || !(level.getBlockEntity(gatePos) instanceof StargateBlockEntity gate)) {
+            return;
+        }
+        boolean wantClosed = level.hasNeighborSignal(pos);
+        if (gate.isIrisClosed() == wantClosed) {
+            return;
+        }
+        if (ChevronEnergy.hasAdjacentFeSource(level, pos)
+                && level.getBlockEntity(pos) instanceof IrisControlBlockEntity console) {
+            int cost = com.chevron.mod.ChevronConfig.IRIS_MOVE_COST.get();
+            if (console.getEnergyStorage().getEnergyStored() < cost) {
+                return;
+            }
+            console.getEnergyStorage().useEnergy(cost);
+            console.setChanged();
+        }
+        gate.toggleIris();
+    }
+
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

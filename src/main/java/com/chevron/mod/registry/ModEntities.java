@@ -4,6 +4,7 @@ import com.chevron.mod.Chevron;
 import com.chevron.mod.entity.AsgardEntity;
 import com.chevron.mod.entity.BulletEntity;
 import com.chevron.mod.entity.FirstPrimeEntity;
+import com.chevron.mod.entity.GrenadeEntity;
 import com.chevron.mod.entity.JaffaEntity;
 import com.chevron.mod.entity.MalpEntity;
 import com.chevron.mod.entity.OriPriorEntity;
@@ -22,6 +23,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(Registries.ENTITY_TYPE, Chevron.MOD_ID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<GrenadeEntity>> GRENADE =
+            ENTITY_TYPES.register("grenade", () -> EntityType.Builder
+                    .<GrenadeEntity>of(GrenadeEntity::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(4)
+                    .updateInterval(10)
+                    .build("chevron:grenade"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MalpEntity>> MALP =
             ENTITY_TYPES.register("malp", () -> EntityType.Builder

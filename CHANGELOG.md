@@ -2,6 +2,34 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.17.0] - 2027-01-01
+
+### Added
+- **Living Stargate**: incoming warning state and sound on the target gate, vortex particles, configurable `gateOpenSeconds` (default 30, 0 = never), shutdown warning and `gate_shutdown` sound, DHD Close button, recent-address history buttons, sneak + right-click DHD to close. DHD screen widened for history.
+- **Gate access and protection**: per-gate owner, allowed names and lockdown in `GateSavedData`; `/chevron gate allow|remove|lockdown|info`; locked gates block dialling and travel for players and ships; owner, allowed names, owner's team and ops bypass; locked gate rooms block block breaking within 8 blocks.
+- **Dialing Computer** block: FE buffer, DHD screen access, stored address, redstone rising edge dials for `computerDialCost` FE, signal loss closes the gate.
+- **Terrain and worlds**: nine gate worlds moved from flat to noise terrain with fixed Chevron biomes and vanilla features; gate worlds find ground height and build platforms; landmarks adapt to terrain and get loot chests.
+- **Exploration**: `chevron:chests/landmark` loot table; Address Note item with random non-known seven-symbol addresses; `GateAddresses.resolve` hash-maps unknown valid addresses to gate worlds; data-pack addresses via `data/<namespace>/chevron/gate_address/*.json` (`ExtraGateAddresses`, `ChevronDataReload`).
+- **Survival progression**: `refined_naquadah` recipe; Stargate, DHD, ZPM, Reactor Core and all ship cores require Refined Naquadah; recipes for all new blocks/items; ten new advancements.
+- **Field Manual** item and 8-page `ManualScreen` with Prev/Next/Done and page sound.
+- **Faction AI**: Jaffa/First Prime/System Lord ranged fireballs and squad alerts; Wraith feeding and Queen enrage at low health; Ori Prior bolts with debuffs and aura; Replicator death split; Asgard defensive beam-away.
+- **Ship depth**: hull health saved in NBT, crash damage with smoke, repair with Ship Hull (25 each), 2-4 passenger seats on large ships, engine sound/particles, wrecked state disables firing and ejects riders, `/chevron ship recall` and `/chevron ship repair`.
+- **Combat gear**: `p90_ap_magazine` and `mp5_ap_magazine` with AP bonus; `gun_scope` (half spread) and `gun_suppressor` (quiet, no muzzle flame) attachments; `grenade` item and `GrenadeEntity`; Staff Weapon plasma bolt projectile with ignite; Zat stun/slow/disintegrate sequence; Healing Device cures Poison and Wither and adds Absorption; full SGC armour set gives 20% damage reduction and small speed boost.
+- **Power and automation**: reactor heat, half output at 75%, overheat shutdown at 100% and restart block until 50%; Refined Naquadah and Naquadria generator fuel plus ZPM right-click charging and status; **Power Relay** block with FE push, 16-block wireless linking/balancing and ZPM charging; FE item capability for ZPM; Iris Control redstone automation.
+- **Audio and visual**: six new original sounds (`gate_incoming`, `gate_shutdown`, `ship_engine`, `shield_hit`, `grenade_explode`, `manual_page`) and particles. Held-gun pose was not added.
+- **Optional compatibility and config screen**: JEI info pages for new content; optional Jade/WTHIT plugin (FE buffers, ship hull); optional EMI info pages; NeoForge in-game config screen. Jade and EMI are compile-only and not bundled.
+- **Tests**: base self-test extended to 22 checks (v17 config defaults, reactor heat, relay transfer/link, ship hull repair, random/data-pack addresses, dialing computer); cross-mod check extended to both FE directions (23 checks with Powah 6.2.10). `TESTING.md` updated for v0.17.0. Version 0.17.0.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.17.0.jar`; `python3 tools/audit_registry.py` passes: 38 blocks, 79 items, 13 entities, 70 recipe results, 366 JSON files.
+- `tools/run_fe_selftest.sh` passes 22 of 22 checks.
+- `tools/run_crossmod_fe_test.sh` passes 23 of 23 checks with Powah 6.2.10 (both directions).
+- Headless dedicated server reaches `Done` with no errors.
+
+### Not tested
+- No game client was run. Screens, manual pages, config screen, key bindings, JEI/Jade/EMI plugins, sounds, particles, terrain in play, mob AI, ship flight and new commands were not seen on screen. Jade and EMI were not run with those mods installed.
+- Held-gun arm pose was not added.
+
 ## [v0.16.0] - 2026-12-31
 
 ### Added

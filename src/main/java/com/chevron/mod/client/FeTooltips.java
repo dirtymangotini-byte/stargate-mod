@@ -1,11 +1,6 @@
 package com.chevron.mod.client;
 
 import com.chevron.mod.Chevron;
-import com.chevron.mod.block.entity.CityShieldBlockEntity;
-import com.chevron.mod.block.entity.IrisControlBlockEntity;
-import com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity;
-import com.chevron.mod.block.entity.ReactorControllerBlockEntity;
-import com.chevron.mod.block.entity.TransportRingsBlockEntity;
 import com.chevron.mod.registry.ModBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -42,6 +37,13 @@ public final class FeTooltips {
         } else if (stack.is(ModBlocks.REACTOR_CONTROLLER.get().asItem())) {
             fe(tooltip, "tooltip.chevron.reactor_fe",
                     com.chevron.mod.ChevronConfig.REACTOR_FE_PER_TICK.get(), com.chevron.mod.ChevronConfig.REACTOR_CAPACITY.get());
+        } else if (stack.is(ModBlocks.DIALING_COMPUTER.get().asItem())) {
+            fe(tooltip, "tooltip.chevron.fe_buffer", com.chevron.mod.ChevronConfig.RELAY_CAPACITY.get());
+            fe(tooltip, "tooltip.chevron.fe_charge_source");
+            fe(tooltip, "tooltip.chevron.dialing_computer_fe_cost", com.chevron.mod.ChevronConfig.COMPUTER_DIAL_COST.get());
+        } else if (stack.is(ModBlocks.POWER_RELAY.get().asItem())) {
+            fe(tooltip, "tooltip.chevron.fe_buffer", com.chevron.mod.ChevronConfig.RELAY_CAPACITY.get());
+            fe(tooltip, "tooltip.chevron.power_relay_transfer", com.chevron.mod.ChevronConfig.RELAY_TRANSFER.get());
         }
     }
 

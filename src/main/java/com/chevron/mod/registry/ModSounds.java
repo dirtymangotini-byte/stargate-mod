@@ -23,6 +23,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GUN_P90 = register("gun_p90");
     public static final DeferredHolder<SoundEvent, SoundEvent> GUN_MP5 = register("gun_mp5");
     public static final DeferredHolder<SoundEvent, SoundEvent> ASGARD_BEAM = register("asgard_beam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GATE_INCOMING = register("gate_incoming");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GATE_SHUTDOWN = register("gate_shutdown");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHIP_ENGINE = register("ship_engine");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHIELD_HIT = register("shield_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRENADE_EXPLODE = register("grenade_explode");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MANUAL_PAGE = register("manual_page");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, name);

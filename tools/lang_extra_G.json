@@ -1,0 +1,18 @@
+{
+  "manual.chevron.prev": "Previous",
+  "manual.chevron.next": "Next",
+  "chevron.configuration.title": "Chevron Settings",
+  "jei.chevron.ap_magazine": "Armour-piercing magazine: hold the matching gun and press R. Loads 30 rounds with +1.5 damage per shot.",
+  "jei.chevron.gun_scope": "Gun Scope: hold it in your main hand, put the gun in your off hand and sneak + right-click to attach. Halves spread. One per gun.",
+  "jei.chevron.gun_suppressor": "Gun Suppressor: hold it in your main hand, put the gun in your off hand and sneak + right-click to attach. Lowers shot sound and removes muzzle flash.",
+  "jei.chevron.grenade": "Grenade: right-click to throw. Explodes after two seconds with a 2.4-block blast that damages mobs and players but breaks no blocks.",
+  "jei.chevron.dialing_computer": "Dialing Computer: right-click opens the dial screen. Redstone signal dials the stored address (Abydos if none) and pays 500 FE from its buffer. Losing the signal closes the gate.",
+  "jei.chevron.power_relay": "Power Relay: stores 5,000 FE and pushes 200 FE per tick to adjacent FE blocks. Sneak + right-click with an empty hand links it to the nearest relay within 16 blocks to share FE. Right-click with a ZPM to charge it.",
+  "jei.chevron.gate_manual": "Field Manual: right-click to open the in-game guide with controls, power, guns, ships, worlds and commands.",
+  "jei.chevron.address_note": "Address Note: right-click to read a random gate address. Enter the symbols on a DHD to dial it. Notes are found in landmark chests.",
+  "jei.chevron.refined_naquadah": "Refined Naquadah: made from naquadah ingots, naquadria and a crystal. Used for the Stargate, DHD, ZPM, reactor core and ship cores. Burns 4,000 ticks in a generator.",
+  "tooltip.chevron.dialing_computer_fe_cost": "Dial cost: %s FE. Redstone signal dials the stored address.",
+  "tooltip.chevron.power_relay_transfer": "Pushes %s FE per tick to neighbours. Sneak-use links relays within 16 blocks.",
+  "jade.chevron.fe": "FE: %s / %s",
+  "jade.chevron.ship": "Hull: %s / %s"
+}

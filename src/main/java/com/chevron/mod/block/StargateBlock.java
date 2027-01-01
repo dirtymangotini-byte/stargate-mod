@@ -94,12 +94,32 @@ public final class StargateBlock extends HorizontalDirectionalBlock implements E
         if (!player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof StargateBlockEntity gate) {
+        if (!level.isClientSide && level instanceof ServerLevel serverLevel
+                && level.getBlockEntity(pos) instanceof StargateBlockEntity gate) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                GateSavedData saved = GateSavedData.get(serverLevel);
+                saved.setOwnerIfAbsent(serverLevel, pos, serverPlayer);
+                if (!saved.canUse(serverLevel, pos, serverPlayer)) {
+                    player.displayClientMessage(Component.translatable("message.chevron.gate_locked"), true);
+                    return InteractionResult.CONSUME;
+                }
+            }
             gate.toggleIris();
             player.displayClientMessage(Component.translatable(gate.isIrisClosed()
                     ? "message.chevron.iris_closed" : "message.chevron.iris_open"), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+                            @Nullable net.minecraft.world.entity.LivingEntity placer,
+                            net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level instanceof ServerLevel serverLevel
+                && placer instanceof net.minecraft.server.level.ServerPlayer player) {
+            GateSavedData.get(serverLevel).setOwnerIfAbsent(serverLevel, pos, player);
+        }
     }
 
     @Override

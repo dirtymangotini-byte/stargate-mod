@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:city_shield_core"
+    },
+    "title": {
+      "translate": "advancement.chevron.shield_up.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.shield_up.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_shield": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:city_shield_core"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_shield"
+    ]
+  ],
+  "parent": "chevron:power_up"
+}

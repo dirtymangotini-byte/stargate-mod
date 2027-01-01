@@ -16,7 +16,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Small fast projectile fired by the P90 and MP5.
+ * Small fast projectile fired by the P90, MP5, staff weapon and ships.
  *
  * Movement, drag and hit handling are adapted from Bren-Reforged Unofficial
  * (MIT, Copyright (c) 2026 QmkrAcel), BulletEntity.java:
@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 public final class BulletEntity extends Projectile {
     private float damage = 4.0F;
     private int lifespan = 45;
+    private int igniteSeconds = 0;
 
     public BulletEntity(EntityType<? extends Projectile> type, Level level) {
         super(type, level);
@@ -54,6 +55,16 @@ public final class BulletEntity extends Projectile {
         return bullet;
     }
 
+    /** Sets fire to a living target on hit, e.g. staff weapon plasma bolts. */
+    public BulletEntity setIgniteSeconds(int seconds) {
+        this.igniteSeconds = Math.max(0, seconds);
+        return this;
+    }
+
+    public int getIgniteSeconds() {
+        return igniteSeconds;
+    }
+
     @Override
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
     }
@@ -72,6 +83,10 @@ public final class BulletEntity extends Projectile {
         Vec3 next = this.position().add(motion);
         this.setPos(next.x, next.y, next.z);
         this.setDeltaMovement(motion.scale(0.995));
+        if (igniteSeconds > 0 && level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 2, 0.05, 0.05, 0.05, 0.01);
+            serverLevel.sendParticles(ParticleTypes.SMOKE, getX(), getY(), getZ(), 1, 0.04, 0.04, 0.04, 0.005);
+        }
         if (this.tickCount >= this.lifespan || motion.lengthSqr() < 0.0025) {
             this.discard();
         }
@@ -88,8 +103,14 @@ public final class BulletEntity extends Projectile {
             } else {
                 living.hurt(level().damageSources().mobAttack(shooter), this.damage);
             }
+            if (igniteSeconds > 0) {
+                living.igniteForSeconds(igniteSeconds);
+            }
         } else if (target instanceof LivingEntity living && owner != null) {
             living.hurt(living.damageSources().magic(), this.damage);
+            if (igniteSeconds > 0) {
+                living.igniteForSeconds(igniteSeconds);
+            }
         }
         this.discard();
     }
@@ -104,6 +125,10 @@ public final class BulletEntity extends Projectile {
             if (level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.CRIT, result.getLocation().x, result.getLocation().y, result.getLocation().z,
                         4, 0.05, 0.05, 0.05, 0.02);
+                if (igniteSeconds > 0) {
+                    serverLevel.sendParticles(ParticleTypes.FLAME, result.getLocation().x, result.getLocation().y, result.getLocation().z,
+                            8, 0.1, 0.1, 0.1, 0.02);
+                }
             }
         }
         this.discard();
@@ -113,11 +138,13 @@ public final class BulletEntity extends Projectile {
     protected void readAdditionalSaveData(CompoundTag tag) {
         this.damage = tag.getFloat("Damage");
         this.lifespan = tag.getInt("Lifespan");
+        this.igniteSeconds = tag.getInt("IgniteSeconds");
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putFloat("Damage", this.damage);
         tag.putInt("Lifespan", this.lifespan);
+        tag.putInt("IgniteSeconds", this.igniteSeconds);
     }
 }

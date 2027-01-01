@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -27,10 +28,15 @@ import org.jetbrains.annotations.Nullable;
  * Checks the 3x3 reactor wall behind the controller and keeps it powered while a lit
  * naquadah generator is within 6 blocks. While online it makes NeoForge Energy (FE),
  * pushes FE to adjacent FE receivers and can charge a held ZPM with its FE buffer.
+ * Running heat rises over time. Output drops from 75% heat and the reactor shuts down
+ * when heat reaches 100%. It cools while offline and can restart at 50% heat or lower.
  */
 public final class ReactorControllerBlockEntity extends BlockEntity {
     private boolean active;
     private int checkTimer;
+    private int heat;
+    private int heatTimer;
+    private int coolTimer;
     private final ChevronEnergyStorage energy = new ChevronEnergyStorage(
             com.chevron.mod.ChevronConfig.REACTOR_CAPACITY.get(),
             com.chevron.mod.ChevronConfig.REACTOR_RECEIVE_PER_TICK.get(),
@@ -44,7 +50,15 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
         if (level.isClientSide) {
             return;
         }
+        int maxHeat = com.chevron.mod.ChevronConfig.REACTOR_MAX_HEAT.get();
         if (!reactor.active) {
+            // Offline reactors cool down slowly.
+            reactor.coolTimer++;
+            if (reactor.coolTimer >= 20 && reactor.heat > 0) {
+                reactor.coolTimer = 0;
+                reactor.heat = Math.max(0, reactor.heat - 1);
+                reactor.setChanged();
+            }
             return;
         }
         int before = reactor.energy.getEnergyStored();
@@ -57,7 +71,26 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
                 return;
             }
         }
-        reactor.energy.addEnergy(com.chevron.mod.ChevronConfig.REACTOR_FE_PER_TICK.get());
+        // Heat rises by one every 10 ticks while running.
+        reactor.heatTimer++;
+        if (reactor.heatTimer >= 10) {
+            reactor.heatTimer = 0;
+            reactor.heat = Math.min(maxHeat, reactor.heat + 1);
+            reactor.setChanged();
+        }
+        if (reactor.heat >= maxHeat) {
+            reactor.setActive(false);
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,
+                        pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 20, 0.4, 0.4, 0.4, 0.02);
+                serverLevel.playSound(null, pos, com.chevron.mod.registry.ModSounds.SHIELD_HIT.get(),
+                        net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.6F);
+            }
+            return;
+        }
+        int base = com.chevron.mod.ChevronConfig.REACTOR_FE_PER_TICK.get();
+        int output = reactor.heat * 100 / Math.max(1, maxHeat) >= 75 ? Math.max(1, base / 2) : base;
+        reactor.energy.addEnergy(output);
         ChevronEnergy.push(level, pos, reactor.energy, com.chevron.mod.ChevronConfig.REACTOR_PUSH_PER_TICK.get());
         if (reactor.energy.getEnergyStored() != before) {
             reactor.setChanged();
@@ -104,6 +137,20 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
         return active;
     }
 
+    public int getHeat() {
+        return heat;
+    }
+
+    public int getHeatPercent() {
+        int max = Math.max(1, com.chevron.mod.ChevronConfig.REACTOR_MAX_HEAT.get());
+        return Math.min(100, heat * 100 / max);
+    }
+
+    public void setHeat(int heat) {
+        this.heat = Math.max(0, Math.min(com.chevron.mod.ChevronConfig.REACTOR_MAX_HEAT.get(), heat));
+        setChanged();
+    }
+
     public void setActive(boolean active) {
         if (this.active == active) {
             return;
@@ -128,7 +175,8 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
             return;
         }
         if (active) {
-            player.displayClientMessage(Component.translatable("message.chevron.reactor_online_status"), true);
+            player.displayClientMessage(Component.translatable("message.chevron.reactor_online_status_heat",
+                    getHeatPercent(), energy.getEnergyStored()), true);
             return;
         }
         Direction facing = getBlockState().getValue(ReactorControllerBlock.FACING);
@@ -138,6 +186,12 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
         }
         if (!hasPower(level, worldPosition)) {
             player.displayClientMessage(Component.translatable("message.chevron.reactor_no_power"), true);
+            return;
+        }
+        int maxHeat = Math.max(1, com.chevron.mod.ChevronConfig.REACTOR_MAX_HEAT.get());
+        if (heat > maxHeat / 2) {
+            player.displayClientMessage(Component.translatable("message.chevron.reactor_cooling",
+                    getHeatPercent()), true);
             return;
         }
         setActive(true);
@@ -167,6 +221,7 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         active = tag.getBoolean("Active");
+        heat = tag.getInt("Heat");
         energy.setEnergy(tag.getInt("Energy"));
     }
 
@@ -174,6 +229,7 @@ public final class ReactorControllerBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("Active", active);
+        tag.putInt("Heat", heat);
         tag.putInt("Energy", energy.getEnergyStored());
     }
 

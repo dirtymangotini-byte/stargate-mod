@@ -84,6 +84,12 @@ public final class NaquadahGeneratorBlock extends Block implements EntityBlock {
     }
 
     private static int fuelTicksFor(ItemStack stack) {
+        if (stack.is(ModItems.REFINED_NAQUADAH.get())) {
+            return 4000;
+        }
+        if (stack.is(ModItems.NAQUADRIA_INGOT.get())) {
+            return 2400;
+        }
         if (stack.is(ModItems.NAQUADAH_INGOT.get())) {
             return 1200;
         }
@@ -102,6 +108,9 @@ public final class NaquadahGeneratorBlock extends Block implements EntityBlock {
             if (generator.getFuelTicks() > 0) {
                 player.displayClientMessage(Component.translatable("message.chevron.generator_fuel_status",
                         generator.getFuelSeconds()), true);
+                player.displayClientMessage(Component.translatable("message.chevron.generator_buffer_status",
+                        generator.getEnergyStorage().getEnergyStored(),
+                        generator.getEnergyStorage().getMaxEnergyStored()), true);
             } else {
                 player.displayClientMessage(Component.translatable("message.chevron.generator_no_fuel"), true);
             }

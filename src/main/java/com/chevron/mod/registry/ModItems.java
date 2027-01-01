@@ -3,6 +3,9 @@ package com.chevron.mod.registry;
 import com.chevron.mod.Chevron;
 import com.chevron.mod.item.AddressBookItem;
 import com.chevron.mod.item.AsgardBeamItem;
+import com.chevron.mod.item.AddressNoteItem;
+import com.chevron.mod.item.GateManualItem;
+import com.chevron.mod.item.GrenadeItem;
 import com.chevron.mod.item.GunItem;
 import com.chevron.mod.item.HealingDeviceItem;
 import com.chevron.mod.item.StaffWeaponItem;
@@ -57,6 +60,19 @@ public final class ModItems {
     public static final DeferredItem<Item> CRYSTAL = ITEMS.registerSimpleItem("crystal", new Item.Properties());
     public static final DeferredItem<Item> CONTROL_CRYSTAL = ITEMS.registerSimpleItem("control_crystal", new Item.Properties());
     public static final DeferredItem<ZpmItem> ZPM = ITEMS.register("zpm", () -> new ZpmItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<BlockItem> DIALING_COMPUTER = ITEMS.registerSimpleBlockItem("dialing_computer", ModBlocks.DIALING_COMPUTER);
+    public static final DeferredItem<BlockItem> POWER_RELAY = ITEMS.registerSimpleBlockItem("power_relay", ModBlocks.POWER_RELAY);
+    public static final DeferredItem<Item> REFINED_NAQUADAH = ITEMS.registerSimpleItem("refined_naquadah", new Item.Properties());
+    public static final DeferredItem<GateManualItem> GATE_MANUAL = ITEMS.register("gate_manual",
+            () -> new GateManualItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<AddressNoteItem> ADDRESS_NOTE = ITEMS.register("address_note",
+            () -> new AddressNoteItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> P90_AP_MAGAZINE = ITEMS.registerSimpleItem("p90_ap_magazine", new Item.Properties());
+    public static final DeferredItem<Item> MP5_AP_MAGAZINE = ITEMS.registerSimpleItem("mp5_ap_magazine", new Item.Properties());
+    public static final DeferredItem<Item> GUN_SCOPE = ITEMS.registerSimpleItem("gun_scope", new Item.Properties());
+    public static final DeferredItem<Item> GUN_SUPPRESSOR = ITEMS.registerSimpleItem("gun_suppressor", new Item.Properties());
+    public static final DeferredItem<GrenadeItem> GRENADE = ITEMS.register("grenade",
+            () -> new GrenadeItem(new Item.Properties().stacksTo(8)));
     public static final DeferredItem<DeferredSpawnEggItem> MALP_SPAWN_EGG = ITEMS.register("malp_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.MALP, 0x5c6b73, 0xffb43c, new Item.Properties()));
 

@@ -1,7 +1,10 @@
 package com.chevron.mod.entity;
 
+import com.chevron.mod.ChevronConfig;
 import com.chevron.mod.gate.GateTravel;
 import com.chevron.mod.menu.ShipCargoMenu;
+import com.chevron.mod.registry.ModItems;
+import com.chevron.mod.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,14 +26,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Flyable Stargate ship. Built from Ship Hull blocks and a Ship Core.
- * Every ship has a forward weapon (default key G) and a 27-slot cargo hold
- * (Shift-right-click a ship you are not riding).
+ * Every ship has a forward weapon (default key G), a 27-slot cargo hold
+ * (Shift-right-click a ship you are not riding), hull health and multiple seats on large ships.
  *
  * Seat, passenger and flight control structure is adapted from Simple Planes'
  * PlaneEntity (LGPL-3.0, Copyright przemykomo / SappyInsane):
@@ -40,11 +44,16 @@ import org.jetbrains.annotations.Nullable;
 public final class ShipEntity extends Entity {
     private static final EntityDataAccessor<String> KIND =
             SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Float> HULL =
+            SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.FLOAT);
     public static final int CARGO_SLOTS = 27;
     public static final int WEAPON_COOLDOWN_TICKS = 8;
+    public static final float REPAIR_PER_HULL_BLOCK = 25.0F;
 
     private final SimpleContainer cargo = new SimpleContainer(CARGO_SLOTS);
     private int fireCooldown;
+    private int crashCooldown;
+    private int engineSoundCooldown;
 
     public ShipEntity(EntityType<? extends ShipEntity> type, Level level) {
         super(type, level);
@@ -57,7 +66,58 @@ public final class ShipEntity extends Entity {
 
     public void setKind(ShipKind kind) {
         entityData.set(KIND, kind.id());
+        if (entityData.get(HULL) <= 0.0F) {
+            entityData.set(HULL, getMaxHull());
+        } else {
+            entityData.set(HULL, Math.min(entityData.get(HULL), getMaxHull()));
+        }
         refreshDimensions();
+    }
+
+    public float getHull() {
+        return entityData.get(HULL);
+    }
+
+    public float getMaxHull() {
+        return Math.max(1.0F, ChevronConfig.SHIP_HULL_HEALTH.get() * getKind().hullScale());
+    }
+
+    public void setHull(float value) {
+        entityData.set(HULL, Mth.clamp(value, 0.0F, getMaxHull()));
+    }
+
+    public boolean isDisabled() {
+        return getHull() <= 0.0F;
+    }
+
+    public boolean repair(float amount) {
+        if (getHull() >= getMaxHull()) {
+            return false;
+        }
+        setHull(getHull() + amount);
+        return true;
+    }
+
+    public void hurtHull(float amount, ServerLevel level) {
+        if (isDisabled() || amount <= 0.0F) {
+            return;
+        }
+        setHull(getHull() - amount);
+        level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight() * 0.5, getZ(),
+                10, getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0.04);
+        level.sendParticles(ParticleTypes.CRIT, getX(), getY() + getBbHeight() * 0.5, getZ(),
+                8, getBbWidth() * 0.3, getBbHeight() * 0.2, getBbWidth() * 0.3, 0.03);
+        level.playSound(null, getX(), getY(), getZ(), ModSounds.SHIELD_HIT.get(), SoundSource.PLAYERS, 0.9F, 0.8F);
+        if (getFirstPassenger() instanceof Player pilot) {
+            pilot.displayClientMessage(Component.translatable("message.chevron.ship_crash",
+                    String.format("%.0f", getHull()), String.format("%.0f", getMaxHull())), true);
+        }
+        if (isDisabled()) {
+            ejectPassengers();
+            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + getBbHeight() * 0.5, getZ(),
+                    1, 0.0, 0.0, 0.0, 0.0);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
+        }
     }
 
     public SimpleContainer getCargo() {
@@ -72,7 +132,7 @@ public final class ShipEntity extends Entity {
      * Fires one weapon shot from the ship in the pilot's look direction.
      */
     public boolean fireWeapon(ServerPlayer pilot) {
-        if (fireCooldown > 0) {
+        if (fireCooldown > 0 || isDisabled()) {
             return false;
         }
         Vec3 direction = pilot.getLookAngle();
@@ -93,6 +153,7 @@ public final class ShipEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(KIND, ShipKind.DEATH_GLIDER.id());
+        builder.define(HULL, 0.0F);
     }
 
     @Override
@@ -108,22 +169,55 @@ public final class ShipEntity extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return getPassengers().isEmpty() && passenger instanceof Player;
+        return passenger instanceof Player && getPassengers().size() < getKind().passengerSeats();
     }
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (!level().isClientSide && player.isShiftKeyDown() && !getPassengers().contains(player)) {
+        if (level().isClientSide) {
+            return InteractionResult.sidedSuccess(true);
+        }
+        if (player.isShiftKeyDown() && !getPassengers().contains(player)) {
             if (player instanceof ServerPlayer serverPlayer) {
                 ShipCargoMenu.open(serverPlayer, this);
             }
             return InteractionResult.CONSUME;
         }
-        if (!level().isClientSide && getPassengers().isEmpty()) {
+        ItemStack held = player.getMainHandItem();
+        if (!getPassengers().contains(player)) {
+            if (held.is(ModItems.SHIP_HULL.get())) {
+                if (repair(REPAIR_PER_HULL_BLOCK)) {
+                    if (!player.getAbilities().instabuild) {
+                        held.shrink(1);
+                    }
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        serverPlayer.displayClientMessage(Component.translatable("message.chevron.ship_repair_used",
+                                String.format("%.0f", REPAIR_PER_HULL_BLOCK),
+                                String.format("%.0f", getHull()), String.format("%.0f", getMaxHull())), true);
+                        level().playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6F, 1.4F);
+                    }
+                } else if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.displayClientMessage(Component.translatable("message.chevron.ship_repair_full"), true);
+                }
+                return InteractionResult.CONSUME;
+            }
+            if (isDisabled()) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.displayClientMessage(Component.translatable("message.chevron.ship_disabled"), true);
+                }
+                return InteractionResult.CONSUME;
+            }
+            if (getPassengers().size() >= getKind().passengerSeats()) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.displayClientMessage(Component.translatable("message.chevron.ship_seat_full"), true);
+                }
+                return InteractionResult.CONSUME;
+            }
             player.startRiding(this);
             player.displayClientMessage(Component.translatable("message.chevron.ship_controls", getKind().displayName()), true);
+            return InteractionResult.CONSUME;
         }
-        return InteractionResult.sidedSuccess(level().isClientSide);
+        return InteractionResult.PASS;
     }
 
     @Nullable
@@ -137,7 +231,9 @@ public final class ShipEntity extends Entity {
 
     @Override
     protected void positionRider(Entity passenger, MoveFunction moveFunction) {
-        moveFunction.accept(passenger, getX(), getY() + getKind().riderOffset(), getZ());
+        int index = Math.max(0, getPassengers().indexOf(passenger));
+        double side = index * 0.75;
+        moveFunction.accept(passenger, getX() + side, getY() + getKind().riderOffset(), getZ());
         passenger.setYRot(getYRot());
         passenger.setYHeadRot(getYRot());
     }
@@ -157,6 +253,12 @@ public final class ShipEntity extends Entity {
         }
         if (fireCooldown > 0) {
             fireCooldown--;
+        }
+        if (crashCooldown > 0) {
+            crashCooldown--;
+        }
+        if (engineSoundCooldown > 0) {
+            engineSoundCooldown--;
         }
         ShipKind kind = getKind();
         Player pilot = getControllingPassenger() instanceof Player player ? player : null;
@@ -196,14 +298,25 @@ public final class ShipEntity extends Entity {
         }
         double maxVertical = kind.verticalSpeed();
         motion = new Vec3(motion.x, Mth.clamp(motion.y, -maxVertical, maxVertical), motion.z);
+        double approachSpeed = motion.length();
         setDeltaMovement(motion);
         move(MoverType.SELF, motion);
         if (this.onGround()) {
             setDeltaMovement(motion.x * 0.7, 0.0, motion.z * 0.7);
         }
+        if ((this.horizontalCollision || this.onGround()) && approachSpeed > 0.45 && crashCooldown <= 0 && !isDisabled()) {
+            crashCooldown = 20;
+            float crashDamage = ChevronConfig.SHIP_CRASH_DAMAGE.get() * (float) Math.min(2.0, approachSpeed);
+            hurtHull(crashDamage, (ServerLevel) level());
+        }
         if (tickCount % 4 == 0 && motion.lengthSqr() > 0.09) {
             level().addParticle(ParticleTypes.CLOUD, getX() - forwardVec.x * 0.5, getY() + 0.2, getZ() - forwardVec.z * 0.5,
                     0.0, 0.02, 0.0);
+        }
+        if (pilot != null && motion.lengthSqr() > 0.04 && engineSoundCooldown <= 0) {
+            engineSoundCooldown = 30;
+            level().playSound(null, getX(), getY(), getZ(), ModSounds.SHIP_ENGINE.get(), SoundSource.PLAYERS,
+                    0.35F + Math.min(0.35F, kind.width() * 0.05F), 0.8F + Math.min(0.5F, kind.width() * 0.06F));
         }
         if (level() instanceof ServerLevel serverLevel) {
             if (GateTravel.tryShipTravel(this, serverLevel)) {
@@ -216,6 +329,9 @@ public final class ShipEntity extends Entity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         setKind(ShipKind.byId(tag.getString("ShipKind")));
         fireCooldown = tag.getInt("FireCooldown");
+        if (tag.contains("Hull")) {
+            setHull(tag.getFloat("Hull"));
+        }
         if (level() != null && tag.contains("Cargo", 9)) {
             cargo.fromTag(tag.getList("Cargo", 10), level().registryAccess());
         }
@@ -225,6 +341,7 @@ public final class ShipEntity extends Entity {
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putString("ShipKind", getKind().id());
         tag.putInt("FireCooldown", fireCooldown);
+        tag.putFloat("Hull", getHull());
         tag.put("Cargo", cargo.createTag(level().registryAccess()));
     }
 }

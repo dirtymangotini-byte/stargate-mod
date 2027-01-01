@@ -2,9 +2,10 @@ package com.chevron.mod.item;
 
 import com.chevron.mod.entity.BulletEntity;
 import com.chevron.mod.entity.GunAmmo;
+import com.chevron.mod.registry.ModItems;
 import com.chevron.mod.registry.ModSounds;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -25,6 +27,7 @@ import java.util.List;
 /**
  * Automatic-style firearm item. Each use fires one bullet projectile and uses one round
  * from the gun's magazine. Press R to reload from a matching magazine item.
+ * Sneak + right-click with a Gun Scope or Gun Suppressor in the other hand attaches it.
  *
  * The fire cooldown, spread, muzzle particle and projectile launch pattern are
  * adapted from Bren-Reforged Unofficial (MIT, Copyright (c) 2026 QmkrAcel),
@@ -34,6 +37,9 @@ import java.util.List;
  */
 public final class GunItem extends Item {
     public static final String ROUNDS_TAG = "Rounds";
+    public static final String SCOPE_TAG = "Scope";
+    public static final String SUPPRESSOR_TAG = "Suppressor";
+    public static final float AP_DAMAGE_BONUS = 1.5F;
 
     private final float damage;
     private final float bulletSpeed;
@@ -51,10 +57,48 @@ public final class GunItem extends Item {
         this.fireSound = fireSound;
     }
 
+    public static boolean hasScope(ItemStack gun) {
+        return gun.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean(SCOPE_TAG);
+    }
+
+    public static boolean hasSuppressor(ItemStack gun) {
+        return gun.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean(SUPPRESSOR_TAG);
+    }
+
+    public static boolean attach(ItemStack gun, ItemStack attachment, Player player) {
+        if (attachment.is(ModItems.GUN_SCOPE.get())) {
+            if (hasScope(gun)) {
+                player.displayClientMessage(Component.translatable("message.chevron.gun_attachment_present"), true);
+                return false;
+            }
+            CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> tag.putBoolean(SCOPE_TAG, true));
+        } else if (attachment.is(ModItems.GUN_SUPPRESSOR.get())) {
+            if (hasSuppressor(gun)) {
+                player.displayClientMessage(Component.translatable("message.chevron.gun_attachment_present"), true);
+                return false;
+            }
+            CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> tag.putBoolean(SUPPRESSOR_TAG, true));
+        } else {
+            return false;
+        }
+        if (!player.getAbilities().instabuild) {
+            attachment.shrink(1);
+        }
+        player.displayClientMessage(Component.translatable("message.chevron.gun_attachment_added"), true);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.6F, 1.2F);
+        return true;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide) {
+            ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+            if (player.isShiftKeyDown() && (other.is(ModItems.GUN_SCOPE.get()) || other.is(ModItems.GUN_SUPPRESSOR.get()))) {
+                attach(stack, other, player);
+                return InteractionResultHolder.success(stack);
+            }
             if (GunAmmo.getRounds(stack) <= 0) {
                 player.displayClientMessage(Component.translatable("message.chevron.gun_empty"), true);
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -62,20 +106,27 @@ public final class GunItem extends Item {
                 return InteractionResultHolder.fail(stack);
             }
             GunAmmo.consumeRound(stack);
+            boolean scoped = hasScope(stack);
+            boolean suppressed = hasSuppressor(stack);
+            boolean ap = GunAmmo.isArmorPiercing(stack);
+            float shotSpread = scoped ? spread * 0.5F : spread;
             Vec3 direction = player.getLookAngle();
             direction = direction.add(
-                    (level.random.nextDouble() - 0.5) * spread * 2.0,
-                    (level.random.nextDouble() - 0.5) * spread * 2.0,
-                    (level.random.nextDouble() - 0.5) * spread * 2.0).normalize();
-            BulletEntity bullet = BulletEntity.create(level, player, direction, damage, bulletSpeed, 45);
+                    (level.random.nextDouble() - 0.5) * shotSpread * 2.0,
+                    (level.random.nextDouble() - 0.5) * shotSpread * 2.0,
+                    (level.random.nextDouble() - 0.5) * shotSpread * 2.0).normalize();
+            float shotDamage = ap ? damage + AP_DAMAGE_BONUS : damage;
+            BulletEntity bullet = BulletEntity.create(level, player, direction, shotDamage, bulletSpeed, 45);
             level.addFreshEntity(bullet);
             if (level instanceof ServerLevel serverLevel) {
                 Vec3 muzzle = player.getEyePosition().add(player.getLookAngle().scale(0.9)).add(0.0, -0.12, 0.0);
-                serverLevel.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 4, 0.04, 0.04, 0.04, 0.01);
-                serverLevel.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 2, 0.02, 0.02, 0.02, 0.005);
+                serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 4, 0.04, 0.04, 0.04, 0.01);
+                if (!suppressed) {
+                    serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 2, 0.02, 0.02, 0.02, 0.005);
+                }
             }
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    fireSound.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                    fireSound.get(), SoundSource.PLAYERS, suppressed ? 0.35F : 1.0F, suppressed ? 1.15F : 1.0F);
             player.getCooldowns().addCooldown(this, cooldownTicks);
             player.swing(hand, true);
         }
@@ -116,6 +167,22 @@ public final class GunItem extends Item {
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.chevron.gun_rounds",
                 GunAmmo.getRounds(stack), GunAmmo.magazineSize(stack)).withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("tooltip.chevron.gun_ammo_type",
+                Component.translatable(GunAmmo.isArmorPiercing(stack)
+                        ? "tooltip.chevron.ammo_ap" : "tooltip.chevron.ammo_standard")).withStyle(ChatFormatting.YELLOW));
+        StringBuilder attachments = new StringBuilder();
+        if (hasScope(stack)) {
+            attachments.append(Component.translatable("tooltip.chevron.attachment_scope").getString());
+        }
+        if (hasSuppressor(stack)) {
+            if (attachments.length() > 0) {
+                attachments.append(", ");
+            }
+            attachments.append(Component.translatable("tooltip.chevron.attachment_suppressor").getString());
+        }
+        tooltip.add(Component.translatable("tooltip.chevron.gun_attachments",
+                attachments.length() == 0 ? Component.translatable("tooltip.chevron.gun_no_attachments").getString() : attachments.toString())
+                .withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("tooltip.chevron.gun_reload_key").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

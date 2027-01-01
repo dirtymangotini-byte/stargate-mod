@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    }
+  },
+  "pattern": [
+    " I ",
+    "NRN",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:power_relay"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "address.chevron.unknown": "Unknown world",
+  "message.chevron.address_note_read": "The note reads gate address %s. Enter it on a DHD.",
+  "tooltip.chevron.address_note": "Gate address: %s"
+}

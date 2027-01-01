@@ -1,5 +1,6 @@
 package com.chevron.mod.block.entity;
 
+import com.chevron.mod.ChevronConfig;
 import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.gate.Abydos;
 import com.chevron.mod.gate.Celestis;
@@ -18,7 +19,9 @@ import com.chevron.mod.gate.Othala;
 import com.chevron.mod.registry.ModBlockEntities;
 import com.chevron.mod.registry.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -28,6 +31,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -45,7 +49,8 @@ public final class StargateBlockEntity extends BlockEntity {
     private static final int TICKS_PER_CHEVRON = 25;
     private static final int DIAL_END_DELAY = 20;
     private static final int KAWOOSH_TICKS = 30;
-    private static final int OPEN_TICKS = 600;
+    private static final int INCOMING_TICKS = 50;
+    private static final int SHUTDOWN_WARNING_TICKS = 80;
 
     private GateState state = GateState.IDLE;
     private int dialTicks;
@@ -58,6 +63,8 @@ public final class StargateBlockEntity extends BlockEntity {
     @Nullable
     private ResourceKey<Level> linkDim;
     private boolean irisClosed;
+    private boolean incoming;
+    private boolean warned;
     private boolean syncNow = true;
 
     public StargateBlockEntity(BlockPos pos, BlockState state) {
@@ -72,9 +79,9 @@ public final class StargateBlockEntity extends BlockEntity {
             case IDLE -> {
                 // Nothing to tick.
             }
-            case DIALING -> gate.tickDialing();
-            case OPENING -> gate.tickOpening();
-            case ACTIVE -> gate.tickActive();
+            case DIALING -> gate.tickDialing(level, pos);
+            case OPENING -> gate.tickOpening(level, pos);
+            case ACTIVE -> gate.tickActive(level);
         }
         if (!level.isClientSide) {
             boolean animating = gate.state == GateState.DIALING && gate.dialTicks % 2 == 0;
@@ -86,8 +93,21 @@ public final class StargateBlockEntity extends BlockEntity {
         }
     }
 
-    private void tickDialing() {
+    private void tickDialing(Level level, BlockPos pos) {
         dialTicks++;
+        if (incoming) {
+            // Incoming wormhole: chevrons lock on quickly, warning sound, then kawoosh.
+            int wanted = Math.min(dialSymbols.length, Math.max(0, dialTicks / 6));
+            if (wanted > lockedChevrons) {
+                lockedChevrons = wanted;
+                playSound(ModSounds.GATE_CHEVRON.get(), 0.7F, 1.15F);
+                syncNow = true;
+            }
+            if (dialTicks >= INCOMING_TICKS) {
+                finishIncoming();
+            }
+            return;
+        }
         int wanted = Math.min(dialSymbols.length, Math.max(0, (dialTicks - DIAL_START_DELAY) / TICKS_PER_CHEVRON));
         if (wanted > lockedChevrons) {
             lockedChevrons = wanted;
@@ -100,19 +120,63 @@ public final class StargateBlockEntity extends BlockEntity {
         }
     }
 
-    private void tickOpening() {
+    private void finishIncoming() {
+        this.state = GateState.OPENING;
+        this.incoming = false;
+        this.kawooshTicks = 0;
+        this.lockedChevrons = dialSymbols.length;
+        this.activeTicks = 0;
+        setLit(true);
+        playSound(ModSounds.GATE_OPEN.get(), 1.4F, 1.0F);
+        syncNow = true;
+        setChanged();
+    }
+
+    private void tickOpening(Level level, BlockPos pos) {
         kawooshTicks++;
+        if (level instanceof ServerLevel serverLevel) {
+            spawnVortexParticles(serverLevel, pos);
+        }
         if (kawooshTicks >= KAWOOSH_TICKS) {
             state = GateState.ACTIVE;
             activeTicks = 0;
+            warned = false;
             syncNow = true;
         }
     }
 
-    private void tickActive() {
+    private void spawnVortexParticles(ServerLevel level, BlockPos pos) {
+        Direction facing = getBlockState().getValue(StargateBlock.FACING);
+        double nx = facing.getStepX();
+        double nz = facing.getStepZ();
+        double cx = pos.getX() + 0.5 + nx * 1.15;
+        double cy = pos.getY() + 2.0;
+        double cz = pos.getZ() + 0.5 + nz * 1.15;
+        double sideX = Math.abs(-nz);
+        double sideZ = Math.abs(nx);
+        double spread = 1.7;
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, cx, cy, cz, 8,
+                sideX * spread + 0.15, 1.3, sideZ * spread + 0.15, 0.03);
+        level.sendParticles(ParticleTypes.END_ROD, cx + nx * 0.3, cy, cz + nz * 0.3, 3,
+                sideX * spread * 0.7 + 0.1, 1.0, sideZ * spread * 0.7 + 0.1, 0.02);
+        if (kawooshTicks % 4 == 0) {
+            level.sendParticles(ParticleTypes.CLOUD, cx + nx * 0.5, cy, cz + nz * 0.5, 2,
+                    sideX * 0.8 + 0.1, 0.8, sideZ * 0.8 + 0.1, 0.02);
+        }
+    }
+
+    private void tickActive(Level level) {
         activeTicks++;
         GateTravel.tick(this);
-        if (activeTicks >= OPEN_TICKS) {
+        int openTicks = Math.max(0, ChevronConfig.GATE_OPEN_SECONDS.get()) * 20;
+        if (openTicks <= 0) {
+            return;
+        }
+        if (!warned && openTicks > SHUTDOWN_WARNING_TICKS && activeTicks >= openTicks - SHUTDOWN_WARNING_TICKS) {
+            warned = true;
+            playSound(ModSounds.GATE_SHUTDOWN.get(), 0.8F, 1.25F);
+        }
+        if (activeTicks >= openTicks) {
             close(true, true);
         }
     }
@@ -122,6 +186,15 @@ public final class StargateBlockEntity extends BlockEntity {
      */
     @Nullable
     public String startDial(GateAddress address, int[] symbols) {
+        return startDial(address, symbols, null);
+    }
+
+    /**
+     * Starts a dial sequence for a player. Checks gate lockdown on this gate and the target.
+     * A null player is used by redstone or internal dialling and is blocked by a lockdown.
+     */
+    @Nullable
+    public String startDial(GateAddress address, int[] symbols, @Nullable ServerPlayer dialler) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return "message.chevron.no_gate_nearby";
         }
@@ -134,6 +207,13 @@ public final class StargateBlockEntity extends BlockEntity {
         }
         if (address.dimension().equals(serverLevel.dimension())) {
             return "message.chevron.same_world";
+        }
+        GateSavedData saved = GateSavedData.get(serverLevel);
+        if (dialler != null) {
+            saved.setOwnerIfAbsent(serverLevel, worldPosition, dialler);
+        }
+        if (!saved.canUse(serverLevel, worldPosition, dialler)) {
+            return "message.chevron.gate_locked";
         }
         MinecraftServer server = serverLevel.getServer();
         ServerLevel targetLevel = server.getLevel(address.dimension());
@@ -160,20 +240,25 @@ public final class StargateBlockEntity extends BlockEntity {
         } else if (Destiny.isDestiny(address.dimension())) {
             targetPos = Destiny.ensureGate(targetLevel);
         } else {
-            targetPos = GateSavedData.get(serverLevel).find(targetLevel);
+            targetPos = saved.find(targetLevel);
         }
         if (targetPos == null || !(targetLevel.getBlockEntity(targetPos) instanceof StargateBlockEntity other)) {
             return "message.chevron.no_target_gate";
+        }
+        if (!GateSavedData.get(targetLevel).canUse(targetLevel, targetPos, dialler)) {
+            return "message.chevron.gate_locked";
         }
         if (other.state != GateState.IDLE) {
             return "message.chevron.destination_busy";
         }
 
         this.state = GateState.DIALING;
+        this.incoming = false;
         this.dialTicks = 0;
         this.lockedChevrons = 0;
         this.kawooshTicks = 0;
         this.activeTicks = 0;
+        this.warned = false;
         this.dialSymbols = symbols.clone();
         this.linkPos = targetPos.immutable();
         this.linkDim = address.dimension();
@@ -195,26 +280,31 @@ public final class StargateBlockEntity extends BlockEntity {
             return;
         }
         this.state = GateState.OPENING;
+        this.incoming = false;
         this.kawooshTicks = 0;
         this.lockedChevrons = dialSymbols.length;
         this.activeTicks = 0;
+        this.warned = false;
         setLit(true);
         playSound(ModSounds.GATE_OPEN.get(), 1.4F, 1.0F);
-        other.beginIncoming(worldPosition.immutable(), serverLevel.dimension(), dialSymbols.length);
+        other.beginIncoming(worldPosition.immutable(), serverLevel.dimension(), dialSymbols.length, dialSymbols);
         syncNow = true;
     }
 
-    private void beginIncoming(BlockPos origin, ResourceKey<Level> originDim, int chevrons) {
-        this.state = GateState.OPENING;
+    private void beginIncoming(BlockPos origin, ResourceKey<Level> originDim, int chevrons, int[] symbols) {
+        this.state = GateState.DIALING;
+        this.incoming = true;
+        this.dialTicks = 0;
         this.kawooshTicks = 0;
         this.activeTicks = 0;
-        this.dialTicks = 0;
-        this.lockedChevrons = Math.max(chevrons, 7);
-        this.dialSymbols = new int[0];
+        this.lockedChevrons = 0;
+        this.warned = false;
+        this.dialSymbols = symbols == null ? new int[0] : symbols.clone();
         this.linkPos = origin;
         this.linkDim = originDim;
-        setLit(true);
-        playSound(ModSounds.GATE_OPEN.get(), 1.4F, 1.0F);
+        setLit(false);
+        // Incoming wormhole warning: sound plus a flash of chevron locks.
+        level.playSound(null, worldPosition, ModSounds.GATE_INCOMING.get(), SoundSource.BLOCKS, 1.3F, 1.0F);
         syncNow = true;
         setChanged();
     }
@@ -225,9 +315,10 @@ public final class StargateBlockEntity extends BlockEntity {
         }
         BlockPos partnerPos = linkPos;
         ResourceKey<Level> partnerDim = linkDim;
-        boolean wasOpen = state == GateState.OPENING || state == GateState.ACTIVE;
+        boolean wasOpen = state != GateState.IDLE;
         resetToIdle();
         if (playCloseSound) {
+            playSound(ModSounds.GATE_SHUTDOWN.get(), 0.9F, 0.85F);
             playSound(ModSounds.GATE_CLOSE.get(), 1.0F, 1.0F);
         }
         if (notifyPartner && wasOpen && partnerPos != null && partnerDim != null
@@ -243,10 +334,12 @@ public final class StargateBlockEntity extends BlockEntity {
 
     private void resetToIdle() {
         this.state = GateState.IDLE;
+        this.incoming = false;
         this.dialTicks = 0;
         this.lockedChevrons = 0;
         this.kawooshTicks = 0;
         this.activeTicks = 0;
+        this.warned = false;
         this.dialSymbols = new int[0];
         this.linkPos = null;
         this.linkDim = null;
@@ -305,6 +398,10 @@ public final class StargateBlockEntity extends BlockEntity {
         return dialSymbols.clone();
     }
 
+    public boolean isIncoming() {
+        return incoming;
+    }
+
     @Nullable
     public BlockPos getLinkPos() {
         return linkPos;
@@ -337,6 +434,8 @@ public final class StargateBlockEntity extends BlockEntity {
         activeTicks = tag.getInt("ActiveTicks");
         dialSymbols = tag.getIntArray("DialSymbols");
         irisClosed = tag.getBoolean("IrisClosed");
+        incoming = tag.getBoolean("Incoming");
+        warned = tag.getBoolean("Warned");
         if (tag.contains("LinkPos")) {
             linkPos = BlockPos.of(tag.getLong("LinkPos"));
         } else {
@@ -351,7 +450,7 @@ public final class StargateBlockEntity extends BlockEntity {
         if (dialSymbols == null) {
             dialSymbols = new int[0];
         }
-        if (state == GateState.DIALING && (linkPos == null || linkDim == null
+        if (state == GateState.DIALING && !incoming && (linkPos == null || linkDim == null
                 || dialSymbols.length < 7 || dialSymbols.length > 9)) {
             state = GateState.IDLE;
             dialTicks = 0;
@@ -375,6 +474,8 @@ public final class StargateBlockEntity extends BlockEntity {
         tag.putInt("ActiveTicks", activeTicks);
         tag.putIntArray("DialSymbols", dialSymbols);
         tag.putBoolean("IrisClosed", irisClosed);
+        tag.putBoolean("Incoming", incoming);
+        tag.putBoolean("Warned", warned);
         if (linkPos != null) {
             tag.putLong("LinkPos", linkPos.asLong());
         }

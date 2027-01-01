@@ -83,6 +83,16 @@ public final class DhdBlock extends HorizontalDirectionalBlock {
             BlockPos gatePos = findGate(level, pos, 6);
             if (gatePos == null) {
                 serverPlayer.displayClientMessage(Component.translatable("message.chevron.no_gate_nearby"), true);
+            } else if (player.isShiftKeyDown()
+                    && level.getBlockEntity(gatePos) instanceof com.chevron.mod.block.entity.StargateBlockEntity gate
+                    && gate.getState() != com.chevron.mod.gate.GateState.IDLE) {
+                if (!com.chevron.mod.gate.GateSavedData.get(serverPlayer.serverLevel())
+                        .canUse(serverPlayer.serverLevel(), gatePos, serverPlayer)) {
+                    serverPlayer.displayClientMessage(Component.translatable("message.chevron.gate_locked"), true);
+                    return InteractionResult.CONSUME;
+                }
+                gate.close(true, true);
+                serverPlayer.displayClientMessage(Component.translatable("message.chevron.gate_closed"), true);
             } else {
                 DhdMenu.open(serverPlayer, pos, false);
             }

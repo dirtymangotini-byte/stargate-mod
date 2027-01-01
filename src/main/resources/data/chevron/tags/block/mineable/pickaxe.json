@@ -34,6 +34,8 @@
     "chevron:atlantis_wall",
     "chevron:atlantis_floor",
     "chevron:atlantis_light",
-    "chevron:city_shield_core"
+    "chevron:city_shield_core",
+    "chevron:dialing_computer",
+    "chevron:power_relay"
   ]
 }

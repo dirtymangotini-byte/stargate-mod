@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "G": {
+      "item": "minecraft:gunpowder"
+    },
+    "M": {
+      "item": "chevron:p90_magazine"
+    }
+  },
+  "pattern": [
+    " N ",
+    "GMG",
+    " N "
+  ],
+  "result": {
+    "count": 2,
+    "id": "chevron:p90_ap_magazine"
+  }
+}

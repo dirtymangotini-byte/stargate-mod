@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:dialing_computer"
+    },
+    "title": {
+      "translate": "advancement.chevron.hands_free.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.hands_free.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_computer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:dialing_computer"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_computer"
+    ]
+  ],
+  "parent": "chevron:gate_builder"
+}

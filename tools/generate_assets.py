@@ -290,6 +290,26 @@ def make_block_textures():
     core_textures("hive_ship", (176, 110, 212), 95)
     core_textures("daedalus", (120, 210, 240), 98)
 
+    # Dialing computer and power relay textures.
+    dc = metal_texture((58, 66, 78), (104, 116, 132), (24, 30, 40), 105, False)
+    d = ImageDraw.Draw(dc)
+    d.rectangle([1, 1, 14, 6], fill=(10, 24, 34, 255), outline=(142, 158, 176, 255))
+    d.line([(2, 4), (5, 3), (8, 5), (13, 2)], fill=(92, 232, 198, 255))
+    for x in (3, 6, 9, 12):
+        d.point((x, 10), fill=(230, 186, 74, 255))
+        d.point((x, 12), fill=(62, 192, 206, 255))
+    d.line([(2, 8), (13, 8)], fill=(122, 134, 150, 255))
+    save_png(dc, "textures/block/dialing_computer_front.png")
+    dcs = metal_texture((60, 68, 80), (106, 118, 134), (26, 32, 42), 106, True)
+    save_png(dcs, "textures/block/dialing_computer_side.png")
+    pr = metal_texture((42, 92, 102), (112, 198, 208), (16, 38, 46), 107)
+    d = ImageDraw.Draw(pr)
+    d.ellipse([4, 4, 11, 11], fill=(38, 148, 162, 255), outline=(196, 248, 252, 255))
+    d.ellipse([6, 6, 9, 9], fill=(214, 252, 254, 255))
+    for x, y in ((7, 1), (7, 14), (1, 7), (14, 7)):
+        d.point((x, y), fill=(240, 185, 76, 255))
+    save_png(pr, "textures/block/power_relay.png")
+
     # MALP rover entity skin.
     malp = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(malp)
@@ -635,6 +655,63 @@ def make_item_textures():
     save_png(pimg, "textures/item/pegasus_stargate.png")
 
 
+    # v0.17.0 items.
+    ingot("refined_naquadah", (206, 178, 92), (96, 70, 26), (255, 242, 190))
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([3, 1, 12, 14], radius=1, fill=(44, 70, 104, 255), outline=(202, 164, 76, 255))
+    d.line([(5, 2), (5, 13)], fill=(24, 42, 68, 255))
+    d.line([(7, 5), (10, 5)], fill=(224, 190, 100, 255))
+    d.line([(7, 7), (10, 7)], fill=(224, 190, 100, 255))
+    d.line([(7, 9), (10, 9)], fill=(224, 190, 100, 255))
+    d.rectangle([7, 11, 10, 12], fill=(92, 210, 228, 255))
+    save_png(img, "textures/item/gate_manual.png")
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(3, 2), (12, 3), (13, 13), (4, 14), (2, 8)], fill=(218, 198, 152, 255), outline=(126, 106, 68, 255))
+    d.line([(5, 5), (10, 5)], fill=(92, 74, 50, 255))
+    d.line([(5, 7), (11, 7)], fill=(92, 74, 50, 255))
+    d.line([(5, 9), (9, 9)], fill=(92, 74, 50, 255))
+    d.point((10, 11), fill=(176, 62, 52, 255))
+    d.point((9, 12), fill=(176, 62, 52, 255))
+    save_png(img, "textures/item/address_note.png")
+    def ap_mag(name, body):
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([4, 2, 11, 14], radius=1, fill=body + (255,), outline=(25, 28, 32, 255))
+        d.rectangle([5, 1, 10, 3], fill=(198, 82, 52, 255), outline=(25, 28, 32, 255))
+        for y in (5, 7, 9, 11):
+            d.line([(6, y), (9, y)], fill=(214, 170, 92, 255))
+        d.point((7, 13), fill=(232, 220, 190, 255))
+        save_png(img, "textures/item/" + name + ".png")
+    ap_mag("p90_ap_magazine", (52, 44, 44))
+    ap_mag("mp5_ap_magazine", (42, 40, 40))
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([3, 7, 12, 13], fill=(52, 58, 68, 255), outline=(20, 24, 30, 255))
+    d.ellipse([5, 8, 10, 11], fill=(102, 208, 226, 255), outline=(220, 250, 255, 255))
+    d.rectangle([7, 2, 8, 8], fill=(40, 44, 52, 255), outline=(20, 24, 30, 255))
+    d.rectangle([5, 2, 10, 4], fill=(36, 40, 48, 255), outline=(20, 24, 30, 255))
+    d.point((11, 9), fill=(240, 252, 255, 255))
+    save_png(img, "textures/item/gun_scope.png")
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([2, 5, 13, 10], radius=2, fill=(46, 50, 58, 255), outline=(20, 24, 30, 255))
+    for x in (4, 6, 8, 10):
+        d.line([(x, 6), (x, 9)], fill=(72, 78, 88, 255))
+    d.rectangle([1, 6, 3, 9], fill=(36, 40, 46, 255), outline=(20, 24, 30, 255))
+    d.rectangle([8, 3, 10, 5], fill=(30, 34, 40, 255))
+    save_png(img, "textures/item/gun_suppressor.png")
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([4, 5, 11, 13], fill=(72, 88, 62, 255), outline=(28, 38, 26, 255))
+    d.rectangle([6, 3, 9, 6], fill=(140, 150, 130, 255), outline=(40, 48, 40, 255))
+    d.line([(9, 3), (12, 1)], fill=(188, 172, 108, 255), width=1)
+    d.point((12, 1), fill=(244, 198, 92, 255))
+    d.rectangle([6, 8, 9, 10], fill=(46, 58, 40, 255))
+    save_png(img, "textures/item/grenade.png")
+
+
 def make_gate_textures():
     # Ring: 64x64 annulus with 39 original glyph plates.
     S = 4
@@ -866,6 +943,51 @@ def make_sounds():
 
     synth_sound("asgard_beam", 0.9, asgard_beam, 13)
 
+    def gate_incoming(t, d, rng):
+        env = min(1.0, t / 0.12) * min(1.0, (d - t) / 0.6)
+        pulse = 0.5 + 0.5 * math.sin(2 * math.pi * 3.0 * (t % 0.34))
+        tone = 0.35 * math.sin(2 * math.pi * 280 * t + 1.4 * math.sin(2 * math.pi * 7 * t))
+        low = 0.25 * math.sin(2 * math.pi * 72 * t)
+        return env * (pulse * tone + low + 0.05 * (rng.random() * 2 - 1))
+
+    def gate_shutdown(t, d, rng):
+        env = min(1.0, t / 0.04) * max(0.0, 1.0 - t / d) ** 1.4
+        sweep = 420 - 340 * (t / d)
+        tone = 0.42 * math.sin(2 * math.pi * sweep * t) + 0.24 * math.sin(2 * math.pi * (sweep * 0.5) * t)
+        hiss = 0.12 * (rng.random() * 2 - 1) * math.exp(-t * 5)
+        return env * (tone + hiss)
+
+    def ship_engine(t, d, rng):
+        env = min(1.0, t / 0.15) * min(1.0, (d - t) / 0.25)
+        hum = 0.4 * math.sin(2 * math.pi * (88 + 6 * math.sin(2 * math.pi * 2 * t)) * t)
+        whine = 0.18 * math.sin(2 * math.pi * 220 * t + 1.7 * math.sin(2 * math.pi * 5 * t))
+        air = 0.08 * (rng.random() * 2 - 1)
+        return env * (hum + whine + air)
+
+    def shield_hit(t, d, rng):
+        env = math.exp(-t * 12) * min(1.0, t / 0.006)
+        ring = 0.5 * math.sin(2 * math.pi * 640 * t) + 0.3 * math.sin(2 * math.pi * 960 * t)
+        zzt = 0.35 * (rng.random() * 2 - 1) * math.exp(-t * 28)
+        return env * (ring + zzt)
+
+    def grenade_explode(t, d, rng):
+        env = max(0.0, 1.0 - t / d) ** 1.8
+        boom = (0.8 * math.sin(2 * math.pi * 62 * t) + 0.4 * math.sin(2 * math.pi * 104 * t)) * math.exp(-t * 6)
+        noise = 0.7 * (rng.random() * 2 - 1) * math.exp(-t * 8)
+        return env * (boom + noise)
+
+    def manual_page(t, d, rng):
+        env = math.exp(-t * 24) * min(1.0, t / 0.004)
+        rustle = 0.5 * (rng.random() * 2 - 1) + 0.35 * math.sin(2 * math.pi * 1900 * t) * math.exp(-t * 30)
+        return env * rustle
+
+    synth_sound("gate_incoming", 0.95, gate_incoming, 14)
+    synth_sound("gate_shutdown", 1.1, gate_shutdown, 15)
+    synth_sound("ship_engine", 1.4, ship_engine, 16)
+    synth_sound("shield_hit", 0.42, shield_hit, 17)
+    synth_sound("grenade_explode", 1.25, grenade_explode, 18)
+    synth_sound("manual_page", 0.28, manual_page, 19)
+
 
 # -------------------------------------------------------------------- data ---
 BLOCKS = {
@@ -905,6 +1027,8 @@ BLOCKS = {
     "atlantis_floor": ("Atlantis Floor Panel", True),
     "atlantis_light": ("Atlantis Ceiling Light", True),
     "city_shield_core": ("City Shield Core", True),
+    "dialing_computer": ("Dialing Computer", True),
+    "power_relay": ("Power Relay", True),
 }
 ITEMS = {
     "crystal": "Naquadah Crystal",
@@ -940,6 +1064,14 @@ ITEMS = {
     "raw_trinium": "Raw Trinium",
     "trinium_ingot": "Trinium Ingot",
     "address_book": "Address Book",
+    "refined_naquadah": "Refined Naquadah",
+    "gate_manual": "Field Manual",
+    "address_note": "Address Note",
+    "p90_ap_magazine": "P90 Armour-Piercing Magazine",
+    "mp5_ap_magazine": "MP5 Armour-Piercing Magazine",
+    "gun_scope": "Gun Scope",
+    "gun_suppressor": "Gun Suppressor",
+    "grenade": "Grenade",
 }
 
 
@@ -980,6 +1112,16 @@ def make_models():
             item_parent(name, "chevron:block/iris_control")
             write_json(ASSETS / "models/block/iris_control.json", {"parent": "minecraft:block/orientable", "textures": {
                 "front": "chevron:block/iris_control_front", "side": "chevron:block/sgc_wall", "top": "chevron:block/sgc_floor"}})
+            continue
+        if name == "dialing_computer":
+            item_parent(name, "chevron:block/dialing_computer")
+            write_json(ASSETS / "models/block/dialing_computer.json", {"parent": "minecraft:block/orientable", "textures": {
+                "front": "chevron:block/dialing_computer_front", "side": "chevron:block/dialing_computer_side", "top": "chevron:block/sgc_floor"}})
+            continue
+        if name == "power_relay":
+            item_parent(name, "chevron:block/power_relay")
+            write_json(ASSETS / "models/block/power_relay.json", {"parent": "minecraft:block/cube_all", "textures": {
+                "all": "chevron:block/power_relay"}})
             continue
         if name == "naquadah_generator":
             item_parent(name, "chevron:block/naquadah_generator")
@@ -1087,17 +1229,21 @@ def make_models():
             model = "chevron:block/sgc_blast_door_open" if open_value == "true" else "chevron:block/sgc_blast_door_closed"
             door_variants[f"facing={facing},open={open_value}"] = {"model": model, "y": y}
     write_json(ASSETS / "blockstates/sgc_blast_door.json", {"variants": door_variants})
-    for name in ("iris_control", "reactor_controller", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core"):
+    for name in ("iris_control", "reactor_controller", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core", "dialing_computer"):
         variants = {}
         for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
             variants[f"facing={facing}"] = {"model": f"chevron:block/{name}", "y": y}
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": variants})
+    write_json(ASSETS / "blockstates/power_relay.json", {"variants": {
+        "lit=false": {"model": "chevron:block/power_relay"},
+        "lit=true": {"model": "chevron:block/power_relay"},
+    }})
     write_json(ASSETS / "blockstates/transport_rings.json", {"variants": {
         "active=false": {"model": "chevron:block/transport_rings_off"},
         "active=true": {"model": "chevron:block/transport_rings_on"},
     }})
     for name in BLOCKS:
-        if name in ("stargate", "pegasus_stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core", "city_shield_core"):
+        if name in ("stargate", "pegasus_stargate", "dhd", "sgc_blast_door", "iris_control", "reactor_controller", "transport_rings", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core", "city_shield_core", "dialing_computer", "power_relay"):
             continue
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"chevron:block/{name}"}}})
     write_json(ASSETS / "blockstates/city_shield_core.json", {"variants": {
@@ -1162,6 +1308,31 @@ def make_loot():
             }
         write_json(DATA / f"loot_table/blocks/{name}.json", table)
 
+    def chest_entry(name, weight, min_c=1, max_c=1):
+        return {
+            "type": "minecraft:item", "name": name, "weight": weight,
+            "functions": [{"function": "minecraft:set_count",
+                           "count": {"type": "minecraft:uniform", "min": float(min_c), "max": float(max_c)}}],
+        }
+
+    write_json(DATA / "loot_table/chests/landmark.json", {
+        "type": "minecraft:chest",
+        "pools": [{
+            "rolls": {"type": "minecraft:uniform", "min": 2.0, "max": 4.0},
+            "bonus_rolls": 0.0,
+            "entries": [
+                chest_entry("chevron:address_note", 6, 1, 1),
+                chest_entry("chevron:naquadah_ingot", 8, 1, 3),
+                chest_entry("chevron:trinium_ingot", 6, 1, 2),
+                chest_entry("chevron:refined_naquadah", 3, 1, 1),
+                chest_entry("chevron:crystal", 5, 1, 2),
+                chest_entry("minecraft:gold_ingot", 6, 1, 3),
+                chest_entry("minecraft:iron_ingot", 8, 1, 4),
+            ],
+        }],
+        "random_sequence": "chevron:chests/landmark",
+    })
+
 
 def make_recipes():
     def shaped(rid, pattern, key, result, count=1, category="misc"):
@@ -1194,10 +1365,10 @@ def make_recipes():
     shapeless("raw_naquadah_from_block", ["chevron:raw_naquadah_block"], "chevron:raw_naquadah", 9)
 
     shaped("address_book", [" N ", "NBN", " N "], {"N": "chevron:naquadah_ingot", "B": "minecraft:book"}, "chevron:address_book")
-    shaped("dhd", ["NRN", "GDG", "NNN"], {
-        "N": "chevron:naquadah_ingot", "R": "minecraft:redstone", "G": "minecraft:gold_ingot", "D": "minecraft:diamond",
+    shaped("dhd", ["NFN", "GDG", "NNN"], {
+        "N": "chevron:naquadah_ingot", "F": "chevron:refined_naquadah", "G": "minecraft:gold_ingot", "D": "minecraft:diamond",
     }, "chevron:dhd")
-    shaped("stargate", ["NNN", "N N", "NNN"], {"N": "chevron:naquadah_block"}, "chevron:stargate")
+    shaped("stargate", ["NFN", "N N", "NNN"], {"N": "chevron:naquadah_block", "F": "chevron:refined_naquadah"}, "chevron:stargate")
 
     # ---- SGC base, power and machines ----
     shaped("crystal", [" A ", "AQA", " A "], {"A": "minecraft:amethyst_shard", "Q": "minecraft:quartz"}, "chevron:crystal", 2)
@@ -1209,10 +1380,10 @@ def make_recipes():
     shaped("iris_control", ["SCS", "IRI"], {"S": "chevron:sgc_wall", "C": "chevron:control_crystal", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, "chevron:iris_control")
     shaped("naquadah_generator", ["NIN", "IFI", "NIN"], {"N": "chevron:naquadah_ingot", "I": "minecraft:iron_ingot", "F": "minecraft:furnace"}, "chevron:naquadah_generator")
     shaped("reactor_casing", ["NNN", "NTN", "NNN"], {"N": "chevron:naquadah_ingot", "T": "chevron:trinium_ingot"}, "chevron:reactor_casing", 4)
-    shaped("reactor_core", ["NCN", "CTC", "NCN"], {"N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "T": "chevron:trinium_block"}, "chevron:reactor_core")
+    shaped("reactor_core", ["NCN", "CFC", "NCN"], {"N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "F": "chevron:refined_naquadah"}, "chevron:reactor_core")
     shaped("reactor_controller", [" C ", "CRC", " C "], {"C": "chevron:control_crystal", "R": "chevron:reactor_casing"}, "chevron:reactor_controller")
     shaped("transport_rings", [" N ", "NCN", " N "], {"N": "chevron:naquadah_ingot", "C": "chevron:control_crystal"}, "chevron:transport_rings")
-    shaped("zpm", [" T ", "TCT", " N "], {"T": "chevron:trinium_block", "C": "chevron:control_crystal", "N": "chevron:naquadah_block"}, "chevron:zpm")
+    shaped("zpm", [" T ", "TCT", " F "], {"T": "chevron:trinium_block", "C": "chevron:control_crystal", "F": "chevron:refined_naquadah"}, "chevron:zpm")
     shaped("malp_spawn_egg", ["IRI", "ROR", "IRI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "O": "minecraft:observer"}, "chevron:malp_spawn_egg")
 
     # ---- Chulak, Jaffa, Goa'uld and weapons ----
@@ -1226,8 +1397,8 @@ def make_recipes():
 
     # ---- v0.5.0: ships, firearms, SGC armour ----
     shaped("ship_hull", ["TN", "NT"], {"T": "chevron:trinium_ingot", "N": "chevron:naquadah_ingot"}, "chevron:ship_hull", 4)
-    shaped("death_glider_core", ["GNG", "NCN", "GHG"], {"G": "minecraft:gold_ingot", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:death_glider_core")
-    shaped("alkesh_core", ["TNT", "NCN", "THT"], {"T": "chevron:trinium_ingot", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:alkesh_core")
+    shaped("death_glider_core", ["GNG", "NCN", "GHF"], {"G": "minecraft:gold_ingot", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull", "F": "chevron:refined_naquadah"}, "chevron:death_glider_core")
+    shaped("alkesh_core", ["TNT", "NCN", "THF"], {"T": "chevron:trinium_ingot", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull", "F": "chevron:refined_naquadah"}, "chevron:alkesh_core")
     shaped("haatak_core", ["TNT", "NCN", "THT"], {"T": "chevron:trinium_block", "N": "chevron:naquadah_block", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:haatak_core")
     shaped("p90", ["III", "IRI", "  S"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "S": "minecraft:stick"}, "chevron:p90")
     shaped("mp5", ["III", "IRG", "  S"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "G": "minecraft:gold_ingot", "S": "minecraft:stick"}, "chevron:mp5")
@@ -1246,16 +1417,16 @@ def make_recipes():
     shaped("atlantis_floor", ["TQ", "QT"], {"T": "chevron:trinium_ingot", "Q": "minecraft:smooth_stone"}, "chevron:atlantis_floor", 4, "building")
     shaped("atlantis_light", [" G ", "GTG", " G "], {"G": "minecraft:glowstone_dust", "T": "chevron:trinium_ingot"}, "chevron:atlantis_light", 2, "building")
     shaped("city_shield_core", ["TNT", "NZN", "TNT"], {"T": "chevron:trinium_block", "N": "chevron:naquadah_block", "Z": "chevron:zpm"}, "chevron:city_shield_core")
-    shaped("puddle_jumper_core", ["TNT", "NCN", "THT"], {"T": "chevron:trinium_ingot", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:puddle_jumper_core")
+    shaped("puddle_jumper_core", ["TNT", "NCN", "THF"], {"T": "chevron:trinium_ingot", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull", "F": "chevron:refined_naquadah"}, "chevron:puddle_jumper_core")
 
     # ---- v0.8.0: Wraith, Wraith Queen, Wraith Dart, Hive Ship ----
-    shaped("wraith_dart_core", ["TGT", "NCN", "THT"], {"T": "chevron:trinium_ingot", "G": "minecraft:emerald", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull"}, "chevron:wraith_dart_core")
-    shaped("hive_ship_core", ["TGT", "NCN", "THT"], {"T": "chevron:trinium_block", "G": "chevron:naquadah_block", "N": "chevron:naquadria_block", "C": "chevron:control_crystal", "H": "chevron:puddle_jumper_core"}, "chevron:hive_ship_core")
+    shaped("wraith_dart_core", ["TGT", "NCN", "THF"], {"T": "chevron:trinium_ingot", "G": "minecraft:emerald", "N": "chevron:naquadah_ingot", "C": "chevron:control_crystal", "H": "chevron:ship_hull", "F": "chevron:refined_naquadah"}, "chevron:wraith_dart_core")
+    shaped("hive_ship_core", ["TGT", "NCN", "THF"], {"T": "chevron:trinium_block", "G": "chevron:naquadah_block", "N": "chevron:naquadria_block", "C": "chevron:control_crystal", "H": "chevron:puddle_jumper_core", "F": "chevron:refined_naquadah"}, "chevron:hive_ship_core")
     shaped("wraith_spawn_egg", [" E ", "GJG", " N "], {"E": "minecraft:emerald", "G": "chevron:trinium_ingot", "J": "minecraft:egg", "N": "chevron:naquadah_ingot"}, "chevron:wraith_spawn_egg")
     shaped("wraith_queen_spawn_egg", [" C ", "GJG", " N "], {"C": "minecraft:emerald_block", "G": "chevron:trinium_block", "J": "chevron:wraith_spawn_egg", "N": "chevron:naquadah_block"}, "chevron:wraith_queen_spawn_egg")
 
     # ---- v0.9.0: Asgard, Othala, beaming, Daedalus, 8-chevron addresses ----
-    shaped("daedalus_core", ["TNT", "NCN", "THT"], {"T": "chevron:trinium_block", "N": "chevron:naquadah_block", "C": "chevron:control_crystal", "H": "chevron:puddle_jumper_core"}, "chevron:daedalus_core")
+    shaped("daedalus_core", ["TNT", "NCN", "THF"], {"T": "chevron:trinium_block", "N": "chevron:naquadah_block", "C": "chevron:control_crystal", "H": "chevron:puddle_jumper_core", "F": "chevron:refined_naquadah"}, "chevron:daedalus_core")
     shaped("asgard_spawn_egg", [" E ", "GJG", " N "], {"E": "minecraft:diamond", "G": "chevron:trinium_ingot", "J": "minecraft:egg", "N": "chevron:naquadah_ingot"}, "chevron:asgard_spawn_egg")
     shaped("asgard_beaming_device", [" T ", "TCT", " G "], {"T": "chevron:trinium_ingot", "C": "chevron:control_crystal", "G": "minecraft:glass"}, "chevron:asgard_beaming_device")
 
@@ -1266,6 +1437,18 @@ def make_recipes():
     shaped("p90_magazine", [" I ", "IGI", " I "], {"I": "minecraft:iron_ingot", "G": "minecraft:gunpowder"}, "chevron:p90_magazine", 2)
     shaped("mp5_magazine", [" I ", "IGI", " F "], {"I": "minecraft:iron_ingot", "G": "minecraft:gunpowder", "F": "minecraft:flint"}, "chevron:mp5_magazine", 2)
 
+    # ---- v0.17.0 recipes ----
+    shapeless("refined_naquadah", ["chevron:naquadah_ingot", "chevron:naquadah_ingot", "chevron:naquadria_ingot", "chevron:crystal"], "chevron:refined_naquadah", 2)
+    shaped("dialing_computer", [" S ", "SCS", "GRN"], {"S": "chevron:sgc_wall", "C": "chevron:control_crystal", "G": "minecraft:gold_ingot", "R": "minecraft:redstone", "N": "chevron:naquadah_ingot"}, "chevron:dialing_computer")
+    shaped("power_relay", [" I ", "NRN", " C "], {"I": "minecraft:iron_ingot", "N": "chevron:naquadah_ingot", "R": "minecraft:redstone", "C": "chevron:control_crystal"}, "chevron:power_relay")
+    shaped("gate_manual", [" C ", "CB ", " N "], {"C": "chevron:control_crystal", "B": "minecraft:book", "N": "chevron:naquadah_ingot"}, "chevron:gate_manual")
+    shapeless("address_note", ["minecraft:paper", "minecraft:ink_sac", "minecraft:feather"], "chevron:address_note", 2)
+    shaped("p90_ap_magazine", [" N ", "GMG", " N "], {"N": "chevron:naquadah_ingot", "G": "minecraft:gunpowder", "M": "chevron:p90_magazine"}, "chevron:p90_ap_magazine", 2)
+    shaped("mp5_ap_magazine", [" N ", "GMG", " N "], {"N": "chevron:naquadah_ingot", "G": "minecraft:gunpowder", "M": "chevron:mp5_magazine"}, "chevron:mp5_ap_magazine", 2)
+    shaped("gun_scope", [" G ", "GI ", " G "], {"G": "minecraft:gold_ingot", "I": "minecraft:iron_ingot"}, "chevron:gun_scope")
+    shaped("gun_suppressor", [" I ", "WGW", " I "], {"I": "minecraft:iron_ingot", "W": "minecraft:white_wool", "G": "minecraft:gunpowder"}, "chevron:gun_suppressor")
+    shaped("grenade", [" I ", "IGI", "GRG"], {"I": "minecraft:iron_ingot", "G": "minecraft:gunpowder", "R": "minecraft:redstone"}, "chevron:grenade", 2)
+
 
 def make_tags():
     pickaxe = [
@@ -1274,11 +1457,12 @@ def make_tags():
         "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core",
         "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core",
         "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core",
+        "dialing_computer", "power_relay",
     ]
     write_json(DATA / "tags/block/mineable/pickaxe.json", {"replace": False, "values": [f"chevron:{n}" for n in pickaxe]})
     write_json(DATA / "tags/block/mineable/shovel.json", {"replace": False, "values": ["chevron:abydos_sand"]})
     write_json(DATA / "tags/block/needs_stone_tool.json", {"replace": False, "values": [
-        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core", "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core")
+        f"chevron:{n}" for n in ("naquadah_ore", "deepslate_naquadah_ore", "trinium_ore", "deepslate_trinium_ore", "raw_naquadah_block", "trinium_block", "naquadah_block", "dhd", "stargate", "sgc_wall", "sgc_floor", "sgc_blast_door", "iris_control", "naquadah_generator", "reactor_casing", "reactor_core", "reactor_controller", "transport_rings", "ship_hull", "death_glider_core", "alkesh_core", "haatak_core", "puddle_jumper_core", "wraith_dart_core", "hive_ship_core", "daedalus_core", "pegasus_stargate", "atlantis_wall", "atlantis_floor", "atlantis_light", "city_shield_core", "dialing_computer", "power_relay")
     ]})
     write_json(DATA / "tags/block/needs_iron_tool.json", {"replace": False, "values": [
         "chevron:naquadria_ore", "chevron:naquadria_block"
@@ -1788,6 +1972,52 @@ def make_worldgen():
     })
 
 
+def make_noise_dimensions():
+    """Replace flat gate worlds with real terrain (noise generator) and useful biome features."""
+    worlds = {
+        "abydos": ("abydos_desert", ["minecraft:ore_iron_upper", "minecraft:ore_coal_upper", "minecraft:ore_gold_lower", "minecraft:patch_cactus_desert"]),
+        "chulak": ("chulak_highlands", ["minecraft:ore_iron_upper", "minecraft:ore_coal_upper", "minecraft:ore_copper", "minecraft:trees_plains", "minecraft:patch_grass_plain"]),
+        "dakara": ("dakara_valley", ["minecraft:ore_iron_upper", "minecraft:ore_coal_upper", "minecraft:ore_gold_lower", "minecraft:patch_grass_plain"]),
+        "cimmeria": ("cimmeria_valley", ["minecraft:ore_iron_upper", "minecraft:ore_coal_upper", "minecraft:trees_taiga", "minecraft:patch_grass_taiga"]),
+        "langara": ("langara_highlands", ["minecraft:ore_iron_upper", "minecraft:ore_coal_upper", "minecraft:ore_copper", "minecraft:trees_plains", "minecraft:patch_grass_plain"]),
+        "lantea": ("lantea_sea", ["minecraft:ore_iron_upper", "minecraft:ore_coal_upper", "minecraft:patch_grass_plain"]),
+        "othala": ("othala_highlands", ["minecraft:ore_iron_upper", "minecraft:ore_coal_upper", "minecraft:trees_taiga", "minecraft:patch_grass_taiga"]),
+        "celestis": ("celestis_city", ["minecraft:ore_iron_upper", "minecraft:ore_coal_upper", "minecraft:patch_grass_plain"]),
+        "destiny": ("destiny_hull", ["minecraft:ore_iron_upper", "minecraft:ore_coal_upper"]),
+    }
+    for world, (biome, features) in worlds.items():
+        write_json(DATA / f"dimension/{world}.json", {
+            "type": f"chevron:{world}",
+            "generator": {
+                "type": "minecraft:noise",
+                "settings": "minecraft:overworld",
+                "biome_source": {"type": "minecraft:fixed", "biome": f"chevron:{biome}"},
+            },
+        })
+        dt_path = DATA / f"dimension_type/{world}.json"
+        if dt_path.exists():
+            dt = json.loads(dt_path.read_text())
+        else:
+            dt = {}
+        dt["min_y"] = -64
+        dt["height"] = 384
+        dt["logical_height"] = 384
+        if world == "destiny":
+            dt["ambient_light"] = 0.05
+            dt["fixed_time"] = 18000
+        write_json(dt_path, dt)
+        biome_path = DATA / f"worldgen/biome/{biome}.json"
+        b = json.loads(biome_path.read_text())
+        # 10 step lists: index 6 = underground ores, index 9 = vegetation.
+        steps = [[], [], [], [], [], [], [], [], [], []]
+        ores = [f for f in features if "ore_" in f]
+        plants = [f for f in features if "ore_" not in f]
+        steps[6] = ores
+        steps[9] = plants
+        b["features"] = steps
+        write_json(biome_path, b)
+
+
 def make_advancements():
     def adv(name, parent, icon, title, desc, criteria, frame="task"):
         obj = {
@@ -1844,9 +2074,34 @@ def make_advancements():
         {"entered_destiny": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "chevron:destiny"}}}, "challenge")
 
 
+    # ---- v0.17.0 advancement path ----
+    adv("field_guide", "chevron:root", "chevron:gate_manual", "Field Guide", "Obtain the Chevron Field Manual.",
+        {"has_manual": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:gate_manual"}]}}})
+    adv("refined", "chevron:root", "chevron:refined_naquadah", "Refined Naquadah", "Refine naquadah into a stronger material.",
+        {"has_refined": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:refined_naquadah"}]}}})
+    adv("hands_free", "chevron:gate_builder", "chevron:dialing_computer", "Hands-Free Dialling", "Obtain a Dialing Computer.",
+        {"has_computer": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:dialing_computer"}]}}})
+    adv("power_grid", "chevron:sgc_engineer", "chevron:power_relay", "Power Grid", "Obtain a Power Relay.",
+        {"has_relay": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:power_relay"}]}}})
+    adv("iris", "chevron:gate_builder", "chevron:iris_control", "Iris", "Obtain an Iris Control console.",
+        {"has_iris": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:iris_control"}]}}})
+    adv("shield_up", "chevron:power_up", "chevron:city_shield_core", "Shield Up", "Obtain a City Shield Core.",
+        {"has_shield": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:city_shield_core"}]}}}, "goal")
+    adv("atlantis", "chevron:lantea", "chevron:atlantis_wall", "Atlantis", "Obtain an Atlantis Wall Panel.",
+        {"has_atlantis": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:atlantis_wall"}]}}}, "goal")
+    adv("ap_ammo", "chevron:sgc_engineer", "chevron:p90_ap_magazine", "Armour Piercing", "Craft an armour-piercing magazine.",
+        {"has_ap": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:p90_ap_magazine"}, {"items": "chevron:mp5_ap_magazine"}]}}})
+    adv("gunsmith", "chevron:ap_ammo", "chevron:gun_scope", "Gunsmith", "Craft a gun scope or suppressor.",
+        {"has_scope": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:gun_scope"}]}}})
+    adv("demolitions", "chevron:sgc_engineer", "chevron:grenade", "Demolitions", "Craft a grenade.",
+        {"has_grenade": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "chevron:grenade"}]}}})
+
+
 def make_lang_and_sounds():
     lang = {
         "itemGroup.chevron": "Chevron",
+        **{'container.chevron.gate_manual': 'Field Manual', 'manual.chevron.page_number': 'Page %s of %s', 'manual.chevron.page0.line0': 'Welcome to Chevron.', 'manual.chevron.page0.line1': 'The Stargate is a ring of 39 symbols.', 'manual.chevron.page0.line2': 'Dial 7 symbols for most worlds.', 'manual.chevron.page0.line3': '8 symbols reach Othala.', 'manual.chevron.page0.line4': '9 symbols with a ZPM reach Destiny.', 'manual.chevron.page1.line0': 'Build a Stargate and a DHD.', 'manual.chevron.page1.line1': 'Right-click the DHD to open the dial screen.', 'manual.chevron.page1.line2': 'Pick a saved address or enter glyphs.', 'manual.chevron.page1.line3': 'A raised gate closes after 30 seconds by default.', 'manual.chevron.page1.line4': 'The Close button or Shift-use closes it early.', 'manual.chevron.page2.line0': 'Power comes from a Naquadah Generator.', 'manual.chevron.page2.line1': 'Fuel it with naquadah to make 40 FE per tick.', 'manual.chevron.page2.line2': 'Build the 3x3 reactor for 400 FE per tick.', 'manual.chevron.page2.line3': 'Power Relays move FE to neighbours.', 'manual.chevron.page2.line4': 'Edit config/chevron-common.toml to change rates.', 'manual.chevron.page3.line0': 'P90 and MP5 hold 30 rounds.', 'manual.chevron.page3.line1': 'Craft a matching magazine.', 'manual.chevron.page3.line2': 'Hold the gun and press R to reload.', 'manual.chevron.page3.line3': 'AP magazines add damage.', 'manual.chevron.page3.line4': 'Scope lowers spread. Suppressor quiets shots.', 'manual.chevron.page4.line0': 'Build hull blocks around a ship core.', 'manual.chevron.page4.line1': 'Right-click the core to board.', 'manual.chevron.page4.line2': 'G fires the ship weapon.', 'manual.chevron.page4.line3': 'Shift-right-click a ship to open cargo.', 'manual.chevron.page4.line4': 'Repair hull damage with Ship Hull blocks.', 'manual.chevron.page5.line0': 'Gate worlds have terrain and a landmark.', 'manual.chevron.page5.line1': 'Look in the landmark chest for loot.', 'manual.chevron.page5.line2': 'Address Notes hold random gate addresses.', 'manual.chevron.page5.line3': 'Dial that address to find a world.', 'manual.chevron.page5.line4': 'Every ship can pass through a gate.', 'manual.chevron.page6.line0': 'City Shield Core blocks projectiles.', 'manual.chevron.page6.line1': 'Use /chevron rig to build a test rig.', 'manual.chevron.page6.line2': 'Use /chevron fe <amount> to set machine FE.', 'manual.chevron.page6.line3': 'Use /chevron zpm to fill a held ZPM.', 'manual.chevron.page6.line4': 'Use /chevron gate lockdown for server gates.', 'manual.chevron.page7.line0': 'Dialing computers dial on redstone.', 'manual.chevron.page7.line1': 'Gate owners can lock or allow players.', 'manual.chevron.page7.line2': 'Jei shows info pages for machines.', 'manual.chevron.page7.line3': 'See TESTING.md for the test checklist.', 'manual.chevron.page7.line4': 'Report bugs on the GitHub page.'},
+        **{'tooltip.chevron.address_note': 'Address: %s', 'message.chevron.address_note_read': 'The note reads: %s. Enter it on a DHD.', 'subtitles.chevron.gate_incoming': 'Stargate receives a dial', 'subtitles.chevron.gate_shutdown': 'Stargate shuts down', 'subtitles.chevron.ship_engine': 'Ship engine hums', 'subtitles.chevron.shield_hit': 'Shield deflects a shot', 'subtitles.chevron.grenade_explode': 'Grenade explodes', 'subtitles.chevron.manual_page': 'Manual page turns', 'entity.chevron.grenade': 'Grenade', 'advancement.chevron.field_guide.title': 'Field Guide', 'advancement.chevron.field_guide.description': 'Read the Chevron Field Manual.', 'advancement.chevron.refined.title': 'Refined Naquadah', 'advancement.chevron.refined.description': 'Refine naquadah into a stronger material.', 'advancement.chevron.hands_free.title': 'Hands-Free Dialling', 'advancement.chevron.hands_free.description': 'Obtain a Dialing Computer.', 'advancement.chevron.power_grid.title': 'Power Grid', 'advancement.chevron.power_grid.description': 'Obtain a Power Relay.', 'advancement.chevron.iris.title': 'Iris', 'advancement.chevron.iris.description': 'Obtain an Iris Control console.', 'advancement.chevron.shield_up.title': 'Shield Up', 'advancement.chevron.shield_up.description': 'Obtain a City Shield Core.', 'advancement.chevron.atlantis.title': 'Atlantis', 'advancement.chevron.atlantis.description': 'Obtain an Atlantis Wall Panel.', 'advancement.chevron.ap_ammo.title': 'Armour Piercing', 'advancement.chevron.ap_ammo.description': 'Craft an armour-piercing magazine.', 'advancement.chevron.gunsmith.title': 'Gunsmith', 'advancement.chevron.gunsmith.description': 'Craft a gun scope or suppressor.', 'advancement.chevron.demolitions.title': 'Demolitions', 'advancement.chevron.demolitions.description': 'Craft a grenade.'},
         "container.chevron.dhd": "Dial Home Device",
         "container.chevron.address_book": "Address Book",
         "label.chevron.selected_address": "Selected address",
@@ -2023,6 +2278,13 @@ def make_lang_and_sounds():
         "advancement.chevron.destiny.title": "Destiny",
         "advancement.chevron.destiny.description": "Dial the nine-chevron address and travel to Destiny.",
     }
+    for extra_path in sorted((ROOT / "tools").glob("lang_extra_*.json")):
+        try:
+            extra = json.loads(extra_path.read_text(encoding="utf-8"))
+            if isinstance(extra, dict):
+                lang.update(extra)
+        except Exception as exc:
+            print("WARN: could not read", extra_path, exc)
     for name, (label, _show_in_tab) in BLOCKS.items():
         lang[f"block.chevron.{name}"] = label
     for name, label in ITEMS.items():
@@ -2030,7 +2292,7 @@ def make_lang_and_sounds():
     write_json(ASSETS / "lang/en_us.json", lang)
 
     sounds = {}
-    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel", "rings_teleport", "staff_fire", "zat_fire", "zat_disintegrate", "healing", "gun_p90", "gun_mp5", "asgard_beam"):
+    for key in ("gate_dial", "gate_chevron", "gate_open", "gate_close", "gate_travel", "rings_teleport", "staff_fire", "zat_fire", "zat_disintegrate", "healing", "gun_p90", "gun_mp5", "asgard_beam", "gate_incoming", "gate_shutdown", "ship_engine", "shield_hit", "grenade_explode", "manual_page"):
         sounds[key] = {
             "subtitle": f"subtitles.chevron.{key}",
             "sounds": [{"name": f"chevron:{key}", "stream": False}],
@@ -2048,6 +2310,7 @@ def main():
     make_recipes()
     make_tags()
     make_worldgen()
+    make_noise_dimensions()
     make_advancements()
     make_lang_and_sounds()
     print("Chevron assets generated.")

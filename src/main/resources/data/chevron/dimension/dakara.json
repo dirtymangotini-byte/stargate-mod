@@ -1,25 +1,11 @@
 {
   "type": "chevron:dakara",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "chevron:dakara_valley",
-      "features": false,
-      "lakes": false,
-      "layers": [
-        {
-          "block": "minecraft:bedrock",
-          "height": 1
-        },
-        {
-          "block": "minecraft:stone",
-          "height": 59
-        },
-        {
-          "block": "minecraft:sandstone",
-          "height": 8
-        }
-      ]
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "chevron:dakara_valley"
     }
   }
 }

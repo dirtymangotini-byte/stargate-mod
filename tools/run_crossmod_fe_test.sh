@@ -29,8 +29,8 @@ rm -f run/mods/Powah-6.2.10.jar run/mods/cloth-config-15.0.166-neoforge.jar run/
 if [ "$STATUS" -ne 0 ]; then
   exit "$STATUS"
 fi
-if grep -q '^PASS cross_mod_fe_transfer' build/chevron-selftest.txt; then
-  echo "Cross-mod FE check PASSED."
+if grep -q '^PASS cross_mod_fe_transfer.*reverse transfer ok=true' build/chevron-selftest.txt; then
+  echo "Cross-mod FE check PASSED (both directions)."
   grep '^PASS cross_mod_fe_transfer' build/chevron-selftest.txt
   exit 0
 fi

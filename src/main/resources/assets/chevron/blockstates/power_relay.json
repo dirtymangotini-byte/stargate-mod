@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "chevron:block/power_relay"
+    },
+    "lit=true": {
+      "model": "chevron:block/power_relay"
+    }
+  }
+}

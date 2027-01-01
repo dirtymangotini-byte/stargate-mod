@@ -40,6 +40,32 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "address_note",
+  "category": "Building blocks",
+  "resultName": "Address Note",
+  "resultIcon": "assets/icons/items/address_note.png",
+  "resultCount": 2,
+  "resultRaw": "address_note",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "minecraft:paper",
+    "label": "Paper",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:ink_sac",
+    "label": "Ink Sac",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:feather",
+    "label": "Feather",
+    "icon": null
+   }
+  ]
+ },
+ {
   "file": "alkesh_core",
   "category": "Ships",
   "resultName": "Al'kesh Core",
@@ -89,9 +115,9 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/blocks/ship_hull.png"
    },
    {
-    "raw": "chevron:trinium_ingot",
-    "label": "Trinium Ingot",
-    "icon": "assets/icons/items/trinium_ingot.png"
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
    }
   ]
  },
@@ -449,9 +475,9 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/blocks/puddle_jumper_core_top.png"
    },
    {
-    "raw": "chevron:trinium_block",
-    "label": "Block of Trinium",
-    "icon": "assets/icons/blocks/trinium_block.png"
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
    }
   ]
  },
@@ -505,9 +531,9 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/blocks/ship_hull.png"
    },
    {
-    "raw": "minecraft:gold_ingot",
-    "label": "Gold Ingot",
-    "icon": null
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
    }
   ]
  },
@@ -526,9 +552,9 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/items/naquadah_ingot.png"
    },
    {
-    "raw": "minecraft:redstone",
-    "label": "Redstone",
-    "icon": null
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
    },
    {
     "raw": "chevron:naquadah_ingot",
@@ -559,6 +585,54 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:naquadah_ingot",
     "label": "Naquadah Ingot",
     "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   }
+  ]
+ },
+ {
+  "file": "dialing_computer",
+  "category": "Building blocks",
+  "resultName": "Dialing Computer",
+  "resultIcon": "assets/icons/blocks/dialing_computer_side.png",
+  "resultCount": 1,
+  "resultRaw": "dialing_computer",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "chevron:sgc_wall",
+    "label": "SGC Wall Panel",
+    "icon": "assets/icons/blocks/sgc_wall.png"
+   },
+   null,
+   {
+    "raw": "chevron:sgc_wall",
+    "label": "SGC Wall Panel",
+    "icon": "assets/icons/blocks/sgc_wall.png"
+   },
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   {
+    "raw": "chevron:sgc_wall",
+    "label": "SGC Wall Panel",
+    "icon": "assets/icons/blocks/sgc_wall.png"
+   },
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
    },
    {
     "raw": "chevron:naquadah_ingot",
@@ -603,6 +677,166 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:naquadah_ingot",
     "label": "Naquadah Ingot",
     "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   null
+  ]
+ },
+ {
+  "file": "gate_manual",
+  "category": "Building blocks",
+  "resultName": "Field Manual",
+  "resultIcon": "assets/icons/items/gate_manual.png",
+  "resultCount": 1,
+  "resultRaw": "gate_manual",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   null,
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   {
+    "raw": "minecraft:book",
+    "label": "Book",
+    "icon": null
+   },
+   null,
+   null,
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   null
+  ]
+ },
+ {
+  "file": "grenade",
+  "category": "Building blocks",
+  "resultName": "Grenade",
+  "resultIcon": "assets/icons/items/grenade.png",
+  "resultCount": 2,
+  "resultRaw": "grenade",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:gunpowder",
+    "label": "Gunpowder",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:gunpowder",
+    "label": "Gunpowder",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:gunpowder",
+    "label": "Gunpowder",
+    "icon": null
+   }
+  ]
+ },
+ {
+  "file": "gun_scope",
+  "category": "Building blocks",
+  "resultName": "Gun Scope",
+  "resultIcon": "assets/icons/items/gun_scope.png",
+  "resultCount": 1,
+  "resultRaw": "gun_scope",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   null,
+   null,
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   null
+  ]
+ },
+ {
+  "file": "gun_suppressor",
+  "category": "Building blocks",
+  "resultName": "Gun Suppressor",
+  "resultIcon": "assets/icons/items/gun_suppressor.png",
+  "resultCount": 1,
+  "resultRaw": "gun_suppressor",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "minecraft:white_wool",
+    "label": "White Wool",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:gunpowder",
+    "label": "Gunpowder",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:white_wool",
+    "label": "White Wool",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
    },
    null
   ]
@@ -753,9 +987,9 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/blocks/puddle_jumper_core_top.png"
    },
    {
-    "raw": "chevron:trinium_block",
-    "label": "Block of Trinium",
-    "icon": "assets/icons/blocks/trinium_block.png"
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
    }
   ]
  },
@@ -942,6 +1176,46 @@ window.CHEVRON_RECIPES = [
     "label": "Stick",
     "icon": null
    }
+  ]
+ },
+ {
+  "file": "mp5_ap_magazine",
+  "category": "Building blocks",
+  "resultName": "MP5 Armour-Piercing Magazine",
+  "resultIcon": "assets/icons/items/mp5_ap_magazine.png",
+  "resultCount": 2,
+  "resultRaw": "mp5_ap_magazine",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   null,
+   {
+    "raw": "minecraft:gunpowder",
+    "label": "Gunpowder",
+    "icon": null
+   },
+   {
+    "raw": "chevron:mp5_magazine",
+    "label": "MP5 Magazine",
+    "icon": "assets/icons/items/mp5_magazine.png"
+   },
+   {
+    "raw": "minecraft:gunpowder",
+    "label": "Gunpowder",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   null
   ]
  },
  {
@@ -1345,6 +1619,46 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "p90_ap_magazine",
+  "category": "Building blocks",
+  "resultName": "P90 Armour-Piercing Magazine",
+  "resultIcon": "assets/icons/items/p90_ap_magazine.png",
+  "resultCount": 2,
+  "resultRaw": "p90_ap_magazine",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   null,
+   {
+    "raw": "minecraft:gunpowder",
+    "label": "Gunpowder",
+    "icon": null
+   },
+   {
+    "raw": "chevron:p90_magazine",
+    "label": "P90 Magazine",
+    "icon": "assets/icons/items/p90_magazine.png"
+   },
+   {
+    "raw": "minecraft:gunpowder",
+    "label": "Gunpowder",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   null
+  ]
+ },
+ {
   "file": "p90_magazine",
   "category": "Weapons & devices",
   "resultName": "P90 Magazine",
@@ -1425,6 +1739,46 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "power_relay",
+  "category": "Building blocks",
+  "resultName": "Power Relay",
+  "resultIcon": "assets/icons/blocks/power_relay.png",
+  "resultCount": 1,
+  "resultRaw": "power_relay",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   null,
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   null
+  ]
+ },
+ {
   "file": "puddle_jumper_core",
   "category": "Ships",
   "resultName": "Puddle Jumper Core",
@@ -1474,9 +1828,9 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/blocks/ship_hull.png"
    },
    {
-    "raw": "chevron:trinium_ingot",
-    "label": "Trinium Ingot",
-    "icon": "assets/icons/items/trinium_ingot.png"
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
    }
   ]
  },
@@ -1678,9 +2032,9 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/items/control_crystal.png"
    },
    {
-    "raw": "chevron:trinium_block",
-    "label": "Block of Trinium",
-    "icon": "assets/icons/blocks/trinium_block.png"
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
    },
    {
     "raw": "chevron:control_crystal",
@@ -1701,6 +2055,37 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:naquadah_ingot",
     "label": "Naquadah Ingot",
     "icon": "assets/icons/items/naquadah_ingot.png"
+   }
+  ]
+ },
+ {
+  "file": "refined_naquadah",
+  "category": "Building blocks",
+  "resultName": "Refined Naquadah",
+  "resultIcon": "assets/icons/items/refined_naquadah.png",
+  "resultCount": 2,
+  "resultRaw": "refined_naquadah",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "chevron:naquadria_ingot",
+    "label": "Naquadria Ingot",
+    "icon": "assets/icons/items/naquadria_ingot.png"
+   },
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
    }
   ]
  },
@@ -2165,9 +2550,9 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/blocks/naquadah_block.png"
    },
    {
-    "raw": "chevron:naquadah_block",
-    "label": "Block of Naquadah",
-    "icon": "assets/icons/blocks/naquadah_block.png"
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
    },
    {
     "raw": "chevron:naquadah_block",
@@ -2480,9 +2865,9 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/blocks/ship_hull.png"
    },
    {
-    "raw": "chevron:trinium_ingot",
-    "label": "Trinium Ingot",
-    "icon": "assets/icons/items/trinium_ingot.png"
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
    }
   ]
  },
@@ -2635,9 +3020,9 @@ window.CHEVRON_RECIPES = [
    },
    null,
    {
-    "raw": "chevron:naquadah_block",
-    "label": "Block of Naquadah",
-    "icon": "assets/icons/blocks/naquadah_block.png"
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
    },
    null
   ]

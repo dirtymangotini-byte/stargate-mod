@@ -42,9 +42,16 @@
     [],
     [],
     [],
+    [
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_copper"
+    ],
     [],
     [],
-    [],
-    []
+    [
+      "minecraft:trees_plains",
+      "minecraft:patch_grass_plain"
+    ]
   ]
 }

@@ -35,7 +35,10 @@
     [],
     [],
     [],
-    [],
+    [
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_coal_upper"
+    ],
     [],
     [],
     []

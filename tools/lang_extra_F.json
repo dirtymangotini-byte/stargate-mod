@@ -1,0 +1,10 @@
+{
+  "message.chevron.reactor_online_status_heat": "Reactor online. Heat: %s%%. FE buffer: %s FE.",
+  "message.chevron.reactor_cooling": "Reactor is too hot to restart (%s%% heat). Wait for it to cool to 50%% or lower.",
+  "message.chevron.relay_linked": "Relay linked to %s, %s, %s.",
+  "message.chevron.relay_unlinked": "Relay link cleared.",
+  "message.chevron.relay_no_partner": "No other Power Relay within %s blocks.",
+  "message.chevron.relay_status": "Power Relay: %s of %s FE. Shift-right-click to link or unlink a relay. Hold a ZPM to charge it.",
+  "tooltip.chevron.relay_link": "Wireless link to another Power Relay within 16 blocks.",
+  "message.chevron.generator_buffer_status": "Generator FE buffer: %s of %s FE. Hold a ZPM to charge it. Feed refined naquadah, naquadria, naquadah ingots, raw naquadah or naquadah blocks."
+}

@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "chevron:iris_control"
+    },
+    "title": {
+      "translate": "advancement.chevron.iris.title"
+    },
+    "description": {
+      "translate": "advancement.chevron.iris.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_iris": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "chevron:iris_control"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_iris"
+    ]
+  ],
+  "parent": "chevron:gate_builder"
+}

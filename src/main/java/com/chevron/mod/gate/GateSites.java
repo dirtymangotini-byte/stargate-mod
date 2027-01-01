@@ -1,18 +1,21 @@
 package com.chevron.mod.gate;
 
-import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Small original landmark structures built near the fixed gate of each gate world.
+ * Small original landmark structures built near the gate of each gate world.
  * They use only Chevron blocks and vanilla blocks. Each build is guarded by a marker
- * block so it is made once per world.
+ * block so it is made once per world, and each holds one loot chest.
  */
 public final class GateSites {
     public static final String ABYDOS = "abydos";
@@ -24,6 +27,8 @@ public final class GateSites {
     public static final String OTHALA = "othala";
     public static final String CELESTIS = "celestis";
     public static final String DESTINY = "destiny";
+    public static final ResourceKey<net.minecraft.world.level.storage.loot.LootTable> LANDMARK_LOOT =
+            ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("chevron", "chests/landmark"));
 
     /** Builds the landmark for a gate world if it is not there yet. */
     public static void ensure(ServerLevel level, String world, BlockPos gatePos, Direction facing) {
@@ -41,6 +46,8 @@ public final class GateSites {
             default -> {
             }
         }
+        BlockPos chestPos = LANTEA.equals(world) ? base.offset(0, 1, 1) : base.offset(1, 0, 1);
+        ensureChest(level, chestPos);
     }
 
     /** Sandstone or stone ruin: a low platform with broken pillars and a lintel. */
@@ -48,6 +55,7 @@ public final class GateSites {
         if (isBuilt(level, base, deck)) {
             return;
         }
+        prepare(level, base, 3, 4, deck);
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 set(level, base.offset(dx, -1, dz), deck.defaultBlockState());
@@ -70,6 +78,7 @@ public final class GateSites {
         if (isBuilt(level, base, pillar)) {
             return;
         }
+        prepare(level, base, 2, 6, pillar);
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
                 set(level, base.offset(dx, -1, dz), pillar.defaultBlockState());
@@ -90,6 +99,7 @@ public final class GateSites {
         if (isBuilt(level, base, floor)) {
             return;
         }
+        prepare(level, base, 3, 5, floor);
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 set(level, base.offset(dx, -1, dz), floor.defaultBlockState());
@@ -99,16 +109,16 @@ public final class GateSites {
             pillar(level, base.offset(corner[0], 0, corner[1]), 4, pillar);
         }
         for (int dx = -3; dx <= 3; dx++) {
-            set(level, base.offset(dx, 3, -3), pillar.defaultBlockState());
+            set(level, base.offset(dx, 4, -3), pillar.defaultBlockState());
         }
-        for (int dy = 0; dy < 3; dy++) {
+        for (int dy = 0; dy < 4; dy++) {
             set(level, base.offset(0, dy, -3), pillar.defaultBlockState());
         }
         set(level, base.offset(0, 3, 0), light.defaultBlockState());
         set(level, base.offset(0, 0, 0), floor.defaultBlockState());
     }
 
-    /** Atlantis-style stone tower over the sea. */
+    /** Atlantis-style stone tower standing on the local ground. */
     public static void tower(ServerLevel level, BlockPos base) {
         BlockState wall = ModBlocks.ATLANTIS_WALL.get().defaultBlockState();
         BlockState floor = ModBlocks.ATLANTIS_FLOOR.get().defaultBlockState();
@@ -116,6 +126,7 @@ public final class GateSites {
         if (isBuilt(level, base, floor.getBlock())) {
             return;
         }
+        prepare(level, base, 2, 8, Blocks.STONE);
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
                 for (int dy = -1; dy <= 0; dy++) {
@@ -123,13 +134,15 @@ public final class GateSites {
                 }
             }
         }
+        // Marker block under the centre so the tower is built once.
+        set(level, base.offset(0, -1, 0), floor);
         for (int dy = 1; dy <= 7; dy++) {
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     boolean edge = dx == -2 || dx == 2 || dz == -2 || dz == 2;
                     if (dy == 7) {
                         set(level, base.offset(dx, dy, dz), floor);
-                    } else if (edge && dy >= 3 && dy <= 4 && Math.abs(dx) < 2 && Math.abs(dz) < 2) {
+                    } else if (edge && dy >= 3 && dy <= 4 && dz == -2) {
                         set(level, base.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
                     } else if (edge) {
                         set(level, base.offset(dx, dy, dz), wall);
@@ -139,10 +152,37 @@ public final class GateSites {
         }
         set(level, base.offset(0, 8, 0), light);
         set(level, base.offset(0, 7, 0), light);
-        set(level, base.offset(2, 1, 0), Blocks.AIR.defaultBlockState());
-        set(level, base.offset(2, 2, 0), Blocks.AIR.defaultBlockState());
-        set(level, base.offset(-2, 1, 0), Blocks.AIR.defaultBlockState());
-        set(level, base.offset(-2, 2, 0), Blocks.AIR.defaultBlockState());
+    }
+
+    /** Flattens the footprint and clears space above it before a landmark is built. */
+    private static void prepare(ServerLevel level, BlockPos base, int radius, int height, Block floorBlock) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                for (int dy = -4; dy <= -2; dy++) {
+                    BlockPos below = base.offset(dx, dy, dz);
+                    if (level.getBlockState(below).isAir() || !level.getBlockState(below).isSolid()) {
+                        set(level, below, floorBlock.defaultBlockState());
+                    }
+                }
+                set(level, base.offset(dx, -1, dz), floorBlock.defaultBlockState());
+                for (int dy = 0; dy <= height; dy++) {
+                    set(level, base.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    private static void ensureChest(ServerLevel level, BlockPos pos) {
+        if (level.getBlockState(pos).is(Blocks.CHEST)) {
+            return;
+        }
+        if (!level.getBlockState(pos.below()).isSolid()) {
+            return;
+        }
+        set(level, pos, Blocks.CHEST.defaultBlockState());
+        if (level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity chest) {
+            chest.setLootTable(LANDMARK_LOOT, level.random.nextLong());
+        }
     }
 
     private static boolean isBuilt(ServerLevel level, BlockPos base, Block marker) {

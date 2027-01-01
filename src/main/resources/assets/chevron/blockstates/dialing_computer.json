@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "chevron:block/dialing_computer",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "chevron:block/dialing_computer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "chevron:block/dialing_computer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chevron:block/dialing_computer",
+      "y": 270
+    }
+  }
+}

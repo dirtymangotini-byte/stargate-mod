@@ -5,8 +5,8 @@
     "N": {
       "item": "chevron:naquadah_ingot"
     },
-    "R": {
-      "item": "minecraft:redstone"
+    "F": {
+      "item": "chevron:refined_naquadah"
     },
     "G": {
       "item": "minecraft:gold_ingot"
@@ -16,7 +16,7 @@
     }
   },
   "pattern": [
-    "NRN",
+    "NFN",
     "GDG",
     "NNN"
   ],

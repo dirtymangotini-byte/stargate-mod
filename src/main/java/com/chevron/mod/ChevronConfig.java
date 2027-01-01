@@ -31,6 +31,14 @@ public final class ChevronConfig {
     public static final ModConfigSpec.IntValue SHIELD_RAISE_COST;
     public static final ModConfigSpec.IntValue SHIELD_DRAIN_PER_SECOND;
 
+    public static final ModConfigSpec.IntValue GATE_OPEN_SECONDS;
+    public static final ModConfigSpec.IntValue SHIP_HULL_HEALTH;
+    public static final ModConfigSpec.IntValue SHIP_CRASH_DAMAGE;
+    public static final ModConfigSpec.IntValue REACTOR_MAX_HEAT;
+    public static final ModConfigSpec.IntValue RELAY_CAPACITY;
+    public static final ModConfigSpec.IntValue RELAY_TRANSFER;
+    public static final ModConfigSpec.IntValue COMPUTER_DIAL_COST;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         GENERATOR_FE_PER_TICK = builder.comment("FE made per tick by a fuelled Naquadah Generator.")
@@ -68,6 +76,20 @@ public final class ChevronConfig {
                 .defineInRange("shieldCapacity", 100_000, 1, 2_000_000_000);
         SHIELD_RAISE_COST = builder.comment("FE cost to raise the city shield.")
                 .defineInRange("shieldRaiseCost", 10_000, 0, 2_000_000_000);
+        GATE_OPEN_SECONDS = builder.comment("Seconds an open gate stays open before it closes. 0 means it never closes on its own.")
+                .defineInRange("gateOpenSeconds", 30, 0, 3600);
+        SHIP_HULL_HEALTH = builder.comment("Base hull health of a ship, scaled by ship size.")
+                .defineInRange("shipHullHealth", 100, 10, 100000);
+        SHIP_CRASH_DAMAGE = builder.comment("Hull damage from one fast crash.")
+                .defineInRange("shipCrashDamage", 8, 0, 100000);
+        REACTOR_MAX_HEAT = builder.comment("Heat at which the reactor overheats and goes offline.")
+                .defineInRange("reactorMaxHeat", 100, 10, 100000);
+        RELAY_CAPACITY = builder.comment("FE buffer size of a Power Relay.")
+                .defineInRange("relayCapacity", 5_000, 1, 2_000_000_000);
+        RELAY_TRANSFER = builder.comment("FE a Power Relay moves to each neighbour per tick.")
+                .defineInRange("relayTransfer", 200, 1, 2_000_000_000);
+        COMPUTER_DIAL_COST = builder.comment("FE a Dialing Computer takes per dial.")
+                .defineInRange("computerDialCost", 500, 0, 2_000_000_000);
         SHIELD_DRAIN_PER_SECOND = builder.comment("FE drained per second while the city shield is raised.")
                 .defineInRange("shieldDrainPerSecond", 100, 0, 2_000_000_000);
         SPEC = builder.build();

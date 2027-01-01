@@ -1,25 +1,11 @@
 {
   "type": "chevron:lantea",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "chevron:lantea_sea",
-      "features": false,
-      "lakes": false,
-      "layers": [
-        {
-          "block": "minecraft:bedrock",
-          "height": 1
-        },
-        {
-          "block": "minecraft:stone",
-          "height": 61
-        },
-        {
-          "block": "minecraft:water",
-          "height": 5
-        }
-      ]
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "chevron:lantea_sea"
     }
   }
 }

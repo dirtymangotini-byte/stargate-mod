@@ -2,6 +2,25 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.17.1] - 2027-01-01
+
+### Added
+- **Held-gun arm pose**: the P90 and MP5 now use a client item extension. In third person, the arm holding the gun points forward (crossbow hold). In first person, the gun sits slightly lower and tilts 4 degrees down.
+
+### Tests
+- Three new headless self-test checks: `gate_lockdown_access` (owner, allowed list, redstone and locked target rules), `gate_room_protection` (nearby block breaks are blocked for non-allowed players only) and `living_gate_incoming_timer_flow` (dial start, incoming warning, target opens, both gates close at the timer).
+- Base self-test count: 25. Cross-mod count with Powah 6.2.10: 26.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.17.1.jar`.
+- `python3 tools/audit_registry.py` passes: 38 blocks, 79 items, 13 entities, 70 recipe results, 366 JSON files.
+- `tools/run_fe_selftest.sh` passes 25 of 25 checks.
+- `tools/run_crossmod_fe_test.sh` passes 26 of 26 checks with Powah 6.2.10 (both directions).
+- Headless dedicated server reaches `Done` with no errors.
+
+### Not tested
+- No game client was run. The held-gun arm pose is compiled only and has not been seen on screen.
+
 ## [v0.17.0] - 2027-01-01
 
 ### Added

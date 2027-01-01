@@ -10,6 +10,10 @@ import com.chevron.mod.block.entity.IrisControlBlockEntity;
 import com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity;
 import com.chevron.mod.block.entity.ReactorControllerBlockEntity;
 import com.chevron.mod.block.entity.TransportRingsBlockEntity;
+import com.chevron.mod.block.entity.StargateBlockEntity;
+import com.chevron.mod.gate.GateProtection;
+import com.chevron.mod.gate.GateSavedData;
+import com.chevron.mod.gate.GateState;
 import com.chevron.mod.compat.ChevronEnergy;
 import com.chevron.mod.compat.ZpmCharging;
 import com.chevron.mod.item.ZpmItem;
@@ -32,7 +36,9 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,7 +59,7 @@ public final class SelfTest {
     public static final String ENABLE_PROPERTY = "chevron.selftest";
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 13;
+    private static final int NEW_CHECKS = 16;
 
     public static void onServerStarted(ServerStartedEvent event) {
         if (!Boolean.getBoolean(ENABLE_PROPERTY)) {
@@ -599,6 +605,9 @@ public final class SelfTest {
                             + ", powered state=" + computerPowered + " (expected 500, " + com.chevron.mod.gate.GateAddresses.ABYDOS.csv()
                             + ", true).");
 
+            // 23-25. v0.17 gate checks: lockdown access, gate-room protection and the living gate flow.
+            failed |= runGateChecks(lines, level, server, base);
+
             // 17. Optional cross-mod FE transfer: runs when a known FE mod block is installed.
             Boolean crossMod = crossModFeCheck(level, base.offset(0, 0, 60));
             int totalChecks = EXPECTED_CHECKS + NEW_CHECKS;
@@ -755,6 +764,161 @@ public final class SelfTest {
             }
         }
         return false;
+    }
+
+
+    /**
+     * Builds a test gate in the overworld and uses the real Abydos gate as the target.
+     * Checks lockdown access rules, gate-room block protection and the incoming/timer flow.
+     */
+    private static boolean runGateChecks(List<String> lines, ServerLevel level, MinecraftServer server, BlockPos base) {
+        GateSavedData data = GateSavedData.get(level);
+        BlockPos gatePos = base.offset(0, 0, 80);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = 0; dy <= 6; dy++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    level.setBlock(gatePos.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        level.setBlock(gatePos, ModBlocks.STARGATE.get().defaultBlockState()
+                .setValue(com.chevron.mod.block.StargateBlock.FACING, Direction.NORTH), 3);
+        data.register(level.dimension(), gatePos);
+        StargateBlockEntity origin = level.getBlockEntity(gatePos) instanceof StargateBlockEntity gate ? gate : null;
+        ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+        StargateBlockEntity target = null;
+        BlockPos targetPos = null;
+        boolean lockdownOk = false;
+        boolean roomOk = false;
+        boolean livingOk = false;
+        String lockdownDetail = "test did not run";
+        String roomDetail = "test did not run";
+        String livingDetail = "test did not run";
+        try {
+            if (abydos != null) {
+                targetPos = com.chevron.mod.gate.Abydos.ensureGate(abydos);
+                if (abydos.getBlockEntity(targetPos) instanceof StargateBlockEntity gate) {
+                    target = gate;
+                }
+            }
+            if (origin == null || target == null || targetPos == null) {
+                lockdownDetail = "Could not build test gates: origin=" + origin + ", target=" + target;
+            } else {
+                closeIfOpen(origin);
+                closeIfOpen(target);
+                GateSavedData targetData = GateSavedData.get(abydos);
+                FakePlayer owner = fakePlayer(level, "00000000-0000-0000-0000-0000000000a1", "ChevronOwner");
+                FakePlayer guest = fakePlayer(level, "00000000-0000-0000-0000-0000000000a2", "ChevronGuest");
+                int[] abydosSymbols = com.chevron.mod.gate.GateAddresses.ABYDOS.symbols();
+
+                // 23. Lockdown access: owner, allowed list, redstone/null and locked target.
+                data.setOwnerIfAbsent(level, gatePos, owner);
+                data.setLocked(level, gatePos, true);
+                boolean ownerAllowed = data.canUse(level, gatePos, owner);
+                boolean guestBlocked = !data.canUse(level, gatePos, guest);
+                boolean redstoneBlocked = !data.canUse(level, gatePos, null);
+                String guestDial = origin.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS, abydosSymbols, guest);
+                boolean lockedDialBlocked = "message.chevron.gate_locked".equals(guestDial);
+                data.allow(level, gatePos, "ChevronGuest");
+                boolean allowedWorks = data.canUse(level, gatePos, guest);
+                data.removeAllowed(level, gatePos, "ChevronGuest");
+                boolean removedWorks = !data.canUse(level, gatePos, guest);
+                data.setLocked(level, gatePos, false);
+                targetData.setOwnerIfAbsent(abydos, targetPos, owner);
+                targetData.setLocked(abydos, targetPos, true);
+                String targetDial = origin.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS, abydosSymbols, guest);
+                boolean targetBlocked = "message.chevron.gate_locked".equals(targetDial);
+                targetData.setLocked(abydos, targetPos, false);
+                lockdownOk = ownerAllowed && guestBlocked && redstoneBlocked && lockedDialBlocked
+                        && allowedWorks && removedWorks && targetBlocked;
+                lockdownDetail = "Owner allowed=" + ownerAllowed + ", guest blocked=" + guestBlocked
+                        + ", redstone/null dial blocked=" + redstoneBlocked + ", locked gate dial key=" + guestDial
+                        + ", allowed list worked=" + allowedWorks + ", removed list blocked=" + removedWorks
+                        + ", locked target dial key=" + targetDial + ".";
+
+                // 24. Gate-room protection: locked gate blocks nearby breaks for non-allowed players only.
+                data.setLocked(level, gatePos, true);
+                BlockPos nearRoom = gatePos.offset(2, 0, 2);
+                boolean nearGuestProtected = data.isProtectedFrom(level, nearRoom, guest, 8);
+                boolean nearOwnerProtected = data.isProtectedFrom(level, nearRoom, owner, 8);
+                boolean farGuestProtected = data.isProtectedFrom(level, gatePos.offset(20, 0, 0), guest, 8);
+                BlockPos breakPos = gatePos.offset(2, 1, 2);
+                level.setBlock(breakPos, Blocks.STONE.defaultBlockState(), 2);
+                BlockEvent.BreakEvent breakEvent = new BlockEvent.BreakEvent(level, breakPos,
+                        level.getBlockState(breakPos), guest);
+                GateProtection.onBreak(breakEvent);
+                boolean eventCancelled = breakEvent.isCanceled();
+                level.setBlock(breakPos, Blocks.AIR.defaultBlockState(), 2);
+                roomOk = nearGuestProtected && !nearOwnerProtected && !farGuestProtected && eventCancelled;
+                roomDetail = "Near guest protected=" + nearGuestProtected + ", owner protected=" + nearOwnerProtected
+                        + ", far position protected=" + farGuestProtected + ", break event cancelled=" + eventCancelled + ".";
+                data.setLocked(level, gatePos, false);
+
+                // 25. Living gate: dial, incoming warning on the target, vortex opening, timer and close.
+                String dialResult = origin.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS, abydosSymbols, owner);
+                boolean dialStarted = dialResult == null && origin.getState() == GateState.DIALING && !origin.isIncoming();
+                int dialTicks = 0;
+                while (origin.getState() == GateState.DIALING && dialTicks < 400) {
+                    StargateBlockEntity.tick(level, gatePos, level.getBlockState(gatePos), origin);
+                    dialTicks++;
+                }
+                boolean incomingStarted = origin.getState() == GateState.OPENING
+                        && target.getState() == GateState.DIALING && target.isIncoming();
+                int targetTicks = 0;
+                while (target.getState() != GateState.ACTIVE && targetTicks < 200) {
+                    StargateBlockEntity.tick(abydos, targetPos, abydos.getBlockState(targetPos), target);
+                    targetTicks++;
+                }
+                boolean targetActive = target.getState() == GateState.ACTIVE && !target.isIncoming();
+                int expectedOpenTicks = Math.max(0, ChevronConfig.GATE_OPEN_SECONDS.get()) * 20;
+                int maxActiveTicks = 0;
+                int timerTicks = 0;
+                int timerLimit = expectedOpenTicks + 400;
+                while ((origin.getState() == GateState.OPENING || origin.getState() == GateState.ACTIVE)
+                        && timerTicks < timerLimit) {
+                    StargateBlockEntity.tick(level, gatePos, level.getBlockState(gatePos), origin);
+                    maxActiveTicks = Math.max(maxActiveTicks, origin.getActiveTicks());
+                    timerTicks++;
+                }
+                boolean timerClosed = expectedOpenTicks > 0
+                        && origin.getState() == GateState.IDLE && target.getState() == GateState.IDLE
+                        && maxActiveTicks >= expectedOpenTicks - 5;
+                livingOk = dialStarted && incomingStarted && targetActive && timerClosed;
+                livingDetail = "Dial started=" + dialStarted + " (result=" + dialResult + "), incoming warning="
+                        + incomingStarted + ", target opened=" + targetActive + ", timer closed both=" + timerClosed
+                        + ", max active ticks=" + maxActiveTicks + " (expected about " + expectedOpenTicks + ").";
+            }
+        } catch (Throwable error) {
+            lockdownDetail = "Gate test error: " + error.getClass().getSimpleName() + ": " + error.getMessage();
+            roomDetail = lockdownDetail;
+            livingDetail = lockdownDetail;
+        } finally {
+            if (target != null) {
+                closeIfOpen(target);
+                if (targetPos != null && abydos != null) {
+                    GateSavedData.get(abydos).unregister(abydos.dimension(), targetPos);
+                }
+            }
+            if (origin != null) {
+                closeIfOpen(origin);
+            }
+            data.unregister(level.dimension(), gatePos);
+            level.setBlock(gatePos, Blocks.AIR.defaultBlockState(), 2);
+        }
+        boolean failed = check(lines, "gate_lockdown_access", lockdownOk, lockdownDetail);
+        failed |= check(lines, "gate_room_protection", roomOk, roomDetail);
+        failed |= check(lines, "living_gate_incoming_timer_flow", livingOk, livingDetail);
+        return failed;
+    }
+
+    private static void closeIfOpen(StargateBlockEntity gate) {
+        if (gate.getState() != GateState.IDLE) {
+            gate.close(false, false);
+        }
+    }
+
+    private static FakePlayer fakePlayer(ServerLevel level, String uuid, String name) {
+        return new FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.fromString(uuid), name));
     }
 
     private static boolean check(List<String> lines, String name, boolean ok, String detail) {

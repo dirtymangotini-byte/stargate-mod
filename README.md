@@ -10,9 +10,12 @@ Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, we
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Third-party credits and licences: [CREDITS.md](CREDITS.md)
 
-## Latest release: v0.17.0 — living Stargate, real gate worlds, survival chain, mobs, ships, power and more
+## Latest release: v0.17.1 — held-gun arm pose and gate self-test coverage
 
-v0.17.0 adds the full follow-up set: living gate behaviour, survival progression, an in-game field manual and advancement path, exploration loot and random addresses, noise terrain for all nine gate worlds, faction AI, ship hull and repair, server gate control, original sounds and particles, data-pack gate addresses, reactor heat and wireless relays, combat gear, optional Jade and EMI plugins, an in-game config screen and a two-way Powah FE test.
+v0.17.1 adds the held-gun arm pose and three gate self-test checks. It includes all v0.17.0 content: living gate behaviour, survival progression, an in-game field manual and advancement path, exploration loot and random addresses, noise terrain for all nine gate worlds, faction AI, ship hull and repair, server gate control, original sounds and particles, data-pack gate addresses, reactor heat and wireless relays, combat gear, optional Jade and EMI plugins, an in-game config screen and a two-way Powah FE test.
+
+- **Held-gun arm pose (v0.17.1)**: the P90 and MP5 now use a client arm pose. In third person, the arm holding the gun points forward. In first person, the gun sits slightly lower and tilts down 4 degrees.
+- **Gate self-tests (v0.17.1)**: three new headless checks cover gate lockdown access, gate-room block protection and the living-gate incoming warning and timer flow.
 
 - **Living Stargate**: remote dials now warn the target gate with an incoming sound and lights, then open it. The opening has a vortex particle burst. Gates stay open for 30 seconds by default (`gateOpenSeconds` in config; 0 = never auto close), warn before shutdown and play a shutdown sound. The DHD screen has a Close button and Recent address buttons. Sneak + right-click a DHD closes its gate.
 - **Gate access and protection**: gates remember an owner, an allowed-player list and a lockdown flag. Commands: `/chevron gate allow <player>`, `/chevron gate remove <player>`, `/chevron gate lockdown <on|off>`, `/chevron gate info`. A locked gate blocks dialling and travel for other players (owner, allowed names, the owner's scoreboard team and operators bypass). The 8-block room around a locked gate is protected from block breaking by players who may not use it.
@@ -27,11 +30,11 @@ v0.17.0 adds the full follow-up set: living gate behaviour, survival progression
 - **Power and automation**: reactor heat rises while online, output halves at 75% heat, and at 100% the reactor overheats and shuts down until it cools to 50% or lower. The generator accepts Refined Naquadah and Naquadria as fuel and reports its buffer. New **Power Relay** block stores FE, pushes FE to neighbours, and two relays within 16 blocks can be linked (sneak + right-click) to balance FE. The ZPM has an FE item capability so other mods' cables and chargers can fill it; the generator, reactor and relay also charge a held ZPM on right-click.
 - **Automation**: the Iris Control now responds to redstone (signal closes the iris, loss of signal opens it, paying 1,000 FE when an FE source is adjacent). The Dialing Computer gives redstone dialling and auto-close.
 - **Data-pack support**: data packs can add gate addresses with JSON files at `data/<namespace>/chevron/gate_address/<name>.json`: `{"dimension":"chevron:abydos","symbols":[1,2,3,4,5,6,7],"name":"Optional"}`. Recipes, loot tables, advancements, spawn rules and biomes are already data-driven.
-- **Audio and visual feedback**: six new original sounds (`gate_incoming`, `gate_shutdown`, `ship_engine`, `shield_hit`, `grenade_explode`, `manual_page`) with subtitles, plus vortex, engine, smoke and shield particles. Held-gun arm pose was not added.
+- **Audio and visual feedback**: six new original sounds (`gate_incoming`, `gate_shutdown`, `ship_engine`, `shield_hit`, `grenade_explode`, `manual_page`) with subtitles, plus vortex, engine, smoke and shield particles.
 - **Optional compatibility**: JEI info pages cover the new machines, items and mechanics. Optional Jade/WTHIT plugin shows FE buffers and ship hull. Optional EMI plugin adds info pages. All three are compile-only and not bundled. New in-game config screen via Options > Mods > Chevron > Config.
-- **Self-test, 22 checks**: `tools/run_fe_selftest.sh` passes 22 checks, adding v0.17 config defaults, reactor heat/overheat, relay transfer and linking, ship hull repair, random and data-pack addresses, and dialing computer state to the original 16.
-- **Cross-mod FE both ways**: `tools/run_crossmod_fe_test.sh` passes 23 of 23 checks with **Powah 6.2.10**: generator -> Powah cell (200 FE in 5 ticks) and Powah cell -> generator (40 FE). The downloaded jars are removed after the run.
-- **Test guide**: [TESTING.md](TESTING.md) lists every client step, the 22/23 checks and the commands.
+- **Self-test, 25 checks**: `tools/run_fe_selftest.sh` passes 25 checks: the original 16, the v0.17 checks (config defaults, reactor heat/overheat, relay transfer and linking, ship hull repair, random and data-pack addresses, dialing computer state), and the v0.17.1 checks (lockdown access, gate-room protection, living-gate incoming and timer flow).
+- **Cross-mod FE both ways**: `tools/run_crossmod_fe_test.sh` passes 26 of 26 checks with **Powah 6.2.10**: generator -> Powah cell (200 FE in 5 ticks) and Powah cell -> generator (40 FE). The downloaded jars are removed after the run.
+- **Test guide**: [TESTING.md](TESTING.md) lists every client step, the 25/26 checks and the commands.
 
 ## v0.12.0 (complete content set, v0.1.0 to v0.12.0)
 
@@ -57,10 +60,10 @@ This is the full v1.0 content set built across twelve phases. It adds 9-chevron 
 - **Recipes and advancements**: 64 recipe files (58 results), loot tables, block tags and advancements for gate building, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny, ships, ZPM and the Sheppard-style milestones.
 - **Sounds**: 13 original Ogg sound effects.
 
-### Known limits in v0.17.0
+### Known limits in v0.17.1
 
 - **No game client test yet.** Every feature is compiled, audited and loaded on a headless server only. Screens, key bindings, manual pages, config screen, JEI/Jade/EMI plugins, sounds, particles, terrain in play, mob AI and ship flight need a real PC play test. See [TESTING.md](TESTING.md).
-- Held-gun arm pose was not added.
+- Held-gun arm pose is compiled only. It was not viewed in a game client.
 - Gate worlds use the overworld noise terrain with a fixed Chevron biome for each world. They are not bespoke terrain shapes.
 - Unknown addresses map by hash onto the eight seven/eight-symbol gate worlds. They do not create new dimensions. Destiny stays a nine-symbol address.
 - Jade and EMI plugins were compiled against their APIs but not run with those mods installed.
@@ -79,33 +82,35 @@ This is the full v1.0 content set built across twelve phases. It adds 9-chevron 
 1. Install NeoForge 21.1.269 for Minecraft 1.21.1. Use the official installer from <https://neoforged.net/> and choose **Install client**.
 2. Start the NeoForge 1.21.1 profile once, then close the game.
 3. Open your Minecraft folder (`%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux).
-4. Put `chevron-0.17.0.jar` (not `-sources.jar`) in the `mods` folder.
-5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.17.0**.
+4. Put `chevron-0.17.1.jar` (not `-sources.jar`) in the `mods` folder.
+5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.17.1**.
 
 For a server, install NeoForge 21.1.269 for the server and put the same jar in its `mods` folder.
 
-## Try v0.17.0 on a PC
+## Try v0.17.1 on a PC
 
 1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that ten address buttons fit in one row.
 2. Enter a wrong nine-symbol address and check the clear error message. Press **Destiny** with no ZPM in your inventory and check the ZPM message.
 3. Put a charged **ZPM** in your inventory. Press **Destiny** and **Dial**. Check that 10% charge is used, nine chevrons lock, and walking through lands you in the dark Destiny world with deepslate tiles. Check the return DHD and `/chevron tp destiny`.
 4. Check the new **Block of Raw Naquadah** recipe (9 raw naquadah, and 9 back) and the **Pegasus Stargate** base model.
 5. **FE check:** with an FE tech mod installed, put an FE cable or battery next to a fuelled **Naquadah Generator** and check that it receives 40 FE per tick. Start the **reactor** and check that it outputs 400 FE per tick. Hold a **ZPM** and right-click the generator or online reactor. Check that it charges (200 FE per 0.1%) and that a ZPM with 0% charge drains 20,000 FE to reach 10%.
-6. **Machine FE check (v0.15.0 and later):** put an FE cable or battery next to a **Transport Rings** platform, an **Iris Control** console, and a **City Shield Core**. Check that each fills its buffer at the source's transfer rate, that rings cost 5,000 FE per jump, iris 1,000 FE per move, and the shield 10,000 FE to raise plus 100 FE per second. Try a low source and check the clear charging message and dropped shield message. Hover over the items and check the FE tooltip lines. Run `tools/run_fe_selftest.sh` to repeat the 22 headless checks, or `tools/run_crossmod_fe_test.sh` for the 23-check Powah run.
-7. **v0.17.0 checks:** try the field manual, new config screen, living gate (incoming, vortex, close from DHD), locked gate room and `/chevron gate` commands, Dialing Computer with FE and redstone, noise terrain and loot chests on all nine worlds, an Address Note random dial, Refined Naquadah recipes, AP magazines/scope/suppressor/grenade, staff bolt, zat combo, hive-feeding Wraith, Replicator split, Asgard defence, ship hull and repair, reactor heat, linked Power Relays, redstone iris, JEI/Jade/EMI if installed, and `python3 tools/audit_registry.py`. Full steps are in [TESTING.md](TESTING.md).
-8. **v0.16.0 checks:** craft and load magazines with **R**, shoot with a P90 and MP5, fire a ship weapon with **G**, open a ship's cargo with Shift-right-click, fly a non-Jumper ship through a gate, shoot an arrow into a raised city shield, wait for natural Jaffa/Wraith spawns, check a gate-world landmark, edit `config/chevron-common.toml`, try `/chevron rig`, `/chevron fe 5000` and `/chevron zpm`, and check JEI info pages if JEI is installed. Full steps are in [TESTING.md](TESTING.md).
-8. Do a full pass over earlier phases: dial each gate world, craft each ship core and fly each ship, use the P90/MP5, SGC armour, staff weapons, devices, beaming, city shield and mobs. Check that every creative tab item has a recipe or a world source. The included `python3 tools/audit_registry.py` repeats the registry and resource audit.
+6. **Machine FE check (v0.15.0 and later):** put an FE cable or battery next to a **Transport Rings** platform, an **Iris Control** console, and a **City Shield Core**. Check that each fills its buffer at the source's transfer rate, that rings cost 5,000 FE per jump, iris 1,000 FE per move, and the shield 10,000 FE to raise plus 100 FE per second. Try a low source and check the clear charging message and dropped shield message. Hover over the items and check the FE tooltip lines. Run `tools/run_fe_selftest.sh` to repeat the 25 headless checks, or `tools/run_crossmod_fe_test.sh` for the 26-check Powah run.
+7. **v0.17.1 checks:** hold a P90 and an MP5 in third person and check the forward arm hold on the gun arm. Switch to first person and check the slightly lower, tilted gun angle.
+8. **v0.17.0 checks:** try the field manual, new config screen, living gate (incoming, vortex, close from DHD), locked gate room and `/chevron gate` commands, Dialing Computer with FE and redstone, noise terrain and loot chests on all nine worlds, an Address Note random dial, Refined Naquadah recipes, AP magazines/scope/suppressor/grenade, staff bolt, zat combo, hive-feeding Wraith, Replicator split, Asgard defence, ship hull and repair, reactor heat, linked Power Relays, redstone iris, JEI/Jade/EMI if installed, and `python3 tools/audit_registry.py`. Full steps are in [TESTING.md](TESTING.md).
+9. **v0.16.0 checks:** craft and load magazines with **R**, shoot with a P90 and MP5, fire a ship weapon with **G**, open a ship's cargo with Shift-right-click, fly a non-Jumper ship through a gate, shoot an arrow into a raised city shield, wait for natural Jaffa/Wraith spawns, check a gate-world landmark, edit `config/chevron-common.toml`, try `/chevron rig`, `/chevron fe 5000` and `/chevron zpm`, and check JEI info pages if JEI is installed. Full steps are in [TESTING.md](TESTING.md).
+10. Do a full pass over earlier phases: dial each gate world, craft each ship core and fly each ship, use the P90/MP5, SGC armour, staff weapons, devices, beaming, city shield and mobs. Check that every creative tab item has a recipe or a world source. The included `python3 tools/audit_registry.py` repeats the registry and resource audit.
 
 ## What was tested
 
-The cloud build machine has no display. For v0.17.0:
+The cloud build machine has no display. For v0.17.1:
 
-- `./gradlew build` compiles the mod and packages `chevron-0.17.0.jar`.
+- `./gradlew build` compiles the mod and packages `chevron-0.17.1.jar`.
 - `python3 tools/audit_registry.py` passes: 38 blocks, 79 items, 13 entities, 70 recipe results, 366 JSON files.
-- `tools/run_fe_selftest.sh` passes 22 of 22 checks, including reactor heat and overheat, power relay transfer and linking, ship hull repair, random and data-pack addresses, dialing computer state and the new config defaults.
-- `tools/run_crossmod_fe_test.sh` passes 23 of 23 checks with **Powah 6.2.10**: Chevron generator to Powah cell (200 FE in 5 ticks) and Powah cell to Chevron generator (40 FE).
-- A headless dedicated server loads `Chevron 0.17.0`, generates the noise gate worlds and reaches **Done** with no errors.
-- **No game client was started and no player joined the test server.** No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen, key binding or gameplay action from **any version, v0.1.0 to v0.17.0**, has been seen or exercised in a running game. The client checklist is in [TESTING.md](TESTING.md).
+- `tools/run_fe_selftest.sh` passes 25 of 25 checks, including gate lockdown access, gate-room protection, the living-gate incoming and timer flow, reactor heat and overheat, power relay transfer and linking, ship hull repair, random and data-pack addresses, dialing computer state and the new config defaults.
+- `tools/run_crossmod_fe_test.sh` passes 26 of 26 checks with **Powah 6.2.10**: Chevron generator to Powah cell (200 FE in 5 ticks) and Powah cell to Chevron generator (40 FE).
+- A headless dedicated server loads `Chevron 0.17.1`, generates the noise gate worlds and reaches **Done** with no errors.
+- The held-gun arm pose is compiled only. No game client was started to view it.
+- **No game client was started and no player joined the test server.** No block, item, mob, ship, world, recipe, advancement, sound, texture, model, screen, key binding or gameplay action from **any version, v0.1.0 to v0.17.1**, has been seen or exercised in a running game. The client checklist is in [TESTING.md](TESTING.md).
 
 ## Build from source
 

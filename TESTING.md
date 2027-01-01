@@ -1,19 +1,19 @@
 # Chevron test guide
 
-This guide lists every test step for Chevron v0.17.0. The cloud build machine has no display, so the **client checklist has not been run yet**. Run it on a PC with a display and report what breaks.
+This guide lists every test step for Chevron v0.17.1. The cloud build machine has no display, so the **client checklist has not been run yet**. Run it on a PC with a display and report what breaks.
 
 ## What the build machine checks
 
-| Check | Command | Result for v0.17.0 |
+| Check | Command | Result for v0.17.1 |
 | --- | --- | --- |
-| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.17.0.jar` |
+| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.17.1.jar` |
 | Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 38 blocks, 79 items, 13 entities, 70 recipe results, 366 JSON files |
-| Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 22 of 22 checks |
-| Cross-mod FE test | `bash tools/run_crossmod_fe_test.sh` | Pass. 23 of 23 checks with Powah 6.2.10: generator to Powah cell and Powah cell to generator |
+| Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 25 of 25 checks |
+| Cross-mod FE test | `bash tools/run_crossmod_fe_test.sh` | Pass. 26 of 26 checks with Powah 6.2.10: generator to Powah cell and Powah cell to generator |
 | Server smoke | `./gradlew runServer` | Reaches `Done` with no errors |
 | Game client | (not possible on the build machine) | Not run |
 
-The 22 base self-test checks are:
+The 25 base self-test checks are:
 
 1. `generator_pushes_fe` - 40 FE per tick to a neighbour.
 2. `reactor_pushes_fe_while_online` - 400 FE per tick.
@@ -37,16 +37,19 @@ The 22 base self-test checks are:
 20. `ship_hull_repairs_and_saves`.
 21. `random_and_datapack_gate_addresses` - hash-mapped random addresses and data-pack addresses resolve.
 22. `dialing_computer_state` - FE buffer and stored address save.
+23. `gate_lockdown_access` - owner, allowed list, redstone and locked target rules.
+24. `gate_room_protection` - nearby block breaks by non-allowed players are cancelled; the owner and far positions are not protected.
+25. `living_gate_incoming_timer_flow` - dial starts, the target shows the incoming warning, opens, and both gates close at the 30-second timer.
 
-With Powah 6.2.10, cloth-config 15.0.166 and GuideME 21.1.22 in `run/mods`, check 23 is `cross_mod_fe_transfer`. It tests both directions: a fuelled Chevron generator pushed 200 FE into a Powah energy cell in 5 ticks, and FE moved back from the Powah cell into a Chevron generator (40 FE). The downloaded jars are removed after the run; Chevron does not bundle Powah.
+With Powah 6.2.10, cloth-config 15.0.166 and GuideME 21.1.22 in `run/mods`, check 26 is `cross_mod_fe_transfer`. It tests both directions: a fuelled Chevron generator pushed 200 FE into a Powah energy cell in 5 ticks, and FE moved back from the Powah cell into a Chevron generator (40 FE). The downloaded jars are removed after the run; Chevron does not bundle Powah.
 
 ## Client checklist (PC with a display)
 
 Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 
 ### 1. Install and start
-1. Put `chevron-0.17.0.jar` in the `mods` folder.
-2. Start the game. Open **Mods** and check for **Chevron 0.17.0**.
+1. Put `chevron-0.17.1.jar` in the `mods` folder.
+2. Start the game. Open **Mods** and check for **Chevron 0.17.1**.
 3. Open **Options > Mods > Chevron > Config** and check the new config screen shows the FE, gate, ship and relay values.
 4. Open the **Chevron** creative tab. Check the new items: Refined Naquadah, Field Manual, Address Note, AP magazines, Gun Scope, Gun Suppressor, Grenade, Dialing Computer, Power Relay.
 
@@ -72,7 +75,7 @@ Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 2. Check that the Stargate, DHD, ZPM, Reactor Core and all ship cores now need Refined Naquadah. Check the early recipes still work.
 
 ### 6. Weapons, ammo and gear
-1. P90/MP5: check normal magazines and **AP magazines** (extra damage), **Gun Scope** (tighter spread) and **Gun Suppressor** (quieter, no muzzle flame). Attach scope/suppressor by holding the attachment in one hand, the gun in the other, sneaking and right-clicking. Check tooltips show ammo type and attachments.
+1. P90/MP5: check the third-person forward hold on the arm holding the gun, and the first-person lowered, tilted angle. Then check normal magazines and **AP magazines** (extra damage), **Gun Scope** (tighter spread) and **Gun Suppressor** (quieter, no muzzle flame). Attach scope/suppressor by holding the attachment in one hand, the gun in the other, sneaking and right-clicking. Check tooltips show ammo type and attachments.
 2. Throw a **Grenade**. Check it bounces, explodes after two seconds, hurts mobs and not the thrower.
 3. Fire the **Staff Weapon**. Check a fast plasma bolt travels, hits and sets the target on fire.
 4. Hit a mob with the **Zat** three times. Check stun, then heavy slow, then disintegration.
@@ -108,6 +111,6 @@ Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 1. `/chevron rig`, `/chevron fe <amount>`, `/chevron zpm`, `/chevron rig_model`, `/chevron ship recall`, `/chevron ship repair`, `/chevron gate ...` all work.
 
 ## Known not tested
-- No game client has been started for any version from v0.1.0 to v0.17.0.
+- No game client has been started for any version from v0.1.0 to v0.17.1.
 - Key presses, screens, manual pages, config screen, JEI/Jade/EMI plugins, sounds and particles, terrain in play, mob AI, ship flight, and new commands are compiled and loaded on a headless server only.
-- Penalties: held-gun arm pose was not added.
+- Held-gun arm pose (third-person forward hold on the gun arm, first-person lowered angle) was compiled only and not viewed in a game client.

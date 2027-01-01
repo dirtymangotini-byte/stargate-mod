@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chevron — Client screenshot gallery (v0.18.0)</title>
+  <meta name="description" content="Phone-readable screenshots from the Chevron headless client self-test: every feature, old and new, with a one-line caption.">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/icons/items/zpm.png">
+  <style>
+    .shot-page { max-width: 1180px; margin: 0 auto; padding: 96px 18px 40px; }
+    .shot-page h1 { font-family: var(--serif); font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 8px; }
+    .shot-page .lede { max-width: 820px; }
+    .shot-summary { margin: 18px 0; padding: 14px 18px; border-radius: 12px; background: #111b26; border: 1px solid var(--line); }
+    .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 22px; margin-top: 24px; }
+    .shot-card { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    .shot-card a { display: block; background: #06111d; }
+    .shot-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+    .shot-card figcaption { padding: 12px 16px 14px; font-size: 0.95rem; line-height: 1.45; }
+    .shot-card figcaption b { color: var(--text); }
+    .shot-back { display: inline-block; margin-bottom: 18px; }
+    @media (max-width: 640px) {
+      .shot-page { padding: 84px 12px 28px; }
+      .shot-grid { grid-template-columns: 1fr; gap: 16px; }
+      .shot-card figcaption { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<header class="nav" id="top">
+  <a class="brand" href="index.html#top"><span class="brand-mark"></span> CHEVRON</a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="index.html#testing">Testing</a>
+    <a href="index.html#download">Download</a>
+  </nav>
+</header>
+<main class="shot-page">
+  <a class="shot-back" href="index.html#gallery">← Back to the Chevron site</a>
+  <p class="eyebrow">Client screenshot gallery</p>
+  <h1>Every feature, one caption each</h1>
+  <p class="lede">Real game-client screenshots from the Chevron headless client self-test (<code>tools/run_client_test.sh</code> and <code>ClientSelfTest.java</code>) on v0.18.0 under Xvfb with Mesa software OpenGL. Tap any picture to open the full 1280×720 PNG. The complete PASS/FAIL log is in <a href="screenshots/client/result.txt">result.txt</a> and the guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
+  <div class="shot-summary">
+    <strong>Automated client suite:</strong> SUMMARY FAIL checks=161 - 159 passed, 2 failed.
+    <details open><summary>2 failing check(s)</summary><ul><li><code>target_abydos_gate_active</code> The target Abydos gate did not become active within 7 seconds. Last state=ACTIVE, target=DIALING.</li><li><code>gate_travel_to_abydos</code> Client did not move into the Abydos dimension.</li></ul></details>
+  </div>
+  <div class="shot-grid">
+      <figure class="shot-card">
+        <a href="screenshots/client/title_screen.png"><img src="screenshots/client/title_screen.png" alt="Title screen" loading="lazy"></a>
+        <figcaption><b>Title screen.</b> The game client starts with Chevron loaded.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_screen.png"><img src="screenshots/client/dhd_screen.png" alt="DHD screen" loading="lazy"></a>
+        <figcaption><b>DHD screen.</b> Address buttons, 39 glyph keys, access row and dial controls all in one screen.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_address.png"><img src="screenshots/client/dhd_address.png" alt="DHD address" loading="lazy"></a>
+        <figcaption><b>DHD address.</b> Clicking Abydos fills all 7 symbol slots.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_manual_7_symbols.png"><img src="screenshots/client/dhd_manual_7_symbols.png" alt="DHD manual entry" loading="lazy"></a>
+        <figcaption><b>DHD manual entry.</b> Seven glyphs entered by hand before pressing Dial.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_manual_dialing.png"><img src="screenshots/client/dhd_manual_dialing.png" alt="DHD dialling" loading="lazy"></a>
+        <figcaption><b>DHD dialling.</b> Manual 7-symbol entry starts the gate; chevrons begin to lock.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/gate_kawoosh.png"><img src="screenshots/client/gate_kawoosh.png" alt="Gate kawoosh" loading="lazy"></a>
+        <figcaption><b>Gate kawoosh.</b> The Abydos gate opens with the kawoosh.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/gate_active.png"><img src="screenshots/client/gate_active.png" alt="Gate open" loading="lazy"></a>
+        <figcaption><b>Gate open.</b> The Abydos gate is active with a blue event horizon.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/gate_iris_closed.png"><img src="screenshots/client/gate_iris_closed.png" alt="Iris closed" loading="lazy"></a>
+        <figcaption><b>Iris closed.</b> The iris closes over the active event horizon and blocks travel.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_othala.png"><img src="screenshots/client/dhd_othala.png" alt="Othala address" loading="lazy"></a>
+        <figcaption><b>Othala address.</b> An 8-symbol Othala address fills eight slots and leaves the ninth empty.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_othala_active.png"><img src="screenshots/client/dhd_othala_active.png" alt="Othala gate active" loading="lazy"></a>
+        <figcaption><b>Othala gate active.</b> The Othala gate is open after the 8-symbol dial.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_othala_closed.png"><img src="screenshots/client/dhd_othala_closed.png" alt="DHD Close" loading="lazy"></a>
+        <figcaption><b>DHD Close.</b> The DHD Close button returns the gate to idle.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_destiny.png"><img src="screenshots/client/dhd_destiny.png" alt="Destiny address" loading="lazy"></a>
+        <figcaption><b>Destiny address.</b> A 9-symbol Destiny address with a charged ZPM in the hotbar.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_destiny_active.png"><img src="screenshots/client/dhd_destiny_active.png" alt="Destiny gate active" loading="lazy"></a>
+        <figcaption><b>Destiny gate active.</b> The Destiny gate opens after the 9-symbol dial spends 100 ZPM units.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_history.png"><img src="screenshots/client/dhd_history.png" alt="DHD history" loading="lazy"></a>
+        <figcaption><b>DHD history.</b> Recent-address buttons show addresses from earlier dials.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_access_allowed.png"><img src="screenshots/client/dhd_access_allowed.png" alt="DHD Allow" loading="lazy"></a>
+        <figcaption><b>DHD Allow.</b> Allow adds the typed player name; the name box keeps the text.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_access_removed.png"><img src="screenshots/client/dhd_access_removed.png" alt="DHD Remove" loading="lazy"></a>
+        <figcaption><b>DHD Remove.</b> Remove drops the name without retyping it.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_access_locked.png"><img src="screenshots/client/dhd_access_locked.png" alt="DHD Lock" loading="lazy"></a>
+        <figcaption><b>DHD Lock.</b> Lock closes the gate to guests; the button now reads Unlock.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_access_unlocked.png"><img src="screenshots/client/dhd_access_unlocked.png" alt="DHD Unlock" loading="lazy"></a>
+        <figcaption><b>DHD Unlock.</b> Unlock reopens the gate; the name box still keeps the text.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_default_gui.png"><img src="screenshots/client/dhd_default_gui.png" alt="DHD default GUI" loading="lazy"></a>
+        <figcaption><b>DHD default GUI.</b> At the default GUI scale (3) the whole DHD screen fits on screen.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_default_dialing.png"><img src="screenshots/client/dhd_default_dialing.png" alt="DHD physical click" loading="lazy"></a>
+        <figcaption><b>DHD physical click.</b> A real mouse click on Dial at default GUI scale starts a 7-symbol dial.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dialing_computer.png"><img src="screenshots/client/dialing_computer.png" alt="Dialing Computer" loading="lazy"></a>
+        <figcaption><b>Dialing Computer.</b> The Dialing Computer block opens the same dial screen.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/address_book.png"><img src="screenshots/client/address_book.png" alt="Address Book" loading="lazy"></a>
+        <figcaption><b>Address Book.</b> The Address Book item opens the same dial screen.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/manual_page1.png"><img src="screenshots/client/manual_page1.png" alt="Field Manual page 1" loading="lazy"></a>
+        <figcaption><b>Field Manual page 1.</b> The Field Manual opens on page 1 with Previous disabled.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/manual_page2.png"><img src="screenshots/client/manual_page2.png" alt="Field Manual page 2" loading="lazy"></a>
+        <figcaption><b>Field Manual page 2.</b> Pressing Next turns to page 2 and enables Previous.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/config_screen.png"><img src="screenshots/client/config_screen.png" alt="Config screen" loading="lazy"></a>
+        <figcaption><b>Config screen.</b> The Chevron configuration screen opens from the mod list.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/p90_first_person.png"><img src="screenshots/client/p90_first_person.png" alt="P90 first person" loading="lazy"></a>
+        <figcaption><b>P90 first person.</b> The P90 in first person with its lowered arm pose.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/p90_third_person.png"><img src="screenshots/client/p90_third_person.png" alt="P90 third person back" loading="lazy"></a>
+        <figcaption><b>P90 third person back.</b> The P90 held in third person from behind.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/p90_third_person_front.png"><img src="screenshots/client/p90_third_person_front.png" alt="P90 third person front" loading="lazy"></a>
+        <figcaption><b>P90 third person front.</b> The P90 held in third person from the front.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/generator.png"><img src="screenshots/client/generator.png" alt="Naquadah Generator" loading="lazy"></a>
+        <figcaption><b>Naquadah Generator.</b> A Naquadah Generator placed on the test platform.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/reactor.png"><img src="screenshots/client/reactor.png" alt="Naquadah Reactor" loading="lazy"></a>
+        <figcaption><b>Naquadah Reactor.</b> An online 3x3 Naquadah Reactor and controller.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/rig.png"><img src="screenshots/client/rig.png" alt="Admin rig" loading="lazy"></a>
+        <figcaption><b>Admin rig.</b> Machines built by the /chevron rig admin command.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/mobs_jaffa.png"><img src="screenshots/client/mobs_jaffa.png" alt="Jaffa and allies" loading="lazy"></a>
+        <figcaption><b>Jaffa and allies.</b> Jaffa, First Prime, System Lord, Tok&#x27;ra and Replicator.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/mobs_wraith.png"><img src="screenshots/client/mobs_wraith.png" alt="Wraith and Ori" loading="lazy"></a>
+        <figcaption><b>Wraith and Ori.</b> Wraith, Wraith Queen, Asgard and Ori Prior.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/mobs_asgard_ori_malp.png"><img src="screenshots/client/mobs_asgard_ori_malp.png" alt="Asgard, Ori Prior and MALP" loading="lazy"></a>
+        <figcaption><b>Asgard, Ori Prior and MALP.</b> The remaining mobs posed on the test platform.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/ship_cargo.png"><img src="screenshots/client/ship_cargo.png" alt="Ship cargo" loading="lazy"></a>
+        <figcaption><b>Ship cargo.</b> The 27-slot ship cargo screen with test items.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/ships.png"><img src="screenshots/client/ships.png" alt="All ships" loading="lazy"></a>
+        <figcaption><b>All ships.</b> All seven ship kinds flying over the test platform.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/ship_shield_message.png"><img src="screenshots/client/ship_shield_message.png" alt="Ship shield message" loading="lazy"></a>
+        <figcaption><b>Ship shield message.</b> A piloted ship takes a hit and shows the shield message.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/ship_enemy_combat.png"><img src="screenshots/client/ship_enemy_combat.png" alt="Ship combat" loading="lazy"></a>
+        <figcaption><b>Ship combat.</b> A hostile Death Glider from /chevron ship enemy attacks a piloted ship.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/malp_screen.png"><img src="screenshots/client/malp_screen.png" alt="MALP Remote screen" loading="lazy"></a>
+        <figcaption><b>MALP Remote screen.</b> Forward, Back, Turn left, Turn right, Stop, Scan and Done buttons.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/malp_scan_chat.png"><img src="screenshots/client/malp_scan_chat.png" alt="MALP scan" loading="lazy"></a>
+        <figcaption><b>MALP scan.</b> Scan prints health, position, blocks below, body block and light in chat.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/ores.png"><img src="screenshots/client/ores.png" alt="Ore tool tiers" loading="lazy"></a>
+        <figcaption><b>Ore tool tiers.</b> Naquadah, trinium and naquadria ore blocks placed for the tool-tier check.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/gate_ripple.png"><img src="screenshots/client/gate_ripple.png" alt="Gate ripple" loading="lazy"></a>
+        <figcaption><b>Gate ripple.</b> The short arrival ripple on the Abydos event horizon after travel.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/gate_list_log_chat.png"><img src="screenshots/client/gate_list_log_chat.png" alt="Gate list and log" loading="lazy"></a>
+        <figcaption><b>Gate list and log.</b> Chat output from /chevron gate list and /chevron gate log.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/selftest_chat.png"><img src="screenshots/client/selftest_chat.png" alt="Live self-test" loading="lazy"></a>
+        <figcaption><b>Live self-test.</b> Chat output from /chevron selftest with five live PASS lines and a summary.</figcaption>
+      </figure>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="index.html#top"><span class="brand-mark"></span> CHEVRON</a>
+      <p>Unofficial Stargate mod for Minecraft 1.21.1 on NeoForge. Made as a non-commercial fan project.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod">GitHub</a>
+      <a href="index.html">Site</a>
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">Testing</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

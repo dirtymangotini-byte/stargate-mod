@@ -58,14 +58,28 @@ import java.util.List;
 public final class SelfTest {
     public static final String ENABLE_PROPERTY = "chevron.selftest";
     public static final String OUT_PROPERTY = "chevron.selftest.out";
+    public static final String PREP_WORLD_PROPERTY = "chevron.prepworld";
     private static final int EXPECTED_CHECKS = 9;
     private static final int NEW_CHECKS = 21;
 
     public static void onServerStarted(ServerStartedEvent event) {
+        MinecraftServer server = event.getServer();
+        // Prepare a clean world for the headless client test, then stop at once.
+        if (Boolean.getBoolean(PREP_WORLD_PROPERTY)) {
+            server.execute(() -> {
+                // Build the Abydos target gate now so the client DHD dial does not wait for world generation.
+                ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+                if (abydos != null) {
+                    com.chevron.mod.gate.Abydos.ensureGate(abydos);
+                }
+                Chevron.LOGGER.info("Chevron world prep: server started, stopping to hand the world to the client test.");
+                server.halt(false);
+            });
+            return;
+        }
         if (!Boolean.getBoolean(ENABLE_PROPERTY)) {
             return;
         }
-        MinecraftServer server = event.getServer();
         server.execute(() -> run(server));
     }
 

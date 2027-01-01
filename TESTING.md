@@ -1,6 +1,10 @@
 # Chevron test guide
 
-This guide lists every test step for Chevron v0.18.0. A client smoke test of four v0.18.0 features ran on the build machine under Xvfb with software OpenGL (see below). The full **client checklist has not been run yet**. Run it on a PC with a display and report what breaks.
+This guide lists every test step for Chevron v0.18.0. The automatic client suite runs the real game client under Xvfb with software OpenGL and covers 161 checks across old and new features (see below). The full **manual client checklist has not been run by a person yet**. Run it on a PC with a display and report what breaks.
+
+## One client test only (permanent rule)
+
+The single client test suite for Chevron is `tools/run_client_test.sh` + `src/main/java/com/chevron/mod/client/ClientSelfTest.java` + `tools/build_gallery.py` in this repository. **This is the only client test for the mod.** Do not create a second client test harness. Add every new feature and bug check to this one suite, then rebuild the gallery in `docs/gallery.html`. The headless server self-test (`tools/run_fe_selftest.sh`) stays separate for the FE server checks.
 
 ## What the build machine checks
 
@@ -11,7 +15,7 @@ This guide lists every test step for Chevron v0.18.0. A client smoke test of fou
 | Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 30 of 30 checks |
 | Cross-mod FE test | `bash tools/run_crossmod_fe_test.sh` | Pass. 31 of 31 checks with Powah 6.2.10: generator to Powah cell and Powah cell to generator |
 | Server smoke | `./gradlew runServer` | Reaches `Done` with no errors |
-| Game client (Xvfb, software OpenGL) | `./gradlew runServer` + `./gradlew runClient` with a temporary probe | Pass for MALP remote screen, DHD access buttons, gate ripple on an open gate and ship shield messages. No audio (OpenAL failed). |
+| Headless client suite (Xvfb, software OpenGL) | `bash tools/run_client_test.sh` | **161 checks: 159 PASS, 2 FAIL**. 44 screenshots in `docs/screenshots/client/`, gallery in `docs/gallery.html`. The 2 failures are the destination-gate bug (`target_abydos_gate_active`, `gate_travel_to_abydos`). No audio (OpenAL failed). |
 
 The 30 base self-test checks are:
 
@@ -127,15 +131,28 @@ Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 ## Live command check
 `/chevron selftest` ran on a live headless server through RCON and passed 5 of 5 checks: `live_gate_access_and_log`, `live_gate_signal`, `live_ship_shield_and_hostile`, `live_ore_tool_tags` and `live_malp_remote`. The temporary pad at build height was cleared after the run.
 
-## Client smoke test (Xvfb)
-A real client joined a local dedicated server under Xvfb with Mesa software OpenGL. The run used the real screens and mouse clicks:
-- **MALP remote screen**: opened from the linked remote, all 7 buttons inside the screen, Forward moved the MALP, Stop showed "MALP stopped.", Scan printed health, and link worked.
-- **DHD access buttons**: Allow added the typed name, Remove worked without retyping, Lock and Unlock changed the gate, and chat messages matched.
-- **Gate ripple**: dialling Abydos opened the gate; `/chevron tp abydos` showed the ripple overlay for 19 ticks on the open gate, then cleared.
-- **Ship shield messages**: actionbar showed 24, 18, 12 and 6 of 30, then "Ship shield down!".
-- Issues fixed from this run: DHD screen scale-to-fit and mouse mapping, DHD name box persistence, DHD 7/8-symbol dial prefix, clipped address button label, ship shield-zero rounding, shield-down message order, shield recharge delay reset on hull hits, and hostile ship close-range bullet spawn.
+## Headless client suite (tools/run_client_test.sh)
+`bash tools/run_client_test.sh` prepares a clean world with the server, copies it to `run/saves/chevron-clienttest`, starts the real game client under Xvfb with Mesa software OpenGL and runs `ClientSelfTest.java`. It writes `build/chevron-clienttest.txt`, `build/chevron-clienttest-client.log` and 1280x720 screenshots into `build/chevron-client-shots/screenshots/`. Run `python3 tools/build_gallery.py` to copy the screenshots to `docs/screenshots/client/` and rebuild `docs/gallery.html`.
+
+**Latest v0.18.0 result:** `SUMMARY FAIL checks=161` - **159 PASS, 2 FAIL**, **44 PNG screenshots**. Full log: `docs/screenshots/client/result.txt`. One-link gallery: <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local `docs/gallery.html`).
+
+Coverage in the single suite:
+- **Client and screens:** title screen, keybinds, DHD screen with 56 widgets, address clicks, manual 7-symbol glyph entry with Back/Clear, 8-symbol Othala, 9-symbol Destiny with ZPM drain, recent history, DHD Close, physical mouse click at default GUI scale 3 with no clipped widgets, Dialing Computer, Address Book, Field Manual page 1/2/last and buttons, config screen, P90 first-person and third-person poses.
+- **DHD v0.18 flow:** name box entry, Allow, Remove without retyping, Lock/Unlock, name box kept after every access change, server allow list and lock state.
+- **Gate, iris and travel:** Abydos dial and open, kawoosh and active screenshots, iris control block, iris close/open and travel block, travel attempt, comparator outputs 0/3/5/6/10/15 on Stargate, DHD and Dialing Computer, target chunk load after `/chevron tp`, ripple ticks on arrival and decay.
+- **MALP remote:** right-click link, item sync, screen with all 7 buttons inside, Turn left/right (-30/+30 degrees), Forward, Stop, Back, Scan and chat message, Done.
+- **Ships:** all 7 kinds, cargo screen, ship bullet, shield absorbs damage before hull, shield break and hull damage, pilot shield actionbar message, `/chevron ship enemy death_glider` hostile spawn and attack on a piloted ship.
+- **Power, mobs and data:** Naquadah Generator FE, online 3x3 Reactor FE, 10 mobs including Jaffa/First Prime/System Lord/Tok'ra/Replicator/Wraith/Wraith Queen/Asgard/Ori Prior/MALP, 77 Chevron recipes, machine/MALP/ore tooltips, ore tool tiers (wood/stone/iron/diamond), `/chevron rig`, `/chevron fe`, `/chevron gate info/allow/remove/lockdown`, `/chevron iris`, `/chevron dial`, `/chevron close`, `/chevron tp`, `/chevron gate list`, `/chevron gate log`, `/chevron selftest` (five live checks), and server self-test compatibility.
+
+**The 2 failing checks (mod bug for the destination gate):**
+1. `target_abydos_gate_active` - After the source gate reaches `ACTIVE`, the Abydos destination gate stays in `DIALING` after 7 seconds. Its chunk is not loaded, so it does not tick through incoming -> opening -> active.
+2. `gate_travel_to_abydos` - The client does not move into the Abydos dimension. `GateTravel` needs the destination gate to be active, but it never opens while the destination chunk is unloaded.
+
+The suite confirms that when `/chevron tp abydos` loads the Abydos chunk, the destination gate does reach `ACTIVE` (`target_abydos_opens_after_tp`), the arrival ripple works, and comparator/iris values are correct. The fix belongs in the mod's gate load/travel code, not the harness.
+
+Earlier v0.18.0 client smoke issues fixed by the other chat: DHD scale-to-fit and mouse mapping, DHD name box persistence, DHD 7/8-symbol dial prefix, clipped address button label, ship shield-zero rounding, shield-down message order, shield recharge delay reset on hull hits, and hostile ship close-range bullet spawn.
 
 ## Known not tested
 - No person has played the game manually through the full client checklist for any version from v0.1.0 to v0.18.0.
-- The Xvfb client run did not test audio, held-gun arm pose, ship shield visual effects, ore tooltips, key bindings, manual pages, config screen, JEI/Jade/EMI plugins, particles, terrain in play, mob AI beyond the hostile ship stand-off, or ship flight.
-- Held-gun arm pose (third-person forward hold on the gun arm, first-person lowered angle) was compiled only and not viewed in a game client.
+- The automatic suite does not test audio (OpenAL failed in the VM), key bindings in play, JEI/Jade/EMI plugins, particles in play, terrain exploration, ship flight controls, or mob AI beyond the hostile ship stand-off.
+- The config screen screenshot shows truncated config key labels from the NeoForge config UI; the values and buttons are visible, but the labels need a PC pass.

@@ -45,6 +45,12 @@ neoForge {
     runs {
         client {
             client()
+            if (project.hasProperty('chevronClientTest')) {
+                programArgument '--width'
+                programArgument '1280'
+                programArgument '--height'
+                programArgument '720'
+            }
         }
         server {
             server()
@@ -68,6 +74,18 @@ tasks.matching { it.name == 'runServer' }.configureEach {
     if (project.hasProperty('chevronSelfTest')) {
         systemProperty 'chevron.selftest', 'true'
         systemProperty 'chevron.selftest.out', layout.buildDirectory.file('chevron-selftest.txt').get().asFile.absolutePath
+    }
+    if (project.hasProperty('chevronPrepareWorld')) {
+        systemProperty 'chevron.prepworld', 'true'
+    }
+}
+
+// Headless client self-test: ./gradlew runClient -PchevronClientTest (see tools/run_client_test.sh).
+tasks.matching { it.name == 'runClient' }.configureEach {
+    if (project.hasProperty('chevronClientTest')) {
+        systemProperty 'chevron.clienttest', 'true'
+        systemProperty 'chevron.clienttest.out', layout.buildDirectory.file('chevron-clienttest.txt').get().asFile.absolutePath
+        systemProperty 'chevron.clienttest.shots', layout.buildDirectory.dir('chevron-client-shots').get().asFile.absolutePath
     }
 }
 

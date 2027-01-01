@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Build the single-link client screenshot gallery under docs/."""
+from __future__ import annotations
+
+import html
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SHOTS = ROOT / "build" / "chevron-client-shots" / "screenshots"
+DOCS = ROOT / "docs"
+OUT_DIR = DOCS / "screenshots" / "client"
+RESULT = ROOT / "build" / "chevron-clienttest.txt"
+
+CAPTIONS = {
+    "title_screen.png": ("Title screen", "The game client starts with Chevron loaded."),
+    "dhd_screen.png": ("DHD screen", "Address buttons, 39 glyph keys, access row and dial controls all in one screen."),
+    "dhd_address.png": ("DHD address", "Clicking Abydos fills all 7 symbol slots."),
+    "dhd_manual_7_symbols.png": ("DHD manual entry", "Seven glyphs entered by hand before pressing Dial."),
+    "dhd_manual_dialing.png": ("DHD dialling", "Manual 7-symbol entry starts the gate; chevrons begin to lock."),
+    "gate_kawoosh.png": ("Gate kawoosh", "The Abydos gate opens with the kawoosh."),
+    "gate_active.png": ("Gate open", "The Abydos gate is active with a blue event horizon."),
+    "gate_iris_closed.png": ("Iris closed", "The iris closes over the active event horizon and blocks travel."),
+    "dhd_othala.png": ("Othala address", "An 8-symbol Othala address fills eight slots and leaves the ninth empty."),
+    "dhd_othala_active.png": ("Othala gate active", "The Othala gate is open after the 8-symbol dial."),
+    "dhd_othala_closed.png": ("DHD Close", "The DHD Close button returns the gate to idle."),
+    "dhd_destiny.png": ("Destiny address", "A 9-symbol Destiny address with a charged ZPM in the hotbar."),
+    "dhd_destiny_active.png": ("Destiny gate active", "The Destiny gate opens after the 9-symbol dial spends 100 ZPM units."),
+    "dhd_history.png": ("DHD history", "Recent-address buttons show addresses from earlier dials."),
+    "dhd_access_allowed.png": ("DHD Allow", "Allow adds the typed player name; the name box keeps the text."),
+    "dhd_access_removed.png": ("DHD Remove", "Remove drops the name without retyping it."),
+    "dhd_access_locked.png": ("DHD Lock", "Lock closes the gate to guests; the button now reads Unlock."),
+    "dhd_access_unlocked.png": ("DHD Unlock", "Unlock reopens the gate; the name box still keeps the text."),
+    "dhd_default_gui.png": ("DHD default GUI", "At the default GUI scale (3) the whole DHD screen fits on screen."),
+    "dhd_default_dialing.png": ("DHD physical click", "A real mouse click on Dial at default GUI scale starts a 7-symbol dial."),
+    "dialing_computer.png": ("Dialing Computer", "The Dialing Computer block opens the same dial screen."),
+    "address_book.png": ("Address Book", "The Address Book item opens the same dial screen."),
+    "manual_page1.png": ("Field Manual page 1", "The Field Manual opens on page 1 with Previous disabled."),
+    "manual_page2.png": ("Field Manual page 2", "Pressing Next turns to page 2 and enables Previous."),
+    "config_screen.png": ("Config screen", "The Chevron configuration screen opens from the mod list."),
+    "p90_first_person.png": ("P90 first person", "The P90 in first person with its lowered arm pose."),
+    "p90_third_person.png": ("P90 third person back", "The P90 held in third person from behind."),
+    "p90_third_person_front.png": ("P90 third person front", "The P90 held in third person from the front."),
+    "generator.png": ("Naquadah Generator", "A Naquadah Generator placed on the test platform."),
+    "reactor.png": ("Naquadah Reactor", "An online 3x3 Naquadah Reactor and controller."),
+    "rig.png": ("Admin rig", "Machines built by the /chevron rig admin command."),
+    "mobs_jaffa.png": ("Jaffa and allies", "Jaffa, First Prime, System Lord, Tok'ra and Replicator."),
+    "mobs_wraith.png": ("Wraith and Ori", "Wraith, Wraith Queen, Asgard and Ori Prior."),
+    "mobs_asgard_ori_malp.png": ("Asgard, Ori Prior and MALP", "The remaining mobs posed on the test platform."),
+    "ship_cargo.png": ("Ship cargo", "The 27-slot ship cargo screen with test items."),
+    "ships.png": ("All ships", "All seven ship kinds flying over the test platform."),
+    "ship_shield_message.png": ("Ship shield message", "A piloted ship takes a hit and shows the shield message."),
+    "ship_enemy_combat.png": ("Ship combat", "A hostile Death Glider from /chevron ship enemy attacks a piloted ship."),
+    "malp_screen.png": ("MALP Remote screen", "Forward, Back, Turn left, Turn right, Stop, Scan and Done buttons."),
+    "malp_scan_chat.png": ("MALP scan", "Scan prints health, position, blocks below, body block and light in chat."),
+    "ores.png": ("Ore tool tiers", "Naquadah, trinium and naquadria ore blocks placed for the tool-tier check."),
+    "gate_ripple.png": ("Gate ripple", "The short arrival ripple on the Abydos event horizon after travel."),
+    "gate_list_log_chat.png": ("Gate list and log", "Chat output from /chevron gate list and /chevron gate log."),
+    "selftest_chat.png": ("Live self-test", "Chat output from /chevron selftest with five live PASS lines and a summary."),
+}
+
+ORDER = list(CAPTIONS.keys())
+
+
+def summary():
+    if not RESULT.exists():
+        return "No client test result file was found.", "", []
+    lines = RESULT.read_text(encoding="utf-8", errors="replace").splitlines()
+    passed = [line for line in lines if line.startswith("PASS ")]
+    failed = [line for line in lines if line.startswith("FAIL ")]
+    summary_line = next((line for line in lines if line.startswith("SUMMARY ")), "")
+    head = f"{summary_line or 'No summary line'} - {len(passed)} passed, {len(failed)} failed."
+    fail_html = ""
+    if failed:
+        items = "".join(f"<li><code>{html.escape(line[5:].split(' - ', 1)[0])}</code> {html.escape(line[5:].split(' - ', 1)[1] if ' - ' in line else '')}</li>" for line in failed)
+        fail_html = f"<details open><summary>{len(failed)} failing check(s)</summary><ul>{items}</ul></details>"
+    return head, fail_html, failed
+
+
+def build():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for old in OUT_DIR.glob("*.png"):
+        old.unlink()
+    pngs = sorted(SHOTS.glob("*.png")) if SHOTS.exists() else []
+    present = {p.name for p in pngs}
+    names = [name for name in ORDER if name in present] + sorted(present - set(ORDER))
+    for name in names:
+        shutil.copy2(SHOTS / name, OUT_DIR / name)
+    if RESULT.exists():
+        shutil.copy2(RESULT, OUT_DIR / "result.txt")
+    head, fail_html, _failed = summary()
+    cards = []
+    for name in names:
+        title, caption = CAPTIONS.get(name, (name[:-4].replace("_", " ").title(), "Client test screenshot."))
+        cards.append(
+            '      <figure class="shot-card">\n'
+            f'        <a href="screenshots/client/{html.escape(name)}"><img src="screenshots/client/{html.escape(name)}" alt="{html.escape(title)}"{"" if True else ""} loading="lazy"></a>\n'
+            f'        <figcaption><b>{html.escape(title)}.</b> {html.escape(caption)}</figcaption>\n'
+            '      </figure>'
+        )
+    page = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chevron — Client screenshot gallery (v0.18.0)</title>
+  <meta name="description" content="Phone-readable screenshots from the Chevron headless client self-test: every feature, old and new, with a one-line caption.">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/icons/items/zpm.png">
+  <style>
+    .shot-page {{ max-width: 1180px; margin: 0 auto; padding: 96px 18px 40px; }}
+    .shot-page h1 {{ font-family: var(--serif); font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 8px; }}
+    .shot-page .lede {{ max-width: 820px; }}
+    .shot-summary {{ margin: 18px 0; padding: 14px 18px; border-radius: 12px; background: #111b26; border: 1px solid var(--line); }}
+    .shot-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 22px; margin-top: 24px; }}
+    .shot-card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }}
+    .shot-card a {{ display: block; background: #06111d; }}
+    .shot-card img {{ display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }}
+    .shot-card figcaption {{ padding: 12px 16px 14px; font-size: 0.95rem; line-height: 1.45; }}
+    .shot-card figcaption b {{ color: var(--text); }}
+    .shot-back {{ display: inline-block; margin-bottom: 18px; }}
+    @media (max-width: 640px) {{
+      .shot-page {{ padding: 84px 12px 28px; }}
+      .shot-grid {{ grid-template-columns: 1fr; gap: 16px; }}
+      .shot-card figcaption {{ font-size: 1rem; }}
+    }}
+  </style>
+</head>
+<body>
+<header class="nav" id="top">
+  <a class="brand" href="index.html#top"><span class="brand-mark"></span> CHEVRON</a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="index.html#testing">Testing</a>
+    <a href="index.html#download">Download</a>
+  </nav>
+</header>
+<main class="shot-page">
+  <a class="shot-back" href="index.html#gallery">← Back to the Chevron site</a>
+  <p class="eyebrow">Client screenshot gallery</p>
+  <h1>Every feature, one caption each</h1>
+  <p class="lede">Real game-client screenshots from the Chevron headless client self-test (<code>tools/run_client_test.sh</code> and <code>ClientSelfTest.java</code>) on v0.18.0 under Xvfb with Mesa software OpenGL. Tap any picture to open the full 1280×720 PNG. The complete PASS/FAIL log is in <a href="screenshots/client/result.txt">result.txt</a> and the guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
+  <div class="shot-summary">
+    <strong>Automated client suite:</strong> {html.escape(head)}
+    {fail_html}
+  </div>
+  <div class="shot-grid">
+{chr(10).join(cards)}
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="brand" href="index.html#top"><span class="brand-mark"></span> CHEVRON</a>
+      <p>Unofficial Stargate mod for Minecraft 1.21.1 on NeoForge. Made as a non-commercial fan project.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod">GitHub</a>
+      <a href="index.html">Site</a>
+      <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">Testing</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
+"""
+    (DOCS / "gallery.html").write_text(page, encoding="utf-8")
+    print(f"Gallery: {len(names)} screenshots -> {OUT_DIR.relative_to(ROOT)}")
+    print(head)
+
+
+if __name__ == "__main__":
+    build()

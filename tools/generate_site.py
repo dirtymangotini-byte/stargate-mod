@@ -307,6 +307,7 @@ def build_index(recipes, items, world_info, json_count):
   <nav aria-label="Main">
     <a href="#about">About</a>
     <a href="#gallery">Gallery</a>
+    <a href="gallery.html">All screenshots</a>
     <a href="#worlds">Worlds</a>
     <a href="#power">Power</a>
     <a href="#items">Items</a>
@@ -381,7 +382,7 @@ def build_index(recipes, items, world_info, json_count):
       </figure>
     </div>
     <h3>v0.18.0 client test screenshots</h3>
-    <p class="small center">Real client under Xvfb with software OpenGL, joined to a local test server. Captions say which feature each picture shows. The full test log is in <a href="screenshots/v0.18.0/report.txt">report.txt</a>.</p>
+    <p class="small center">Real client under Xvfb with software OpenGL, joined to a local test server. Captions say which feature each picture shows. The full test log is in <a href="screenshots/v0.18.0/report.txt">report.txt</a>. <a href="gallery.html"><b>Open the full single-link screenshot gallery of every feature →</b></a></p>
     <div class="gallery-grid">
       <figure class="gallery-card">
         <img src="screenshots/v0.18.0/01_malp_screen.png" alt="MALP remote screen in the game client with seven control buttons" loading="lazy">

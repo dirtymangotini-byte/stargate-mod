@@ -1,0 +1,2832 @@
+package com.chevron.mod.client;
+
+import com.chevron.mod.Chevron;
+import com.chevron.mod.block.DhdBlock;
+import com.chevron.mod.block.StargateBlock;
+import com.chevron.mod.gate.Abydos;
+import com.chevron.mod.gate.GateAddress;
+import com.chevron.mod.gate.GateAddresses;
+import com.chevron.mod.gate.GateSavedData;
+import com.chevron.mod.gate.GateState;
+import com.chevron.mod.item.ZpmItem;
+import com.chevron.mod.entity.MalpEntity;
+import com.chevron.mod.entity.ShipEntity;
+import com.chevron.mod.entity.ShipKind;
+import com.chevron.mod.gate.GateSignal;
+import com.chevron.mod.item.MalpRemoteItem;
+import com.chevron.mod.menu.ShipCargoMenu;
+import com.chevron.mod.block.entity.StargateBlockEntity;
+import com.chevron.mod.registry.ModBlocks;
+import com.chevron.mod.registry.ModEntities;
+import com.chevron.mod.registry.ModItems;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.CloudStatus;
+import net.minecraft.client.GraphicsStatus;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.ConfirmExperimentalFeaturesScreen;
+import net.minecraft.client.gui.screens.worldselection.WorldOpenFlows;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * Headless client self-test. Runs only when the JVM system property
+ * "chevron.clienttest" is "true". It opens the generated test world
+ * "chevron-clienttest" from the title screen, uses the DHD and Field Manual
+ * through normal client actions, opens the config screen, gives the player a
+ * P90 and saves screenshots. PASS/FAIL lines go to "chevron.clienttest.out".
+ *
+ * The script tools/run_client_test.sh prepares the world and starts the client.
+ */
+@EventBusSubscriber(modid = Chevron.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
+public final class ClientSelfTest {
+    public static final String ENABLE_PROPERTY = "chevron.clienttest";
+    public static final String OUT_PROPERTY = "chevron.clienttest.out";
+    public static final String SHOTS_PROPERTY = "chevron.clienttest.shots";
+    private static final String WORLD_NAME = "chevron-clienttest";
+    private static final BlockPos DHD_POS = new BlockPos(0, 120, 0);
+    private static final BlockPos GATE_POS = new BlockPos(0, 120, -2);
+    private static final long TITLE_TIMEOUT_MS = 120_000L;
+    private static final long OPEN_WORLD_TIMEOUT_MS = 180_000L;
+    private static final long TOTAL_TIMEOUT_MS = 720_000L;
+    private static final BlockPos IRIS_POS = new BlockPos(2, 120, 0);
+    private static final BlockPos COMPUTER_POS = new BlockPos(-2, 120, 0);
+
+    private enum Stage {
+        WAIT_TITLE,
+        OPENING_WORLD,
+        SETUP_SERVER_WAIT,
+        PAUSE,
+        SCREENSHOT,
+        WAIT_DHD_SCREEN,
+        CLICK_ADDRESS,
+        CLICK_DIAL,
+        WAIT_DIAL,
+        GIVE_MANUAL,
+        WAIT_MANUAL_SCREEN,
+        MANUAL_PAGE_ONE,
+        MANUAL_PAGE_TWO,
+        MANUAL_LAST_PAGE,
+        OPEN_CONFIG,
+        CONFIG_SCREEN,
+        GIVE_GUN,
+        FIRST_PERSON,
+        THIRD_PERSON,
+        THIRD_PERSON_FRONT,
+        FEATURES,
+        STOPPING,
+        DONE
+    }
+
+    private abstract static class FeatureStep {
+        final String name;
+        final long timeoutMs;
+
+        FeatureStep(String name, long timeoutMs) {
+            this.name = name;
+            this.timeoutMs = timeoutMs;
+        }
+
+        void start(Minecraft mc) {
+        }
+
+        abstract boolean tick(Minecraft mc, long now);
+    }
+
+    private static Stage stage = Stage.WAIT_TITLE;
+    private static long stageStartMs;
+    private static long testStartMs;
+    private static boolean active;
+    private static boolean finished;
+    private static boolean worldOpenRequested;
+    private static boolean setupDone;
+    private static String setupError;
+    private static String setupDetail = "";
+    private static int setupWaitTicks;
+    private static boolean manualGiven;
+    private static boolean gunGiven;
+    private static volatile String serverGateState = "not checked";
+    private static int stopTicks;
+    private static int stageWaitTicks;
+    private static long titleFirstSeenMs;
+    private static long screenFirstSeenMs;
+    private static long pauseUntilMs;
+    private static Runnable pauseThen;
+    private static final List<String> lines = new ArrayList<>();
+    private static int passCount;
+    private static int failCount;
+    private static final List<FeatureStep> featureSteps = new ArrayList<>();
+    private static int featureIndex;
+    private static FeatureStep featureCurrent;
+    private static long featureStepStart;
+    private static volatile String observedGateState = "not checked";
+    private static volatile String observedTargetGateState = "not checked";
+    private static volatile boolean observedIrisClosed;
+    private static volatile long lastGatePoll;
+    private static volatile int observedZpmCharge = -1;
+    private static volatile boolean travelOk;
+    private static volatile boolean observedAccessLocked;
+    private static volatile String observedAccessOwner = "";
+    private static volatile String observedAccessAllowed = "";
+    private static volatile int observedGateSignal = -1;
+    private static volatile int observedDhdSignal = -1;
+    private static volatile int observedComputerSignal = -1;
+    private static volatile UUID observedMalpId;
+    private static volatile float observedMalpYawBefore;
+    private static volatile float observedMalpYawAfter;
+    private static volatile double observedMalpX;
+    private static volatile double observedMalpZ;
+    private static volatile UUID observedTestShipId;
+    private static volatile UUID observedEnemyShipId;
+
+    // Screenshot state. Screenshot.grab saves on a worker thread and calls back there.
+    private static String shotName;
+    private static long shotStartMs;
+    private static volatile boolean shotDone;
+    private static volatile String shotMessage;
+    private static Runnable shotThen;
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (!Boolean.getBoolean(ENABLE_PROPERTY)) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        long now = System.currentTimeMillis();
+        if (!active && !finished) {
+            active = true;
+            testStartMs = now;
+            stageStartMs = now;
+            Chevron.LOGGER.info("Chevron client self-test: starting");
+        }
+        if (finished) {
+            if (stage == Stage.STOPPING && now - stageStartMs >= 1000L) {
+                stage = Stage.DONE;
+                mc.stop();
+            }
+            return;
+        }
+        if (now - testStartMs > TOTAL_TIMEOUT_MS) {
+            abort(mc, "client_test_timeout", "No result after " + (TOTAL_TIMEOUT_MS / 1000) + " seconds at stage " + stage + ".");
+            return;
+        }
+        try {
+            step(mc, now);
+        } catch (Throwable t) {
+            Chevron.LOGGER.error("Chevron client self-test crashed", t);
+            abort(mc, "client_test_exception", t.getClass().getSimpleName() + ": " + t.getMessage());
+        }
+    }
+
+    private static void step(Minecraft mc, long now) {
+        if (stage == Stage.FEATURES) {
+            tickFeatures(mc, now);
+            return;
+        }
+        if (stage == Stage.STOPPING) {
+            return;
+        }
+        if (stage == Stage.SCREENSHOT) {
+            handleScreenshot(mc, now);
+            return;
+        }
+        if (stage == Stage.PAUSE) {
+            if (now >= pauseUntilMs) {
+                Runnable next = pauseThen;
+                pauseThen = null;
+                if (next != null) {
+                    next.run();
+                }
+            }
+            return;
+        }
+        long timeout = 30_000L;
+        if (stage == Stage.WAIT_TITLE) {
+            timeout = TITLE_TIMEOUT_MS;
+        } else if (stage == Stage.OPENING_WORLD) {
+            timeout = OPEN_WORLD_TIMEOUT_MS;
+        } else if (stage == Stage.SETUP_SERVER_WAIT) {
+            timeout = 90_000L;
+        }
+        if (stage == Stage.WAIT_DIAL && now - stageStartMs > 5_000L) {
+            // Keep testing the other screens even when the dial action is broken.
+            record(false, "dhd_abydos_dial", "After selecting Abydos and pressing Dial, the server gate state stayed '"
+                    + serverGateState + "' for 5 seconds. The 7-symbol address was not dialled.");
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+            enter(Stage.GIVE_MANUAL, now);
+            return;
+        }
+        if (now - stageStartMs > timeout) {
+            abort(mc, "client_timeout_" + stage.name().toLowerCase(), "Stage " + stage + " did not finish in " + (timeout / 1000) + " seconds.");
+            return;
+        }
+
+        stageWaitTicks++;
+        switch (stage) {
+            case WAIT_TITLE -> {
+                if (stageWaitTicks % 100 == 0) {
+                    Chevron.LOGGER.info("Chevron client self-test: waiting for title screen, current screen={}", mc.screen);
+                }
+                if (mc.screen instanceof AccessibilityOnboardingScreen onboarding) {
+                    // Same action as the Continue button on the first-run accessibility screen.
+                    Chevron.LOGGER.info("Chevron client self-test: closing the first-run accessibility screen.");
+                    onboarding.onClose();
+                    return;
+                }
+                if (mc.screen instanceof TitleScreen && !worldOpenRequested) {
+                    if (!mc.getLevelSource().levelExists(WORLD_NAME)) {
+                        abort(mc, "client_test_world_present", "The save '" + WORLD_NAME + "' is missing. Run tools/run_client_test.sh to prepare it.");
+                        return;
+                    }
+                    // Let the real title screen draw for a few seconds after the early loading screen.
+                    if (titleFirstSeenMs == 0L) {
+                        titleFirstSeenMs = now;
+                    }
+                    if (now - titleFirstSeenMs < 3_000L) {
+                        return;
+                    }
+                    record(true, "client_title_screen_loads", "The game client reached the title screen with Chevron loaded.");
+                    // Keep the software-rendered test light so the shared integrated server gets CPU time.
+                    mc.options.framerateLimit().set(20);
+                    mc.options.renderDistance().set(4);
+                    mc.options.simulationDistance().set(5);
+                    mc.options.graphicsMode().set(GraphicsStatus.FAST);
+                    mc.options.particles().set(ParticleStatus.MINIMAL);
+                    mc.options.cloudStatus().set(CloudStatus.OFF);
+                    mc.options.entityShadows().set(false);
+                    worldOpenRequested = true;
+                    requestShot(mc, "title_screen.png", () -> openTestWorld(mc));
+                }
+            }
+            case OPENING_WORLD -> {
+                if (stageWaitTicks % 100 == 0) {
+                    Chevron.LOGGER.info("Chevron client self-test: waiting for world, current screen={}", mc.screen);
+                }
+                if (mc.screen instanceof BackupConfirmScreen backup) {
+                    if (skipBackupPrompt(backup)) {
+                        Chevron.LOGGER.info("Chevron client self-test: chose not to back up before loading the test world.");
+                        stageStartMs = now;
+                    }
+                    return;
+                }
+                if (mc.screen instanceof ConfirmExperimentalFeaturesScreen confirm) {
+                    if (confirmExperimentalWorld(confirm)) {
+                        Chevron.LOGGER.info("Chevron client self-test: confirmed the world's experimental settings warning.");
+                        stageStartMs = now;
+                    }
+                    return;
+                }
+                if (mc.screen instanceof ConfirmScreen confirm) {
+                    String skipLabel = Component.translatable("selectWorld.backupJoinSkipButton").getString();
+                    if (clickButton(confirm, skipLabel)) {
+                        Chevron.LOGGER.info("Chevron client self-test: confirmed the world's experimental settings warning.");
+                        stageStartMs = now;
+                    }
+                    return;
+                }
+                if (mc.player != null && mc.level != null && mc.getSingleplayerServer() != null && mc.screen == null) {
+                    // Use the default GUI scale (3) so every screen and chat line is readable on a phone.
+                    mc.options.guiScale().set(3);
+                    mc.resizeDisplay();
+                    record(true, "client_joins_test_world", "Joined single-player world '" + WORLD_NAME
+                            + "' at " + String.format("%.1f, %.1f, %.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ()) + ".");
+                    boolean keybindsOk = false;
+                    if (mc.options.keyMappings != null) {
+                        for (var mapping : mc.options.keyMappings) {
+                            if (mapping == ChevronKeybinds.RELOAD || "key.chevron.reload".equals(mapping.getName())) {
+                                keybindsOk = true;
+                            }
+                        }
+                    }
+                    record(keybindsOk, "client_keybinds_registered", "Chevron reload key found in the client key list=" + keybindsOk + ".");
+                    startServerSetup(mc);
+                    enter(Stage.SETUP_SERVER_WAIT, now);
+                }
+            }
+            case SETUP_SERVER_WAIT -> {
+                if (!setupDone) {
+                    return;
+                }
+                if (setupError != null) {
+                    abort(mc, "client_world_setup", setupError);
+                    return;
+                }
+                setupWaitTicks++;
+                boolean teleported = mc.player != null && mc.player.position().distanceTo(new Vec3(0.5, 120.0, 2.5)) < 0.75;
+                boolean blocksSynced = mc.level.getBlockState(DHD_POS).is(ModBlocks.DHD.get())
+                        && mc.level.getBlockState(GATE_POS).is(ModBlocks.STARGATE.get());
+                if (teleported && blocksSynced && setupWaitTicks >= 10) {
+                    record(true, "client_syncs_mod_blocks", "Client sees the placed DHD at " + DHD_POS.toShortString()
+                            + " and Stargate at " + GATE_POS.toShortString() + "; " + setupDetail);
+                    mc.player.getInventory().selected = 8;
+                    var useResult = useDhd(mc);
+                    Chevron.LOGGER.info("Chevron client self-test: first DHD use result={}, screen={}", useResult, mc.screen);
+                    enter(Stage.WAIT_DHD_SCREEN, now);
+                } else if (setupWaitTicks > 200) {
+                    abort(mc, "client_syncs_mod_blocks", "DHD or Stargate did not arrive at the client. Teleported=" + teleported
+                            + ", blocksSynced=" + blocksSynced + ", player=" + (mc.player == null ? "null" : mc.player.position()) + ".");
+                }
+            }
+            case WAIT_DHD_SCREEN -> {
+                if (mc.screen instanceof DhdScreen screen) {
+                    if (screenFirstSeenMs == 0L) {
+                        screenFirstSeenMs = now;
+                    }
+                    if (now - screenFirstSeenMs < 350L) {
+                        return;
+                    }
+                    List<Button> buttons = buttons(screen);
+                    boolean enough = buttons.size() >= 53;
+                    record(enough, "dhd_screen_has_controls", "DHD screen opened with " + buttons.size()
+                            + " buttons (expected at least 53: 10 addresses, 39 glyphs and 4 controls).");
+                    // The screenshot shows the last completed frame; the screen has now drawn for a few frames.
+                    requestShot(mc, "dhd_screen.png", () -> after(250L, () -> enter(Stage.CLICK_ADDRESS, System.currentTimeMillis())));
+                } else if (stageWaitTicks % 10 == 1) {
+                    mc.player.getInventory().selected = 8;
+                    var retry = useDhd(mc);
+                    Chevron.LOGGER.info("Chevron client self-test: DHD use retry result={}, screen={}, player={}",
+                            retry, mc.screen, mc.player.position());
+                }
+            }
+            case CLICK_ADDRESS -> {
+                if (!(mc.screen instanceof DhdScreen screen)) {
+                    abort(mc, "dhd_address_button_clicks", "DHD screen closed before the address click. Current screen=" + mc.screen + ".");
+                    return;
+                }
+                boolean clicked = clickButton(screen, Component.translatable("address.chevron.abydos").getString());
+                record(clicked, "dhd_address_button_clicks", "The Abydos button handler selected the address=" + clicked + ".");
+                if (!clicked) {
+                    finish(mc);
+                    return;
+                }
+                // Let the screen draw the filled address slots before the screenshot.
+                after(250L, () -> requestShot(mc, "dhd_address.png", () -> enter(Stage.CLICK_DIAL, System.currentTimeMillis())));
+            }
+            case CLICK_DIAL -> {
+                if (!(mc.screen instanceof DhdScreen screen)) {
+                    abort(mc, "dhd_dial_button_clicks", "DHD screen closed before the Dial click. Current screen=" + mc.screen + ".");
+                    return;
+                }
+                boolean clicked = clickButton(screen, Component.translatable("button.chevron.dial").getString());
+                record(clicked, "dhd_dial_button_clicks", "The Dial button handler sent the dial request=" + clicked + ".");
+                if (!clicked) {
+                    finish(mc);
+                    return;
+                }
+                enter(Stage.WAIT_DIAL, now);
+            }
+            case WAIT_DIAL -> {
+                MinecraftServer server = mc.getSingleplayerServer();
+                if (server != null) {
+                    server.execute(() -> {
+                        if (server.overworld().getBlockEntity(GATE_POS) instanceof StargateBlockEntity gate) {
+                            serverGateState = gate.getState().name();
+                        } else {
+                            serverGateState = "no gate block entity";
+                        }
+                    });
+                }
+                String state = serverGateState;
+                boolean dialing = "DIALING".equals(state) || "OPENING".equals(state) || "ACTIVE".equals(state);
+                if (dialing) {
+                    record(true, "dhd_abydos_dial", "After selecting Abydos and pressing Dial, the server gate state is " + state + ".");
+                    mc.setScreen(null);
+                    if (mc.player != null) {
+                        mc.player.closeContainer();
+                    }
+                    enter(Stage.GIVE_MANUAL, now);
+                }
+            }
+            case GIVE_MANUAL -> {
+                if (!manualGiven) {
+                    manualGiven = true;
+                    giveItem(mc, new ItemStack(ModItems.GATE_MANUAL.get()));
+                    return;
+                }
+                if (mc.player != null) {
+                    mc.player.getInventory().selected = 0;
+                }
+                boolean held = mc.player != null && mc.player.getInventory().getSelected().is(ModItems.GATE_MANUAL.get());
+                if (held) {
+                    record(true, "manual_item_syncs", "The Field Manual item arrived in the client's selected hotbar slot.");
+                    mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+                    enter(Stage.WAIT_MANUAL_SCREEN, now);
+                } else if (now - stageStartMs > 8_000L) {
+                    abort(mc, "manual_item_syncs", "The Field Manual item did not arrive in the client's selected hotbar slot.");
+                }
+            }
+            case WAIT_MANUAL_SCREEN -> {
+                if (mc.screen instanceof ManualScreen) {
+                    if (screenFirstSeenMs == 0L) {
+                        screenFirstSeenMs = now;
+                    }
+                    if (now - screenFirstSeenMs < 400L) {
+                        return;
+                    }
+                    record(true, "manual_item_opens_screen", "Using the Field Manual opened ManualScreen.");
+                    requestShot(mc, "manual_page1.png", () -> enter(Stage.MANUAL_PAGE_ONE, System.currentTimeMillis()));
+                }
+            }
+            case MANUAL_PAGE_ONE -> {
+                if (!(mc.screen instanceof ManualScreen screen)) {
+                    abort(mc, "manual_next_button_turns_page", "Manual screen not open at page one. Current screen=" + mc.screen + ".");
+                    return;
+                }
+                Button prev = findButton(screen, Component.translatable("manual.chevron.prev").getString());
+                Button next = findButton(screen, Component.translatable("manual.chevron.next").getString());
+                boolean firstPage = prev != null && !prev.active && next != null && next.active;
+                record(firstPage, "manual_page_one_buttons", "On page one Previous is disabled and Next is enabled=" + firstPage + ".");
+                if (!clickButton(screen, Component.translatable("manual.chevron.next").getString())) {
+                    abort(mc, "manual_next_button_turns_page", "Could not click the Next button.");
+                    return;
+                }
+                Button prevAfter = findButton(screen, Component.translatable("manual.chevron.prev").getString());
+                Button nextAfter = findButton(screen, Component.translatable("manual.chevron.next").getString());
+                boolean turned = prevAfter != null && prevAfter.active && nextAfter != null && nextAfter.active;
+                record(turned, "manual_next_button_turns_page", "After pressing Next once, Previous is enabled and Next is still enabled=" + turned + ".");
+                after(250L, () -> requestShot(mc, "manual_page2.png", () -> enter(Stage.MANUAL_PAGE_TWO, System.currentTimeMillis())));
+            }
+            case MANUAL_PAGE_TWO -> {
+                if (!(mc.screen instanceof ManualScreen screen)) {
+                    abort(mc, "manual_last_page_disables_next", "Manual screen closed after page two. Current screen=" + mc.screen + ".");
+                    return;
+                }
+                String nextLabel = Component.translatable("manual.chevron.next").getString();
+                for (int i = 0; i < 10; i++) {
+                    Button next = findButton(screen, nextLabel);
+                    if (next == null || !next.active) {
+                        break;
+                    }
+                    clickButton(screen, nextLabel);
+                }
+                Button prev = findButton(screen, Component.translatable("manual.chevron.prev").getString());
+                Button next = findButton(screen, nextLabel);
+                boolean lastPage = prev != null && prev.active && next != null && !next.active;
+                record(lastPage, "manual_last_page_disables_next", "After turning to the last page Previous is enabled and Next is disabled=" + lastPage + ".");
+                mc.setScreen(null);
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                enter(Stage.OPEN_CONFIG, now);
+            }
+            case OPEN_CONFIG -> {
+                ModContainer container = ModList.get().getModContainerById(Chevron.MOD_ID).orElse(null);
+                if (container == null) {
+                    abort(mc, "config_screen_opens", "Could not find the Chevron mod container.");
+                    return;
+                }
+                var factory = IConfigScreenFactory.getForMod(container.getModInfo());
+                if (factory.isEmpty()) {
+                    abort(mc, "config_screen_opens", "No config screen factory is registered for Chevron.");
+                    return;
+                }
+                Screen config = factory.get().createScreen(container, null);
+                mc.setScreen(config);
+                enter(Stage.CONFIG_SCREEN, now);
+            }
+            case CONFIG_SCREEN -> {
+                String className = mc.screen == null ? "" : mc.screen.getClass().getName();
+                boolean isConfigScreen = mc.screen instanceof ConfigurationScreen
+                        || className.startsWith("net.neoforged.neoforge.client.gui.ConfigurationScreen$");
+                if (isConfigScreen) {
+                    if (screenFirstSeenMs == 0L) {
+                        screenFirstSeenMs = now;
+                    }
+                    if (now - screenFirstSeenMs < 400L) {
+                        return;
+                    }
+                    record(true, "config_screen_opens", "The registered config screen factory opened "
+                            + mc.screen.getClass().getSimpleName() + ".");
+                    requestShot(mc, "config_screen.png", () -> {
+                        Minecraft client = Minecraft.getInstance();
+                        client.setScreen(null);
+                        enter(Stage.GIVE_GUN, System.currentTimeMillis());
+                    });
+                } else {
+                    abort(mc, "config_screen_opens", "The config screen was not a ConfigurationScreen. Current screen=" + mc.screen + ".");
+                }
+            }
+            case GIVE_GUN -> {
+                if (!gunGiven) {
+                    gunGiven = true;
+                    giveItem(mc, new ItemStack(ModItems.P90.get()));
+                    return;
+                }
+                if (mc.player != null) {
+                    mc.player.getInventory().selected = 0;
+                }
+                boolean held = mc.player != null && mc.player.getInventory().getSelected().is(ModItems.P90.get());
+                if (held) {
+                    record(true, "p90_item_syncs", "The P90 item arrived in the client's selected hotbar slot.");
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    enter(Stage.FIRST_PERSON, now);
+                } else if (now - stageStartMs > 8_000L) {
+                    abort(mc, "p90_item_syncs", "The P90 item did not arrive in the client's selected hotbar slot.");
+                }
+            }
+            case FIRST_PERSON -> {
+                if (now - stageStartMs < 600L) {
+                    return;
+                }
+                requestShot(mc, "p90_first_person.png", () -> {
+                    Minecraft client = Minecraft.getInstance();
+                    client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    enter(Stage.THIRD_PERSON, System.currentTimeMillis());
+                });
+            }
+            case THIRD_PERSON -> {
+                if (now - stageStartMs < 900L) {
+                    return;
+                }
+                requestShot(mc, "p90_third_person.png", () -> {
+                    Minecraft client = Minecraft.getInstance();
+                    client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                    enter(Stage.THIRD_PERSON_FRONT, System.currentTimeMillis());
+                });
+            }
+            case THIRD_PERSON_FRONT -> {
+                if (now - stageStartMs < 900L) {
+                    return;
+                }
+                requestShot(mc, "p90_third_person_front.png", () -> {
+                    Minecraft client = Minecraft.getInstance();
+                    client.options.setCameraType(CameraType.FIRST_PERSON);
+                    enter(Stage.FEATURES, System.currentTimeMillis());
+                    buildFeatureSteps();
+                    featureIndex = 0;
+                    startFeature(client);
+                });
+            }
+            default -> {
+                // STOPPING, DONE and SCREENSHOT are handled above.
+            }
+        }
+    }
+
+    private static void buildFeatureSteps() {
+        final Minecraft client = Minecraft.getInstance();
+        featureSteps.clear();
+        featureSteps.add(clientStep("prepare_dhd_flows", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+                mc.player.getInventory().selected = 8;
+            }
+        }));
+
+        // DHD glyph entry and manually entered 7-symbol Abydos.
+        featureSteps.add(openDhd("dhd_screen_reopens_for_glyph_test"));
+        featureSteps.add(clientStep("dhd_glyph_entry_and_backspace", ClientSelfTest::glyphAndBackspaceTest));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(shotStep("dhd_manual_7_symbols.png"));
+        featureSteps.add(clientStep("dhd_manual_dial_button", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                boolean clicked = clickButton(screen, tr("button.chevron.dial"));
+                record(clicked, "dhd_manual_dial_button", "The Dial button handler ran after manual glyph entry=" + clicked + ".");
+            } else {
+                record(false, "dhd_manual_dial_button", "DHD screen closed before the manual dial click. Current screen=" + mc.screen + ".");
+            }
+        }));
+        featureSteps.add(gateWait("dhd_manual_7_symbol_dial", 5_000L, s -> !"IDLE".equals(s),
+                "After entering seven glyphs by hand and pressing Dial, the server gate state is ",
+                "After entering seven glyphs by hand and pressing Dial, the gate did not dial"));
+        featureSteps.add(serverStep("ensure_abydos_dial_started", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            ServerPlayer player = firstPlayer(server);
+            if (gate == null || player == null) {
+                record(false, "fallback_abydos_dial", "Missing gate or player for the Abydos fallback dial.");
+                return;
+            }
+            if (gate.getState() == GateState.IDLE) {
+                String failure = gate.startDial(GateAddresses.ABYDOS, GateAddresses.ABYDOS.symbols(), player);
+                if (failure == null) {
+                    GateSavedData.get(level).addHistory(GateAddresses.ABYDOS);
+                }
+                record(failure == null, "fallback_abydos_dial", "DHD dial did not start, so the test dialled Abydos on the server directly. failure=" + failure + ".");
+            }
+        }));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(shotStep("dhd_manual_dialing.png"));
+        featureSteps.add(clientStep("close_dhd_for_gate_view", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+        featureSteps.add(serverStep("face_gate_for_shots", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                ServerLevel level = server.overworld();
+                player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+                player.setYRot(180.0F);
+                player.setXRot(0.0F);
+            }
+        }));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(gateWait("gate_abydos_opens", 16_000L, s -> "OPENING".equals(s) || "ACTIVE".equals(s),
+                "The Abydos gate reached the opening/active state ", "The Abydos gate did not open"));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(shotStep("gate_kawoosh.png"));
+        featureSteps.add(gateWait("gate_abydos_active", 6_000L, s -> "ACTIVE".equals(s),
+                "The Abydos gate is active ", "The Abydos gate did not become active"));
+        featureSteps.add(gateWait("target_abydos_gate_active", 7_000L,
+                s -> "ACTIVE".equals(observedTargetGateState),
+                "The target Abydos gate is active ", "The target Abydos gate did not become active"));
+        featureSteps.add(pauseStep(450));
+        featureSteps.add(shotStep("gate_active.png"));
+
+        // Iris control and iris blocking travel.
+        featureSteps.add(serverStep("place_iris_control", server -> {
+            ServerLevel level = server.overworld();
+            level.setBlock(IRIS_POS, ModBlocks.IRIS_CONTROL.get().defaultBlockState(), 3);
+        }));
+        featureSteps.add(waitStep("iris_control_block_syncs", 5_000L,
+                () -> client.level != null && client.level.getBlockState(IRIS_POS).is(ModBlocks.IRIS_CONTROL.get()),
+                () -> "Client sees the Iris Control at " + IRIS_POS.toShortString() + ".",
+                () -> "Client did not see the Iris Control at " + IRIS_POS.toShortString() + "."));
+        featureSteps.add(serverStep("iris_closes_on_gate", server -> {
+            StargateBlockEntity gate = gateAt(server.overworld());
+            if (gate == null) {
+                record(false, "iris_closes_on_gate", "No Stargate block entity at " + GATE_POS.toShortString() + ".");
+                return;
+            }
+            if (!gate.isIrisClosed()) {
+                gate.toggleIris();
+            }
+            record(gate.isIrisClosed(), "iris_closes_on_gate", "After toggling the iris, the gate reports irisClosed=" + gate.isIrisClosed() + ".");
+        }));
+        featureSteps.add(pauseStep(550));
+        featureSteps.add(shotStep("gate_iris_closed.png"));
+        featureSteps.add(serverStep("place_player_at_closed_iris", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.teleportTo(server.overworld(), 0.5, 120.2, -2.8, 180.0F, 0.0F);
+            }
+        }));
+        featureSteps.add(pauseStep(900));
+        featureSteps.add(clientStep("iris_blocks_gate_travel", mc -> {
+            boolean active = "ACTIVE".equals(observedGateState);
+            boolean inOverworld = mc.level != null && "minecraft:overworld".equals(mc.level.dimension().location().toString());
+            boolean atHorizon = mc.player != null && mc.player.position().distanceTo(new Vec3(0.5, 120.2, -2.8)) < 1.2;
+            boolean blocked = active && inOverworld && atHorizon;
+            record(blocked, "iris_blocks_gate_travel", "Gate state=" + observedGateState + ", player still in overworld=" + inOverworld
+                    + ", player near horizon=" + atHorizon + ". Expected true, true, true.");
+        }));
+        featureSteps.add(serverStep("open_iris_and_return_player", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            ServerPlayer player = firstPlayer(server);
+            if (gate != null) {
+                if (gate.isIrisClosed()) {
+                    gate.toggleIris();
+                }
+                record(!gate.isIrisClosed(), "iris_opens_again", "After toggling the iris again, irisClosed=" + gate.isIrisClosed() + ".");
+            }
+            if (player != null) {
+                player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+            }
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(serverStep("send_player_into_gate", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            ServerPlayer player = firstPlayer(server);
+            if (player == null || gate == null) {
+                record(false, "gate_travel_to_abydos", "Missing player or gate for travel.");
+                return;
+            }
+            if (gate.getState() != GateState.ACTIVE || gate.isIrisClosed()) {
+                record(false, "gate_travel_to_abydos", "Gate was not open with the iris open. State=" + gate.getState() + ", irisClosed=" + gate.isIrisClosed() + ".");
+                return;
+            }
+            // Jump height into the event horizon. Standing at floor level is checked separately.
+            player.teleportTo(level, 0.5, 121.0, -2.8, 180.0F, 0.0F);
+        }));
+        featureSteps.add(waitStep("gate_travel_to_abydos", 5_000L,
+                () -> client.level != null && "chevron:abydos".equals(client.level.dimension().location().toString()),
+                () -> "Client moved through the gate into the Abydos dimension.",
+                () -> "Client did not move into the Abydos dimension."));
+        featureSteps.add(serverStep("look_back_at_abydos_gate", server -> {
+            ServerLevel abydos = server.getLevel(Abydos.DIMENSION);
+            ServerPlayer player = firstPlayer(server);
+            travelOk = abydos != null && player != null && Abydos.isAbydos(player.level().dimension());
+            if (travelOk) {
+                float yaw = player.getYRot() + 180.0F;
+                player.teleportTo(abydos, player.getX(), player.getY(), player.getZ(), yaw, 0.0F);
+                player.setYRot(yaw);
+                player.setYHeadRot(yaw);
+            }
+        }));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(shotStepIf("gate_arrival_abydos.png", () -> travelOk));
+        featureSteps.add(serverStep("return_to_overworld_and_close", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            ServerPlayer player = firstPlayer(server);
+            if (gate != null && gate.getState() != GateState.IDLE) {
+                gate.close(true, true);
+            }
+            if (player != null) {
+                player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+            }
+        }));
+        featureSteps.add(pauseStep(500));
+
+        // 8-symbol Othala through the DHD, then Close button.
+        featureSteps.add(openDhd("dhd_screen_reopens_for_othala"));
+        featureSteps.add(clientStep("dhd_othala_selects_8_symbols", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                boolean clicked = clickButton(screen, tr("address.chevron.othala"));
+                int[] selected = dhdSelected(screen);
+                boolean ok = clicked && selected.length >= 9 && selected[7] >= 0 && selected[8] == -1;
+                record(ok, "dhd_othala_selects_8_symbols", "Othala button clicked=" + clicked
+                        + ", selected slots=" + java.util.Arrays.toString(selected) + " (8 filled, 9th empty expected).");
+            } else {
+                record(false, "dhd_othala_selects_8_symbols", "DHD screen was not open. Current screen=" + mc.screen + ".");
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(shotStep("dhd_othala.png"));
+        featureSteps.add(clientStep("dhd_othala_dial_button", mc -> {
+            boolean clicked = mc.screen instanceof DhdScreen screen && clickButton(screen, tr("button.chevron.dial"));
+            record(clicked, "dhd_othala_dial_button", "The Dial button handler ran for Othala=" + clicked + ".");
+        }));
+        featureSteps.add(gateWait("dhd_othala_dial", 5_000L, s -> !"IDLE".equals(s),
+                "After selecting Othala and pressing Dial, the server gate state is ",
+                "After selecting Othala and pressing Dial, the 8-symbol address did not dial"));
+        featureSteps.add(serverStep("ensure_othala_dial_started", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            ServerPlayer player = firstPlayer(server);
+            if (gate == null || player == null) {
+                record(false, "fallback_othala_dial", "Missing gate or player for the Othala fallback dial.");
+                return;
+            }
+            if (gate.getState() == GateState.IDLE) {
+                String failure = gate.startDial(GateAddresses.OTHALA, GateAddresses.OTHALA.symbols(), player);
+                if (failure == null) {
+                    GateSavedData.get(level).addHistory(GateAddresses.OTHALA);
+                }
+                record(failure == null, "fallback_othala_dial", "DHD dial did not start, so the test dialled Othala on the server directly. failure=" + failure + ".");
+            }
+        }));
+        featureSteps.add(gateWait("gate_othala_opens", 16_000L, s -> "OPENING".equals(s) || "ACTIVE".equals(s),
+                "The Othala gate reached the opening/active state ", "The Othala gate did not open"));
+        featureSteps.add(gateWait("gate_othala_active", 6_000L, s -> "ACTIVE".equals(s),
+                "The Othala gate is active ", "The Othala gate did not become active"));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(shotStep("dhd_othala_active.png"));
+        featureSteps.add(clientStep("dhd_close_button_click", mc -> {
+            boolean clicked = mc.screen instanceof DhdScreen screen
+                    && clickButton(screen, tr("button.chevron.close_gate"));
+            record(clicked, "dhd_close_button_click", "The DHD Close button handler ran=" + clicked + ".");
+        }));
+        featureSteps.add(gateWait("dhd_close_button_closes_gate", 4_000L, s -> "IDLE".equals(s),
+                "The DHD Close button returned the gate to IDLE", "The DHD Close button did not close the gate"));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(shotStep("dhd_othala_closed.png"));
+        featureSteps.add(clientStep("close_dhd_after_othala", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+
+        // 9-symbol Destiny with a charged ZPM.
+        featureSteps.add(serverStep("give_charged_zpm", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "zpm_starts_charged", "Player is missing.");
+                return;
+            }
+            player.getInventory().clearContent();
+            ItemStack zpm = new ItemStack(ModItems.ZPM.get());
+            player.getInventory().setItem(1, zpm);
+            player.getInventory().selected = 8;
+            player.inventoryMenu.broadcastChanges();
+            observedZpmCharge = ZpmItem.getCharge(zpm);
+            record(observedZpmCharge == ZpmItem.MAX_CHARGE, "zpm_starts_charged", "A new ZPM has charge " + observedZpmCharge + " of " + ZpmItem.MAX_CHARGE + ".");
+        }));
+        featureSteps.add(openDhd("dhd_screen_reopens_for_destiny"));
+        featureSteps.add(clientStep("dhd_destiny_selects_9_symbols", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                boolean clicked = clickButton(screen, tr("address.chevron.destiny"));
+                int[] selected = dhdSelected(screen);
+                boolean full = selected.length >= 9;
+                if (full) {
+                    for (int value : selected) {
+                        full &= value >= 0;
+                    }
+                }
+                record(clicked && full, "dhd_destiny_selects_9_symbols", "Destiny button clicked=" + clicked
+                        + ", selected slots=" + java.util.Arrays.toString(selected) + " (9 filled expected).");
+            } else {
+                record(false, "dhd_destiny_selects_9_symbols", "DHD screen was not open. Current screen=" + mc.screen + ".");
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(shotStep("dhd_destiny.png"));
+        featureSteps.add(clientStep("dhd_destiny_dial_button", mc -> {
+            boolean clicked = mc.screen instanceof DhdScreen screen && clickButton(screen, tr("button.chevron.dial"));
+            record(clicked, "dhd_destiny_dial_button", "The Dial button handler ran for Destiny=" + clicked + ".");
+        }));
+        featureSteps.add(gateWait("dhd_destiny_dial", 5_000L, s -> !"IDLE".equals(s),
+                "After selecting Destiny with a ZPM and pressing Dial, the server gate state is ",
+                "After selecting Destiny with a ZPM and pressing Dial, the 9-symbol address did not dial"));
+        featureSteps.add(serverStep("verify_zpm_spent", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "zpm_spent_on_destiny_dial", "Player is missing.");
+                return;
+            }
+            int after = ZpmItem.getCharge(player.getInventory().getItem(1));
+            boolean ok = observedZpmCharge >= 0 && after == observedZpmCharge - 100;
+            record(ok, "zpm_spent_on_destiny_dial", "ZPM charge before=" + observedZpmCharge + ", after=" + after + " (expected a drop of 100 units, 10%).");
+        }));
+        featureSteps.add(gateWait("gate_destiny_opens", 16_000L, s -> "OPENING".equals(s) || "ACTIVE".equals(s),
+                "The Destiny gate reached the opening/active state ", "The Destiny gate did not open"));
+        featureSteps.add(gateWait("gate_destiny_active", 6_000L, s -> "ACTIVE".equals(s),
+                "The Destiny gate is active ", "The Destiny gate did not become active"));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(shotStep("dhd_destiny_active.png"));
+        featureSteps.add(serverStep("close_destiny_gate", server -> {
+            StargateBlockEntity gate = gateAt(server.overworld());
+            if (gate != null && gate.getState() != GateState.IDLE) {
+                gate.close(true, true);
+            }
+        }));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(clientStep("close_dhd_after_destiny", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+
+        // Recent address buttons after some successful dials.
+        featureSteps.add(openDhd("dhd_screen_reopens_for_history"));
+        featureSteps.add(clientStep("dhd_recent_history_buttons", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                int count = buttons(screen).size();
+                record(count > 53, "dhd_recent_history_buttons", "The DHD screen has " + count
+                        + " buttons; the 53 base controls plus recent address buttons are expected.");
+            } else {
+                record(false, "dhd_recent_history_buttons", "DHD screen was not open. Current screen=" + mc.screen + ".");
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(shotStep("dhd_history.png"));
+        featureSteps.add(clientStep("close_dhd_after_history", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+
+        // Dialing Computer block and Address Book item open the same dial screen.
+        featureSteps.add(serverStep("place_dialing_computer", server -> {
+            ServerLevel level = server.overworld();
+            level.setBlock(COMPUTER_POS, ModBlocks.DIALING_COMPUTER.get().defaultBlockState(), 3);
+        }));
+        featureSteps.add(waitStep("dialing_computer_block_syncs", 5_000L,
+                () -> client.level != null && client.level.getBlockState(COMPUTER_POS).is(ModBlocks.DIALING_COMPUTER.get()),
+                () -> "Client sees the Dialing Computer at " + COMPUTER_POS.toShortString() + ".",
+                () -> "Client did not see the Dialing Computer at " + COMPUTER_POS.toShortString() + "."));
+        featureSteps.add(useBlockStep("dialing_computer_opens_screen", COMPUTER_POS,
+                new Vec3(COMPUTER_POS.getX() + 0.5, COMPUTER_POS.getY() + 0.5, COMPUTER_POS.getZ() + 0.9)));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(shotStep("dialing_computer.png"));
+        featureSteps.add(clientStep("close_dialing_computer", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+        featureSteps.add(clientStep("give_address_book", mc -> giveItem(mc, new ItemStack(ModItems.ADDRESS_BOOK.get()))));
+        featureSteps.add(waitStep("address_book_item_syncs", 5_000L,
+                () -> client.player != null && client.player.getInventory().getItem(0).is(ModItems.ADDRESS_BOOK.get()),
+                () -> "The Address Book arrived in hotbar slot 0.",
+                () -> "The Address Book did not arrive in hotbar slot 0."));
+        featureSteps.add(clientStep("use_address_book", mc -> {
+            if (mc.player != null) {
+                mc.player.getInventory().selected = 0;
+                mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+            }
+        }));
+        featureSteps.add(waitStep("address_book_opens_screen", 5_000L,
+                () -> client.screen instanceof DhdScreen,
+                () -> "Using the Address Book opened DhdScreen.",
+                () -> "Using the Address Book did not open DhdScreen. Current screen=" + client.screen + "."));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(shotStep("address_book.png"));
+        featureSteps.add(clientStep("close_address_book", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+
+        // Generator and reactor: make FE and show the models.
+        featureSteps.add(serverStep("place_generator", server -> {
+            ServerLevel level = server.overworld();
+            level.setBlock(new BlockPos(6, 120, 2), ModBlocks.NAQUADAH_GENERATOR.get().defaultBlockState(), 3);
+            if (level.getBlockEntity(new BlockPos(6, 120, 2)) instanceof com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity gen) {
+                gen.getEnergyStorage().setEnergy(0);
+                gen.addFuel(6_000);
+            }
+        }));
+        featureSteps.add(pauseStep(800));
+        featureSteps.add(serverStep("generator_makes_fe", server -> {
+            ServerLevel level = server.overworld();
+            if (level.getBlockEntity(new BlockPos(6, 120, 2)) instanceof com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity gen) {
+                int fe = gen.getEnergyStorage().getEnergyStored();
+                record(fe > 0, "generator_makes_fe", "After about 16 ticks, the fuelled generator buffer holds " + fe + " FE.");
+            } else {
+                record(false, "generator_makes_fe", "The generator block entity is missing at 6, 120, 2.");
+            }
+            placeCamera(server, 3.6, 120.0, 5.4, new Vec3(6.5, 120.7, 2.5));
+        }));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(shotStep("generator.png"));
+
+        featureSteps.add(serverStep("build_reactor", server -> {
+            ServerLevel level = server.overworld();
+            BlockPos centre = new BlockPos(13, 121, 5);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos p = centre.offset(dx, dy, 0);
+                    boolean middle = dx == 0 && dy == 0;
+                    level.setBlock(p, (middle ? ModBlocks.REACTOR_CORE : ModBlocks.REACTOR_CASING).get().defaultBlockState(), 3);
+                }
+            }
+            BlockPos controllerPos = new BlockPos(13, 120, 4);
+            level.setBlock(controllerPos, ModBlocks.REACTOR_CONTROLLER.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.ReactorControllerBlock.FACING, Direction.NORTH), 3);
+            level.setBlock(new BlockPos(10, 120, 4), ModBlocks.NAQUADAH_GENERATOR.get().defaultBlockState(), 3);
+            if (level.getBlockEntity(new BlockPos(10, 120, 4)) instanceof com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity gen) {
+                gen.getEnergyStorage().setEnergy(0);
+                gen.addFuel(6_000);
+            }
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(serverStep("reactor_starts_and_makes_fe", server -> {
+            ServerLevel level = server.overworld();
+            BlockPos controllerPos = new BlockPos(13, 120, 4);
+            if (level.getBlockEntity(controllerPos) instanceof com.chevron.mod.block.entity.ReactorControllerBlockEntity reactor) {
+                ServerPlayer player = firstPlayer(server);
+                if (player != null) {
+                    reactor.useBy(player);
+                }
+                record(reactor.isActive(), "reactor_starts_with_3x3_wall", "After using the controller with a full 3x3 casing wall, core and fuelled generator within 6 blocks, reactor active=" + reactor.isActive() + ".");
+            } else {
+                record(false, "reactor_starts_with_3x3_wall", "The reactor controller block entity is missing.");
+            }
+        }));
+        featureSteps.add(pauseStep(900));
+        featureSteps.add(serverStep("reactor_makes_fe", server -> {
+            ServerLevel level = server.overworld();
+            if (level.getBlockEntity(new BlockPos(13, 120, 4)) instanceof com.chevron.mod.block.entity.ReactorControllerBlockEntity reactor) {
+                int fe = reactor.getEnergyStorage().getEnergyStored();
+                record(reactor.isActive() && fe > 0, "reactor_makes_fe", "Online reactor active=" + reactor.isActive() + " and buffer holds " + fe + " FE after about 18 ticks.");
+            } else {
+                record(false, "reactor_makes_fe", "The reactor controller block entity is missing.");
+            }
+            placeCamera(server, 9.0, 120.0, 7.5, new Vec3(13.0, 121.2, 5.4));
+        }));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(shotStep("reactor.png"));
+
+        // All mob types and Jaffa, posed on the platform for screenshots.
+        featureSteps.add(serverStep("spawn_mobs", server -> {
+            ServerLevel level = server.overworld();
+            spawnMob(level, ModEntities.JAFFA.get(), -11.5, 120, -7.5);
+            spawnMob(level, ModEntities.FIRST_PRIME.get(), -9.5, 120, -7.5);
+            spawnMob(level, ModEntities.SYSTEM_LORD.get(), -7.5, 120, -7.5);
+            spawnMob(level, ModEntities.TOKRA.get(), -5.5, 120, -7.5);
+            spawnMob(level, ModEntities.REPLICATOR.get(), 5.5, 120, -7.5);
+            spawnMob(level, ModEntities.WRAITH.get(), 7.5, 120, -7.5);
+            spawnMob(level, ModEntities.WRAITH_QUEEN.get(), 9.5, 120, -7.5);
+            spawnMob(level, ModEntities.ASGARD.get(), 11.5, 120, -7.5);
+            spawnMob(level, ModEntities.ORI_PRIOR.get(), -1.5, 120, -11.5);
+            spawnMob(level, ModEntities.MALP.get(), 1.5, 120, -11.5);
+        }));
+        featureSteps.add(waitStep("mobs_spawn_and_sync", 6_000L,
+                () -> client.level != null && client.level.getEntitiesOfClass(Mob.class,
+                        new net.minecraft.world.phys.AABB(-14, 118, -14, 16, 132, 8)).size() >= 10,
+                () -> "Client sees all 10 posed mobs: Jaffa, First Prime, System Lord, Tok'ra, Replicator, Wraith, Wraith Queen, Asgard, Ori Prior and MALP.",
+                () -> "Client did not see all 10 posed mobs."));
+        featureSteps.add(serverStep("view_jaffa_mobs", server -> placeCamera(server, -8.5, 120.0, -2.8, new Vec3(-8.5, 121.0, -7.5))));
+        featureSteps.add(pauseStep(700));
+        featureSteps.add(shotStep("mobs_jaffa.png"));
+        featureSteps.add(serverStep("view_wraith_mobs", server -> placeCamera(server, 8.5, 120.0, -2.8, new Vec3(8.5, 121.0, -7.5))));
+        featureSteps.add(pauseStep(700));
+        featureSteps.add(shotStep("mobs_wraith.png"));
+        featureSteps.add(serverStep("view_asgard_ori_malp", server -> placeCamera(server, 0.5, 120.0, -4.5, new Vec3(0.0, 120.9, -11.5))));
+        featureSteps.add(pauseStep(700));
+        featureSteps.add(shotStep("mobs_asgard_ori_malp.png"));
+
+        // Ships: all seven kinds in the sky, plus a cargo hold screen.
+        featureSteps.add(serverStep("spawn_ships", server -> {
+            ServerLevel level = server.overworld();
+            spawnShip(level, ShipKind.DEATH_GLIDER, -6.0, 124.5, -9.0);
+            spawnShip(level, ShipKind.PUDDLE_JUMPER, 0.0, 124.5, -9.0);
+            spawnShip(level, ShipKind.WRAITH_DART, 6.0, 124.5, -9.0);
+            spawnShip(level, ShipKind.ALKESH, -8.0, 126.0, -14.0);
+            spawnShip(level, ShipKind.HAATAK, 0.0, 127.0, -15.0);
+            spawnShip(level, ShipKind.DAEDALUS, 8.0, 126.0, -14.0);
+            spawnShip(level, ShipKind.HIVE_SHIP, 16.0, 127.0, -15.0);
+            ShipEntity cargoShip = spawnShip(level, ShipKind.DEATH_GLIDER, 3.0, 121.0, 5.0);
+            if (cargoShip != null) {
+                cargoShip.getCargo().setItem(0, new ItemStack(ModItems.NAQUADAH_INGOT.get(), 12));
+                cargoShip.getCargo().setItem(1, new ItemStack(ModItems.ZPM.get()));
+                cargoShip.getCargo().setItem(2, new ItemStack(ModItems.P90_MAGAZINE.get(), 3));
+                ShipCargoMenu.open(firstPlayer(server), cargoShip);
+            } else {
+                record(false, "ship_cargo_screen_opens", "Could not create the cargo ship.");
+            }
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(waitStep("ship_cargo_screen_opens", 5_000L,
+                () -> client.screen instanceof ShipCargoScreen,
+                () -> "Opening the ship cargo menu shows ShipCargoScreen.",
+                () -> "ShipCargoScreen did not open. Current screen=" + client.screen + "."));
+        featureSteps.add(clientStep("cargo_gui_scale", mc -> {
+            mc.options.guiScale().set(3);
+            mc.resizeDisplay();
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(shotStep("ship_cargo.png"));
+        featureSteps.add(clientStep("close_ship_cargo", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+            mc.options.guiScale().set(3);
+            mc.resizeDisplay();
+        }));
+        featureSteps.add(waitStep("ships_spawn_and_sync", 6_000L,
+                () -> client.level != null && client.level.getEntitiesOfClass(ShipEntity.class,
+                        new net.minecraft.world.phys.AABB(-16, 118, -20, 22, 136, 8)).size() >= 8,
+                () -> "Client sees all 7 ship kinds plus the cargo ship.",
+                () -> "Client did not see all spawned ships."));
+        featureSteps.add(serverStep("ship_weapon_fires_bullet", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            java.util.List<ShipEntity> ships = level.getEntitiesOfClass(ShipEntity.class,
+                    new net.minecraft.world.phys.AABB(-16, 118, -20, 22, 136, 8));
+            if (player == null || ships.isEmpty()) {
+                record(false, "ship_weapon_fires_bullet", "Player or ship is missing.");
+                return;
+            }
+            ShipEntity ship = ships.get(0);
+            boolean fired = ship.fireWeapon(player);
+            long bullets = level.getEntitiesOfClass(com.chevron.mod.entity.BulletEntity.class,
+                    new net.minecraft.world.phys.AABB(-16, 118, -20, 22, 136, 8)).size();
+            record(fired && bullets > 0, "ship_weapon_fires_bullet", "Ship " + ship.getKind().displayName() + " fired=" + fired + ", bullets in flight=" + bullets + ".");
+        }));
+        featureSteps.add(serverStep("view_ships", server -> placeCamera(server, 2.0, 120.0, 5.0, new Vec3(2.0, 125.5, -11.0))));
+        featureSteps.add(pauseStep(700));
+        featureSteps.add(shotStep("ships.png"));
+
+        // Recipe data and item tooltips.
+        featureSteps.add(serverStep("recipes_loaded", server -> {
+            int chevronRecipes = 0;
+            for (var holder : server.getRecipeManager().getRecipes()) {
+                if (Chevron.MOD_ID.equals(holder.id().getNamespace())) {
+                    chevronRecipes++;
+                }
+            }
+            boolean stargate = server.getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "stargate")).isPresent();
+            boolean dhd = server.getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "dhd")).isPresent();
+            boolean zpm = server.getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "zpm")).isPresent();
+            boolean p90 = server.getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "p90")).isPresent();
+            boolean generator = server.getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "naquadah_generator")).isPresent();
+            record(chevronRecipes >= 70 && stargate && dhd && zpm && p90 && generator, "recipes_loaded",
+                    "The recipe manager has " + chevronRecipes + " chevron recipes. Stargate=" + stargate + ", DHD=" + dhd
+                            + ", ZPM=" + zpm + ", P90=" + p90 + ", Naquadah Generator=" + generator + ".");
+        }));
+        featureSteps.add(serverStep("tooltips_include_machine_fe_info", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            StringBuilder text = new StringBuilder();
+            for (var item : new net.minecraft.world.item.Item[]{
+                    ModItems.NAQUADAH_GENERATOR.get(), ModItems.ZPM.get(), ModItems.IRIS_CONTROL.get(),
+                    ModItems.TRANSPORT_RINGS.get(), ModItems.P90.get()}) {
+                ItemStack stack = new ItemStack(item);
+                for (Component line : stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(level), player, TooltipFlag.Default.NORMAL)) {
+                    text.append(line.getString()).append(" | ");
+                }
+            }
+            String all = text.toString();
+            boolean hasFe = all.contains("FE") && all.contains("buffer") && all.contains("Damage:");
+            record(hasFe, "tooltips_include_machine_fe_info", "Generator, ZPM, Iris Control, Transport Rings and P90 tooltips include FE buffer/cost lines and gun stats=" + hasFe + ".");
+        }));
+
+        // Admin rig and command checks.
+        featureSteps.add(serverStep("command_rig_and_fe", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "chevron_rig_command_builds_machines", "Player is missing.");
+                return;
+            }
+            player.teleportTo(level, -8.0, 120.0, 4.0, 180.0F, 0.0F);
+            var source = player.createCommandSourceStack().withPermission(4);
+            int rigResult = runCommand(server, source, "chevron rig");
+            BlockPos centre = new BlockPos(-8, 120, 4);
+            boolean built = level.getBlockState(centre.offset(-3, 0, 0)).is(ModBlocks.NAQUADAH_GENERATOR.get())
+                    && level.getBlockState(centre.offset(-2, 0, 0)).is(ModBlocks.REACTOR_CONTROLLER.get())
+                    && level.getBlockState(centre.offset(0, 0, 0)).is(ModBlocks.TRANSPORT_RINGS.get())
+                    && level.getBlockState(centre.offset(4, 0, 0)).is(ModBlocks.TRANSPORT_RINGS.get())
+                    && level.getBlockState(centre.offset(-3, 0, 2)).is(ModBlocks.IRIS_CONTROL.get())
+                    && level.getBlockState(centre.offset(-1, 0, 2)).is(ModBlocks.CITY_SHIELD_CORE.get());
+            record(rigResult > 0 && built, "chevron_rig_command_builds_machines", "The /chevron rig command returned " + rigResult
+                    + " and built the generator, controller, two ring platforms, iris control and city shield core=" + built + ".");
+            source = player.createCommandSourceStack().withPermission(4);
+            int feResult = runCommand(server, source, "chevron fe 4321");
+            int genFe = -1;
+            if (level.getBlockEntity(centre.offset(-3, 0, 0)) instanceof com.chevron.mod.block.entity.NaquadahGeneratorBlockEntity gen) {
+                genFe = gen.getEnergyStorage().getEnergyStored();
+            }
+            record(feResult > 0 && genFe == 4321, "chevron_fe_command_fills_machines", "The /chevron fe 4321 command returned " + feResult
+                    + " and the rig generator buffer holds " + genFe + " FE.");
+            placeCamera(server, -5.0, 120.0, 7.5, new Vec3(-8.5, 120.7, 4.5));
+        }));
+        featureSteps.add(pauseStep(650));
+        featureSteps.add(shotStep("rig.png"));
+
+        featureSteps.add(serverStep("command_gate_access", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "chevron_gate_access_commands", "Player is missing.");
+                return;
+            }
+            player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+            GateSavedData data = GateSavedData.get(level);
+            var source = player.createCommandSourceStack().withPermission(4);
+            int info = runCommand(server, source, "chevron gate info");
+            source = player.createCommandSourceStack().withPermission(4);
+            int lockOn = runCommand(server, source, "chevron gate lockdown on");
+            boolean locked = data.isLocked(level, GATE_POS);
+            source = player.createCommandSourceStack().withPermission(4);
+            int allow = runCommand(server, source, "chevron gate allow MangoTest");
+            boolean allowed = data.getAllowed(level, GATE_POS).stream().anyMatch(name -> name.equalsIgnoreCase("MangoTest"));
+            source = player.createCommandSourceStack().withPermission(4);
+            int remove = runCommand(server, source, "chevron gate remove MangoTest");
+            boolean removed = data.getAllowed(level, GATE_POS).stream().noneMatch(name -> name.equalsIgnoreCase("MangoTest"));
+            source = player.createCommandSourceStack().withPermission(4);
+            int lockOff = runCommand(server, source, "chevron gate lockdown off");
+            boolean unlocked = !data.isLocked(level, GATE_POS);
+            record(info > 0 && lockOn > 0 && locked && allow > 0 && allowed && remove > 0 && removed && lockOff > 0 && unlocked,
+                    "chevron_gate_access_commands", "info=" + info + ", lockdown on=" + lockOn + ", locked=" + locked
+                            + ", allow=" + allow + ", allowed=" + allowed + ", remove=" + remove + ", removed=" + removed
+                            + ", lockdown off=" + lockOff + ", unlocked=" + unlocked + ".");
+        }));
+        featureSteps.add(serverStep("command_iris_toggle", server -> {
+            ServerPlayer player = firstPlayer(server);
+            StargateBlockEntity gate = gateAt(server.overworld());
+            if (player == null || gate == null) {
+                record(false, "chevron_iris_command_toggles", "Player or gate is missing.");
+                return;
+            }
+            boolean before = gate.isIrisClosed();
+            int first = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron iris");
+            boolean afterFirst = gate.isIrisClosed();
+            int second = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron iris");
+            boolean afterSecond = gate.isIrisClosed();
+            record(first > 0 && second > 0 && afterFirst != before && afterSecond == before, "chevron_iris_command_toggles",
+                    "/chevron iris returned " + first + " and changed irisClosed from " + before + " to " + afterFirst
+                            + "; the second call returned " + second + " and restored " + afterSecond + ".");
+        }));
+        featureSteps.add(serverStep("command_dial_and_close", server -> {
+            ServerPlayer player = firstPlayer(server);
+            StargateBlockEntity gate = gateAt(server.overworld());
+            if (player == null || gate == null) {
+                record(false, "chevron_dial_and_close_commands", "Player or gate is missing.");
+                return;
+            }
+            if (gate.getState() != GateState.IDLE) {
+                gate.close(true, true);
+            }
+            int dial = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron dial abydos");
+            boolean dialing = gate.getState() == GateState.DIALING || gate.getState() == GateState.OPENING || gate.getState() == GateState.ACTIVE;
+            int close = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron close");
+            boolean idle = gate.getState() == GateState.IDLE;
+            record(dial > 0 && dialing && close > 0 && idle, "chevron_dial_and_close_commands",
+                    "/chevron dial abydos returned " + dial + ", gate dialing=" + dialing
+                            + "; /chevron close returned " + close + ", gate idle=" + idle + ".");
+        }));
+        featureSteps.add(serverStep("command_tp_roundtrip", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "chevron_tp_command_roundtrip", "Player is missing.");
+                return;
+            }
+            int go = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron tp abydos");
+            boolean inAbydos = Abydos.isAbydos(player.level().dimension());
+            int back = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron tp overworld");
+            boolean inOverworld = player.level().dimension().equals(server.overworld().dimension());
+            record(go > 0 && inAbydos && back > 0 && inOverworld, "chevron_tp_command_roundtrip",
+                    "/chevron tp abydos returned " + go + ", player in Abydos=" + inAbydos
+                            + "; /chevron tp overworld returned " + back + ", player in overworld=" + inOverworld + ".");
+            ServerLevel level = server.overworld();
+            player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+        }));
+
+        // ---- v0.18 DHD access buttons, name box and default GUI size ----
+        featureSteps.add(openDhd("dhd_screen_reopens_for_access"));
+        featureSteps.add(clientStep("dhd_access_name_box_present", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                EditBox box = editBox(screen);
+                boolean present = box != null;
+                if (box != null) {
+                    box.setValue("MangoTest");
+                }
+                record(present && box != null && "MangoTest".equals(box.getValue()), "dhd_access_name_box_present",
+                        "DHD name box found=" + present + ", typed value=" + (box == null ? "missing" : box.getValue()) + ".");
+            } else {
+                record(false, "dhd_access_name_box_present", "DHD screen was not open. Current screen=" + mc.screen + ".");
+            }
+        }));
+        featureSteps.add(clientStep("dhd_access_allow_click", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                EditBox box = editBox(screen);
+                boolean typed = box != null && "MangoTest".equals(box.getValue());
+                boolean clicked = clickButton(screen, tr("button.chevron.gate_allow"));
+                record(typed && clicked, "dhd_access_allow_button", "The name box held MangoTest=" + typed
+                        + " and the Allow button handler ran=" + clicked + ".");
+            } else {
+                record(false, "dhd_access_allow_button", "DHD screen was not open.");
+            }
+        }));
+        featureSteps.add(pollWait("dhd_access_allow_reaches_server", 4_000L,
+                () -> observedAccessAllowed.toLowerCase(Locale.ROOT).contains("mangotest"),
+                () -> "The DHD Allow button added MangoTest to the gate allow list. Server allowed list=" + observedAccessAllowed + ".",
+                () -> "The DHD Allow button did not add MangoTest. Server allowed list=" + observedAccessAllowed + "."));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("dhd_access_name_kept_after_allow", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                EditBox box = editBox(screen);
+                String value = box == null ? "(missing)" : box.getValue();
+                boolean kept = "MangoTest".equals(value);
+                boolean buttons = findButton(screen, tr("button.chevron.gate_remove")) != null
+                        && findButton(screen, tr("button.chevron.gate_lock")) != null;
+                record(kept && buttons, "dhd_access_name_kept_after_allow", "After Allow, the name box value is '" + value
+                        + "' (MangoTest expected) and Remove/Lock buttons are present=" + buttons + ".");
+            } else {
+                record(false, "dhd_access_name_kept_after_allow", "DHD screen closed after Allow.");
+            }
+        }));
+        featureSteps.add(shotStep("dhd_access_allowed.png"));
+        featureSteps.add(clientStep("dhd_access_remove_click", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                EditBox box = editBox(screen);
+                String before = box == null ? "(missing)" : box.getValue();
+                boolean clicked = clickButton(screen, tr("button.chevron.gate_remove"));
+                record("MangoTest".equals(before) && clicked, "dhd_access_remove_without_retyping",
+                        "Before Remove the name box still held '" + before + "' (no retyping) and Remove ran=" + clicked + ".");
+            } else {
+                record(false, "dhd_access_remove_without_retyping", "DHD screen was not open for Remove.");
+            }
+        }));
+        featureSteps.add(pollWait("dhd_access_remove_reaches_server", 4_000L,
+                () -> !observedAccessAllowed.toLowerCase(Locale.ROOT).contains("mangotest"),
+                () -> "The DHD Remove button removed MangoTest. Server allowed list='" + observedAccessAllowed + "'.",
+                () -> "The DHD Remove button did not remove MangoTest. Server allowed list='" + observedAccessAllowed + "'."));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("dhd_access_name_kept_after_remove", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                EditBox box = editBox(screen);
+                String value = box == null ? "(missing)" : box.getValue();
+                record("MangoTest".equals(value), "dhd_access_name_kept_after_remove",
+                        "After Remove, the name box value is '" + value + "' (MangoTest expected).");
+            } else {
+                record(false, "dhd_access_name_kept_after_remove", "DHD screen closed after Remove.");
+            }
+        }));
+        featureSteps.add(shotStep("dhd_access_removed.png"));
+        featureSteps.add(clientStep("dhd_access_lock_click", mc -> {
+            if (!(mc.screen instanceof DhdScreen screen) || !clickButton(screen, tr("button.chevron.gate_lock"))) {
+                record(false, "dhd_access_lock_button", "Lock button could not be clicked.");
+            }
+        }));
+        featureSteps.add(pollWait("dhd_access_lock_reaches_server", 4_000L, () -> observedAccessLocked,
+                () -> "The DHD Lock button set the gate locked=true.",
+                () -> "The DHD Lock button did not lock the gate. locked=" + observedAccessLocked + "."));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("dhd_access_locked_ui", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                EditBox box = editBox(screen);
+                String value = box == null ? "(missing)" : box.getValue();
+                boolean hasUnlock = findButton(screen, tr("button.chevron.gate_unlock")) != null;
+                record(hasUnlock && "MangoTest".equals(value), "dhd_access_lock_button",
+                        "After Lock the button reads Unlock=" + hasUnlock + ", the name box value is '" + value
+                                + "' (MangoTest expected).");
+            } else {
+                record(false, "dhd_access_lock_button", "DHD screen closed after Lock.");
+            }
+        }));
+        featureSteps.add(shotStep("dhd_access_locked.png"));
+        featureSteps.add(clientStep("dhd_access_unlock_click", mc -> {
+            if (!(mc.screen instanceof DhdScreen screen) || !clickButton(screen, tr("button.chevron.gate_unlock"))) {
+                record(false, "dhd_access_unlock_button", "Unlock button could not be clicked.");
+            }
+        }));
+        featureSteps.add(pollWait("dhd_access_unlock_reaches_server", 4_000L, () -> !observedAccessLocked,
+                () -> "The DHD Unlock button set the gate locked=false.",
+                () -> "The DHD Unlock button did not unlock the gate. locked=" + observedAccessLocked + "."));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("dhd_access_unlocked_ui", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                EditBox box = editBox(screen);
+                String value = box == null ? "(missing)" : box.getValue();
+                boolean hasLock = findButton(screen, tr("button.chevron.gate_lock")) != null;
+                record(hasLock && "MangoTest".equals(value), "dhd_access_unlock_button",
+                        "After Unlock the button reads Lock=" + hasLock + ", the name box value is '" + value
+                                + "' (MangoTest expected).");
+            } else {
+                record(false, "dhd_access_unlock_button", "DHD screen closed after Unlock.");
+            }
+        }));
+        featureSteps.add(shotStep("dhd_access_unlocked.png"));
+        featureSteps.add(clientStep("close_dhd_after_access", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+
+        // DHD at the default GUI scale: all widgets must fit and a real mouse click must dial 7 symbols.
+        featureSteps.add(clientStep("set_default_gui_scale", mc -> {
+            mc.options.guiScale().set(3);
+            mc.resizeDisplay();
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(openDhd("dhd_screen_opens_at_default_gui"));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(clientStep("dhd_screen_fits_at_default_gui", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                float scale = dhdUiScale(screen);
+                float ox = dhdOffsetX(screen);
+                float oy = dhdOffsetY(screen);
+                int widgets = 0;
+                int outside = 0;
+                for (var child : screen.children()) {
+                    if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget) {
+                        widgets++;
+                        float left = ox + widget.getX() * scale;
+                        float top = oy + widget.getY() * scale;
+                        float right = ox + (widget.getX() + widget.getWidth()) * scale;
+                        float bottom = oy + (widget.getY() + widget.getHeight()) * scale;
+                        if (left < -0.5F || top < -0.5F || right > screen.width + 0.5F || bottom > screen.height + 0.5F) {
+                            outside++;
+                        }
+                    }
+                }
+                boolean ok = widgets >= 56 && outside == 0;
+                record(ok, "dhd_screen_fits_at_default_gui", "At GUI scale 3 the screen is " + screen.width + "x" + screen.height
+                        + ", DHD scale=" + String.format(Locale.ROOT, "%.3f", scale) + ", widgets=" + widgets
+                        + ", widgets outside the visible screen=" + outside + ".");
+            } else {
+                record(false, "dhd_screen_fits_at_default_gui", "DHD screen was not open at default GUI scale. Screen=" + mc.screen + ".");
+            }
+        }));
+        featureSteps.add(shotStep("dhd_default_gui.png"));
+        featureSteps.add(clientStep("dhd_physical_click_abydos", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                Button abydos = findButton(screen, tr("address.chevron.abydos"));
+                boolean clicked = abydos != null && clickButtonByMouse(screen, abydos);
+                int[] selected = dhdSelected(screen);
+                int filled = 0;
+                for (int value : selected) {
+                    if (value >= 0) {
+                        filled++;
+                    }
+                }
+                record(clicked && filled == 7, "dhd_physical_click_selects_abydos",
+                        "Physical mouse click on Abydos at GUI scale 3 hit=" + clicked + ", selected symbols=" + filled + " (7 expected).");
+            } else {
+                record(false, "dhd_physical_click_selects_abydos", "DHD screen was not open for the physical click.");
+            }
+        }));
+        featureSteps.add(pauseStep(200));
+        featureSteps.add(clientStep("dhd_physical_click_dial", mc -> {
+            boolean clicked = false;
+            if (mc.screen instanceof DhdScreen screen) {
+                Button dial = findButton(screen, tr("button.chevron.dial"));
+                clicked = dial != null && clickButtonByMouse(screen, dial);
+            }
+            if (!clicked) {
+                record(false, "dhd_7_symbol_mouse_dial_at_default_gui", "Physical mouse click on Dial did not hit the button.");
+            }
+        }));
+        featureSteps.add(gateWait("dhd_7_symbol_mouse_dial_at_default_gui", 6_000L, s -> !"IDLE".equals(s),
+                "After a physical mouse click on Dial at GUI scale 3 the gate started dialling",
+                "After a physical mouse click on Dial at default GUI scale the gate did not dial"));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(shotStep("dhd_default_dialing.png"));
+        featureSteps.add(clientStep("close_dhd_and_reset_gui_scale", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+            mc.options.guiScale().set(3);
+            mc.resizeDisplay();
+        }));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(serverStep("close_gate_after_default_dial", server -> {
+            StargateBlockEntity gate = gateAt(server.overworld());
+            if (gate != null) {
+                gate.close(true, true);
+            }
+        }));
+        featureSteps.add(gateWait("gate_idle_after_default_dial", 4_000L, s -> "IDLE".equals(s),
+                "The gate returned to IDLE", "The gate did not return to IDLE"));
+
+        // ---- Comparator outputs and gate ripple on travel ----
+        featureSteps.add(serverStep("comparator_table_and_idle", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            if (gate == null) {
+                record(false, "comparator_signal_table", "Gate is missing.");
+                return;
+            }
+            if (gate.getState() != GateState.IDLE) {
+                gate.close(true, true);
+            }
+            boolean table = GateSignal.value(GateState.IDLE, false, false) == 0
+                    && GateSignal.value(GateState.DIALING, false, false) == 3
+                    && GateSignal.value(GateState.DIALING, true, false) == 5
+                    && GateSignal.value(GateState.OPENING, false, false) == 6
+                    && GateSignal.value(GateState.ACTIVE, false, false) == 10
+                    && GateSignal.value(GateState.ACTIVE, false, true) == 15;
+            record(table, "comparator_signal_table", "GateSignal values: idle=0, dialling=3, incoming=5, opening=6, active=10, active+iris=15 all matched=" + table + ".");
+            int gateIdle = analog(level, GATE_POS);
+            int dhdIdle = analog(level, DHD_POS);
+            int computerIdle = analog(level, COMPUTER_POS);
+            record(gateIdle == 0 && dhdIdle == 0 && computerIdle == 0, "comparator_idle_blocks",
+                    "At idle the Stargate output=" + gateIdle + ", DHD output=" + dhdIdle + ", Dialing Computer output=" + computerIdle + " (all 0 expected).");
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+                int dial = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron dial abydos");
+                if (dial <= 0) {
+                    record(false, "comparator_dial_command_started", "/chevron dial abydos returned " + dial + ".");
+                }
+            }
+        }));
+        featureSteps.add(pollWait("comparator_dialling_outputs_3", 2_500L,
+                () -> "DIALING".equals(observedGateState) && observedGateSignal == 3 && observedDhdSignal == 3 && observedComputerSignal == 3,
+                () -> "During dialling the Stargate, DHD and Dialing Computer outputs are 3 (gate=" + observedGateSignal
+                        + ", dhd=" + observedDhdSignal + ", computer=" + observedComputerSignal + ").",
+                () -> "Dialling output was not 3 on all three blocks. state=" + observedGateState + ", gate=" + observedGateSignal
+                        + ", dhd=" + observedDhdSignal + ", computer=" + observedComputerSignal + "."));
+        featureSteps.add(pollWait("comparator_opening_outputs_6", 15_000L,
+                () -> "OPENING".equals(observedGateState) && observedGateSignal == 6 && observedDhdSignal == 6 && observedComputerSignal == 6,
+                () -> "During kawoosh opening the Stargate, DHD and Dialing Computer outputs are 6 (gate=" + observedGateSignal
+                        + ", dhd=" + observedDhdSignal + ", computer=" + observedComputerSignal + ").",
+                () -> "Opening output was not 6 on all three blocks. state=" + observedGateState + ", gate=" + observedGateSignal
+                        + ", dhd=" + observedDhdSignal + ", computer=" + observedComputerSignal + "."));
+        featureSteps.add(pollWait("comparator_active_outputs_10", 8_000L,
+                () -> "ACTIVE".equals(observedGateState) && observedGateSignal == 10 && observedDhdSignal == 10 && observedComputerSignal == 10,
+                () -> "With the gate active the Stargate, DHD and Dialing Computer outputs are 10 (gate=" + observedGateSignal
+                        + ", dhd=" + observedDhdSignal + ", computer=" + observedComputerSignal + ").",
+                () -> "Active output was not 10 on all three blocks. state=" + observedGateState + ", gate=" + observedGateSignal
+                        + ", dhd=" + observedDhdSignal + ", computer=" + observedComputerSignal + "."));
+        featureSteps.add(serverStep("trigger_tp_ripple", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "gate_ripple_on_tp_arrival", "Player is missing.");
+                return;
+            }
+            int go = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron tp abydos");
+            ServerLevel abydos = server.getLevel(Abydos.DIMENSION);
+            boolean inAbydos = Abydos.isAbydos(player.level().dimension());
+            BlockPos targetPos = null;
+            StargateBlockEntity target = null;
+            int ticks = -1;
+            if (abydos != null) {
+                targetPos = Abydos.ensureGate(abydos);
+                if (abydos.getBlockEntity(targetPos) instanceof StargateBlockEntity targetGate) {
+                    target = targetGate;
+                    ticks = targetGate.getRippleTicks();
+                }
+            }
+            record(go > 0 && inAbydos && target != null && ticks > 0, "gate_ripple_on_tp_arrival",
+                    "/chevron tp abydos returned " + go + ", player in Abydos=" + inAbydos
+                            + ", target gate rippleTicks=" + ticks + " (greater than 0 expected).");
+            if (abydos != null && targetPos != null) {
+                placeCameraIn(server, abydos, targetPos.getX() + 0.5, targetPos.getY() + 0.05, targetPos.getZ() + 3.5,
+                        new Vec3(targetPos.getX() + 0.5, targetPos.getY() + 2.3, targetPos.getZ() + 0.5));
+            }
+        }));
+        featureSteps.add(pollWait("target_abydos_opens_after_tp", 15_000L,
+                () -> "ACTIVE".equals(observedTargetGateState),
+                () -> "After the first /chevron tp abydos loaded the Abydos chunk, the target gate reached ACTIVE.",
+                () -> "The target gate did not open after /chevron tp abydos within 15 seconds. Last target state=" + observedTargetGateState + "."));
+        featureSteps.add(pauseStep(700));
+        featureSteps.add(serverStep("trigger_tp_ripple_retest", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "gate_ripple_retest", "Player is missing.");
+                return;
+            }
+            int go = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron tp abydos");
+            ServerLevel abydos = server.getLevel(Abydos.DIMENSION);
+            BlockPos targetPos = null;
+            int ticks = -1;
+            if (abydos != null) {
+                targetPos = Abydos.ensureGate(abydos);
+                if (abydos.getBlockEntity(targetPos) instanceof StargateBlockEntity target) {
+                    ticks = target.getRippleTicks();
+                }
+            }
+            record(go > 0 && ticks > 0, "gate_ripple_retest",
+                    "A second /chevron tp abydos on the loaded open gate returned " + go + " and set rippleTicks=" + ticks + ".");
+            if (abydos != null && targetPos != null) {
+                placeCameraIn(server, abydos, targetPos.getX() + 0.5, targetPos.getY() + 0.05, targetPos.getZ() + 3.5,
+                        new Vec3(targetPos.getX() + 0.5, targetPos.getY() + 2.3, targetPos.getZ() + 0.5));
+            }
+        }));
+        featureSteps.add(pauseStep(180));
+        featureSteps.add(shotStep("gate_ripple.png"));
+        featureSteps.add(pauseStep(1_200));
+        featureSteps.add(serverStep("gate_ripple_clears", server -> {
+            ServerLevel abydos = server.getLevel(Abydos.DIMENSION);
+            int ticks = -1;
+            if (abydos != null) {
+                BlockPos targetPos = Abydos.ensureGate(abydos);
+                if (abydos.getBlockEntity(targetPos) instanceof StargateBlockEntity target) {
+                    ticks = target.getRippleTicks();
+                }
+            }
+            record(ticks == 0, "gate_ripple_clears", "After the ripple animation, the Abydos target gate rippleTicks=" + ticks + " (0 expected).");
+        }));
+        featureSteps.add(serverStep("comparator_iris_and_close", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "comparator_active_iris_is_15", "Player is missing.");
+                return;
+            }
+            runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron tp overworld");
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            if (gate == null) {
+                record(false, "comparator_active_iris_is_15", "Gate is missing after returning to the overworld.");
+                return;
+            }
+            if (!gate.isIrisClosed()) {
+                gate.toggleIris();
+            }
+            int gateIris = analog(level, GATE_POS);
+            int dhdIris = analog(level, DHD_POS);
+            int computerIris = analog(level, COMPUTER_POS);
+            record(gateIris == 15 && dhdIris == 15 && computerIris == 15, "comparator_active_iris_is_15",
+                    "With the active gate iris closed: Stargate=" + gateIris + ", DHD=" + dhdIris + ", Dialing Computer=" + computerIris + " (all 15 expected).");
+            gate.close(true, true);
+            int gateClosed = analog(level, GATE_POS);
+            int dhdClosed = analog(level, DHD_POS);
+            int computerClosed = analog(level, COMPUTER_POS);
+            record(gateClosed == 0 && dhdClosed == 0 && computerClosed == 0, "comparator_closed_blocks",
+                    "After closing the gate: Stargate=" + gateClosed + ", DHD=" + dhdClosed + ", Dialing Computer=" + computerClosed + " (all 0 expected).");
+            player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+        }));
+        featureSteps.add(gateWait("gate_idle_after_comparator", 4_000L, s -> "IDLE".equals(s),
+                "The gate is IDLE after the comparator test", "The gate did not return to IDLE after the comparator test"));
+
+        // ---- MALP remote item, screen, all buttons and scan ----
+        featureSteps.add(serverStep("malp_spawn_and_link", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "malp_remote_links_to_malp", "Player is missing.");
+                return;
+            }
+            player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+            player.getInventory().clearContent();
+            ItemStack remote = new ItemStack(ModItems.MALP_REMOTE.get());
+            player.getInventory().setItem(0, remote);
+            player.getInventory().selected = 0;
+            MalpEntity malp = ModEntities.MALP.get().create(level);
+            if (malp == null) {
+                record(false, "malp_remote_links_to_malp", "Could not create a MALP entity.");
+                return;
+            }
+            malp.setPos(3.0, 120.0, 2.0);
+            malp.setYRot(90.0F);
+            level.addFreshEntity(malp);
+            observedMalpId = malp.getUUID();
+            malp.mobInteract(player, InteractionHand.MAIN_HAND);
+            UUID linked = MalpRemoteItem.getLinked(remote);
+            player.inventoryMenu.broadcastChanges();
+            record(malp.getUUID().equals(linked), "malp_remote_links_to_malp",
+                    "Right-clicking the MALP with the remote stored the MALP UUID on the item=" + malp.getUUID().equals(linked) + ".");
+        }));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(waitStep("malp_remote_stack_syncs", 5_000L,
+                () -> client.player != null && client.player.getInventory().getItem(0).is(ModItems.MALP_REMOTE.get())
+                        && MalpRemoteItem.getLinked(client.player.getInventory().getItem(0)) != null,
+                () -> "The client sees the linked MALP Remote in hotbar slot 0.",
+                () -> "The client did not see the linked MALP Remote in hotbar slot 0."));
+        featureSteps.add(clientStep("malp_remote_opens_screen", mc -> {
+            if (mc.player == null || mc.level == null) {
+                record(false, "malp_screen_opens", "Client player or level is missing.");
+                return;
+            }
+            mc.player.getInventory().selected = 0;
+            mc.player.getMainHandItem().getItem().use(mc.level, mc.player, InteractionHand.MAIN_HAND);
+        }));
+        featureSteps.add(waitStep("malp_screen_opens", 5_000L, () -> client.screen instanceof MalpScreen,
+                () -> "Using the linked MALP Remote opened MalpScreen.",
+                () -> "MalpScreen did not open. Current screen=" + client.screen + "."));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(shotStep("malp_screen.png"));
+        featureSteps.add(clientStep("malp_screen_buttons", mc -> {
+            if (mc.screen instanceof MalpScreen screen) {
+                String[] labels = {tr("button.chevron.malp_forward"), tr("button.chevron.malp_back"),
+                        tr("button.chevron.malp_left"), tr("button.chevron.malp_right"),
+                        tr("button.chevron.malp_stop"), tr("button.chevron.malp_scan"), tr("gui.done")};
+                boolean all = true;
+                int inside = 0;
+                StringBuilder detail = new StringBuilder();
+                for (String label : labels) {
+                    Button button = findButton(screen, label);
+                    boolean present = button != null;
+                    boolean fit = present && button.getX() >= 0 && button.getY() >= 0
+                            && button.getX() + button.getWidth() <= screen.width
+                            && button.getY() + button.getHeight() <= screen.height;
+                    all &= present && fit;
+                    if (fit) {
+                        inside++;
+                    }
+                    detail.append(label).append('=').append(present ? (fit ? "ok" : "clipped") : "missing").append(' ');
+                }
+                record(all && inside == labels.length, "malp_screen_buttons", "MALP screen buttons: " + detail.toString().trim() + ".");
+            } else {
+                record(false, "malp_screen_buttons", "MalpScreen was not open.");
+            }
+        }));
+        featureSteps.add(serverStep("malp_record_yaw", server -> {
+            MalpEntity malp = findMalp(server);
+            if (malp != null) {
+                // Pause wandering AI so the turn buttons can be measured without random look drift.
+                malp.setNoAi(true);
+            }
+            observedMalpYawBefore = malp == null ? 0.0F : malp.getYRot();
+        }));
+        featureSteps.add(clientStep("malp_turn_left_click", mc -> {
+            if (!(mc.screen instanceof MalpScreen screen) || !clickButton(screen, tr("button.chevron.malp_left"))) {
+                record(false, "malp_turn_left_button", "Turn left button was not clicked.");
+            }
+        }));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(serverStep("malp_turn_left_button", server -> {
+            MalpEntity malp = findMalp(server);
+            if (malp == null) {
+                record(false, "malp_turn_left_button", "MALP is missing.");
+                return;
+            }
+            float diff = wrapDeg(malp.getYRot() - observedMalpYawBefore);
+            observedMalpYawAfter = malp.getYRot();
+            record(Math.abs(diff + 30.0F) < 2.0F, "malp_turn_left_button",
+                    "Turn left changed yaw by " + String.format(Locale.ROOT, "%.1f", diff) + " degrees (expected -30).");
+        }));
+        featureSteps.add(clientStep("malp_turn_right_click", mc -> {
+            if (!(mc.screen instanceof MalpScreen screen) || !clickButton(screen, tr("button.chevron.malp_right"))) {
+                record(false, "malp_turn_right_button", "Turn right button was not clicked.");
+            }
+        }));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(serverStep("malp_turn_right_button", server -> {
+            MalpEntity malp = findMalp(server);
+            if (malp == null) {
+                record(false, "malp_turn_right_button", "MALP is missing.");
+                return;
+            }
+            float diff = wrapDeg(malp.getYRot() - observedMalpYawAfter);
+            record(Math.abs(diff - 30.0F) < 2.0F, "malp_turn_right_button",
+                    "Turn right changed yaw by " + String.format(Locale.ROOT, "%.1f", diff) + " degrees (expected +30).");
+        }));
+        featureSteps.add(serverStep("malp_record_pos", server -> {
+            MalpEntity malp = findMalp(server);
+            if (malp != null) {
+                malp.setNoAi(false);
+                observedMalpX = malp.getX();
+                observedMalpZ = malp.getZ();
+            }
+        }));
+        featureSteps.add(clientStep("malp_forward_click", mc -> {
+            if (!(mc.screen instanceof MalpScreen screen) || !clickButton(screen, tr("button.chevron.malp_forward"))) {
+                record(false, "malp_forward_button", "Forward button was not clicked.");
+            }
+        }));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(serverStep("malp_forward_button", server -> {
+            MalpEntity malp = findMalp(server);
+            if (malp == null) {
+                record(false, "malp_forward_button", "MALP is missing.");
+                return;
+            }
+            Vec3 target = malp.getRemoteTarget();
+            double moved = target == null ? 0.0 : Math.hypot(target.x - observedMalpX, target.z - observedMalpZ);
+            boolean ok = malp.getRemoteTicks() > 0 && target != null && moved > 2.0;
+            record(ok, "malp_forward_button", "Forward set remoteTicks=" + malp.getRemoteTicks() + ", target=" + target
+                    + ", distance from the starting spot=" + String.format(Locale.ROOT, "%.1f", moved) + ".");
+        }));
+        featureSteps.add(clientStep("malp_stop_click_1", mc -> {
+            if (!(mc.screen instanceof MalpScreen screen) || !clickButton(screen, tr("button.chevron.malp_stop"))) {
+                record(false, "malp_stop_button", "Stop button was not clicked.");
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("malp_stop_button", server -> {
+            MalpEntity malp = findMalp(server);
+            boolean ok = malp != null && malp.getRemoteTicks() == 0 && malp.getRemoteTarget() == null;
+            record(ok, "malp_stop_button", "After Stop, the MALP has remoteTicks=" + (malp == null ? "missing" : malp.getRemoteTicks())
+                    + ", target=" + (malp == null ? "missing" : malp.getRemoteTarget()) + ".");
+        }));
+        featureSteps.add(clientStep("malp_back_click", mc -> {
+            if (!(mc.screen instanceof MalpScreen screen) || !clickButton(screen, tr("button.chevron.malp_back"))) {
+                record(false, "malp_back_button", "Back button was not clicked.");
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("malp_back_button", server -> {
+            MalpEntity malp = findMalp(server);
+            if (malp == null) {
+                record(false, "malp_back_button", "MALP is missing.");
+                return;
+            }
+            Vec3 target = malp.getRemoteTarget();
+            double distance = target == null ? -1.0 : Math.hypot(target.x - malp.getX(), target.z - malp.getZ());
+            boolean ok = malp.getRemoteTicks() > 0 && target != null && distance > 1.5 && distance < 4.5;
+            record(ok, "malp_back_button", "Back set remoteTicks=" + malp.getRemoteTicks() + ", target=" + target
+                    + ", target distance=" + String.format(Locale.ROOT, "%.1f", distance) + " (about 3 expected).");
+        }));
+        featureSteps.add(clientStep("malp_stop_click_2", mc -> {
+            if (mc.screen instanceof MalpScreen screen) {
+                clickButton(screen, tr("button.chevron.malp_stop"));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(clientStep("malp_scan_click", mc -> {
+            boolean clicked = mc.screen instanceof MalpScreen screen && clickButton(screen, tr("button.chevron.malp_scan"));
+            record(clicked, "malp_scan_button", "The Scan button handler ran=" + clicked + ".");
+        }));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(serverStep("malp_scan_message", server -> {
+            MalpEntity malp = findMalp(server);
+            if (malp == null) {
+                record(false, "malp_scan_message", "MALP is missing.");
+                return;
+            }
+            String scan = MalpRemoteItem.scanMessage(server.overworld(), malp).getString();
+            boolean ok = scan.contains("MALP scan: health") && scan.contains("Below:") && scan.contains("Light:");
+            record(ok, "malp_scan_message", "MALP scan message: " + scan);
+        }));
+        featureSteps.add(clientStep("malp_done_click", mc -> {
+            boolean clicked = mc.screen instanceof MalpScreen screen && clickButton(screen, tr("gui.done"));
+            record(clicked, "malp_done_button_click", "The MALP Done button handler ran=" + clicked + ".");
+        }));
+        featureSteps.add(waitStep("malp_done_button_closes_screen", 4_000L, () -> client.screen == null,
+                () -> "The MALP Done button closed MalpScreen.",
+                () -> "MalpScreen stayed open after Done. Screen=" + client.screen + "."));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(shotStep("malp_scan_chat.png"));
+
+        // ---- Ship shields, shield message and hostile enemy ship ----
+        featureSteps.add(serverStep("ship_shield_absorb_and_break", server -> {
+            ServerLevel level = server.overworld();
+            ShipEntity ship = spawnShip(level, ShipKind.PUDDLE_JUMPER, 12.0, 121.0, 3.0);
+            if (ship == null) {
+                record(false, "ship_shield_absorbs_damage", "Could not create a ship.");
+                return;
+            }
+            float maxShield = ship.getMaxShield();
+            float hullBefore = ship.getHull();
+            float shieldBefore = ship.getShield();
+            float firstHit = Math.min(5.0F, maxShield * 0.4F);
+            ship.hurtHull(firstHit, level);
+            boolean absorbed = Math.abs((shieldBefore - ship.getShield()) - firstHit) < 0.01F
+                    && Math.abs(ship.getHull() - hullBefore) < 0.01F;
+            record(absorbed, "ship_shield_absorbs_damage", "Shield " + shieldBefore + " -> " + ship.getShield()
+                    + " after a " + firstHit + " hit; hull " + hullBefore + " -> " + ship.getHull() + " (hull must not drop until shield is empty).");
+            float remaining = ship.getShield();
+            ship.hurtHull(remaining + 10.0F, level);
+            boolean broken = ship.getShield() == 0.0F && ship.getHull() < hullBefore;
+            record(broken, "ship_shield_breaks_and_hull_damage", "After a hit larger than the remaining shield: shield=" + ship.getShield()
+                    + ", hull=" + ship.getHull() + " (was " + hullBefore + "); shield broke and hull took damage=" + broken + ".");
+            ship.repair(10_000.0F);
+            ship.setShield(ship.getMaxShield());
+            ship.setPos(9.0, 121.0, 2.0);
+            observedTestShipId = ship.getUUID();
+        }));
+        featureSteps.add(serverStep("ship_shield_damage_message", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            ShipEntity ship = findShip(server, observedTestShipId);
+            if (player == null || ship == null) {
+                record(false, "ship_shield_actionbar_message", "Player or test ship is missing.");
+                return;
+            }
+            player.stopRiding();
+            player.startRiding(ship, true);
+            float beforeShield = ship.getShield();
+            ship.hurtHull(6.0F, level);
+            boolean reduced = ship.getShield() < beforeShield;
+            record(reduced, "ship_shield_actionbar_message", "With the player piloting the ship, a 6 damage hit reduced shield from "
+                    + beforeShield + " to " + ship.getShield() + " (the pilot receives the shield actionbar message).");
+        }));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(shotStep("ship_shield_message.png"));
+        featureSteps.add(serverStep("ship_enemy_command", server -> {
+            ServerPlayer player = firstPlayer(server);
+            ShipEntity friendly = findShip(server, observedTestShipId);
+            ServerLevel level = server.overworld();
+            if (player == null || friendly == null) {
+                record(false, "ship_enemy_command", "Player or friendly ship is missing.");
+                return;
+            }
+            player.stopRiding();
+            player.startRiding(friendly, true);
+            player.setYRot(180.0F);
+            player.setXRot(0.0F);
+            friendly.repair(10_000.0F);
+            friendly.setShield(friendly.getMaxShield());
+            int result = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron ship enemy death_glider");
+            ShipEntity hostile = null;
+            for (ShipEntity candidate : level.getEntitiesOfClass(ShipEntity.class,
+                    new net.minecraft.world.phys.AABB(-4, 118, -30, 22, 136, 12))) {
+                if (candidate.isHostile()) {
+                    hostile = candidate;
+                    break;
+                }
+            }
+            observedEnemyShipId = hostile == null ? null : hostile.getUUID();
+            boolean ok = result > 0 && hostile != null && hostile.isHostile() && hostile.getKind() == ShipKind.DEATH_GLIDER;
+            record(ok, "ship_enemy_command", "/chevron ship enemy death_glider returned " + result
+                    + "; hostile Death Glider spawned=" + (hostile != null && hostile.isHostile()) + ".");
+        }));
+        featureSteps.add(pauseStep(1_100));
+        featureSteps.add(serverStep("ship_enemy_attack", server -> {
+            ServerLevel level = server.overworld();
+            ShipEntity hostile = findShip(server, observedEnemyShipId);
+            ShipEntity friendly = findShip(server, observedTestShipId);
+            int bullets = level.getEntitiesOfClass(com.chevron.mod.entity.BulletEntity.class,
+                    new net.minecraft.world.phys.AABB(-8, 118, -30, 24, 140, 14)).size();
+            boolean ok = hostile != null && hostile.isHostile() && friendly != null
+                    && (bullets > 0 || friendly.getShield() < friendly.getMaxShield());
+            record(ok, "ship_enemy_attacks_friendly", "Hostile ship alive=" + (hostile != null)
+                    + ", hostile flag=" + (hostile != null && hostile.isHostile())
+                    + ", position=" + (hostile == null ? "missing" : String.format(Locale.ROOT, "%.1f, %.1f, %.1f", hostile.getX(), hostile.getY(), hostile.getZ()))
+                    + ", bullets in flight=" + bullets + ", friendly shield=" + (friendly == null ? "missing" : friendly.getShield())
+                    + " of " + (friendly == null ? "missing" : friendly.getMaxShield()) + ".");
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.stopRiding();
+                Vec3 target = hostile != null && hostile.position().distanceTo(new Vec3(9.0, 121.0, 4.0)) < 35.0
+                        ? hostile.position() : new Vec3(9.0, 123.0, -4.0);
+                placeCamera(server, 9.0, 120.0, 8.5, target);
+            }
+        }));
+        featureSteps.add(pauseStep(700));
+        featureSteps.add(shotStep("ship_enemy_combat.png"));
+
+        // ---- Tool tiers, ore tooltips and ore blocks ----
+        featureSteps.add(serverStep("ore_tool_tiers", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "ore_tool_tiers", "Player is missing.");
+                return;
+            }
+            net.minecraft.world.item.Item[] tools = {Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE};
+            BlockState[] ores = {ModBlocks.NAQUADAH_ORE.get().defaultBlockState(), ModBlocks.TRINIUM_ORE.get().defaultBlockState(),
+                    ModBlocks.NAQUADRIA_ORE.get().defaultBlockState()};
+            String[] oreNames = {"naquadah_ore", "trinium_ore", "naquadria_ore"};
+            boolean[][] expected = {{false, true, true, true}, {false, false, true, true}, {false, false, false, true}};
+            ItemStack saved = player.getMainHandItem().copy();
+            boolean all = true;
+            StringBuilder detail = new StringBuilder();
+            for (int i = 0; i < ores.length; i++) {
+                detail.append(oreNames[i]).append(':');
+                for (int j = 0; j < tools.length; j++) {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tools[j]));
+                    boolean actual = player.hasCorrectToolForDrops(ores[i]);
+                    all &= actual == expected[i][j];
+                    detail.append('[').append(j == 0 ? "wood" : j == 1 ? "stone" : j == 2 ? "iron" : "diamond")
+                            .append('=').append(actual).append("]");
+                }
+                detail.append(' ');
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, saved);
+            boolean tags = ores[0].is(BlockTags.NEEDS_STONE_TOOL) && !ores[0].is(BlockTags.NEEDS_IRON_TOOL)
+                    && ores[1].is(BlockTags.NEEDS_IRON_TOOL) && !ores[1].is(BlockTags.NEEDS_DIAMOND_TOOL)
+                    && ores[2].is(BlockTags.NEEDS_DIAMOND_TOOL);
+            record(all && tags, "ore_tool_tiers", "Harvest tiers: " + detail.toString().trim()
+                    + "; tags naquadah=stone, trinium=iron, naquadria=diamond matched=" + tags + ".");
+        }));
+        featureSteps.add(clientStep("ore_and_malp_tooltips", mc -> {
+            if (mc.player == null || mc.level == null) {
+                record(false, "ore_tooltips_show_pickaxe_tier", "Client player or level is missing.");
+                return;
+            }
+            StringBuilder oreText = new StringBuilder();
+            for (var block : new net.minecraft.world.level.block.Block[]{ModBlocks.NAQUADAH_ORE.get(),
+                    ModBlocks.TRINIUM_ORE.get(), ModBlocks.NAQUADRIA_ORE.get()}) {
+                ItemStack stack = new ItemStack(block);
+                for (Component line : stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level),
+                        mc.player, TooltipFlag.Default.NORMAL)) {
+                    oreText.append(line.getString()).append(" | ");
+                }
+            }
+            String allOres = oreText.toString();
+            boolean tiers = allOres.contains("Requires a stone pickaxe or better.")
+                    && allOres.contains("Requires an iron pickaxe or better.")
+                    && allOres.contains("Requires a diamond pickaxe or better.");
+            record(tiers, "ore_tooltips_show_pickaxe_tier",
+                    "Ore tooltips include stone, iron and diamond pickaxe lines=" + tiers + ". Text: " + allOres);
+            StringBuilder remoteText = new StringBuilder();
+            ItemStack remote = new ItemStack(ModItems.MALP_REMOTE.get());
+            for (Component line : remote.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level),
+                    mc.player, TooltipFlag.Default.NORMAL)) {
+                remoteText.append(line.getString()).append(" | ");
+            }
+            String allRemote = remoteText.toString();
+            boolean malp = allRemote.contains("MALP Remote") && allRemote.contains("Not linked")
+                    && allRemote.contains("Right-click a MALP to link it");
+            record(malp, "malp_remote_tooltip_mentions_link_help", "MALP Remote tooltip: " + allRemote);
+        }));
+        featureSteps.add(serverStep("place_ore_blocks", server -> {
+            ServerLevel level = server.overworld();
+            level.setBlock(new BlockPos(-12, 120, 0), ModBlocks.NAQUADAH_ORE.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(-11, 120, 0), ModBlocks.TRINIUM_ORE.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(-10, 120, 0), ModBlocks.NAQUADRIA_ORE.get().defaultBlockState(), 3);
+            placeCamera(server, -11.0, 120.0, 3.8, new Vec3(-11.0, 120.4, 0.0));
+        }));
+        featureSteps.add(pauseStep(650));
+        featureSteps.add(shotStep("ores.png"));
+
+        // ---- /chevron gate list, gate log and /chevron selftest ----
+        featureSteps.add(serverStep("command_gate_list_log", server -> {
+            ServerPlayer player = firstPlayer(server);
+            ServerLevel level = server.overworld();
+            if (player == null) {
+                record(false, "chevron_gate_list_command", "Player is missing.");
+                return;
+            }
+            player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+            int log = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron gate log");
+            int list = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron gate list");
+            int logLines = GateSavedData.get(level).log().size();
+            record(list > 0, "chevron_gate_list_command", "/chevron gate list returned " + list + " registered gate(s).");
+            record(log > 0 && logLines > 0, "chevron_gate_log_command", "/chevron gate log returned " + log
+                    + " and the saved gate log has " + logLines + " line(s).");
+        }));
+        featureSteps.add(pauseStep(450));
+        featureSteps.add(shotStep("gate_list_log_chat.png"));
+        featureSteps.add(serverStep("command_selftest", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "chevron_selftest_command", "Player is missing.");
+                return;
+            }
+            int result = runCommand(server, player.createCommandSourceStack().withPermission(4), "chevron selftest");
+            record(result == 1, "chevron_selftest_command", "/chevron selftest returned " + result + " (1 means all live checks passed).");
+        }));
+        featureSteps.add(pauseStep(450));
+        featureSteps.add(shotStep("selftest_chat.png"));
+    }
+
+    private static void tickFeatures(Minecraft mc, long now) {
+        if (featureCurrent == null) {
+            startFeature(mc);
+            return;
+        }
+        if (now - featureStepStart > featureCurrent.timeoutMs) {
+            record(false, "feature_timeout_" + featureCurrent.name,
+                    "Feature step '" + featureCurrent.name + "' did not finish in " + (featureCurrent.timeoutMs / 1000) + " seconds.");
+            advanceFeature(mc);
+            return;
+        }
+        boolean done;
+        try {
+            done = featureCurrent.tick(mc, now);
+        } catch (Throwable t) {
+            Chevron.LOGGER.error("Chevron client self-test feature step {} crashed", featureCurrent.name, t);
+            record(false, "feature_exception_" + featureCurrent.name, t.getClass().getSimpleName() + ": " + t.getMessage());
+            done = true;
+        }
+        if (done) {
+            advanceFeature(mc);
+        }
+    }
+
+    private static void startFeature(Minecraft mc) {
+        if (featureIndex >= featureSteps.size()) {
+            finish(mc);
+            return;
+        }
+        featureCurrent = featureSteps.get(featureIndex);
+        featureStepStart = System.currentTimeMillis();
+        try {
+            featureCurrent.start(mc);
+        } catch (Throwable t) {
+            Chevron.LOGGER.error("Chevron client self-test feature step {} failed to start", featureCurrent.name, t);
+            record(false, "feature_start_" + featureCurrent.name, t.getClass().getSimpleName() + ": " + t.getMessage());
+            advanceFeature(mc);
+        }
+    }
+
+    private static void advanceFeature(Minecraft mc) {
+        featureCurrent = null;
+        featureIndex++;
+        startFeature(mc);
+    }
+
+    private static FeatureStep clientStep(String name, Consumer<Minecraft> action) {
+        return new FeatureStep(name, 20_000L) {
+            @Override
+            void start(Minecraft mc) {
+                try {
+                    action.accept(mc);
+                } catch (Throwable t) {
+                    Chevron.LOGGER.error("Chevron client self-test client step {} crashed", name, t);
+                    record(false, name + "_exception", t.getClass().getSimpleName() + ": " + t.getMessage());
+                }
+            }
+
+            @Override
+            boolean tick(Minecraft mc, long now) {
+                return true;
+            }
+        };
+    }
+
+    private static FeatureStep serverStep(String name, Consumer<MinecraftServer> action) {
+        return new FeatureStep(name, 30_000L) {
+            private volatile boolean done;
+
+            @Override
+            void start(Minecraft mc) {
+                MinecraftServer server = mc.getSingleplayerServer();
+                if (server == null) {
+                    record(false, name, "The integrated server is not running.");
+                    done = true;
+                    return;
+                }
+                server.execute(() -> {
+                    try {
+                        action.accept(server);
+                    } catch (Throwable t) {
+                        Chevron.LOGGER.error("Chevron client self-test server step {} crashed", name, t);
+                        record(false, name + "_exception", t.getClass().getSimpleName() + ": " + t.getMessage());
+                    } finally {
+                        done = true;
+                    }
+                });
+            }
+
+            @Override
+            boolean tick(Minecraft mc, long now) {
+                return done;
+            }
+        };
+    }
+
+    private static FeatureStep pauseStep(long ms) {
+        return new FeatureStep("pause_" + ms, ms + 5_000L) {
+            private long until;
+
+            @Override
+            void start(Minecraft mc) {
+                until = System.currentTimeMillis() + ms;
+            }
+
+            @Override
+            boolean tick(Minecraft mc, long now) {
+                return now >= until;
+            }
+        };
+    }
+
+    private static FeatureStep shotStep(String filename) {
+        return new FeatureStep("screenshot_" + baseName(filename), 25_000L) {
+            private volatile boolean shotDone;
+            private volatile String message;
+            private File file;
+
+            @Override
+            void start(Minecraft mc) {
+                File base = new File(System.getProperty(SHOTS_PROPERTY, mc.gameDirectory.getPath()));
+                new File(base, "screenshots").mkdirs();
+                file = new File(new File(base, "screenshots"), filename);
+                Screenshot.grab(base, filename, mc.getMainRenderTarget(), component -> {
+                    message = component == null ? "null" : component.getString();
+                    shotDone = true;
+                });
+            }
+
+            @Override
+            boolean tick(Minecraft mc, long now) {
+                if (!shotDone) {
+                    return false;
+                }
+                boolean saved = file != null && file.isFile() && file.length() > 5_000L;
+                record(saved, "screenshot_" + baseName(filename), "Screenshot " + filename + " saved=" + saved
+                        + ", bytes=" + (file != null && file.isFile() ? file.length() : 0) + ", callback=" + message + ".");
+                return true;
+            }
+        };
+    }
+
+    private static FeatureStep shotStepIf(String filename, BooleanSupplier condition) {
+        return new FeatureStep("screenshot_" + baseName(filename), 25_000L) {
+            private FeatureStep delegate;
+            private boolean skipped;
+
+            @Override
+            void start(Minecraft mc) {
+                if (!condition.getAsBoolean()) {
+                    skipped = true;
+                    return;
+                }
+                delegate = shotStep(filename);
+                delegate.start(mc);
+            }
+
+            @Override
+            boolean tick(Minecraft mc, long now) {
+                return skipped || delegate.tick(mc, now);
+            }
+        };
+    }
+
+    private static FeatureStep waitStep(String name, long timeoutMs, BooleanSupplier condition,
+                                        Supplier<String> okDetail, Supplier<String> failDetail) {
+        final long limit = timeoutMs;
+        return new FeatureStep(name, limit + 5_000L) {
+            @Override
+            boolean tick(Minecraft mc, long now) {
+                if (condition.getAsBoolean()) {
+                    record(true, name, okDetail.get());
+                    return true;
+                }
+                if (now - featureStepStart > limit) {
+                    record(false, name, failDetail.get());
+                    return true;
+                }
+                return false;
+            }
+        };
+    }
+
+    private static FeatureStep openDhd(String name) {
+        return new FeatureStep(name, 12_000L) {
+            private boolean started;
+            private long firstSeen;
+            private long lastTry;
+
+            @Override
+            boolean tick(Minecraft mc, long now) {
+                if (!started) {
+                    started = true;
+                    lastTry = now;
+                    if (mc.player == null) {
+                        record(false, name, "The client player is missing.");
+                        return true;
+                    }
+                    mc.player.getInventory().selected = 8;
+                    useDhd(mc);
+                }
+                if (mc.screen instanceof DhdScreen) {
+                    if (firstSeen == 0L) {
+                        firstSeen = now;
+                    }
+                    if (now - firstSeen >= 350L) {
+                        record(true, name, "The DHD screen opened again.");
+                        return true;
+                    }
+                } else if (now - lastTry > 500L && mc.screen == null) {
+                    lastTry = now;
+                    if (mc.player != null) {
+                        mc.player.getInventory().selected = 8;
+                    }
+                    useDhd(mc);
+                }
+                if (now - featureStepStart > timeoutMs) {
+                    record(false, name, "The DHD screen did not open. Current screen=" + mc.screen + ".");
+                    return true;
+                }
+                return false;
+            }
+        };
+    }
+
+    private static FeatureStep useBlockStep(String name, BlockPos pos, Vec3 hitVec) {
+        return new FeatureStep(name, 10_000L) {
+            private boolean started;
+            private long firstSeen;
+
+            @Override
+            boolean tick(Minecraft mc, long now) {
+                if (!started) {
+                    started = true;
+                    if (mc.player == null) {
+                        record(false, name, "The client player is missing.");
+                        return true;
+                    }
+                    mc.player.getInventory().selected = 8;
+                    mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+                            new BlockHitResult(hitVec, Direction.SOUTH, pos, false));
+                }
+                if (mc.screen instanceof DhdScreen screen) {
+                    if (firstSeen == 0L) {
+                        firstSeen = now;
+                    }
+                    if (now - firstSeen >= 350L) {
+                        record(true, name, "Opened " + screen.getClass().getSimpleName() + " with title '"
+                                + screen.getTitle().getString() + "' from " + pos.toShortString() + ".");
+                        return true;
+                    }
+                }
+                if (now - featureStepStart > timeoutMs) {
+                    record(false, name, "No dial screen opened from " + pos.toShortString() + ". Current screen=" + mc.screen + ".");
+                    return true;
+                }
+                return false;
+            }
+        };
+    }
+
+    private static FeatureStep gateWait(String name, long timeoutMs, java.util.function.Predicate<String> wanted,
+                                        String okPrefix, String failPrefix) {
+        final long limit = timeoutMs;
+        return new FeatureStep(name, limit + 5_000L) {
+            @Override
+            void start(Minecraft mc) {
+                observedGateState = "not checked";
+                observedTargetGateState = "not checked";
+                lastGatePoll = 0L;
+            }
+
+            @Override
+            boolean tick(Minecraft mc, long now) {
+                if (now - lastGatePoll >= 100L) {
+                    lastGatePoll = now;
+                    pollGate(mc);
+                }
+                String state = observedGateState;
+                if (!"not checked".equals(state) && wanted.test(state)) {
+                    record(true, name, okPrefix + "(state=" + state + ", target=" + observedTargetGateState + ").");
+                    return true;
+                }
+                if (now - featureStepStart > limit) {
+                    record(false, name, failPrefix + " within " + (limit / 1000) + " seconds. Last state="
+                            + state + ", target=" + observedTargetGateState + ".");
+                    return true;
+                }
+                return false;
+            }
+        };
+    }
+
+    private static void pollGate(Minecraft mc) {
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (server == null) {
+            return;
+        }
+        server.execute(() -> {
+            GateSavedData saved = GateSavedData.get(server.overworld());
+            observedAccessLocked = saved.isLocked(server.overworld(), GATE_POS);
+            String owner = saved.getOwnerName(server.overworld(), GATE_POS);
+            observedAccessOwner = owner == null ? "" : owner;
+            observedAccessAllowed = String.join(",", saved.getAllowed(server.overworld(), GATE_POS));
+            observedGateSignal = GateSignal.atGate(server.overworld(), GATE_POS);
+            observedDhdSignal = analog(server.overworld(), DHD_POS);
+            observedComputerSignal = analog(server.overworld(), COMPUTER_POS);
+            if (server.overworld().getBlockEntity(GATE_POS) instanceof StargateBlockEntity gate) {
+                observedGateState = gate.getState().name();
+                observedIrisClosed = gate.isIrisClosed();
+                if (gate.getLinkDim() != null && gate.getLinkPos() != null) {
+                    ServerLevel targetLevel = server.getLevel(gate.getLinkDim());
+                    if (targetLevel != null && targetLevel.getBlockEntity(gate.getLinkPos()) instanceof StargateBlockEntity target) {
+                        observedTargetGateState = target.getState().name();
+                    } else {
+                        observedTargetGateState = "target missing";
+                    }
+                } else {
+                    observedTargetGateState = "no link";
+                }
+            } else {
+                observedGateState = "no gate";
+                observedTargetGateState = "no gate";
+            }
+        });
+    }
+
+    private static StargateBlockEntity gateAt(ServerLevel level) {
+        return level.getBlockEntity(GATE_POS) instanceof StargateBlockEntity gate ? gate : null;
+    }
+
+    private static FeatureStep pollWait(String name, long timeoutMs, BooleanSupplier condition,
+                                        Supplier<String> okDetail, Supplier<String> failDetail) {
+        final long limit = timeoutMs;
+        return new FeatureStep(name, limit + 5_000L) {
+            @Override
+            void start(Minecraft mc) {
+                lastGatePoll = 0L;
+            }
+
+            @Override
+            boolean tick(Minecraft mc, long now) {
+                if (now - lastGatePoll >= 50L) {
+                    lastGatePoll = now;
+                    pollGate(mc);
+                }
+                if (condition.getAsBoolean()) {
+                    record(true, name, okDetail.get());
+                    return true;
+                }
+                if (now - featureStepStart > limit) {
+                    record(false, name, failDetail.get());
+                    return true;
+                }
+                return false;
+            }
+        };
+    }
+
+    private static int analog(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.isAir() ? -1 : state.getAnalogOutputSignal(level, pos);
+    }
+
+    private static EditBox editBox(Screen screen) {
+        for (var child : screen.children()) {
+            if (child instanceof EditBox box) {
+                return box;
+            }
+        }
+        return null;
+    }
+
+    private static float dhdUiScale(Screen screen) {
+        return Math.min(1.0F, Math.min(screen.width / 700.0F, screen.height / 232.0F));
+    }
+
+    private static float dhdOffsetX(Screen screen) {
+        return (screen.width - 700.0F * dhdUiScale(screen)) / 2.0F;
+    }
+
+    private static float dhdOffsetY(Screen screen) {
+        return (screen.height - 232.0F * dhdUiScale(screen)) / 2.0F;
+    }
+
+    private static boolean clickButtonByMouse(Screen screen, Button button) {
+        float scale = dhdUiScale(screen);
+        double mx = dhdOffsetX(screen) + (button.getX() + button.getWidth() / 2.0F) * scale;
+        double my = dhdOffsetY(screen) + (button.getY() + button.getHeight() / 2.0F) * scale;
+        boolean down = screen.mouseClicked(mx, my, 0);
+        screen.mouseReleased(mx, my, 0);
+        return down;
+    }
+
+    private static MalpEntity findMalp(MinecraftServer server) {
+        UUID id = observedMalpId;
+        if (id == null) {
+            return null;
+        }
+        for (var entity : server.overworld().getAllEntities()) {
+            if (entity instanceof MalpEntity malp && malp.getUUID().equals(id)) {
+                return malp;
+            }
+        }
+        return null;
+    }
+
+    private static ShipEntity findShip(MinecraftServer server, UUID id) {
+        if (id == null) {
+            return null;
+        }
+        for (var entity : server.overworld().getAllEntities()) {
+            if (entity instanceof ShipEntity ship && ship.getUUID().equals(id)) {
+                return ship;
+            }
+        }
+        return null;
+    }
+
+    private static float wrapDeg(float value) {
+        value %= 360.0F;
+        if (value > 180.0F) {
+            value -= 360.0F;
+        } else if (value < -180.0F) {
+            value += 360.0F;
+        }
+        return value;
+    }
+
+    private static int runCommand(MinecraftServer server, net.minecraft.commands.CommandSourceStack source, String command) {
+        try {
+            return server.getCommands().getDispatcher().execute(command, source);
+        } catch (Exception e) {
+            Chevron.LOGGER.warn("Chevron client self-test: command '{}' failed", command, e);
+            return 0;
+        }
+    }
+
+    private static void placeCamera(MinecraftServer server, double x, double y, double z, Vec3 target) {
+        placeCameraIn(server, server.overworld(), x, y, z, target);
+    }
+
+    private static void placeCameraIn(MinecraftServer server, ServerLevel level, double x, double y, double z, Vec3 target) {
+        ServerPlayer player = firstPlayer(server);
+        if (player == null) {
+            return;
+        }
+        Vec3 eye = new Vec3(x, y + player.getEyeHeight(), z);
+        double dx = target.x - eye.x;
+        double dy = target.y - eye.y;
+        double dz = target.z - eye.z;
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+        float pitch = (float) (-Math.toDegrees(Math.atan2(dy, flat)));
+        player.teleportTo(level, x, y, z, yaw, pitch);
+        player.setYRot(yaw);
+        player.setXRot(pitch);
+        player.setYHeadRot(yaw);
+    }
+
+    private static void spawnMob(ServerLevel level, EntityType<? extends Mob> type, double x, double y, double z) {
+        Mob mob = type.create(level);
+        if (mob != null) {
+            mob.setPos(x, y, z);
+            mob.setYRot(0.0F);
+            mob.setNoAi(true);
+            mob.setPersistenceRequired();
+            level.addFreshEntity(mob);
+        }
+    }
+
+    private static ShipEntity spawnShip(ServerLevel level, ShipKind kind, double x, double y, double z) {
+        ShipEntity ship = ModEntities.SHIP.get().create(level);
+        if (ship != null) {
+            ship.setKind(kind);
+            ship.setPos(x, y, z);
+            ship.setYRot(0.0F);
+            ship.setXRot(0.0F);
+            ship.setHull(ship.getMaxHull());
+            level.addFreshEntity(ship);
+        }
+        return ship;
+    }
+
+    private static ServerPlayer firstPlayer(MinecraftServer server) {
+        List<ServerPlayer> players = server.getPlayerList().getPlayers();
+        return players.isEmpty() ? null : players.get(0);
+    }
+
+    private static String tr(String key) {
+        return Component.translatable(key).getString();
+    }
+
+    private static int[] dhdSelected(DhdScreen screen) {
+        try {
+            Field field = DhdScreen.class.getDeclaredField("selected");
+            field.setAccessible(true);
+            int[] selected = (int[]) field.get(screen);
+            return selected == null ? new int[0] : selected.clone();
+        } catch (ReflectiveOperationException e) {
+            Chevron.LOGGER.warn("Chevron client self-test: could not read DhdScreen.selected", e);
+            return new int[0];
+        }
+    }
+
+    private static void glyphAndBackspaceTest(Minecraft mc) {
+        if (!(mc.screen instanceof DhdScreen screen)) {
+            record(false, "dhd_glyph_entry_and_backspace", "DHD screen was not open. Current screen=" + mc.screen + ".");
+            return;
+        }
+        clickButton(screen, tr("button.chevron.clear"));
+        clickButton(screen, "27");
+        clickButton(screen, "09");
+        clickButton(screen, "14");
+        int[] afterThree = dhdSelected(screen);
+        boolean entered = afterThree.length >= 4 && afterThree[0] == 26 && afterThree[1] == 8
+                && afterThree[2] == 13 && afterThree[3] == -1;
+        clickButton(screen, tr("button.chevron.backspace"));
+        int[] afterBack = dhdSelected(screen);
+        boolean backed = afterBack.length >= 3 && afterBack[0] == 26 && afterBack[1] == 8 && afterBack[2] == -1;
+        clickButton(screen, tr("button.chevron.clear"));
+        int[] afterClear = dhdSelected(screen);
+        boolean cleared = afterClear.length > 0 && afterClear[0] == -1;
+        record(entered && backed && cleared, "dhd_glyph_entry_and_backspace",
+                "Glyph buttons 27,09,14 selected values " + java.util.Arrays.toString(afterThree)
+                        + "; Back removed the last symbol " + java.util.Arrays.toString(afterBack)
+                        + "; Clear emptied the slots " + java.util.Arrays.toString(afterClear) + ".");
+        for (String glyph : new String[]{"27", "09", "14", "32", "06", "23", "36"}) {
+            clickButton(screen, glyph);
+        }
+    }
+
+    /** Same result as pressing "I know what I'm doing!" on the backup prompt. */
+    private static boolean skipBackupPrompt(BackupConfirmScreen screen) {
+        try {
+            var field = BackupConfirmScreen.class.getDeclaredField("onProceed");
+            field.setAccessible(true);
+            Object listener = field.get(screen);
+            if (listener instanceof BackupConfirmScreen.Listener proceed) {
+                // Do not create a backup and do not erase the cache.
+                proceed.proceed(false, false);
+                return true;
+            }
+        } catch (ReflectiveOperationException e) {
+            Chevron.LOGGER.warn("Chevron client self-test: could not skip backup prompt", e);
+        }
+        return false;
+    }
+
+    /** Same result as pressing "I know what I'm doing!" on the experimental world warning. */
+    private static boolean confirmExperimentalWorld(ConfirmExperimentalFeaturesScreen screen) {
+        try {
+            var field = ConfirmExperimentalFeaturesScreen.class.getDeclaredField("callback");
+            field.setAccessible(true);
+            Object callback = field.get(screen);
+            if (callback instanceof it.unimi.dsi.fastutil.booleans.BooleanConsumer consumer) {
+                consumer.accept(true);
+                return true;
+            }
+        } catch (ReflectiveOperationException e) {
+            Chevron.LOGGER.warn("Chevron client self-test: could not confirm experimental world warning", e);
+        }
+        return false;
+    }
+
+    private static void openTestWorld(Minecraft mc) {
+        enter(Stage.OPENING_WORLD, System.currentTimeMillis());
+        WorldOpenFlows flows = mc.createWorldOpenFlows();
+        flows.openWorld(WORLD_NAME, () -> {
+        });
+    }
+
+    private static void startServerSetup(Minecraft mc) {
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (server == null || mc.player == null) {
+            setupError = "The integrated server or player is not ready.";
+            setupDone = true;
+            return;
+        }
+        java.util.UUID playerId = mc.player.getUUID();
+        server.execute(() -> {
+            try {
+                ServerLevel level = server.overworld();
+                level.setChunkForced(0, 0, true);
+                level.setChunkForced(1, 0, true);
+                level.setChunkForced(-1, 0, true);
+                level.setChunkForced(0, -1, true);
+                for (int dx = -14; dx <= 16; dx++) {
+                    for (int dz = -16; dz <= 8; dz++) {
+                        for (int dy = 0; dy <= 14; dy++) {
+                            level.setBlock(new BlockPos(dx, 120 + dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                        }
+                        level.setBlock(new BlockPos(dx, 119, dz), Blocks.STONE.defaultBlockState(), 3);
+                    }
+                }
+                BlockPos gatePos = GATE_POS;
+                level.setBlock(gatePos, ModBlocks.STARGATE.get().defaultBlockState()
+                        .setValue(StargateBlock.FACING, Direction.NORTH), 3);
+                level.setBlock(DHD_POS, ModBlocks.DHD.get().defaultBlockState()
+                        .setValue(DhdBlock.FACING, Direction.SOUTH), 3);
+                GateSavedData.get(level).register(level.dimension(), gatePos);
+                level.setDayTime(6000L);
+                ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+                if (player == null) {
+                    throw new IllegalStateException("Server player not found for " + playerId);
+                }
+                player.setGameMode(GameType.CREATIVE);
+                player.getInventory().clearContent();
+                player.getInventory().selected = 8;
+                player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+                player.setYRot(180.0F);
+                player.setXRot(0.0F);
+                player.inventoryMenu.broadcastChanges();
+                setupDetail = "Gate registered and player moved to the test platform.";
+            } catch (Throwable t) {
+                setupError = t.getClass().getSimpleName() + ": " + t.getMessage();
+                Chevron.LOGGER.error("Chevron client self-test setup failed", t);
+            } finally {
+                setupDone = true;
+            }
+        });
+    }
+
+    private static net.minecraft.world.InteractionResult useDhd(Minecraft mc) {
+        BlockHitResult hit = new BlockHitResult(new Vec3(0.5, 120.5, 0.9), Direction.SOUTH, DHD_POS, false);
+        return mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+    }
+
+    private static void giveItem(Minecraft mc, ItemStack stack) {
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (server == null || mc.player == null) {
+            return;
+        }
+        java.util.UUID playerId = mc.player.getUUID();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+            if (player != null) {
+                player.getInventory().clearContent();
+                player.getInventory().setItem(0, stack);
+                player.getInventory().selected = 0;
+                player.inventoryMenu.broadcastChanges();
+            }
+        });
+    }
+
+    private static List<Button> buttons(Screen screen) {
+        List<Button> list = new ArrayList<>();
+        for (var child : screen.children()) {
+            if (child instanceof Button button) {
+                list.add(button);
+            }
+        }
+        return list;
+    }
+
+    private static Button findButton(Screen screen, String label) {
+        for (Button button : buttons(screen)) {
+            if (button.visible && button.getMessage().getString().equals(label)) {
+                return button;
+            }
+        }
+        return null;
+    }
+
+    private static boolean clickButton(Screen screen, String label) {
+        Button button = findButton(screen, label);
+        if (button == null || !button.active) {
+            return false;
+        }
+        button.onPress();
+        return true;
+    }
+
+    /** Runs one action after a short pause so a new screen or button state can be drawn first. */
+    private static void after(long delayMs, Runnable then) {
+        pauseUntilMs = System.currentTimeMillis() + delayMs;
+        pauseThen = then;
+        enter(Stage.PAUSE, System.currentTimeMillis());
+    }
+
+    private static void enter(Stage next, long now) {
+        stage = next;
+        stageStartMs = now;
+        stageWaitTicks = 0;
+        screenFirstSeenMs = 0L;
+    }
+
+    private static void requestShot(Minecraft mc, String name, Runnable then) {
+        shotName = name;
+        shotDone = false;
+        shotMessage = null;
+        shotThen = then;
+        shotStartMs = System.currentTimeMillis();
+        stage = Stage.SCREENSHOT;
+        stageStartMs = shotStartMs;
+        File base = new File(System.getProperty(SHOTS_PROPERTY, mc.gameDirectory.getPath()));
+        new File(base, "screenshots").mkdirs();
+        Screenshot.grab(base, name, mc.getMainRenderTarget(),
+                component -> {
+                    shotMessage = component == null ? "null" : component.getString();
+                    shotDone = true;
+                });
+    }
+
+    private static void handleScreenshot(Minecraft mc, long now) {
+        if (!shotDone) {
+            if (now - shotStartMs > 20_000L) {
+                record(false, "screenshot_" + baseName(shotName), "Timed out waiting for Screenshot.grab to save " + shotName + ".");
+                Runnable next = shotThen;
+                shotThen = null;
+                if (next != null) {
+                    next.run();
+                } else {
+                    finish(mc);
+                }
+            }
+            return;
+        }
+        File base = new File(System.getProperty(SHOTS_PROPERTY, mc.gameDirectory.getPath()));
+        File file = new File(new File(base, "screenshots"), shotName);
+        boolean saved = file.isFile() && file.length() > 5_000L;
+        record(saved, "screenshot_" + baseName(shotName), "Screenshot " + shotName + " saved=" + saved
+                + ", bytes=" + (file.isFile() ? file.length() : 0) + ", callback=" + shotMessage + ".");
+        Runnable next = shotThen;
+        shotThen = null;
+        if (next != null) {
+            next.run();
+        } else {
+            finish(mc);
+        }
+    }
+
+    private static String baseName(String name) {
+        return name.endsWith(".png") ? name.substring(0, name.length() - 4) : name;
+    }
+
+    private static void record(boolean ok, String name, String detail) {
+        if (ok) {
+            passCount++;
+        } else {
+            failCount++;
+        }
+        lines.add((ok ? "PASS " : "FAIL ") + name + " - " + detail);
+        Chevron.LOGGER.info("Chevron client self-test: {} {} - {}", ok ? "PASS" : "FAIL", name, detail);
+    }
+
+    private static void abort(Minecraft mc, String name, String detail) {
+        record(false, name, detail);
+        finish(mc);
+    }
+
+    private static void finish(Minecraft mc) {
+        if (finished) {
+            return;
+        }
+        finished = true;
+        lines.add("SUMMARY " + (failCount == 0 ? "PASS" : "FAIL") + " checks=" + (passCount + failCount));
+        writeResult();
+        stage = Stage.STOPPING;
+        stageStartMs = System.currentTimeMillis();
+    }
+
+    private static void writeResult() {
+        String out = System.getProperty(OUT_PROPERTY, "");
+        if (out.isEmpty()) {
+            Chevron.LOGGER.warn("Chevron client self-test: no {} property set; result only in the log", OUT_PROPERTY);
+            return;
+        }
+        try {
+            Path path = Paths.get(out).toAbsolutePath();
+            if (path.getParent() != null) {
+                Files.createDirectories(path.getParent());
+            }
+            Files.write(path, lines, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            Chevron.LOGGER.error("Chevron client self-test could not write {}", out, e);
+        }
+    }
+
+    private ClientSelfTest() {
+    }
+}

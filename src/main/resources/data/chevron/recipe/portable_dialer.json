@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "chevron:crystal"
+    },
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "B": {
+      "item": "chevron:address_book"
+    }
+  },
+  "pattern": [
+    " C ",
+    "NBN",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:portable_dialer"
+  }
+}

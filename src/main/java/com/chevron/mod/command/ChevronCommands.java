@@ -56,6 +56,13 @@ public final class ChevronCommands {
                             }
                             String addressArg = StringArgumentType.getString(ctx, "address");
                             GateAddress address = GateAddresses.byId(addressArg);
+                            if (address == null && addressArg.equalsIgnoreCase("random")) {
+                                if (!player.serverLevel().getGameRules().getBoolean(com.chevron.mod.ModGameRules.RANDOM_DIALING)) {
+                                    ctx.getSource().sendFailure(Component.translatable("message.chevron.random_disabled"));
+                                    return 0;
+                                }
+                                address = com.chevron.mod.block.entity.DialingComputerBlockEntity.randomAddress(player.serverLevel());
+                            }
                             if (address == null) {
                                 int[] noteSymbols = GateAddresses.parse(addressArg);
                                 if (GateAddresses.validSymbols(noteSymbols)) {
@@ -397,6 +404,127 @@ public final class ChevronCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal("Placed model landmark at " + pos.toShortString()), false);
                     return 1;
                 }))
+                // ---- v0.20.0 network, power audit and operator gate tools ----
+                .then(Commands.literal("network")
+                        .then(Commands.literal("query").executes(ctx -> {
+                            ServerLevel level = ctx.getSource().getLevel();
+                            ServerPlayer player = ctx.getSource().getPlayer();
+                            String dim = level.dimension().location().toString();
+                            String galaxy = com.chevron.mod.gate.GateNetwork.galaxyOf(level.dimension());
+                            String region = com.chevron.mod.gate.GateNetwork.regionOf(level.dimension());
+                            BlockPos around = player == null ? BlockPos.containing(ctx.getSource().getPosition()) : player.blockPosition();
+                            BlockPos gatePos = DhdBlock.findGate(level, around, 16);
+                            String gateInfo = gatePos == null ? "none" : gatePos.toShortString();
+                            ctx.getSource().sendSuccess(() -> Component.literal("Network: "
+                                    + com.chevron.mod.gate.GateNetwork.summary() + "; dimension=" + dim
+                                    + ", galaxy=" + galaxy + " (" + com.chevron.mod.gate.GateNetwork.galaxyName(galaxy)
+                                    + "), region=" + region + ", pointOfOrigin="
+                                    + com.chevron.mod.gate.GateNetwork.pointOfOrigin(galaxy)
+                                    + ", nearbyGate=" + gateInfo), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("list").executes(ctx -> {
+                            for (com.chevron.mod.gate.GateNetwork.Galaxy galaxy : com.chevron.mod.gate.GateNetwork.galaxies()) {
+                                String line = "Galaxy " + galaxy.id() + " | " + galaxy.name() + " | symbols="
+                                        + galaxy.symbolSet() + " | origin=" + galaxy.pointOfOrigin();
+                                ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+                            }
+                            for (com.chevron.mod.gate.GateNetwork.Region region : com.chevron.mod.gate.GateNetwork.regions()) {
+                                String line = "Region " + region.id() + " | galaxy=" + region.galaxy()
+                                        + " | dimensions=" + String.join(",", region.dimensions())
+                                        + " | table=" + region.addressTable();
+                                ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+                            }
+                            return com.chevron.mod.gate.GateNetwork.galaxies().size()
+                                    + com.chevron.mod.gate.GateNetwork.regions().size();
+                        }))
+                        .then(Commands.literal("rebuild").executes(ctx -> {
+                            GateSavedData saved = GateSavedData.get(ctx.getSource().getLevel());
+                            int gates = com.chevron.mod.gate.GateNetwork.rebuild(ctx.getSource().getServer(), saved);
+                            ctx.getSource().sendSuccess(() -> Component.literal("Network rebuilt: " + gates + " gate(s), "
+                                    + com.chevron.mod.gate.GateNetwork.summary()), true);
+                            return Math.max(1, gates);
+                        })))
+                .then(Commands.literal("power")
+                        .then(Commands.literal("audit").executes(ctx -> {
+                            int[] counts = new int[4];
+                            int total = 0;
+                            for (ServerLevel lvl : ctx.getSource().getServer().getAllLevels()) {
+                                for (BlockPos pos : GateSavedData.get(lvl).positions(lvl)) {
+                                    if (lvl.getBlockEntity(pos) instanceof StargateBlockEntity gate) {
+                                        counts[0]++;
+                                        total += gate.getGateEnergy();
+                                    }
+                                }
+                                for (BlockPos pos : GateSavedData.get(lvl).positions(lvl)) {
+                                    com.chevron.mod.block.entity.DhdBlockEntity dhd =
+                                            com.chevron.mod.block.entity.DhdBlockEntity.findDhdForGate(lvl, pos);
+                                    if (dhd != null) {
+                                        counts[1]++;
+                                        total += dhd.getDhdEnergy();
+                                    }
+                                }
+                            }
+                            final int gateCount = counts[0];
+                            final int dhdCount = counts[1];
+                            final int stored = total;
+                            ctx.getSource().sendSuccess(() -> Component.literal("Power audit: gates=" + gateCount
+                                    + ", gateBufferFE=" + stored + ", linkedDhd=" + dhdCount
+                                    + ", gateDialCost=" + com.chevron.mod.ChevronConfig.GATE_DIAL_FE_COST.get()
+                                    + ", dhdCapacity=" + com.chevron.mod.ChevronConfig.DHD_CAPACITY.get()), false);
+                            return 1;
+                        })))
+                .then(Commands.literal("gate")
+                        .then(Commands.literal("scan")
+                                .requires(src -> src.hasPermission(2))
+                                .executes(ctx -> gateScan(ctx.getSource(), 64)))
+                        .then(Commands.literal("nearest")
+                                .requires(src -> src.hasPermission(2))
+                                .executes(ctx -> {
+                                    ServerLevel level = ctx.getSource().getLevel();
+                                    BlockPos around = BlockPos.containing(ctx.getSource().getPosition());
+                                    BlockPos best = null;
+                                    double bestDist = Double.MAX_VALUE;
+                                    for (BlockPos pos : GateSavedData.get(level).positions(level)) {
+                                        double d = pos.distSqr(around);
+                                        if (d < bestDist) {
+                                            bestDist = d;
+                                            best = pos;
+                                        }
+                                    }
+                                    if (best == null) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.no_target_gate"));
+                                        return 0;
+                                    }
+                                    final BlockPos found = best;
+                                    final double dist = Math.sqrt(bestDist);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("Nearest gate: "
+                                            + found.toShortString() + " in " + level.dimension().location()
+                                            + ", distance=" + String.format("%.1f", dist)), false);
+                                    return 1;
+                                }))
+                        .then(Commands.literal("teleport")
+                                .requires(src -> src.hasPermission(2))
+                                .executes(ctx -> gateTeleport(ctx.getSource(), ""))
+                                .then(Commands.argument("world", StringArgumentType.word()).executes(ctx ->
+                                        gateTeleport(ctx.getSource(), StringArgumentType.getString(ctx, "world"))))))
+                .then(Commands.literal("debug")
+                        .then(Commands.literal("givebook").executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            player.getInventory().add(new ItemStack(ModItems.ADDRESS_BOOK.get()));
+                            player.getInventory().add(new ItemStack(ModItems.PORTABLE_DIALER.get()));
+                            player.getInventory().add(new ItemStack(ModItems.GATE_MANUAL.get()));
+                            for (GateAddress address : GateAddresses.SHOW_WORLDS) {
+                                ItemStack note = com.chevron.mod.item.AddressNoteItem.withAddress(address.symbols(),
+                                        new java.util.Random(player.getRandom().nextLong()));
+                                if (!player.getInventory().add(note)) {
+                                    player.drop(note, false);
+                                }
+                            }
+                            player.inventoryMenu.broadcastChanges();
+                            ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.debug_givebook"), false);
+                            return 1;
+                        })))
                 .then(Commands.literal("selftest").executes(ctx ->
                         com.chevron.mod.LiveSelfTest.run(ctx.getSource()))));
     }
@@ -476,6 +604,79 @@ public final class ChevronCommands {
     }
 
     @Nullable
+    private static int gateScan(CommandSourceStack source, int radius) {
+        ServerLevel level = source.getLevel();
+        BlockPos around = BlockPos.containing(source.getPosition());
+        int count = 0;
+        for (BlockPos pos : GateSavedData.get(level).positions(level)) {
+            if (pos.distSqr(around) > (double) radius * radius) {
+                continue;
+            }
+            if (!(level.getBlockEntity(pos) instanceof StargateBlockEntity gate)) {
+                continue;
+            }
+            count++;
+            final int index = count;
+            String line = "Scan #" + index + " " + pos.toShortString() + " state=" + gate.getState()
+                    + " fe=" + gate.getGateEnergy() + " galaxy="
+                    + com.chevron.mod.gate.GateNetwork.galaxyOf(level.dimension());
+            source.sendSuccess(() -> Component.literal(line), false);
+        }
+        final int total = count;
+        if (total == 0) {
+            source.sendFailure(Component.translatable("message.chevron.no_target_gate"));
+        } else {
+            source.sendSuccess(() -> Component.literal("Gate scan within " + radius + " blocks: " + total), false);
+        }
+        return total;
+    }
+
+    private static int gateTeleport(CommandSourceStack source, String world) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        MinecraftServer server = source.getServer();
+        ServerLevel target = null;
+        if (world == null || world.isBlank()) {
+            target = player.serverLevel();
+        } else {
+            for (ServerLevel lvl : server.getAllLevels()) {
+                if (lvl.dimension().location().getPath().equalsIgnoreCase(world)
+                        || lvl.dimension().location().toString().equalsIgnoreCase(world)) {
+                    target = lvl;
+                    break;
+                }
+            }
+        }
+        if (target == null) {
+            source.sendFailure(Component.translatable("message.chevron.unknown_address"));
+            return 0;
+        }
+        BlockPos gatePos = null;
+        double bestDist = Double.MAX_VALUE;
+        BlockPos around = player.blockPosition();
+        for (BlockPos pos : GateSavedData.get(target).positions(target)) {
+            double d = pos.distSqr(around);
+            if (d < bestDist) {
+                bestDist = d;
+                gatePos = pos;
+            }
+        }
+        if (gatePos == null || target.getBlockState(gatePos).isAir()) {
+            gatePos = DhdBlock.findGate(target, around, 16);
+        }
+        if (gatePos == null) {
+            source.sendFailure(Component.translatable("message.chevron.no_target_gate"));
+            return 0;
+        }
+        Direction facing = target.getBlockState(gatePos).getValue(StargateBlock.FACING);
+        boolean moved = GateTravel.arriveAt(player, target, gatePos, facing);
+        if (moved) {
+            final String where = target.dimension().location().toString() + " " + gatePos.toShortString();
+            source.sendSuccess(() -> Component.literal("Operator teleport to gate " + where), false);
+            return 1;
+        }
+        return 0;
+    }
+
     private static StargateBlockEntity nearbyGate(ServerPlayer player) {
         BlockPos gatePos = DhdBlock.findGate(player.serverLevel(), player.blockPosition(), 16);
         if (gatePos != null && player.serverLevel().getBlockEntity(gatePos) instanceof StargateBlockEntity gate) {

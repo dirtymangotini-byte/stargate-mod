@@ -304,6 +304,27 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "auto_close_crystal",
+  "category": "Building blocks",
+  "resultName": "Auto-Close Crystal",
+  "resultIcon": "assets/icons/items/auto_close_crystal.png",
+  "resultCount": 1,
+  "resultRaw": "auto_close_crystal",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   }
+  ]
+ },
+ {
   "file": "cartouche",
   "category": "Building blocks",
   "resultName": "Cartouche Stone",
@@ -694,6 +715,48 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:naquadah_ingot",
     "label": "Naquadah Ingot",
     "icon": "assets/icons/items/naquadah_ingot.png"
+   }
+  ]
+ },
+ {
+  "file": "efficiency_crystal",
+  "category": "Building blocks",
+  "resultName": "Efficiency Crystal",
+  "resultIcon": "assets/icons/items/efficiency_crystal.png",
+  "resultCount": 1,
+  "resultRaw": "efficiency_crystal",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   }
+  ]
+ },
+ {
+  "file": "extended_address_crystal",
+  "category": "Building blocks",
+  "resultName": "Extended Address Crystal",
+  "resultIcon": "assets/icons/items/extended_address_crystal.png",
+  "resultCount": 1,
+  "resultRaw": "extended_address_crystal",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   {
+    "raw": "chevron:naquadria_ingot",
+    "label": "Naquadria Ingot",
+    "icon": "assets/icons/items/naquadria_ingot.png"
    }
   ]
  },
@@ -1851,6 +1914,46 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "portable_dialer",
+  "category": "Building blocks",
+  "resultName": "Portable Dialer",
+  "resultIcon": "assets/icons/items/portable_dialer.png",
+  "resultCount": 1,
+  "resultRaw": "portable_dialer",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   null,
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "chevron:address_book",
+    "label": "Address Book",
+    "icon": "assets/icons/items/address_book.png"
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   null,
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   null
+  ]
+ },
+ {
   "file": "power_relay",
   "category": "Building blocks",
   "resultName": "Power Relay",
@@ -1943,6 +2046,27 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:refined_naquadah",
     "label": "Refined Naquadah",
     "icon": "assets/icons/items/refined_naquadah.png"
+   }
+  ]
+ },
+ {
+  "file": "range_crystal",
+  "category": "Building blocks",
+  "resultName": "Range Crystal",
+  "resultIcon": "assets/icons/items/range_crystal.png",
+  "resultCount": 1,
+  "resultRaw": "range_crystal",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
    }
   ]
  },

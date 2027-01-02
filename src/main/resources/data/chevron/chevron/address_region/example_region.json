@@ -1,0 +1,6 @@
+{
+  "galaxy": "milky_way",
+  "dimensions": ["minecraft:the_end"],
+  "pointOfOrigin": "earth",
+  "addressTable": "milky_way"
+}

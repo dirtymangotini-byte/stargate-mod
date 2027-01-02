@@ -42,6 +42,25 @@ public final class ChevronConfig {
     public static final ModConfigSpec.IntValue RELAY_TRANSFER;
     public static final ModConfigSpec.IntValue COMPUTER_DIAL_COST;
 
+    // ---- v0.20.0 network, travel rules and DHD depth ----
+    public static final ModConfigSpec.BooleanValue GATE_ALLOW_CROSS_TYPE;
+    public static final ModConfigSpec.BooleanValue GATE_ALLOW_EIGHT_CROSS_TYPE;
+    public static final ModConfigSpec.BooleanValue GATE_ALLOW_EIGHT_SAME_GALAXY;
+    public static final ModConfigSpec.BooleanValue GATE_ALLOW_SEVEN_FROM_EARTH;
+    public static final ModConfigSpec.BooleanValue GATE_ALLOW_SAME_WORLD;
+    public static final ModConfigSpec.BooleanValue GATE_ONE_WAY;
+    public static final ModConfigSpec.BooleanValue GATE_PREFERRED_ENABLED;
+    public static final ModConfigSpec.BooleanValue GATE_CHUNK_LOAD;
+    public static final ModConfigSpec.BooleanValue IRIS_BLOCKS_DIAL;
+    public static final ModConfigSpec.IntValue GATE_DIAL_FE_COST;
+    public static final ModConfigSpec.IntValue GATE_CAPACITY;
+    public static final ModConfigSpec.IntValue DHD_BASE_RANGE;
+    public static final ModConfigSpec.IntValue DHD_RANGE_CRYSTAL;
+    public static final ModConfigSpec.IntValue DHD_CAPACITY;
+    public static final ModConfigSpec.IntValue DHD_TRANSFER_PER_TICK;
+    public static final ModConfigSpec.IntValue DHD_AUTO_CLOSE_SECONDS;
+    public static final ModConfigSpec.IntValue PORTABLE_DIALER_SAVES;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         GENERATOR_FE_PER_TICK = builder.comment("FE made per tick by a fuelled Naquadah Generator.")
@@ -101,6 +120,40 @@ public final class ChevronConfig {
                 .defineInRange("computerDialCost", 500, 0, 2_000_000_000);
         SHIELD_DRAIN_PER_SECOND = builder.comment("FE drained per second while the city shield is raised.")
                 .defineInRange("shieldDrainPerSecond", 100, 0, 2_000_000_000);
+        GATE_ALLOW_CROSS_TYPE = builder.comment("Allow dialling between a Milky Way gate and a Pegasus gate.")
+                .define("allowCrossGateType", true);
+        GATE_ALLOW_EIGHT_CROSS_TYPE = builder.comment("Allow an eight-symbol address between different gate types.")
+                .define("allowEightCrossGateType", true);
+        GATE_ALLOW_EIGHT_SAME_GALAXY = builder.comment("Allow an eight-symbol address inside one galaxy. Default false: eight symbols mean another galaxy.")
+                .define("allowEightSameGalaxy", false);
+        GATE_ALLOW_SEVEN_FROM_EARTH = builder.comment("Allow seven-symbol dialling from the Overworld to another galaxy (Lantea).")
+                .define("allowSevenFromEarth", true);
+        GATE_ALLOW_SAME_WORLD = builder.comment("Allow a gate to dial its own dimension. Default false.")
+                .define("allowSameWorld", false);
+        GATE_ONE_WAY = builder.comment("Make wormholes one-way by default: travel only from dialler to target.")
+                .define("oneWayTravel", false);
+        GATE_PREFERRED_ENABLED = builder.comment("Pick a preferred gate when several gates share an address (DHD nearby, then most used).")
+                .define("preferredGate", true);
+        GATE_CHUNK_LOAD = builder.comment("Force-load the destination gate chunk before travel starts.")
+                .define("chunkLoadDestination", true);
+        IRIS_BLOCKS_DIAL = builder.comment("A closed destination iris rejects the dial with an iris_closed feedback code.")
+                .define("irisBlocksDial", true);
+        GATE_DIAL_FE_COST = builder.comment("FE cost of one gate dial. 0 means free. Paid from the gate buffer or a linked DHD.")
+                .defineInRange("gateDialFeCost", 0, 0, 2_000_000_000);
+        GATE_CAPACITY = builder.comment("Stargate FE buffer size.")
+                .defineInRange("gateCapacity", 10_000, 1, 2_000_000_000);
+        DHD_BASE_RANGE = builder.comment("DHD to gate link range in blocks without a range crystal.")
+                .defineInRange("dhdBaseRange", 6, 1, 64);
+        DHD_RANGE_CRYSTAL = builder.comment("DHD to gate link range in blocks with a range crystal.")
+                .defineInRange("dhdRangeCrystal", 16, 1, 64);
+        DHD_CAPACITY = builder.comment("DHD FE buffer size.")
+                .defineInRange("dhdCapacity", 20_000, 1, 2_000_000_000);
+        DHD_TRANSFER_PER_TICK = builder.comment("FE a DHD feeds into its gate each tick. An efficiency crystal doubles this.")
+                .defineInRange("dhdTransferPerTick", 100, 1, 2_000_000_000);
+        DHD_AUTO_CLOSE_SECONDS = builder.comment("Seconds an auto-close crystal keeps a wormhole open.")
+                .defineInRange("dhdAutoCloseSeconds", 10, 1, 3600);
+        PORTABLE_DIALER_SAVES = builder.comment("Maximum saved addresses in a Portable Dialer.")
+                .defineInRange("portableDialerSaves", 5, 1, 16);
         SPEC = builder.build();
     }
 

@@ -8,8 +8,11 @@ import com.chevron.mod.gate.Chulak;
 import com.chevron.mod.gate.Destiny;
 import com.chevron.mod.gate.Cimmeria;
 import com.chevron.mod.gate.Dakara;
+import com.chevron.mod.gate.DialFeedback;
 import com.chevron.mod.gate.GateAddress;
 import com.chevron.mod.gate.GateAddresses;
+import com.chevron.mod.gate.GateNetwork;
+import com.chevron.mod.gate.GatePower;
 import com.chevron.mod.gate.GateSavedData;
 import com.chevron.mod.gate.GateState;
 import com.chevron.mod.gate.GateTravel;
@@ -69,6 +72,10 @@ public final class StargateBlockEntity extends BlockEntity {
     private boolean forcedLinkChunk;
     private boolean syncNow = true;
     private int rippleTicks;
+    private int gateEnergy;
+    private int autoCloseTicks;
+    private boolean returnBlocked;
+    private boolean outgoingOneWay;
 
     public StargateBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STARGATE.get(), pos, state);
@@ -180,7 +187,7 @@ public final class StargateBlockEntity extends BlockEntity {
         if (activeTicks % 8 == 0 && level instanceof ServerLevel serverLevel) {
             spawnActiveParticles(serverLevel, worldPosition);
         }
-        int openTicks = Math.max(0, ChevronConfig.GATE_OPEN_SECONDS.get()) * 20;
+        int openTicks = getEffectiveOpenTicks();
         if (openTicks <= 0) {
             return;
         }
@@ -241,9 +248,6 @@ public final class StargateBlockEntity extends BlockEntity {
         if (state != GateState.IDLE) {
             return "message.chevron.gate_busy";
         }
-        if (address.dimension().equals(serverLevel.dimension())) {
-            return "message.chevron.same_world";
-        }
         GateSavedData saved = GateSavedData.get(serverLevel);
         if (dialler != null) {
             saved.setOwnerIfAbsent(serverLevel, worldPosition, dialler);
@@ -278,15 +282,43 @@ public final class StargateBlockEntity extends BlockEntity {
         } else {
             targetPos = saved.find(targetLevel);
         }
+        GateSavedData targetSaved = GateSavedData.get(targetLevel);
+        targetPos = GateNetwork.pickPreferred(targetLevel, targetSaved, targetPos,
+                worldPosition, serverLevel.dimension());
         if (targetPos == null || !(targetLevel.getBlockEntity(targetPos) instanceof StargateBlockEntity other)) {
             return "message.chevron.no_target_gate";
         }
-        if (!GateSavedData.get(targetLevel).canUse(targetLevel, targetPos, dialler)) {
+        DialFeedback rule = GateNetwork.validate(GateNetwork.GateKind.of(getBlockState()),
+                GateNetwork.GateKind.of(other.getBlockState()), serverLevel.dimension(),
+                targetLevel.dimension(), symbols.length);
+        if (rule != null) {
+            return rule.messageKey();
+        }
+        if (targetSaved.isAddressFilter(targetLevel, targetPos) && address.id().startsWith("gen_")) {
+            return DialFeedback.ADDRESS_FILTERED.messageKey();
+        }
+        if (!targetSaved.canUse(targetLevel, targetPos, dialler)) {
             return "message.chevron.gate_locked";
         }
         if (other.state != GateState.IDLE) {
             return "message.chevron.destination_busy";
         }
+        if (other.isIrisClosed() && ChevronConfig.IRIS_BLOCKS_DIAL.get()) {
+            return "message.chevron.iris_closed";
+        }
+        GateReleased: {
+            // Placeholder block keeps the control flow readable; nothing to do.
+        }
+        if (ChevronConfig.GATE_CHUNK_LOAD.get()) {
+            // Load the destination chunk before the dial starts so the far gate can tick.
+            targetLevel.getChunkAt(targetPos);
+        }
+        int dialCost = ChevronConfig.GATE_DIAL_FE_COST.get();
+        if (dialCost > 0 && !GatePower.payDialCost(serverLevel, worldPosition, this, dialCost)) {
+            return "message.chevron.not_enough_power";
+        }
+        this.autoCloseTicks = com.chevron.mod.block.entity.DhdBlockEntity.autoCloseTicksNear(serverLevel, worldPosition);
+        this.outgoingOneWay = ChevronConfig.GATE_ONE_WAY.get() || saved.isOneWay(serverLevel, worldPosition);
         // Generated worlds get a village, a Cartouche and a civilization at the far gate.
         if (address.id().startsWith("gen_")) {
             com.chevron.mod.gate.GeneratedWorlds.Planet planet =
@@ -338,10 +370,15 @@ public final class StargateBlockEntity extends BlockEntity {
         playSound(ModSounds.GATE_OPEN.get(), 1.4F, 1.0F);
         // Keep the destination chunk loaded so the receiving gate can tick through
         // incoming, opening and active even when no player is near it.
-        this.forcedLinkChunk = true;
-        setLinkChunkForced(true);
-        other.beginIncoming(worldPosition.immutable(), serverLevel.dimension(), dialSymbols.length, dialSymbols);
-        GateSavedData.get(target).addLog("Incoming from " + serverLevel.dimension().location() + " "
+        if (ChevronConfig.GATE_CHUNK_LOAD.get()) {
+            this.forcedLinkChunk = true;
+            setLinkChunkForced(true);
+            target.getChunkAt(linkPos);
+        }
+        other.beginIncoming(worldPosition.immutable(), serverLevel.dimension(), dialSymbols.length, dialSymbols, outgoingOneWay);
+        GateSavedData targetData = GateSavedData.get(target);
+        targetData.addUsage(target, linkPos);
+        targetData.addLog("Incoming from " + serverLevel.dimension().location() + " "
                 + worldPosition.toShortString());
         syncNow = true;
     }
@@ -358,9 +395,10 @@ public final class StargateBlockEntity extends BlockEntity {
         target.setChunkForced(chunk.x, chunk.z, forced);
     }
 
-    private void beginIncoming(BlockPos origin, ResourceKey<Level> originDim, int chevrons, int[] symbols) {
+    private void beginIncoming(BlockPos origin, ResourceKey<Level> originDim, int chevrons, int[] symbols, boolean oneWay) {
         this.state = GateState.DIALING;
         this.incoming = true;
+        this.returnBlocked = oneWay;
         this.dialTicks = 0;
         this.kawooshTicks = 0;
         this.activeTicks = 0;
@@ -418,6 +456,9 @@ public final class StargateBlockEntity extends BlockEntity {
         this.dialSymbols = new int[0];
         this.linkPos = null;
         this.linkDim = null;
+        this.returnBlocked = false;
+        this.outgoingOneWay = false;
+        this.autoCloseTicks = 0;
         setLit(false);
         syncNow = true;
         setChanged();
@@ -495,6 +536,56 @@ public final class StargateBlockEntity extends BlockEntity {
         return state == GateState.DIALING;
     }
 
+    /** True when travel back through this wormhole is blocked (one-way trip). */
+    public boolean isReturnBlocked() {
+        return returnBlocked;
+    }
+
+    public int getAutoCloseTicks() {
+        return autoCloseTicks;
+    }
+
+    /** Open time in ticks: configurable open time, shortened by an auto-close crystal. */
+    public int getEffectiveOpenTicks() {
+        int configured = Math.max(0, ChevronConfig.GATE_OPEN_SECONDS.get()) * 20;
+        if (autoCloseTicks <= 0) {
+            return configured;
+        }
+        return configured <= 0 ? autoCloseTicks : Math.min(configured, autoCloseTicks);
+    }
+
+    public boolean isLinkChunkForced() {
+        return forcedLinkChunk;
+    }
+
+    public int getGateEnergy() {
+        return gateEnergy;
+    }
+
+    public void setGateEnergy(int energy) {
+        this.gateEnergy = Math.max(0, Math.min(ChevronConfig.GATE_CAPACITY.get(), energy));
+        setChanged();
+    }
+
+    public int addGateEnergy(int energy) {
+        int room = ChevronConfig.GATE_CAPACITY.get() - gateEnergy;
+        int added = Math.max(0, Math.min(room, energy));
+        if (added > 0) {
+            gateEnergy += added;
+            setChanged();
+        }
+        return added;
+    }
+
+    public int useGateEnergy(int energy) {
+        int used = Math.max(0, Math.min(gateEnergy, energy));
+        if (used > 0) {
+            gateEnergy -= used;
+            setChanged();
+        }
+        return used;
+    }
+
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
@@ -513,6 +604,10 @@ public final class StargateBlockEntity extends BlockEntity {
         warned = tag.getBoolean("Warned");
         forcedLinkChunk = tag.getBoolean("ForcedLinkChunk");
         rippleTicks = tag.getInt("RippleTicks");
+        gateEnergy = tag.getInt("GateEnergy");
+        autoCloseTicks = tag.getInt("AutoCloseTicks");
+        returnBlocked = tag.getBoolean("ReturnBlocked");
+        outgoingOneWay = tag.getBoolean("OutgoingOneWay");
         if (tag.contains("LinkPos")) {
             linkPos = BlockPos.of(tag.getLong("LinkPos"));
         } else {
@@ -561,6 +656,10 @@ public final class StargateBlockEntity extends BlockEntity {
         tag.putBoolean("Warned", warned);
         tag.putBoolean("ForcedLinkChunk", forcedLinkChunk);
         tag.putInt("RippleTicks", rippleTicks);
+        tag.putInt("GateEnergy", gateEnergy);
+        tag.putInt("AutoCloseTicks", autoCloseTicks);
+        tag.putBoolean("ReturnBlocked", returnBlocked);
+        tag.putBoolean("OutgoingOneWay", outgoingOneWay);
         if (linkPos != null) {
             tag.putLong("LinkPos", linkPos.asLong());
         }

@@ -36,7 +36,29 @@ public final class GateSavedData extends SavedData {
     private final java.util.Set<String> discovered = new java.util.LinkedHashSet<>();
     private final Map<String, String> worldNames = new HashMap<>();
     private final Map<String, String> generatedCsv = new HashMap<>();
+    private final Map<String, Integer> usage = new HashMap<>();
+    private final Map<String, GateSettings> gateSettings = new HashMap<>();
     private String lastWorldId = "";
+
+    /** Per-gate options toggled from the gate screen. */
+    public static final class GateSettings {
+        public boolean oneWay;
+        public boolean addressFilter;
+
+        CompoundTag save() {
+            CompoundTag tag = new CompoundTag();
+            tag.putBoolean("OneWay", oneWay);
+            tag.putBoolean("AddressFilter", addressFilter);
+            return tag;
+        }
+
+        static GateSettings load(CompoundTag tag) {
+            GateSettings settings = new GateSettings();
+            settings.oneWay = tag.getBoolean("OneWay");
+            settings.addressFilter = tag.getBoolean("AddressFilter");
+            return settings;
+        }
+    }
 
     public record HistoryEntry(String id, String csv) {
     }
@@ -142,6 +164,20 @@ public final class GateSavedData extends SavedData {
                 data.generatedCsv.put(key, generated.getString(key));
             }
         }
+        if (tag.contains("Usage", Tag.TAG_COMPOUND)) {
+            CompoundTag usageTag = tag.getCompound("Usage");
+            for (String key : usageTag.getAllKeys()) {
+                data.usage.put(key, usageTag.getInt(key));
+            }
+        }
+        if (tag.contains("GateSettings", Tag.TAG_COMPOUND)) {
+            CompoundTag settingsTag = tag.getCompound("GateSettings");
+            for (String key : settingsTag.getAllKeys()) {
+                if (settingsTag.contains(key, Tag.TAG_COMPOUND)) {
+                    data.gateSettings.put(key, GateSettings.load(settingsTag.getCompound(key)));
+                }
+            }
+        }
         data.lastWorldId = tag.getString("LastWorldId");
         return data;
     }
@@ -185,6 +221,16 @@ public final class GateSavedData extends SavedData {
             generatedTag.putString(entry.getKey(), entry.getValue());
         }
         tag.put("Generated", generatedTag);
+        CompoundTag usageTag = new CompoundTag();
+        for (Map.Entry<String, Integer> entry : usage.entrySet()) {
+            usageTag.putInt(entry.getKey(), entry.getValue());
+        }
+        tag.put("Usage", usageTag);
+        CompoundTag settingsTag = new CompoundTag();
+        for (Map.Entry<String, GateSettings> entry : gateSettings.entrySet()) {
+            settingsTag.put(entry.getKey(), entry.getValue().save());
+        }
+        tag.put("GateSettings", settingsTag);
         tag.putString("LastWorldId", lastWorldId == null ? "" : lastWorldId);
         return tag;
     }
@@ -337,6 +383,46 @@ public final class GateSavedData extends SavedData {
         if (access.remove(key) != null) {
             setDirty();
         }
+        gateSettings.remove(key);
+        usage.remove(key);
+    }
+
+    /** How many times a gate has been the chosen destination. */
+    public int usage(ServerLevel level, BlockPos pos) {
+        return usage.getOrDefault(gateKey(level, pos), 0);
+    }
+
+    public void addUsage(ServerLevel level, BlockPos pos) {
+        String key = gateKey(level, pos);
+        usage.merge(key, 1, Integer::sum);
+        setDirty();
+    }
+
+    public GateSettings settings(ServerLevel level, BlockPos pos) {
+        return gateSettings.getOrDefault(gateKey(level, pos), null) == null
+                ? new GateSettings() : gateSettings.get(gateKey(level, pos));
+    }
+
+    private GateSettings settingsForWrite(ServerLevel level, BlockPos pos) {
+        return gateSettings.computeIfAbsent(gateKey(level, pos), key -> new GateSettings());
+    }
+
+    public boolean isOneWay(ServerLevel level, BlockPos pos) {
+        return settings(level, pos).oneWay;
+    }
+
+    public void setOneWay(ServerLevel level, BlockPos pos, boolean oneWay) {
+        settingsForWrite(level, pos).oneWay = oneWay;
+        setDirty();
+    }
+
+    public boolean isAddressFilter(ServerLevel level, BlockPos pos) {
+        return settings(level, pos).addressFilter;
+    }
+
+    public void setAddressFilter(ServerLevel level, BlockPos pos, boolean filter) {
+        settingsForWrite(level, pos).addressFilter = filter;
+        setDirty();
     }
 
     /**

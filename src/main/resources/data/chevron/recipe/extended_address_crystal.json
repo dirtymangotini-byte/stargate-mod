@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "chevron:control_crystal" },
+    { "item": "chevron:naquadria_ingot" }
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:extended_address_crystal"
+  }
+}

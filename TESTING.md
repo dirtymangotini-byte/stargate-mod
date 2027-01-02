@@ -1,6 +1,6 @@
 # Chevron test guide
 
-This guide lists every test step for Chevron v0.19.0. The automatic client suite runs the real game client under Xvfb with software OpenGL and covers 215 checks across old and new features (see below). The full **manual client checklist has not been run by a person yet**. Run it on a PC with a display and report what breaks.
+This guide lists every test step for Chevron v0.20.0. The automatic client suite runs the real game client under Xvfb with software OpenGL and covers 252 checks across old and new features (see below). The full **manual client checklist has not been run by a person yet**. Run it on a PC with a display and report what breaks.
 
 ## One client test only (permanent rule)
 
@@ -8,16 +8,16 @@ The single client test suite for Chevron is `tools/run_client_test.sh` + `src/ma
 
 ## What the build machine checks
 
-| Check | Command | Result for v0.19.0 |
+| Check | Command | Result for v0.20.0 |
 | --- | --- | --- |
-| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.19.0.jar` |
-| Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 39 blocks, 81 items, 13 entities, 72 recipe results, 377 JSON files |
-| Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 30 of 30 checks |
+| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.20.0.jar` |
+| Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 39 blocks, 86 items, 13 entities, 77 recipe results, 397 JSON files |
+| Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 47 of 47 checks (30 old + 17 new for v0.20.0) |
 | Cross-mod FE test | `bash tools/run_crossmod_fe_test.sh` | Pass. 31 of 31 checks with Powah 6.2.10: generator to Powah cell and Powah cell to generator |
 | Server smoke | `./gradlew runServer` | Reaches `Done` with no errors |
-| Headless client suite (Xvfb, software OpenGL) | `bash tools/run_client_test.sh` | **215 checks: 215 PASS, 0 FAIL**. 72 screenshots in `docs/screenshots/client/`, gallery in `docs/gallery.html`. No audio (OpenAL failed). |
+| Headless client suite (Xvfb, software OpenGL) | `bash tools/run_client_test.sh` | **252 checks: 252 PASS, 0 FAIL**. 80 screenshots in `docs/screenshots/client/`, gallery in `docs/gallery.html`. No audio (OpenAL failed). |
 
-The 30 base self-test checks are:
+The 30 base self-test checks are listed first; 17 v0.20.0 checks follow in `v20_*` (network model, 7/8/9 rules, preferred gate, feedback codes, one-way travel, chunk load, iris feedback, DHD inventory, crystals, Portable Dialer, commands, gamerule, data pack schema, tags, per-gate settings, generated worlds, config switches, gate scan). The 30 base checks are:
 
 1. `generator_pushes_fe` - 40 FE per tick to a neighbour.
 2. `reactor_pushes_fe_while_online` - 400 FE per tick.
@@ -125,6 +125,16 @@ Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 6. **Weapons:** hold and fire the Staff Weapon, Zat'nik'tel, P90 and MP5 and check the held item and muzzle effect.
 7. **TaCZ:** start the game without TaCZ and check the P90/MP5 still fire and nothing crashes. If TaCZ is installed, check the P90 and MP5 use the TaCZ gun fire behaviour while keeping Chevron models and textures.
 
+### 11b. v0.20.0 checks
+1. **Network and rules:** open a DHD; check Abydos (7 symbols, same galaxy) dials. Check a 7-symbol dial to Lantea from the Overworld works and a 7-symbol dial to Lantea from Abydos is rejected with a feedback code. Check Othala (8 symbols) dials from the Overworld and an 8-symbol address to Abydos is rejected as eight_same_galaxy. Check Destiny (9 symbols) needs a ZPM unless an Extended Address crystal is in the linked DHD. Change each rule switch in `chevron-common.toml` and check the rule follows it.
+2. **Preferred gate and one-way:** register two gates in one dimension and use one twice, then dial its address; check the more used gate with a DHD nearby is picked. Toggle **One-way: ON** on the gate screen and dial; check travel back from the far gate is blocked. Check the destination chunk loads and stays forced while open.
+3. **Feedback codes:** dial a busy gate, the same world, a gate with closed iris, and an unknown symbol; check chat and the DHD status line show the code and readable message.
+4. **DHD depth:** sneak + right-click a DHD with an empty hand and check the crystal and fuel screen opens. Put a fuel item in the fuel slot and check the DHD makes FE and feeds the gate. Add a Range Crystal (link range 16), Efficiency Crystal (doubled transfer, half dial FE), Extended Address Crystal (9 symbols without ZPM) and Auto-Close Crystal (wormhole closes after 10 seconds).
+5. **Helper, Abort and settings:** on the DHD load an address, press Clear, turn **Helper: ON** and check the next required glyph is highlighted. Press Dial and then **Abort** during dialling; check the gate returns to idle at once. Toggle **One-way** and **Filter** and check they stay after reopening the screen and reloading the world.
+6. **Portable Dialer:** craft the Portable Dialer, use it near a gate, select an address and press **Save address**; check the saved button appears and stays after closing and reopening. Check the list caps at 5.
+7. **Commands and gamerule:** run `/chevron network query`, `/chevron network list`, `/chevron network rebuild`, `/chevron power audit`, `/chevron gate scan`, `/chevron gate nearest`, `/chevron gate teleport [world]` and `/chevron debug givebook` as an operator; check the chat output and the given book, dialer, manual and nine notes. Run `/gamerule chevronRandomDialing true` and check `/chevron dial random` picks a generated world.
+8. **Data packs and tags:** check the example files under `chevron/galaxy`, `chevron/address_region`, `chevron/symbols`, `chevron/point_of_origin`, `chevron/address_table`, `chevron/variant` and `chevron/gate_generation` load. Check the block tags `chevron:stargates` and `chevron:dhd_link` and the biome tag `chevron:gate_worlds`.
+
 ### 12. Admin commands
 1. `/chevron rig`, `/chevron fe <amount>`, `/chevron zpm`, `/chevron rig_model`, `/chevron ship recall`, `/chevron ship repair`, `/chevron gate ...` all work.
 
@@ -143,9 +153,10 @@ Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 ## Headless client suite (tools/run_client_test.sh)
 `bash tools/run_client_test.sh` prepares a clean world with the server, copies it to `run/saves/chevron-clienttest`, starts the real game client under Xvfb with Mesa software OpenGL and runs `ClientSelfTest.java`. It writes `build/chevron-clienttest.txt`, `build/chevron-clienttest-client.log` and 1280x720 screenshots into `build/chevron-client-shots/screenshots/`. Run `python3 tools/build_gallery.py` to copy the screenshots to `docs/screenshots/client/` and rebuild `docs/gallery.html`.
 
-**Latest v0.19.0 result:** `SUMMARY PASS checks=215` - **215 PASS, 0 FAIL**, **72 PNG screenshots**. Full log: `docs/screenshots/client/result.txt`. One-link gallery: <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local `docs/gallery.html`).
+**Latest v0.20.0 result:** `SUMMARY PASS checks=252` - **252 PASS, 0 FAIL**, **80 PNG screenshots**. Full log: `docs/screenshots/client/result.txt`. One-link gallery: <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local `docs/gallery.html`).
 
 Coverage in the single suite:
+- **v0.20.0 foundation:** network model with galaxies and regions; 7/8/9 rules by gate type pair and dimension with config switches; preferred gate by usage and DHD; one-way travel; dial feedback codes in chat and on the DHD screen; destination chunk load check; DHD crystal and fuel inventory screen; range/efficiency/extended/auto-close crystals; dialing helper highlight screenshot; quick Abort screenshot; Portable Dialer screen with saved address; per-gate One-way and Filter toggles; `/chevron network query/list/rebuild`, power audit, gate scan/nearest/teleport, debug givebook; `chevronRandomDialing` gamerule; data pack schema and block/biome tags.
 - **v0.19.0 planet discovery:** show worlds start unknown and the Address Book lists only discovered worlds; manual Abydos glyph entry dials and discovers it; Cartouche block reveals show addresses; MALP Remote reads a Cartouche within 64 blocks; generated worlds get a village, Cartouche, era blocks, chest and civilization mobs; world naming on the DHD reaches the server and shows in the DHD and Address Book; address book lists discovered worlds only.
 - **v0.19.0 visuals and compatibility:** close-up screenshots per mob; close-up screenshots per ship kind in flight; shield-hit screenshot with ship and bubble; ship combat screenshot; held and firing screenshots for Staff Weapon, Zat'nik'tel, P90 and MP5; TaCZ optional dependency declaration; P90/MP5 fire without TaCZ and do not crash.
 - **Client and screens:** title screen, keybinds, DHD screen with 56 widgets, address clicks, manual 7-symbol glyph entry with Back/Clear, 8-symbol Othala, 9-symbol Destiny with ZPM drain, recent history, DHD Close, physical mouse click at default GUI scale 3 with no clipped widgets, Dialing Computer, Address Book, Field Manual page 1/2/last and buttons, config screen, P90 first-person and third-person poses.
@@ -160,7 +171,7 @@ Coverage in the single suite:
 Earlier v0.18.0 client smoke issues fixed by the other chat: DHD scale-to-fit and mouse mapping, DHD name box persistence, DHD 7/8-symbol dial prefix, clipped address button label, ship shield-zero rounding, shield-down message order, shield recharge delay reset on hull hits, and hostile ship close-range bullet spawn.
 
 ## Known not tested
-- No person has played the game manually through the full client checklist for any version from v0.1.0 to v0.19.0.
+- No person has played the game manually through the full client checklist for any version from v0.1.0 to v0.20.0.
 - TaCZ was not installed in the test environment, so the real TaCZ gun path was not run. Only the optional declaration, safe absence, and plain P90/MP5 firing were tested.
 - The automatic suite does not test audio (OpenAL failed in the VM), key bindings in play, JEI/Jade/EMI plugins, particles in play, terrain exploration, ship flight controls, or mob AI beyond the hostile ship stand-off.
 - The config screen screenshot shows truncated config key labels from the NeoForge config UI; the values and buttons are visible, but the labels need a PC pass.

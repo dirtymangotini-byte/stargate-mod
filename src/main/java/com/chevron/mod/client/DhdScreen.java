@@ -28,7 +28,7 @@ import java.util.List;
  */
 public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
     public static final int WIDTH = 700;
-    public static final int HEIGHT = 260;
+    public static final int HEIGHT = 288;
     private static final int GLYPH_SIZE = 18;
 
     private static List<GateSavedData.HistoryEntry> history = List.of();
@@ -37,6 +37,17 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
     private static String accessOwner = "";
     private static boolean accessLocked = false;
     private static String accessAllowed = "";
+    private static List<com.chevron.mod.item.PortableDialerItem.SavedEntry> portableEntries = List.of();
+    private static boolean settingOneWay = false;
+    private static boolean settingFilter = false;
+    private static boolean settingAutoClose = false;
+    private static int settingLinkRange = 6;
+    private static boolean settingExtended = false;
+    private static boolean settingEfficiency = false;
+    private static boolean settingRangeCrystal = false;
+    private boolean helperEnabled = false;
+    private int[] helperTarget = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+    private String feedbackCode = "";
 
     private EditBox accessName;
     private String accessNameValue = "";
@@ -49,6 +60,65 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
     public DhdScreen(DhdMenu menu, Inventory inventory, Component title) {
         super(title);
         this.menu = menu;
+    }
+
+    public static void setFeedback(String code, String message) {
+        if (Minecraft.getInstance().screen instanceof DhdScreen screen) {
+            screen.feedbackCode = code == null ? "" : code;
+            boolean plain = "ok".equals(code) || "closed".equals(code);
+            screen.status = Component.literal(plain ? (message == null ? "" : message)
+                    : "[" + code + "] " + (message == null ? "" : message));
+        }
+    }
+
+    public static void setSettings(boolean oneWay, boolean addressFilter, boolean autoClose, int linkRange,
+                                 boolean extended, boolean efficiency, boolean rangeCrystal) {
+        settingOneWay = oneWay;
+        settingFilter = addressFilter;
+        settingAutoClose = autoClose;
+        settingLinkRange = linkRange;
+        settingExtended = extended;
+        settingEfficiency = efficiency;
+        settingRangeCrystal = rangeCrystal;
+        if (Minecraft.getInstance().screen instanceof DhdScreen screen) {
+            screen.rebuild();
+        }
+    }
+
+    public static void setPortable(String data) {
+        portableEntries = com.chevron.mod.item.PortableDialerItem.decode(data);
+        if (Minecraft.getInstance().screen instanceof DhdScreen screen) {
+            screen.rebuild();
+        }
+    }
+
+    public static List<com.chevron.mod.item.PortableDialerItem.SavedEntry> portableEntries() {
+        return portableEntries;
+    }
+
+    public String feedbackCode() {
+        return feedbackCode;
+    }
+
+    public boolean helperEnabled() {
+        return helperEnabled;
+    }
+
+    /** Next symbol the dialing helper highlights, or -1 when the address is complete. */
+    public int helperNextSymbol() {
+        if (!helperEnabled) {
+            return -1;
+        }
+        for (int i = 0; i < selected.length; i++) {
+            if (selected[i] < 0) {
+                return helperTarget[i] < 0 ? -1 : helperTarget[i];
+            }
+        }
+        return -1;
+    }
+
+    public int[] selectedSymbols() {
+        return selected.clone();
     }
 
     /** Updates the recent address list from the server and refreshes an open screen. */
@@ -135,10 +205,18 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         addRenderableWidget(Button.builder(Component.translatable("button.chevron.close_gate"), button -> closeGate())
                 .bounds(left + 286, top + 152, 70, 20).build());
 
-        for (int i = 0; i < Math.min(5, history.size()); i++) {
-            final GateSavedData.HistoryEntry entry = history.get(i);
-            addRenderableWidget(Button.builder(historyLabel(entry), button -> selectHistory(entry))
-                    .bounds(left + 372 + i * 63, top + 152, 60, 20).build());
+        if (menu.isPortable()) {
+            for (int i = 0; i < Math.min(5, portableEntries.size()); i++) {
+                final com.chevron.mod.item.PortableDialerItem.SavedEntry entry = portableEntries.get(i);
+                addRenderableWidget(Button.builder(Component.literal(entry.name()), button -> selectPortable(entry))
+                        .bounds(left + 372 + i * 63, top + 152, 60, 20).build());
+            }
+        } else {
+            for (int i = 0; i < Math.min(5, history.size()); i++) {
+                final GateSavedData.HistoryEntry entry = history.get(i);
+                addRenderableWidget(Button.builder(historyLabel(entry), button -> selectHistory(entry))
+                        .bounds(left + 372 + i * 63, top + 152, 60, 20).build());
+            }
         }
 
         accessName = new EditBox(font, left + 20, top + 182, 96, 18, Component.translatable("label.chevron.gate_player"));
@@ -163,6 +241,87 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         addRenderableWidget(worldName);
         addRenderableWidget(Button.builder(Component.translatable("button.chevron.rename_world"), button -> renameWorld())
                 .bounds(left + 164, top + 206, 70, 18).build());
+
+        // v0.20.0 controls: dialing helper, quick abort, per-gate settings, portable save.
+        addRenderableWidget(Button.builder(Component.translatable(helperEnabled
+                        ? "button.chevron.helper_on" : "button.chevron.helper_off"), button -> {
+                    helperEnabled = !helperEnabled;
+                    status = Component.translatable(helperEnabled
+                            ? "message.chevron.helper_on" : "message.chevron.helper_off");
+                    rebuild();
+                })
+                .bounds(left + 20, top + 232, 88, 18).build());
+        addRenderableWidget(Button.builder(Component.translatable("button.chevron.abort"), button -> abortDial())
+                .bounds(left + 112, top + 232, 56, 18).build());
+        addRenderableWidget(Button.builder(Component.translatable(settingOneWay
+                        ? "button.chevron.one_way_on" : "button.chevron.one_way_off"), button -> toggleSetting(0))
+                .bounds(left + 172, top + 232, 96, 18).build());
+        addRenderableWidget(Button.builder(Component.translatable(settingFilter
+                        ? "button.chevron.filter_on" : "button.chevron.filter_off"), button -> toggleSetting(1))
+                .bounds(left + 272, top + 232, 96, 18).build());
+        if (menu.isPortable()) {
+            addRenderableWidget(Button.builder(Component.translatable("button.chevron.save_address"), button -> saveAddress())
+                    .bounds(left + 372, top + 232, 88, 18).build());
+        }
+    }
+
+    private void toggleSetting(int action) {
+        PacketDistributor.sendToServer(new com.chevron.mod.network.GateSettingsPayload(
+                menu.getAnchor(), menu.isBook(), action));
+        status = Component.translatable("message.chevron.setting_sent");
+    }
+
+    private void abortDial() {
+        PacketDistributor.sendToServer(new CloseGatePayload(menu.getAnchor(), menu.isBook()));
+        status = Component.translatable("message.chevron.abort_sent");
+    }
+
+    private String selectedCsv() {
+        int count = 0;
+        while (count < selected.length && selected[count] >= 0) {
+            count++;
+        }
+        if (count < 7) {
+            return "";
+        }
+        StringBuilder csv = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            if (i > 0) {
+                csv.append(',');
+            }
+            csv.append(selected[i]);
+        }
+        return csv.toString();
+    }
+
+    private void saveAddress() {
+        String csv = selectedCsv();
+        if (csv.isEmpty()) {
+            status = Component.translatable("message.chevron.address_incomplete");
+            return;
+        }
+        String name = "Address";
+        for (GateSavedData.DiscoveryEntry world : worlds) {
+            if (world.id().equals(currentWorldId)) {
+                name = world.name();
+                break;
+            }
+        }
+        PacketDistributor.sendToServer(new com.chevron.mod.network.PortableSavePayload(csv, name));
+        status = Component.translatable("message.chevron.portable_save_sent");
+    }
+
+    private void selectPortable(com.chevron.mod.item.PortableDialerItem.SavedEntry entry) {
+        int[] symbols = GateAddresses.parse(entry.csv());
+        if (!GateAddresses.validSymbols(symbols)) {
+            return;
+        }
+        Arrays.fill(selected, -1);
+        System.arraycopy(symbols, 0, selected, 0, Math.min(symbols.length, selected.length));
+        helperTarget = new int[9];
+        Arrays.fill(helperTarget, -1);
+        System.arraycopy(symbols, 0, helperTarget, 0, Math.min(symbols.length, helperTarget.length));
+        status = Component.translatable("message.chevron.address_loaded", Component.literal(entry.name()));
     }
 
     private void renameWorld() {
@@ -226,6 +385,9 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         }
         Arrays.fill(selected, -1);
         System.arraycopy(symbols, 0, selected, 0, Math.min(symbols.length, selected.length));
+        helperTarget = new int[9];
+        Arrays.fill(helperTarget, -1);
+        System.arraycopy(symbols, 0, helperTarget, 0, Math.min(symbols.length, helperTarget.length));
         GateAddress known = GateAddresses.byId(entry.id());
         currentWorldId = entry.id();
         status = Component.translatable("message.chevron.address_loaded", historyLabel(entry));
@@ -243,6 +405,9 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         }
         Arrays.fill(selected, -1);
         System.arraycopy(symbols, 0, selected, 0, Math.min(symbols.length, selected.length));
+        helperTarget = new int[9];
+        Arrays.fill(helperTarget, -1);
+        System.arraycopy(symbols, 0, helperTarget, 0, Math.min(symbols.length, helperTarget.length));
         currentWorldId = entry.id();
         status = Component.translatable("message.chevron.address_loaded", entry.name());
         syncWorldNameBox();
@@ -392,9 +557,28 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         if (worlds.isEmpty()) {
             graphics.drawString(font, Component.translatable("label.chevron.worlds_unknown"), left + 20, top + 12, 0xFF8FA6BA, false);
         }
-        if (!history.isEmpty()) {
+        if (menu.isPortable()) {
+            graphics.drawString(font, Component.translatable("label.chevron.saved_addresses"), left + 372, top + 142, 0xFF8FC7EA, false);
+        } else if (!history.isEmpty()) {
             graphics.drawString(font, Component.translatable("label.chevron.recent"), left + 372, top + 142, 0xFF8FC7EA, false);
         }
+        // Dialing helper: highlight the next required glyph button.
+        int nextSymbol = helperNextSymbol();
+        if (nextSymbol >= 0 && nextSymbol < GateAddresses.SYMBOL_COUNT) {
+            int hcol = nextSymbol % 13;
+            int hrow = nextSymbol / 13;
+            int hx = left + 18 + hcol * 20;
+            int hy = top + 82 + hrow * 20;
+            graphics.fill(hx, hy, hx + 22, hy + 2, 0xFFFFD070);
+            graphics.fill(hx, hy + 20, hx + 22, hy + 22, 0xFFFFD070);
+            graphics.fill(hx, hy, hx + 2, hy + 22, 0xFFFFD070);
+            graphics.fill(hx + 20, hy, hx + 22, hy + 22, 0xFFFFD070);
+        }
+        graphics.drawString(font, Component.translatable("label.chevron.link_state", settingLinkRange,
+                        settingExtended ? Component.translatable("label.chevron.yes") : Component.translatable("label.chevron.no"),
+                        settingEfficiency ? Component.translatable("label.chevron.yes") : Component.translatable("label.chevron.no"),
+                        settingAutoClose ? Component.translatable("label.chevron.yes") : Component.translatable("label.chevron.no")),
+                left + 474, top + 237, 0xFF8FC7EA, false);
         Component ownerText = accessOwner.isBlank()
                 ? Component.translatable("message.chevron.gate_no_owner") : Component.literal(accessOwner);
         Component allowedText = accessAllowed.isBlank()

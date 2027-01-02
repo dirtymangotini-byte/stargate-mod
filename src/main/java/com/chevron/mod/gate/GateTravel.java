@@ -32,7 +32,7 @@ public final class GateTravel {
         if (!(gate.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        if (gate.getState() != GateState.ACTIVE || gate.isIrisClosed()) {
+        if (gate.getState() != GateState.ACTIVE || gate.isIrisClosed() || gate.isReturnBlocked()) {
             return;
         }
         BlockPos linkPos = gate.getLinkPos();
@@ -45,8 +45,17 @@ public final class GateTravel {
             return;
         }
         if (!(target.getBlockEntity(linkPos) instanceof StargateBlockEntity destination)
-                || destination.getState() != GateState.ACTIVE
-                || destination.isIrisClosed()) {
+                || destination.getState() != GateState.ACTIVE) {
+            return;
+        }
+        if (destination.isIrisClosed()) {
+            if (level.getGameTime() % 40 == 0) {
+                for (ServerPlayer near : level.getPlayers(p -> p.distanceToSqr(
+                        gate.getBlockPos().getX() + 0.5, gate.getBlockPos().getY() + 1.5,
+                        gate.getBlockPos().getZ() + 0.5) < 36.0)) {
+                    near.displayClientMessage(DialFeedback.IRIS_CLOSED.message(), true);
+                }
+            }
             return;
         }
 
@@ -144,7 +153,7 @@ public final class GateTravel {
             if (!(level.getBlockEntity(gatePos) instanceof StargateBlockEntity gate)) {
                 continue;
             }
-            if (gate.getState() != GateState.ACTIVE || gate.isIrisClosed()
+            if (gate.getState() != GateState.ACTIVE || gate.isIrisClosed() || gate.isReturnBlocked()
                     || gate.getLinkPos() == null || gate.getLinkDim() == null) {
                 continue;
             }

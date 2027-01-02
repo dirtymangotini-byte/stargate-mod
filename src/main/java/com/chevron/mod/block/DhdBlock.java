@@ -1,21 +1,30 @@
 package com.chevron.mod.block;
 
+import com.chevron.mod.block.entity.DhdBlockEntity;
+import com.chevron.mod.menu.DhdInventoryMenu;
 import com.chevron.mod.menu.DhdMenu;
 import com.chevron.mod.registry.ModBlocks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -27,9 +36,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Dial Home Device. Right-click opens the dialling computer for a nearby Stargate.
+ * Dial Home Device. Right-click opens the dialling screen for a nearby Stargate. Sneak-use
+ * opens the DHD crystal and fuel inventory.
  */
-public final class DhdBlock extends HorizontalDirectionalBlock {
+public final class DhdBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final MapCodec<DhdBlock> CODEC = simpleCodec(DhdBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape SHAPE = Shapes.or(
@@ -80,24 +90,47 @@ public final class DhdBlock extends HorizontalDirectionalBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
-            BlockPos gatePos = findGate(level, pos, 6);
+            if (player.isShiftKeyDown()) {
+                serverPlayer.openMenu(new SimpleMenuProvider((id, inventory, p) ->
+                        new DhdInventoryMenu(id, inventory, level.getBlockEntity(pos) instanceof DhdBlockEntity be ? be : null),
+                        Component.translatable("container.chevron.dhd_inventory")),
+                        buffer -> buffer.writeBlockPos(pos));
+                return InteractionResult.CONSUME;
+            }
+            BlockPos gatePos = DhdBlockEntity.linkedGate(serverPlayer.serverLevel(), pos,
+                    DhdBlockEntity.rangeAt(serverPlayer.serverLevel(), pos));
             if (gatePos == null) {
                 serverPlayer.displayClientMessage(Component.translatable("message.chevron.no_gate_nearby"), true);
-            } else if (player.isShiftKeyDown()
-                    && level.getBlockEntity(gatePos) instanceof com.chevron.mod.block.entity.StargateBlockEntity gate
-                    && gate.getState() != com.chevron.mod.gate.GateState.IDLE) {
-                if (!com.chevron.mod.gate.GateSavedData.get(serverPlayer.serverLevel())
-                        .canUse(serverPlayer.serverLevel(), gatePos, serverPlayer)) {
-                    serverPlayer.displayClientMessage(Component.translatable("message.chevron.gate_locked"), true);
-                    return InteractionResult.CONSUME;
-                }
-                gate.close(true, true);
-                serverPlayer.displayClientMessage(Component.translatable("message.chevron.gate_closed"), true);
             } else {
                 DhdMenu.open(serverPlayer, pos, false);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel
+                && level.getBlockEntity(pos) instanceof DhdBlockEntity dhd) {
+            dhd.dropContents(serverLevel, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new DhdBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return (tickLevel, tickPos, tickState, blockEntity) -> {
+            if (blockEntity instanceof DhdBlockEntity dhd) {
+                DhdBlockEntity.tick(tickLevel, tickPos, tickState, dhd);
+            }
+        };
     }
 
     @Override

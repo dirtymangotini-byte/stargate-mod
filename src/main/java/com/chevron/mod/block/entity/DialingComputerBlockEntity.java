@@ -85,7 +85,8 @@ public class DialingComputerBlockEntity extends BlockEntity {
         }
         GateAddress address = storedAddress();
         if (address == null) {
-            address = GateAddresses.ABYDOS;
+            address = level.getGameRules().getBoolean(com.chevron.mod.ModGameRules.RANDOM_DIALING)
+                    ? randomAddress(level) : GateAddresses.ABYDOS;
         }
         int cost = ChevronConfig.COMPUTER_DIAL_COST.get();
         if (energy.getEnergyStored() < cost) {
@@ -102,6 +103,20 @@ public class DialingComputerBlockEntity extends BlockEntity {
         lastStatus = "dialled";
         level.playSound(null, pos, com.chevron.mod.registry.ModSounds.MANUAL_PAGE.get(),
                 net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 0.8F);
+    }
+
+    /** Picks a random unknown seven-symbol address (generated world). */
+    public static GateAddress randomAddress(Level level) {
+        int[] symbols = new int[7];
+        for (int attempt = 0; attempt < 20; attempt++) {
+            for (int i = 0; i < 7; i++) {
+                symbols[i] = level.random.nextInt(GateAddresses.SYMBOL_COUNT);
+            }
+            if (GateAddresses.bySymbols(symbols) == null) {
+                break;
+            }
+        }
+        return ChevronNetwork.resolveAddress(symbols);
     }
 
     private void closeFromRedstone(Level level, BlockPos pos) {

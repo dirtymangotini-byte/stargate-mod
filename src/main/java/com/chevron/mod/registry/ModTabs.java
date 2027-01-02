@@ -20,6 +20,11 @@ public final class ModTabs {
                         output.accept(ModItems.DHD.get());
                         output.accept(ModItems.CARTOUCHE.get());
                         output.accept(ModItems.ADDRESS_BOOK.get());
+                        output.accept(ModItems.PORTABLE_DIALER.get());
+                        output.accept(ModItems.RANGE_CRYSTAL.get());
+                        output.accept(ModItems.EFFICIENCY_CRYSTAL.get());
+                        output.accept(ModItems.EXTENDED_ADDRESS_CRYSTAL.get());
+                        output.accept(ModItems.AUTO_CLOSE_CRYSTAL.get());
                         output.accept(ModItems.NAQUADAH_ORE.get());
                         output.accept(ModItems.DEEPSLATE_NAQUADAH_ORE.get());
                         output.accept(ModItems.NAQUADRIA_ORE.get());

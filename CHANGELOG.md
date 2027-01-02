@@ -2,6 +2,33 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.20.0] - 2027-01-02
+
+### Added
+- **Network model**: galaxies (Milky Way, Pegasus, Ori Galaxy, Universe) and regions, with every world, generated world and gate placed in one. New `GateNetwork` resolves the galaxy and region of any dimension.
+- **Address rules**: seven, eight and nine symbol rules now check the gate type pair and both dimensions, not only same-galaxy. Seven symbols stay in one galaxy (Earth can still dial Lantea), eight symbols mean another galaxy, nine symbols reach Universe and need a ZPM. Every rule has a config switch in `chevron-common.toml`.
+- **Preferred gate**: when several gates share an address, the gate with a DHD nearby and the most usage wins (`preferredGate`).
+- **One-way option**: global `oneWayTravel` config and a per-gate One-way setting. A one-way wormhole only travels from dialler to target.
+- **Configurable open time**: `gateOpenSeconds` already sets the open time; an Auto-Close crystal shortens it for that gate.
+- **Feedback codes**: 22 `DialFeedback` codes (no gate at address, gate busy, destination busy, not enough power, iris closed, unknown symbol, wrong galaxy, eight same galaxy, nine-chevron only, gate type mismatch, out of range, and more). Each has one message and shows on the DHD screen, the dialing computer and in chat.
+- **Destination chunk load**: the destination gate chunk loads before travel starts and stays forced while the link is active (`chunkLoadDestination`).
+- **Generated worlds in the network**: v0.19.0 generated worlds resolve to the same dimension, name and galaxy every time; the saved planet record feeds the network model.
+- **DHD depth**: sneak + right-click a DHD opens its inventory: four crystal slots (range, efficiency, extended address, auto-close) and one fuel slot (Naquadah Ingot, Refined Naquadah, Naquadria Ingot, Naquadah Block). The DHD makes FE from fuel and feeds it into its linked gate. Link range is 6 blocks, 16 with a Range Crystal. Efficiency doubles transfer and halves the dial FE cost. Extended Address lets the DHD dial nine symbols without a ZPM. Auto-Close keeps the wormhole open 10 seconds. New items and recipes for all four crystals and the Portable Dialer.
+- **DHD screen upgrades**: the plain screen stays the easy path and adds a dialing helper button that highlights the next required symbol, a quick Abort button, per-gate One-way and Filter toggle buttons, and a link status line. The Portable Dialer opens the same screen in portable mode with a saved address list (up to 5) and a Save address button.
+- **Commands**: `/chevron network query`, `/chevron network list`, `/chevron network rebuild`, `/chevron power audit`, `/chevron gate scan`, `/chevron gate nearest`, `/chevron gate teleport [world]`, `/chevron debug givebook`, and `/chevron dial random` when the rule is on.
+- **Game rule**: `chevronRandomDialing` makes a redstone dial with no stored address pick a random unknown seven-symbol address.
+- **Data pack schema**: new folders `chevron/galaxy`, `chevron/address_region`, `chevron/symbols`, `chevron/point_of_origin`, `chevron/address_table`, `chevron/variant` and `chevron/gate_generation`, each with an example file in the jar.
+- **Tags**: block tags `chevron:stargates` and `chevron:dhd_link`, biome tag `chevron:gate_worlds`.
+- **Per-gate settings**: one-way and address filter are saved per gate and can be toggled from the gate screen.
+- **Experimental examples**: `docs/stargate-mods-review.md` Gap 1, Gap 4 and the first part of Gap 11 are covered. No code, art, sound, text or data was copied from another Stargate mod.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.20.0.jar`.
+- `python3 tools/audit_registry.py` passes: 39 blocks, 86 items, 13 entities, 77 recipe results, 397 JSON files.
+- `tools/run_fe_selftest.sh` passes 47 of 47 checks (30 old + 17 new for v0.20.0).
+- `tools/run_client_test.sh` passes 252 of 252 checks with 80 screenshots (29 new checks and 8 new screenshots for v0.20.0).
+- Gallery rebuilt at `docs/gallery.html`; site rebuilt at `docs/index.html`.
+
 ## [v0.19.0] - 2027-01-01
 
 ### Added

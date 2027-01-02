@@ -66,6 +66,16 @@ public final class GeneratedWorlds {
         return Level.OVERWORLD;
     }
 
+    /** True for the eight gate worlds that unknown addresses can reach. */
+    public static boolean isGeneratedDimension(ResourceKey<Level> dimension) {
+        for (ResourceKey<Level> key : UNKNOWN_WORLDS) {
+            if (key.equals(dimension)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static ResourceLocation idOf(String path) {
         return ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, path);
     }

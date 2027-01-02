@@ -2,6 +2,7 @@ package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
 import com.chevron.mod.block.entity.CityShieldBlockEntity;
+import com.chevron.mod.block.entity.DhdBlockEntity;
 import com.chevron.mod.block.entity.DialingComputerBlockEntity;
 import com.chevron.mod.block.entity.PowerRelayBlockEntity;
 import com.chevron.mod.block.entity.IrisControlBlockEntity;
@@ -57,6 +58,11 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("power_relay", () -> BlockEntityType.Builder
                     .of(PowerRelayBlockEntity::new, ModBlocks.POWER_RELAY.get())
                     .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DhdBlockEntity>> DHD =
+    BLOCK_ENTITIES.register("dhd", () -> BlockEntityType.Builder
+            .of(DhdBlockEntity::new, ModBlocks.DHD.get())
+            .build(null));
 
     private ModBlockEntities() {
     }

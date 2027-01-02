@@ -1,6 +1,7 @@
 package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
+import com.chevron.mod.menu.DhdInventoryMenu;
 import com.chevron.mod.menu.DhdMenu;
 import com.chevron.mod.menu.ShipCargoMenu;
 import net.minecraft.core.registries.Registries;
@@ -14,7 +15,10 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<DhdMenu>> DHD = MENUS.register("dhd",
             () -> IMenuTypeExtension.create((id, inventory, buffer) ->
-                    new DhdMenu(id, buffer.readBlockPos(), buffer.readBoolean())));
+                    new DhdMenu(id, buffer.readBlockPos(), buffer.readBoolean(), buffer.readBoolean())));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<DhdInventoryMenu>> DHD_INVENTORY = MENUS.register("dhd_inventory",
+            () -> IMenuTypeExtension.create(DhdInventoryMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ShipCargoMenu>> SHIP_CARGO = MENUS.register("ship_cargo",
             () -> IMenuTypeExtension.create((id, inventory, buffer) ->

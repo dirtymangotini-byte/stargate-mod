@@ -87,6 +87,14 @@ CAPTIONS = {
     "gate_ripple.png": ("Gate ripple", "The short arrival ripple on the Abydos event horizon after travel."),
     "gate_list_log_chat.png": ("Gate list and log", "Chat output from /chevron gate list and /chevron gate log."),
     "selftest_chat.png": ("Live self-test", "Chat output from /chevron selftest with five live PASS lines and a summary."),
+    "dhd_inventory.png": ("DHD crystals and fuel", "Sneak-use the DHD to open its crystal slots and fuel slot, with FE made from fuel fed into the gate."),
+    "dhd_helper.png": ("Dialing helper", "The helper highlights the next symbol; glyph 27 was just pressed for Abydos and the next target is highlighted."),
+    "dhd_gate_settings.png": ("Per-gate settings", "One-way and address filter toggles for this gate, plus link range and crystal status."),
+    "dhd_abort_dialing.png": ("DHD dialling before abort", "A dial is in progress on the DHD screen while the quick Abort button is ready."),
+    "dhd_portable_dialer.png": ("Portable Dialer", "The Portable Dialer opens the dialing screen with its saved address list and Save address button."),
+    "dhd_feedback.png": ("DHD feedback code", "A failed dial shows the iris_closed feedback code and message on the DHD screen."),
+    "v20_commands_chat.png": ("Network, power and gate commands", "Chat output from /chevron network query/list/rebuild, power audit, gate scan/nearest/teleport and debug givebook."),
+    "v20_dial_feedback_chat.png": ("Chat feedback codes", "Failed dials print feedback in chat, here same_world and gate_busy."),
 }
 
 ORDER = list(CAPTIONS.keys())

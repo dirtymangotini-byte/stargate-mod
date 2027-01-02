@@ -60,7 +60,7 @@ public final class SelfTest {
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     public static final String PREP_WORLD_PROPERTY = "chevron.prepworld";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 21;
+    private static final int NEW_CHECKS = 38;
 
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
@@ -621,6 +621,7 @@ public final class SelfTest {
 
             // 23-25. v0.17 gate checks: lockdown access, gate-room protection and the living gate flow.
             failed |= runGateChecks(lines, level, server, base);
+            failed |= runV20Checks(lines, level, server, base);
 
             // ---- v0.18.0 checks ----
             // 26. MALP remote links, scans and accepts movement commands.
@@ -1040,6 +1041,370 @@ public final class SelfTest {
         failed |= check(lines, "gate_room_protection", roomOk, roomDetail);
         failed |= check(lines, "living_gate_incoming_timer_flow", livingOk, livingDetail);
         return failed;
+    }
+
+    private static boolean runV20Checks(List<String> lines, ServerLevel level, MinecraftServer server, BlockPos base) {
+        boolean failed = false;
+        com.chevron.mod.gate.GateSavedData saved = GateSavedData.get(level);
+        try {
+            // 1. Network model: galaxies and regions cover every known dimension.
+            boolean dimsOk = true;
+            for (com.chevron.mod.gate.GateAddress address : com.chevron.mod.gate.GateAddresses.ALL) {
+                String galaxy = com.chevron.mod.gate.GateNetwork.galaxyOf(address.dimension());
+                String region = com.chevron.mod.gate.GateNetwork.regionOf(address.dimension());
+                dimsOk &= com.chevron.mod.gate.GateNetwork.galaxy(galaxy) != null
+                        && com.chevron.mod.gate.GateNetwork.region(region) != null;
+            }
+            boolean modelOk = dimsOk && com.chevron.mod.gate.GateNetwork.galaxies().size() >= 4
+                    && com.chevron.mod.gate.GateNetwork.regions().size() >= 10
+                    && "pegasus".equals(com.chevron.mod.gate.GateNetwork.galaxyOf(com.chevron.mod.gate.Lantea.DIMENSION))
+                    && "universe".equals(com.chevron.mod.gate.GateNetwork.galaxyOf(com.chevron.mod.gate.Destiny.DIMENSION));
+            failed |= check(lines, "v20_network_galaxies_regions", modelOk,
+                    "galaxies=" + com.chevron.mod.gate.GateNetwork.galaxies().size() + ", regions="
+                            + com.chevron.mod.gate.GateNetwork.regions().size() + ", all show dimensions mapped=" + dimsOk
+                            + ", Lantea=pegasus and Destiny=universe=" + modelOk + ".");
+
+            // 2. Seven, eight and nine symbol rules by gate type pair and dimension.
+            var mw = com.chevron.mod.gate.GateNetwork.GateKind.MILKY_WAY;
+            var pg = com.chevron.mod.gate.GateNetwork.GateKind.PEGASUS;
+            var over = net.minecraft.world.level.Level.OVERWORLD;
+            var abydosDim = com.chevron.mod.gate.Abydos.DIMENSION;
+            var othalaDim = com.chevron.mod.gate.Othala.DIMENSION;
+            var lanteaDim = com.chevron.mod.gate.Lantea.DIMENSION;
+            var destinyDim = com.chevron.mod.gate.Destiny.DIMENSION;
+            boolean r7same = com.chevron.mod.gate.GateNetwork.validate(mw, mw, over, abydosDim, 7) == null;
+            boolean r7wrong = com.chevron.mod.gate.GateNetwork.validate(mw, mw, abydosDim, lanteaDim, 7)
+                    == com.chevron.mod.gate.DialFeedback.WRONG_GALAXY;
+            boolean r7earth = com.chevron.mod.gate.GateNetwork.validate(mw, mw, over, lanteaDim, 7) == null;
+            boolean r8ok = com.chevron.mod.gate.GateNetwork.validate(mw, mw, over, othalaDim, 8) == null;
+            boolean r8same = com.chevron.mod.gate.GateNetwork.validate(mw, mw, over, abydosDim, 8)
+                    == com.chevron.mod.gate.DialFeedback.EIGHT_SAME_GALAXY;
+            boolean r9ok = com.chevron.mod.gate.GateNetwork.validate(mw, mw, over, destinyDim, 9) == null;
+            boolean r9only = com.chevron.mod.gate.GateNetwork.validate(mw, mw, over, destinyDim, 7)
+                    == com.chevron.mod.gate.DialFeedback.NINE_CHEVRON_ONLY;
+            boolean mathOk = com.chevron.mod.gate.GateNetwork.validate(mw, mw, over, abydosDim, 6)
+                    == com.chevron.mod.gate.DialFeedback.INVALID_ADDRESS;
+            boolean kindOk = pg == com.chevron.mod.gate.GateNetwork.GateKind.of(
+                    ModBlocks.PEGASUS_STARGATE.get().defaultBlockState());
+            failed |= check(lines, "v20_seven_eight_nine_rules",
+                    r7same && r7wrong && r7earth && r8ok && r8same && r9ok && r9only && mathOk && kindOk,
+                    "7 same galaxy=" + r7same + ", 7 Abydos to Lantea rejected=" + r7wrong
+                            + ", 7 Earth to Lantea allowed=" + r7earth + ", 8 Earth to Othala=" + r8ok
+                            + ", 8 Earth to Abydos rejected=" + r8same + ", 9 to Destiny=" + r9ok
+                            + ", 7 to Destiny needs 9=" + r9only + ", 6 symbols invalid=" + mathOk
+                            + ", Pegasus block kind=" + kindOk + ".");
+
+            // 3. Preferred gate uses usage and a nearby DHD.
+            BlockPos prefGate1 = base.offset(10, 0, 20);
+            BlockPos prefGate2 = base.offset(10, 0, 26);
+            level.setBlock(prefGate1, ModBlocks.STARGATE.get().defaultBlockState(), 3);
+            level.setBlock(prefGate2, ModBlocks.STARGATE.get().defaultBlockState(), 3);
+            saved.setOneWay(level, prefGate1, false);
+            saved.setOneWay(level, prefGate1, true);
+            saved.setAddressFilter(level, prefGate1, true);
+            saved.addUsage(level, prefGate2);
+            saved.addUsage(level, prefGate2);
+            BlockPos picked = com.chevron.mod.gate.GateNetwork.pickPreferred(level, saved, prefGate1, null, null);
+            boolean prefOk = prefGate2.equals(picked);
+            level.setBlock(prefGate1, Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(prefGate2, Blocks.AIR.defaultBlockState(), 2);
+            saved.unregister(level.dimension(), prefGate1);
+            saved.unregister(level.dimension(), prefGate2);
+            failed |= check(lines, "v20_preferred_gate_and_usage", prefOk,
+                    "Two idle gates share the address; the more used gate was picked=" + prefOk + " (" + picked + ").");
+
+            // 4. Feedback codes have readable text.
+            JsonObject lang = loadLang();
+            boolean feedbackOk = lang != null;
+            if (lang != null) {
+                for (com.chevron.mod.gate.DialFeedback feedback : com.chevron.mod.gate.DialFeedback.values()) {
+                    feedbackOk &= lang.has(feedback.messageKey()) && !feedback.id().isBlank();
+                }
+            }
+            boolean legacyOk = com.chevron.mod.gate.DialFeedback.fromLegacyKey("message.chevron.gate_busy")
+                    == com.chevron.mod.gate.DialFeedback.GATE_BUSY
+                    && com.chevron.mod.gate.DialFeedback.fromLegacyKey("message.chevron.needs_zpm")
+                    == com.chevron.mod.gate.DialFeedback.NEEDS_ZPM;
+            failed |= check(lines, "v20_dial_feedback_codes", feedbackOk && legacyOk,
+                    "All " + com.chevron.mod.gate.DialFeedback.values().length
+                            + " feedback codes have language text=" + feedbackOk + ", legacy keys map=" + legacyOk
+                            + ", codes include gate_busy, no_gate_at_address, not_enough_power, iris_closed, unknown_symbol, wrong_galaxy.");
+
+            // 5. Gate dial: one-way, chunk load, busy, iris closed, auto-close and power.
+            BlockPos originPos = base.offset(4, 0, 20);
+            BlockPos dhdPos = base.offset(4, 0, 23);
+            level.setBlock(originPos, ModBlocks.STARGATE.get().defaultBlockState(), 3);
+            level.setBlock(dhdPos, ModBlocks.DHD.get().defaultBlockState(), 3);
+            StargateBlockEntity origin = (StargateBlockEntity) level.getBlockEntity(originPos);
+            ServerLevel abydos = server.getLevel(abydosDim);
+            BlockPos abydosPos = com.chevron.mod.gate.Abydos.ensureGate(abydos);
+            StargateBlockEntity abydosGate = (StargateBlockEntity) abydos.getBlockEntity(abydosPos);
+            FakePlayer op = fakePlayer(level, "00000000-0000-0000-0000-0000000000c1", "V20Tester");
+            origin.setGateEnergy(0);
+            saved.setOneWay(level, originPos, true);
+            if (abydosGate.isIrisClosed()) {
+                abydosGate.toggleIris();
+            }
+            String oneDial = origin.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                    com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), op);
+            String busyFail = origin.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                    com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), op);
+            for (int i = 0; i < 230 && origin.getState() != GateState.IDLE; i++) {
+                StargateBlockEntity.tick(level, originPos, level.getBlockState(originPos), origin);
+                if (origin.getState() == GateState.OPENING) {
+                    break;
+                }
+            }
+            boolean oneWay = oneDial == null && "message.chevron.gate_busy".equals(busyFail)
+                    && abydosGate.isReturnBlocked() && origin.isLinkChunkForced()
+                    && abydos.hasChunkAt(abydosPos);
+            failed |= check(lines, "v20_one_way_chunk_load_and_busy", oneWay,
+                    "Dial failure=" + oneDial + ", second dial busy=" + "message.chevron.gate_busy".equals(busyFail)
+                            + ", target return blocked=" + abydosGate.isReturnBlocked()
+                            + ", destination chunk forced=" + origin.isLinkChunkForced()
+                            + " and loaded=" + abydos.hasChunkAt(abydosPos) + ".");
+            origin.close(true, false);
+            saved.setOneWay(level, originPos, false);
+            if (!abydosGate.isIrisClosed()) {
+                abydosGate.toggleIris();
+            }
+            String irisFail = origin.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                    com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), op);
+            boolean irisOk = "message.chevron.iris_closed".equals(irisFail);
+            abydosGate.toggleIris();
+            failed |= check(lines, "v20_iris_closed_feedback", irisOk,
+                    "Dial to a gate with closed iris returned '" + irisFail + "' (expected message.chevron.iris_closed).");
+
+            // 6. DHD inventory, link range, fuel FE feed and upgrade crystals.
+            var dhd = (com.chevron.mod.block.entity.DhdBlockEntity) level.getBlockEntity(dhdPos);
+            dhd.setDhdEnergy(0);
+            dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_FUEL,
+                    new ItemStack(ModItems.NAQUADAH_INGOT.get()));
+            origin.setGateEnergy(0);
+            com.chevron.mod.block.entity.DhdBlockEntity.tick(level, dhdPos, level.getBlockState(dhdPos), dhd);
+            int fed = origin.getGateEnergy();
+            boolean fuelSlotOk = dhd.getContainer().canPlaceItem(
+                    com.chevron.mod.block.entity.DhdBlockEntity.SLOT_FUEL, new ItemStack(ModItems.NAQUADAH_INGOT.get()))
+                    && !dhd.getContainer().canPlaceItem(
+                    com.chevron.mod.block.entity.DhdBlockEntity.SLOT_FUEL, new ItemStack(ModItems.RANGE_CRYSTAL.get()));
+            dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_RANGE,
+                    new ItemStack(ModItems.RANGE_CRYSTAL.get()));
+            boolean rangeOk = dhd.linkRange() == com.chevron.mod.ChevronConfig.DHD_RANGE_CRYSTAL.get() && dhd.hasRangeCrystal();
+            dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_EFFICIENCY,
+                    new ItemStack(ModItems.EFFICIENCY_CRYSTAL.get()));
+            origin.setGateEnergy(0);
+            dhd.setDhdEnergy(500);
+            int beforeFeed = origin.getGateEnergy();
+            com.chevron.mod.block.entity.DhdBlockEntity.tick(level, dhdPos, level.getBlockState(dhdPos), dhd);
+            int transfer = origin.getGateEnergy() - beforeFeed;
+            boolean effFeedOk = transfer == com.chevron.mod.ChevronConfig.DHD_TRANSFER_PER_TICK.get() * 2;
+            origin.setGateEnergy(1000);
+            dhd.setDhdEnergy(0);
+            boolean paid = com.chevron.mod.gate.GatePower.payDialCost(level, originPos, origin, 100);
+            boolean effCostOk = paid && origin.getGateEnergy() == 950;
+            failed |= check(lines, "v20_dhd_inventory_link_fuel_feed", fed > 0 && fuelSlotOk && rangeOk && effFeedOk && effCostOk,
+                    "DHD fuel gave FE to gate=" + fed + ", slot filters=" + fuelSlotOk
+                            + ", range crystal link range 16=" + rangeOk + ", efficiency transfer=" + transfer
+                            + " FE/t doubled=" + effFeedOk + ", efficiency halved 100 FE dial cost to 50=" + effCostOk + ".");
+
+            // 7. Extended-address and auto-close crystals.
+            dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_EXTENDED,
+                    new ItemStack(ModItems.EXTENDED_ADDRESS_CRYSTAL.get()));
+            dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_AUTO_CLOSE,
+                    new ItemStack(ModItems.AUTO_CLOSE_CRYSTAL.get()));
+            boolean extOk = com.chevron.mod.block.entity.DhdBlockEntity.hasExtendedCrystalNear(level, originPos)
+                    && dhd.hasExtendedCrystal();
+            String autoDial = origin.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                    com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), op);
+            int autoTicks = origin.getAutoCloseTicks();
+            int effective = origin.getEffectiveOpenTicks();
+            boolean autoOk = autoDial == null && autoTicks == com.chevron.mod.ChevronConfig.DHD_AUTO_CLOSE_SECONDS.get() * 20
+                    && effective == autoTicks;
+            origin.close(true, false);
+            failed |= check(lines, "v20_extended_and_auto_close_crystals", extOk && autoOk,
+                    "Extended crystal detected near gate=" + extOk + ", auto-close ticks=" + autoTicks
+                            + " (expected " + (com.chevron.mod.ChevronConfig.DHD_AUTO_CLOSE_SECONDS.get() * 20)
+                            + "), effective open ticks=" + effective + ".");
+
+            // 8. Portable dialer saved list.
+            ItemStack dialer = new ItemStack(ModItems.PORTABLE_DIALER.get());
+            boolean saveOk = com.chevron.mod.item.PortableDialerItem.save(dialer, "Abydos",
+                    com.chevron.mod.gate.GateAddresses.ABYDOS.csv())
+                    && com.chevron.mod.item.PortableDialerItem.save(dialer, "Chulak",
+                    com.chevron.mod.gate.GateAddresses.CHULAK.csv());
+            var savedEntries = com.chevron.mod.item.PortableDialerItem.entries(dialer);
+            String encoded = com.chevron.mod.item.PortableDialerItem.encode(savedEntries);
+            boolean roundTrip = com.chevron.mod.item.PortableDialerItem.decode(encoded).size() == 2
+                    && "Chulak".equals(savedEntries.get(0).name());
+            int max = com.chevron.mod.ChevronConfig.PORTABLE_DIALER_SAVES.get();
+            for (int i = savedEntries.size(); i < max; i++) {
+                com.chevron.mod.item.PortableDialerItem.save(dialer, "Extra" + i, "" + (30 + i) + ",1,2,3,4,5,6");
+            }
+            boolean full = !com.chevron.mod.item.PortableDialerItem.save(dialer, "Overflow", "30,2,3,4,5,6,7");
+            failed |= check(lines, "v20_portable_dialer_saved_list", saveOk && roundTrip && full,
+                    "Saved 2 addresses=" + saveOk + ", encode/decode round trip=" + roundTrip
+                            + ", list caps at " + max + "=" + full + ".");
+
+            // 9. Commands: network, power audit, operator gate tools, debug givebook.
+            var source = op.createCommandSourceStack().withPermission(4);
+            int q = runCmd(server, source, "chevron network query");
+            int l = runCmd(server, source, "chevron network list");
+            int r = runCmd(server, source, "chevron network rebuild");
+            int a = runCmd(server, source, "chevron power audit");
+            int scan = runCmd(server, source, "chevron gate scan");
+            int near = runCmd(server, source, "chevron gate nearest");
+            int tp = runCmd(server, source, "chevron gate teleport");
+            int book = runCmd(server, source, "chevron debug givebook");
+            boolean hasBook = false;
+            int notes = 0;
+            for (ItemStack stack : op.getInventory().items) {
+                if (stack.is(ModItems.ADDRESS_BOOK.get())) {
+                    hasBook = true;
+                }
+                if (stack.is(ModItems.ADDRESS_NOTE.get())) {
+                    notes += stack.getCount();
+                }
+            }
+            boolean cmdOk = q > 0 && l > 0 && r > 0 && a > 0 && scan > 0 && near > 0 && tp > 0 && book > 0
+                    && hasBook && notes >= 9;
+            failed |= check(lines, "v20_commands_network_power_gate_debug", cmdOk,
+                    "network query=" + q + ", list=" + l + ", rebuild=" + r + ", power audit=" + a
+                            + ", gate scan=" + scan + ", nearest=" + near + ", teleport=" + tp
+                            + ", debug givebook=" + book + ", book in inventory=" + hasBook + ", notes=" + notes + ".");
+
+            // 10. Random dialing gamerule.
+            var rule = level.getGameRules().getRule(com.chevron.mod.ModGameRules.RANDOM_DIALING);
+            boolean ruleDefaultOff = !rule.get();
+            rule.set(true, server);
+            var randomAddr = com.chevron.mod.block.entity.DialingComputerBlockEntity.randomAddress(level);
+            int ruleCmd = runCmd(server, source, "gamerule chevronRandomDialing false");
+            boolean gameRuleOk = ruleDefaultOff && randomAddr != null && randomAddr.id().startsWith("gen_")
+                    && ruleCmd >= 0 && !rule.get();
+            failed |= check(lines, "v20_random_dialing_gamerule", gameRuleOk,
+                    "chevronRandomDialing default off=" + ruleDefaultOff + ", random address="
+                            + (randomAddr == null ? "null" : randomAddr.id()) + ", gamerule command result=" + ruleCmd
+                            + ", off after command=" + !rule.get() + ".");
+
+            // 11. Data pack schema categories.
+            boolean dpOk = com.chevron.mod.gate.GateNetwork.galaxy("example_galaxy") != null
+                    && com.chevron.mod.gate.GateNetwork.region("example_region") != null
+                    && com.chevron.mod.gate.GateNetwork.symbolSet("example_symbols") != null
+                    && com.chevron.mod.gate.GateNetwork.addressTables().containsKey("example_table")
+                    && com.chevron.mod.gate.GateNetwork.variants().containsKey("example_variant")
+                    && com.chevron.mod.gate.GateNetwork.generation().containsKey("example_generation")
+                    && "01".equals(com.chevron.mod.gate.GateNetwork.pointOfOrigin("example_galaxy"));
+            failed |= check(lines, "v20_datapack_network_schema", dpOk,
+                    "Data pack example entries loaded: " + com.chevron.mod.gate.GateNetwork.summary()
+                            + " (galaxy, region, symbols, point_of_origin, address_table, variant, gate_generation).");
+
+            // 12. Block and biome tags.
+            var stargateTag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "stargates"));
+            var dhdTag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "dhd_link"));
+            var biomeTag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "gate_worlds"));
+            boolean blockTagsOk = ModBlocks.STARGATE.get().defaultBlockState().is(stargateTag)
+                    && ModBlocks.PEGASUS_STARGATE.get().defaultBlockState().is(stargateTag)
+                    && ModBlocks.DHD.get().defaultBlockState().is(dhdTag)
+                    && !ModBlocks.NAQUADAH_ORE.get().defaultBlockState().is(stargateTag);
+            boolean biomeTagOk = false;
+            try {
+                if (abydos != null) {
+                    biomeTagOk = abydos.getBiome(abydosPos).is(biomeTag);
+                }
+            } catch (RuntimeException ignored) {
+            }
+            boolean tagResource = SelfTest.class.getResourceAsStream("/data/chevron/tags/worldgen/biome/gate_worlds.json") != null;
+            failed |= check(lines, "v20_block_and_biome_tags", blockTagsOk && biomeTagOk && tagResource,
+                    "Block tags chevron:stargates and chevron:dhd_link=" + blockTagsOk
+                            + ", Abydos biome in chevron:gate_worlds=" + biomeTagOk
+                            + ", biome tag file present=" + tagResource + ".");
+
+            // 13. Per-gate settings save and load.
+            saved.setOneWay(level, originPos, true);
+            saved.setAddressFilter(level, originPos, true);
+            saved.addUsage(level, originPos);
+            CompoundTag tag = saved.save(new CompoundTag(), level.registryAccess());
+            GateSavedData reloaded = GateSavedData.load(tag, level.registryAccess());
+            boolean settingsOk = reloaded.isOneWay(level, originPos) && reloaded.isAddressFilter(level, originPos)
+                    && reloaded.usage(level, originPos) >= 1;
+            saved.setOneWay(level, originPos, false);
+            saved.setAddressFilter(level, originPos, false);
+            failed |= check(lines, "v20_per_gate_settings", settingsOk,
+                    "Per-gate one-way, address filter and usage count survive save and load=" + settingsOk + ".");
+
+            // 14. Generated worlds feed the same network model.
+            int[] unknown = {38, 37, 36, 35, 34, 33, 32};
+            var planet = com.chevron.mod.gate.GeneratedWorlds.fromSymbols(unknown);
+            var resolved = com.chevron.mod.gate.GateAddresses.resolve(unknown);
+            saved.storeGenerated(planet);
+            var again = com.chevron.mod.gate.GeneratedWorlds.fromSymbols(unknown);
+            var stored = saved.generated(planet.key());
+            boolean genOk = resolved != null && resolved.dimension().equals(planet.dimension())
+                    && again.key().equals(planet.key()) && again.dimension().equals(planet.dimension())
+                    && stored != null && stored.csv().equals(planet.csv())
+                    && com.chevron.mod.gate.GateNetwork.galaxyOf(planet.dimension()).equals(
+                    com.chevron.mod.gate.GateNetwork.galaxyOf(again.dimension()));
+            failed |= check(lines, "v20_generated_world_network_model", genOk,
+                    "Unknown address resolves to " + (resolved == null ? "null" : resolved.dimension().location())
+                            + ", generated planet " + planet.key() + " in galaxy "
+                            + com.chevron.mod.gate.GateNetwork.galaxyOf(planet.dimension())
+                            + ", repeat and stored world match=" + genOk + ".");
+
+            // 15. Config switches for the new rules.
+            boolean cfgOk = com.chevron.mod.ChevronConfig.GATE_ALLOW_CROSS_TYPE.get()
+                    && com.chevron.mod.ChevronConfig.GATE_ALLOW_EIGHT_CROSS_TYPE.get()
+                    && !com.chevron.mod.ChevronConfig.GATE_ALLOW_EIGHT_SAME_GALAXY.get()
+                    && com.chevron.mod.ChevronConfig.GATE_ALLOW_SEVEN_FROM_EARTH.get()
+                    && !com.chevron.mod.ChevronConfig.GATE_ALLOW_SAME_WORLD.get()
+                    && !com.chevron.mod.ChevronConfig.GATE_ONE_WAY.get()
+                    && com.chevron.mod.ChevronConfig.GATE_PREFERRED_ENABLED.get()
+                    && com.chevron.mod.ChevronConfig.GATE_CHUNK_LOAD.get()
+                    && com.chevron.mod.ChevronConfig.IRIS_BLOCKS_DIAL.get()
+                    && com.chevron.mod.ChevronConfig.GATE_DIAL_FE_COST.get() == 0
+                    && com.chevron.mod.ChevronConfig.GATE_CAPACITY.get() == 10_000
+                    && com.chevron.mod.ChevronConfig.DHD_BASE_RANGE.get() == 6
+                    && com.chevron.mod.ChevronConfig.DHD_RANGE_CRYSTAL.get() == 16
+                    && com.chevron.mod.ChevronConfig.DHD_CAPACITY.get() == 20_000
+                    && com.chevron.mod.ChevronConfig.DHD_TRANSFER_PER_TICK.get() == 100
+                    && com.chevron.mod.ChevronConfig.DHD_AUTO_CLOSE_SECONDS.get() == 10
+                    && com.chevron.mod.ChevronConfig.PORTABLE_DIALER_SAVES.get() == 5;
+            failed |= check(lines, "v20_config_switches", cfgOk,
+                    "New config defaults: crossType, eightCross, eightSameGalaxy=false, sevenFromEarth, sameWorld=false, oneWay=false, preferred, chunkLoad, irisBlocksDial, gateDialFeCost=0, gateCapacity=10000, dhdRange 6/16, dhdCapacity=20000, dhdTransfer=100, autoClose=10s, portableSaves=5.");
+
+            // 16. Gate scan command result on a gate placed nearby.
+            BlockPos scanGate = base.offset(-6, 0, 20);
+            level.setBlock(scanGate, ModBlocks.STARGATE.get().defaultBlockState(), 3);
+            int scan2 = runCmd(server, source, "chevron gate scan");
+            level.setBlock(scanGate, Blocks.AIR.defaultBlockState(), 2);
+            saved.unregister(level.dimension(), scanGate);
+            failed |= check(lines, "v20_operator_gate_scan", scan2 > 0,
+                    "/chevron gate scan found " + scan2 + " gate(s) near the operator.");
+        } catch (Throwable error) {
+            failed |= check(lines, "v20_checks_exception", false,
+                    error.getClass().getSimpleName() + ": " + error.getMessage());
+        } finally {
+            for (int dx = -6; dx <= 12; dx++) {
+                for (int dz = 18; dz <= 28; dz++) {
+                    BlockPos p = base.offset(dx, 0, dz);
+                    if (level.getBlockState(p).is(ModBlocks.STARGATE.get())
+                            || level.getBlockState(p).is(ModBlocks.DHD.get())) {
+                        level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+                        saved.unregister(level.dimension(), p);
+                    }
+                }
+            }
+        }
+        return failed;
+    }
+
+    private static int runCmd(MinecraftServer server, net.minecraft.commands.CommandSourceStack source, String cmd) {
+        try {
+            return server.getCommands().getDispatcher().execute(cmd, source);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            return -1;
+        }
     }
 
     private static void closeIfOpen(StargateBlockEntity gate) {

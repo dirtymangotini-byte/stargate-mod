@@ -2,6 +2,8 @@ package com.chevron.mod.registry;
 
 import com.chevron.mod.Chevron;
 import com.chevron.mod.item.AddressBookItem;
+import com.chevron.mod.item.CrystalUpgradeItem;
+import com.chevron.mod.item.PortableDialerItem;
 import com.chevron.mod.item.AsgardBeamItem;
 import com.chevron.mod.item.AddressNoteItem;
 import com.chevron.mod.item.GateManualItem;
@@ -44,6 +46,16 @@ public final class ModItems {
 
     public static final DeferredItem<AddressBookItem> ADDRESS_BOOK = ITEMS.register("address_book",
             () -> new AddressBookItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<PortableDialerItem> PORTABLE_DIALER = ITEMS.register("portable_dialer",
+            () -> new PortableDialerItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<CrystalUpgradeItem> RANGE_CRYSTAL = ITEMS.register("range_crystal",
+            () -> new CrystalUpgradeItem(new Item.Properties().stacksTo(1), CrystalUpgradeItem.Kind.RANGE));
+    public static final DeferredItem<CrystalUpgradeItem> EFFICIENCY_CRYSTAL = ITEMS.register("efficiency_crystal",
+            () -> new CrystalUpgradeItem(new Item.Properties().stacksTo(1), CrystalUpgradeItem.Kind.EFFICIENCY));
+    public static final DeferredItem<CrystalUpgradeItem> EXTENDED_ADDRESS_CRYSTAL = ITEMS.register("extended_address_crystal",
+            () -> new CrystalUpgradeItem(new Item.Properties().stacksTo(1), CrystalUpgradeItem.Kind.EXTENDED));
+    public static final DeferredItem<CrystalUpgradeItem> AUTO_CLOSE_CRYSTAL = ITEMS.register("auto_close_crystal",
+            () -> new CrystalUpgradeItem(new Item.Properties().stacksTo(1), CrystalUpgradeItem.Kind.AUTO_CLOSE));
 
     // ---- SGC base, power and machines ----
     public static final DeferredItem<BlockItem> SGC_WALL = ITEMS.registerSimpleBlockItem("sgc_wall", ModBlocks.SGC_WALL);

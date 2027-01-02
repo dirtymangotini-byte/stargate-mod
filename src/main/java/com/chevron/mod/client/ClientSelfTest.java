@@ -2458,6 +2458,429 @@ public final class ClientSelfTest {
         }));
         featureSteps.add(pauseStep(450));
         featureSteps.add(shotStep("selftest_chat.png"));
+
+        // ================= v0.20.0: network rules, DHD depth, commands, config, datapacks =================
+        // 1. DHD inventory, fuel feed, range crystal and DHD inventory screen.
+        featureSteps.add(serverStep("v20_dhd_inventory_setup", server -> {
+            ServerPlayer player = firstPlayer(server);
+            ServerLevel level = server.overworld();
+            if (player == null || !(level.getBlockEntity(DHD_POS) instanceof com.chevron.mod.block.entity.DhdBlockEntity dhd)
+                    || !(level.getBlockEntity(GATE_POS) instanceof StargateBlockEntity gate)) {
+                record(false, "v20_dhd_fuel_feeds_gate", "DHD or gate block entity missing.");
+                return;
+            }
+            if (gate.getState() != GateState.IDLE) {
+                gate.close(true, false);
+            }
+            player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+            player.getInventory().clearContent();
+            player.getInventory().selected = 8;
+            player.inventoryMenu.broadcastChanges();
+            dhd.getContainer().clearContent();
+            dhd.setDhdEnergy(0);
+            dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_FUEL,
+                    new ItemStack(ModItems.NAQUADAH_INGOT.get()));
+            gate.setGateEnergy(0);
+            com.chevron.mod.block.entity.DhdBlockEntity.tick(level, DHD_POS, level.getBlockState(DHD_POS), dhd);
+            int fed = gate.getGateEnergy();
+            record(fed > 0, "v20_dhd_fuel_feeds_gate", "DHD fuel slot burned one Naquadah Ingot and fed "
+                    + fed + " FE into the linked gate.");
+            dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_RANGE,
+                    new ItemStack(ModItems.RANGE_CRYSTAL.get()));
+            boolean range = dhd.linkRange() == 16;
+            record(range, "v20_dhd_range_crystal", "Range crystal in the DHD crystal slot gives link range "
+                    + dhd.linkRange() + " blocks (expected 16).");
+            dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_EFFICIENCY,
+                    new ItemStack(ModItems.EFFICIENCY_CRYSTAL.get()));
+            gate.setGateEnergy(0);
+            dhd.setDhdEnergy(500);
+            com.chevron.mod.block.entity.DhdBlockEntity.tick(level, DHD_POS, level.getBlockState(DHD_POS), dhd);
+            record(gate.getGateEnergy() == 200, "v20_dhd_efficiency_crystal",
+                    "Efficiency crystal doubled the DHD transfer to " + gate.getGateEnergy() + " FE/t (expected 200).");
+            player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) ->
+                    new com.chevron.mod.menu.DhdInventoryMenu(id, inventory, dhd),
+                    Component.translatable("container.chevron.dhd_inventory")),
+                    buffer -> buffer.writeBlockPos(DHD_POS));
+        }));
+        featureSteps.add(waitStep("v20_dhd_inventory_screen_opens", 5_000L,
+                () -> Minecraft.getInstance().screen instanceof com.chevron.mod.client.DhdInventoryScreen,
+                () -> "The DHD crystal and fuel inventory screen opened.",
+                () -> "The DHD inventory screen did not open. Current screen=" + Minecraft.getInstance().screen + "."));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(shotStep("dhd_inventory.png"));
+        featureSteps.add(clientStep("v20_close_dhd_inventory", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+
+        // 2. Dialing helper highlights the next symbol; gate settings toggle; abort.
+        featureSteps.add(serverStep("v20_dhd_crystals_ready", server -> {
+            ServerLevel level = server.overworld();
+            GateSavedData saved = GateSavedData.get(level);
+            saved.setOneWay(level, GATE_POS, false);
+            saved.setAddressFilter(level, GATE_POS, false);
+            if (level.getBlockEntity(DHD_POS) instanceof com.chevron.mod.block.entity.DhdBlockEntity dhd) {
+                dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_RANGE,
+                        new ItemStack(ModItems.RANGE_CRYSTAL.get()));
+                dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_EFFICIENCY,
+                        new ItemStack(ModItems.EFFICIENCY_CRYSTAL.get()));
+                dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_EXTENDED,
+                        new ItemStack(ModItems.EXTENDED_ADDRESS_CRYSTAL.get()));
+                dhd.getContainer().setItem(com.chevron.mod.block.entity.DhdBlockEntity.SLOT_AUTO_CLOSE,
+                        new ItemStack(ModItems.AUTO_CLOSE_CRYSTAL.get()));
+                record(dhd.hasExtendedCrystal() && dhd.hasAutoCloseCrystal(), "v20_dhd_extended_auto_crystals",
+                        "Extended-address and auto-close crystals fit their DHD slots.");
+            }
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+                player.getInventory().selected = 8;
+            }
+        }));
+        featureSteps.add(openDhd("v20_dhd_screen_opens"));
+        featureSteps.add(clientStep("v20_dhd_helper_highlights_next_symbol", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                boolean loaded = clickButton(screen, tr("address.chevron.abydos"));
+                boolean cleared = clickButton(screen, tr("button.chevron.clear"));
+                boolean helper = clickButton(screen, tr("button.chevron.helper_off"));
+                int first = screen.helperNextSymbol();
+                boolean glyph = clickButton(screen, "27");
+                int second = screen.helperNextSymbol();
+                record(loaded && cleared && helper && glyph && screen.helperEnabled() && first == 26 && second == 8,
+                        "v20_dhd_helper_highlights_next_symbol",
+                        "Abydos loaded=" + loaded + ", cleared=" + cleared + ", helper toggled on=" + helper
+                                + ", highlighted first=" + first + " (expected 26), after clicking glyph 27 next="
+                                + second + " (expected 8).");
+            } else {
+                record(false, "v20_dhd_helper_highlights_next_symbol", "DHD screen not open. Current=" + mc.screen);
+            }
+        }));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(shotStep("dhd_helper.png"));
+        featureSteps.add(clientStep("v20_dhd_toggle_gate_settings", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                boolean one = clickButton(screen, tr("button.chevron.one_way_off"));
+                boolean filter = clickButton(screen, tr("button.chevron.filter_off"));
+                record(one && filter, "v20_dhd_toggle_gate_settings",
+                        "Clicked per-gate One-way and Filter buttons: oneWay=" + one + ", filter=" + filter + ".");
+            } else {
+                record(false, "v20_dhd_toggle_gate_settings", "DHD screen not open.");
+            }
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(serverStep("v20_gate_settings_saved", server -> {
+            ServerLevel level = server.overworld();
+            GateSavedData saved = GateSavedData.get(level);
+            boolean on = saved.isOneWay(level, GATE_POS) && saved.isAddressFilter(level, GATE_POS);
+            record(on, "v20_gate_settings_saved", "Per-gate settings on the server: oneWay="
+                    + saved.isOneWay(level, GATE_POS) + ", addressFilter=" + saved.isAddressFilter(level, GATE_POS) + ".");
+        }));
+        featureSteps.add(shotStep("dhd_gate_settings.png"));
+        featureSteps.add(clientStep("v20_dhd_toggle_gate_settings_off", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                boolean one = clickButton(screen, tr("button.chevron.one_way_on"));
+                boolean filter = clickButton(screen, tr("button.chevron.filter_on"));
+                record(one && filter, "v20_dhd_toggle_gate_settings_off",
+                        "Clicked One-way ON and Filter ON to turn both off: oneWay=" + one + ", filter=" + filter + ".");
+            } else {
+                record(false, "v20_dhd_toggle_gate_settings_off", "DHD screen not open.");
+            }
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(serverStep("v20_gate_settings_off", server -> {
+            ServerLevel level = server.overworld();
+            GateSavedData saved = GateSavedData.get(level);
+            record(!saved.isOneWay(level, GATE_POS) && !saved.isAddressFilter(level, GATE_POS),
+                    "v20_gate_settings_off", "Per-gate settings are off again on the server.");
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.getInventory().selected = 8;
+            }
+        }));
+        featureSteps.add(clientStep("v20_dhd_dial_then_abort", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                clickButton(screen, tr("button.chevron.clear"));
+                boolean abydos = clickButton(screen, tr("address.chevron.abydos"));
+                boolean dial = clickButton(screen, tr("button.chevron.dial"));
+                record(abydos && dial, "v20_dhd_dial_then_abort",
+                        "Selected Abydos=" + abydos + " and pressed Dial=" + dial + " for the quick abort test.");
+            } else {
+                record(false, "v20_dhd_dial_then_abort", "DHD screen not open.");
+            }
+        }));
+        featureSteps.add(gateWait("v20_dhd_dial_started_for_abort", 4_000L, s -> !"IDLE".equals(s),
+                "After pressing Dial the gate is dialling ", "After pressing Dial the gate did not dial"));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(shotStep("dhd_abort_dialing.png"));
+        featureSteps.add(clientStep("v20_dhd_abort_button", mc -> {
+            boolean clicked = mc.screen instanceof DhdScreen screen && clickButton(screen, tr("button.chevron.abort"));
+            record(clicked, "v20_dhd_abort_button", "The quick Abort button handler ran=" + clicked + ".");
+        }));
+        featureSteps.add(gateWait("v20_dhd_abort_closes_gate", 4_000L, s -> "IDLE".equals(s),
+                "Abort returned the gate to IDLE", "Abort did not close the gate"));
+        featureSteps.add(clientStep("v20_close_dhd_after_abort", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+
+        // 3. One-way option, destination chunk load and network rules on the server.
+        featureSteps.add(serverStep("v20_one_way_chunk_and_rules", server -> {
+            ServerLevel level = server.overworld();
+            GateSavedData saved = GateSavedData.get(level);
+            StargateBlockEntity gate = gateAt(level);
+            ServerPlayer player = firstPlayer(server);
+            if (gate == null || player == null) {
+                record(false, "v20_client_one_way_and_chunk", "Gate or player missing.");
+                return;
+            }
+            if (gate.getState() != GateState.IDLE) {
+                gate.close(true, false);
+            }
+            saved.setOneWay(level, GATE_POS, true);
+            String failure = gate.startDial(GateAddresses.ABYDOS, GateAddresses.ABYDOS.symbols(), player);
+            for (int i = 0; i < 230 && gate.getState() == GateState.DIALING; i++) {
+                StargateBlockEntity.tick(level, GATE_POS, level.getBlockState(GATE_POS), gate);
+            }
+            BlockPos targetPos = gate.getLinkPos();
+            boolean oneWayFlag = false;
+            boolean chunkForced = gate.isLinkChunkForced();
+            boolean loaded = false;
+            if (targetPos != null) {
+                ServerLevel target = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+                if (target != null && target.getBlockEntity(targetPos) instanceof StargateBlockEntity other) {
+                    oneWayFlag = other.isReturnBlocked();
+                    loaded = target.hasChunkAt(targetPos);
+                }
+            }
+            gate.close(true, false);
+            saved.setOneWay(level, GATE_POS, false);
+            record(failure == null && oneWayFlag && chunkForced && loaded, "v20_client_one_way_and_chunk",
+                    "One-way dial failure=" + failure + ", target return blocked=" + oneWayFlag
+                            + ", destination chunk forced=" + chunkForced + " and loaded=" + loaded + ".");
+            boolean rulesOk = com.chevron.mod.gate.GateNetwork.validate(
+                    com.chevron.mod.gate.GateNetwork.GateKind.MILKY_WAY,
+                    com.chevron.mod.gate.GateNetwork.GateKind.MILKY_WAY,
+                    net.minecraft.world.level.Level.OVERWORLD, com.chevron.mod.gate.Lantea.DIMENSION, 7) == null
+                    && com.chevron.mod.gate.GateNetwork.validate(
+                    com.chevron.mod.gate.GateNetwork.GateKind.MILKY_WAY,
+                    com.chevron.mod.gate.GateNetwork.GateKind.MILKY_WAY, com.chevron.mod.gate.Abydos.DIMENSION,
+                    com.chevron.mod.gate.Lantea.DIMENSION, 7) == com.chevron.mod.gate.DialFeedback.WRONG_GALAXY
+                    && com.chevron.mod.gate.GateNetwork.validate(
+                    com.chevron.mod.gate.GateNetwork.GateKind.MILKY_WAY,
+                    com.chevron.mod.gate.GateNetwork.GateKind.MILKY_WAY,
+                    net.minecraft.world.level.Level.OVERWORLD, com.chevron.mod.gate.Abydos.DIMENSION, 8)
+                    == com.chevron.mod.gate.DialFeedback.EIGHT_SAME_GALAXY;
+            boolean cfgOk = !com.chevron.mod.ChevronConfig.GATE_ALLOW_EIGHT_SAME_GALAXY.get()
+                    && com.chevron.mod.ChevronConfig.GATE_PREFERRED_ENABLED.get()
+                    && com.chevron.mod.ChevronConfig.DHD_RANGE_CRYSTAL.get() == 16
+                    && com.chevron.mod.ChevronConfig.GATE_ALLOW_SAME_WORLD.get() == false;
+            record(rulesOk && cfgOk, "v20_client_rules_and_config_switches",
+                    "Seven/eight/nine rules by galaxy, type pair and dimension follow config; 7 Earth to Lantea=" + rulesOk
+                            + ", 8 same galaxy rejected, config switches present=" + cfgOk + ".");
+        }));
+
+        // 4. Portable dialer item and saved address list.
+        featureSteps.add(serverStep("v20_give_portable_dialer", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "v20_portable_dialer_item", "Player missing.");
+                return;
+            }
+            player.getInventory().clearContent();
+            player.getInventory().setItem(0, new ItemStack(ModItems.PORTABLE_DIALER.get()));
+            player.getInventory().selected = 0;
+            player.inventoryMenu.broadcastChanges();
+            record(player.getInventory().getSelected().is(ModItems.PORTABLE_DIALER.get()), "v20_portable_dialer_item",
+                    "Portable Dialer item is in the player hand.");
+        }));
+        featureSteps.add(clientStep("v20_use_portable_dialer", mc -> {
+            if (mc.player != null) {
+                mc.player.getInventory().selected = 0;
+                mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+            }
+        }));
+        featureSteps.add(waitStep("v20_portable_dialer_screen_opens", 5_000L,
+                () -> Minecraft.getInstance().screen instanceof DhdScreen s && s.getMenu().isPortable(),
+                () -> "The Portable Dialer opened the portable dialing screen.",
+                () -> "The portable dialing screen did not open. Current=" + Minecraft.getInstance().screen));
+        featureSteps.add(clientStep("v20_portable_save_click", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                boolean abydos = clickButton(screen, tr("address.chevron.abydos"));
+                boolean save = clickButton(screen, tr("button.chevron.save_address"));
+                record(abydos && save, "v20_portable_save_click",
+                        "Loaded Abydos=" + abydos + " and clicked Save address=" + save + ".");
+            } else {
+                record(false, "v20_portable_save_click", "Portable dialer screen not open.");
+            }
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(serverStep("v20_portable_address_saved", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "v20_portable_address_saved", "Player missing.");
+                return;
+            }
+            var entries = com.chevron.mod.item.PortableDialerItem.entries(player.getInventory().getItem(0));
+            boolean ok = !entries.isEmpty() && entries.get(0).csv().equals(GateAddresses.ABYDOS.csv())
+                    && entries.get(0).name().equals("Abydos");
+            record(ok, "v20_portable_address_saved", "Portable Dialer saved list: "
+                    + entries.stream().map(e -> e.name() + "=" + e.csv()).toList() + ".");
+        }));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(clientStep("v20_portable_saved_list_visible", mc -> {
+            boolean ok = mc.screen instanceof DhdScreen screen && !DhdScreen.portableEntries().isEmpty()
+                    && DhdScreen.portableEntries().get(0).csv().equals(GateAddresses.ABYDOS.csv());
+            record(ok, "v20_portable_saved_list_visible", "Portable dialer screen shows "
+                    + DhdScreen.portableEntries().size() + " saved address button(s).");
+        }));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(shotStep("dhd_portable_dialer.png"));
+        featureSteps.add(clientStep("v20_close_portable_dialer", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+                mc.player.getInventory().selected = 8;
+            }
+        }));
+
+        // 5. Feedback codes on the DHD screen: iris closed.
+        featureSteps.add(serverStep("v20_prepare_iris_feedback", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            if (gate != null && gate.getState() != GateState.IDLE) {
+                gate.close(true, false);
+            }
+            ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+            ServerPlayer player = firstPlayer(server);
+            if (abydos != null && player != null) {
+                BlockPos pos = com.chevron.mod.gate.Abydos.ensureGate(abydos);
+                if (abydos.getBlockEntity(pos) instanceof StargateBlockEntity target && !target.isIrisClosed()) {
+                    target.toggleIris();
+                }
+                player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+                player.getInventory().selected = 8;
+            }
+            record(true, "v20_prepare_iris_feedback", "Closed the iris on the Abydos target gate for the feedback test.");
+        }));
+        featureSteps.add(openDhd("v20_dhd_reopens_for_feedback"));
+        featureSteps.add(clientStep("v20_dhd_feedback_dial", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                clickButton(screen, tr("button.chevron.clear"));
+                boolean abydos = clickButton(screen, tr("address.chevron.abydos"));
+                boolean dial = clickButton(screen, tr("button.chevron.dial"));
+                record(abydos && dial, "v20_dhd_feedback_dial",
+                        "Selected Abydos and pressed Dial against the closed target iris.");
+            } else {
+                record(false, "v20_dhd_feedback_dial", "DHD screen not open.");
+            }
+        }));
+        featureSteps.add(pollWait("v20_dhd_feedback_iris_closed", 5_000L,
+                () -> Minecraft.getInstance().screen instanceof DhdScreen s && "iris_closed".equals(s.feedbackCode()),
+                () -> "The DHD showed the iris_closed feedback code and chat message.",
+                () -> "The DHD did not show iris_closed feedback. Current screen=" + Minecraft.getInstance().screen));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(shotStep("dhd_feedback.png"));
+        featureSteps.add(serverStep("v20_restore_abydos_iris", server -> {
+            ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+            if (abydos != null) {
+                BlockPos pos = com.chevron.mod.gate.Abydos.ensureGate(abydos);
+                if (abydos.getBlockEntity(pos) instanceof StargateBlockEntity target && target.isIrisClosed()) {
+                    target.toggleIris();
+                }
+            }
+        }));
+        featureSteps.add(clientStep("v20_close_dhd_after_feedback", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+
+        // 6. Commands: network, power audit, operator gate tools, debug givebook, gamerule.
+        featureSteps.add(serverStep("v20_commands_network_power_gate", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "v20_commands_network_power_gate", "Player missing.");
+                return;
+            }
+            var source = player.createCommandSourceStack().withPermission(4);
+            int query = runCommand(server, source, "chevron network query");
+            int list = runCommand(server, source, "chevron network list");
+            int rebuild = runCommand(server, source, "chevron network rebuild");
+            int audit = runCommand(server, source, "chevron power audit");
+            int scan = runCommand(server, source, "chevron gate scan");
+            int nearest = runCommand(server, source, "chevron gate nearest");
+            int teleport = runCommand(server, source, "chevron gate teleport overworld");
+            int givebook = runCommand(server, source, "chevron debug givebook");
+            int ruleOn = runCommand(server, source, "gamerule chevronRandomDialing true");
+            int ruleOff = runCommand(server, source, "gamerule chevronRandomDialing false");
+            boolean hasBook = false;
+            int notes = 0;
+            for (ItemStack stack : player.getInventory().items) {
+                if (stack.is(ModItems.ADDRESS_BOOK.get())) {
+                    hasBook = true;
+                }
+                if (stack.is(ModItems.ADDRESS_NOTE.get())) {
+                    notes += stack.getCount();
+                }
+            }
+            boolean ok = query > 0 && list > 0 && rebuild > 0 && audit > 0 && scan > 0 && nearest > 0
+                    && teleport > 0 && givebook > 0 && ruleOn >= 0 && ruleOff >= 0 && hasBook && notes >= 9;
+            record(ok, "v20_commands_network_power_gate",
+                    "network query=" + query + ", list=" + list + ", rebuild=" + rebuild + ", power audit=" + audit
+                            + ", gate scan=" + scan + ", nearest=" + nearest + ", teleport=" + teleport
+                            + ", debug givebook=" + givebook + ", gamerule on/off=" + ruleOn + "/" + ruleOff
+                            + ", book=" + hasBook + ", notes=" + notes + ".");
+            ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+            if (abydos != null && abydos.getBlockEntity(com.chevron.mod.gate.Abydos.ensureGate(abydos)) instanceof StargateBlockEntity target
+                    && target.isIrisClosed()) {
+                target.toggleIris();
+            }
+            if (gateAt(server.overworld()) != null && gateAt(server.overworld()).getState() != GateState.IDLE) {
+                gateAt(server.overworld()).close(true, false);
+            }
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(shotStep("v20_commands_chat.png"));
+
+        // 7. Chat feedback: same-world failure and gate busy failure.
+        featureSteps.add(serverStep("v20_chat_feedback_codes", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "v20_chat_feedback_codes", "Player missing.");
+                return;
+            }
+            var source = player.createCommandSourceStack().withPermission(4);
+            int same = runCommand(server, source, "chevron dial overworld");
+            int dial = runCommand(server, source, "chevron dial abydos");
+            int busy = runCommand(server, source, "chevron dial abydos");
+            int close = runCommand(server, source, "chevron close");
+            record(same == 0 && dial > 0 && busy == 0 && close > 0, "v20_chat_feedback_codes",
+                    "/chevron dial overworld failed same_world=" + same + ", /chevron dial abydos=" + dial
+                            + ", second dial busy failure=" + busy + ", /chevron close=" + close + ".");
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(shotStep("v20_dial_feedback_chat.png"));
+
+        // 8. Datapack schema and tags (client run).
+        featureSteps.add(serverStep("v20_datapack_and_tags_client", server -> {
+            boolean dp = com.chevron.mod.gate.GateNetwork.galaxy("example_galaxy") != null
+                    && com.chevron.mod.gate.GateNetwork.region("example_region") != null
+                    && com.chevron.mod.gate.GateNetwork.addressTables().containsKey("example_table")
+                    && com.chevron.mod.gate.GateNetwork.variants().containsKey("example_variant")
+                    && com.chevron.mod.gate.GateNetwork.generation().containsKey("example_generation");
+            var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "stargates"));
+            boolean blockTag = ModBlocks.STARGATE.get().defaultBlockState().is(tag)
+                    && ModBlocks.PEGASUS_STARGATE.get().defaultBlockState().is(tag);
+            record(dp && blockTag, "v20_datapack_and_tags_client",
+                    "Data pack schema categories loaded=" + dp + ", chevron:stargates block tag=" + blockTag
+                            + ", network=" + com.chevron.mod.gate.GateNetwork.summary() + ".");
+        }));
     }
 
     private static void tickFeatures(Minecraft mc, long now) {

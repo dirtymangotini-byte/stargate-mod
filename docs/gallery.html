@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chevron — Client screenshot gallery (v0.19.0)</title>
+  <title>Chevron — Client screenshot gallery (v0.20.0)</title>
   <meta name="description" content="Phone-readable screenshots from the Chevron headless client self-test: every feature, old and new, with a one-line caption.">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="icon" type="image/png" href="assets/icons/items/zpm.png">
@@ -40,9 +40,9 @@
   <a class="shot-back" href="index.html#gallery">← Back to the Chevron site</a>
   <p class="eyebrow">Client screenshot gallery</p>
   <h1>Every feature, one caption each</h1>
-  <p class="lede">Real game-client screenshots from the Chevron headless client self-test (<code>tools/run_client_test.sh</code> and <code>ClientSelfTest.java</code>) on v0.19.0 under Xvfb with Mesa software OpenGL. Tap any picture to open the full 1280×720 PNG. The complete PASS/FAIL log is in <a href="screenshots/client/result.txt">result.txt</a> and the guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
+  <p class="lede">Real game-client screenshots from the Chevron headless client self-test (<code>tools/run_client_test.sh</code> and <code>ClientSelfTest.java</code>) on v0.20.0 under Xvfb with Mesa software OpenGL. Tap any picture to open the full 1280×720 PNG. The complete PASS/FAIL log is in <a href="screenshots/client/result.txt">result.txt</a> and the guide is in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/TESTING.md">TESTING.md</a>.</p>
   <div class="shot-summary">
-    <strong>Automated client suite:</strong> SUMMARY PASS checks=215 - 215 passed, 0 failed.
+    <strong>Automated client suite:</strong> SUMMARY PASS checks=252 - 252 passed, 0 failed.
     
   </div>
   <div class="shot-grid">
@@ -333,6 +333,38 @@
       <figure class="shot-card">
         <a href="screenshots/client/selftest_chat.png"><img src="screenshots/client/selftest_chat.png" alt="Live self-test" loading="lazy"></a>
         <figcaption><b>Live self-test.</b> Chat output from /chevron selftest with five live PASS lines and a summary.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_inventory.png"><img src="screenshots/client/dhd_inventory.png" alt="DHD crystals and fuel" loading="lazy"></a>
+        <figcaption><b>DHD crystals and fuel.</b> Sneak-use the DHD to open its crystal slots and fuel slot, with FE made from fuel fed into the gate.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_helper.png"><img src="screenshots/client/dhd_helper.png" alt="Dialing helper" loading="lazy"></a>
+        <figcaption><b>Dialing helper.</b> The helper highlights the next symbol; glyph 27 was just pressed for Abydos and the next target is highlighted.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_gate_settings.png"><img src="screenshots/client/dhd_gate_settings.png" alt="Per-gate settings" loading="lazy"></a>
+        <figcaption><b>Per-gate settings.</b> One-way and address filter toggles for this gate, plus link range and crystal status.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_abort_dialing.png"><img src="screenshots/client/dhd_abort_dialing.png" alt="DHD dialling before abort" loading="lazy"></a>
+        <figcaption><b>DHD dialling before abort.</b> A dial is in progress on the DHD screen while the quick Abort button is ready.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_portable_dialer.png"><img src="screenshots/client/dhd_portable_dialer.png" alt="Portable Dialer" loading="lazy"></a>
+        <figcaption><b>Portable Dialer.</b> The Portable Dialer opens the dialing screen with its saved address list and Save address button.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/dhd_feedback.png"><img src="screenshots/client/dhd_feedback.png" alt="DHD feedback code" loading="lazy"></a>
+        <figcaption><b>DHD feedback code.</b> A failed dial shows the iris_closed feedback code and message on the DHD screen.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/v20_commands_chat.png"><img src="screenshots/client/v20_commands_chat.png" alt="Network, power and gate commands" loading="lazy"></a>
+        <figcaption><b>Network, power and gate commands.</b> Chat output from /chevron network query/list/rebuild, power audit, gate scan/nearest/teleport and debug givebook.</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <a href="screenshots/client/v20_dial_feedback_chat.png"><img src="screenshots/client/v20_dial_feedback_chat.png" alt="Chat feedback codes" loading="lazy"></a>
+        <figcaption><b>Chat feedback codes.</b> Failed dials print feedback in chat, here same_world and gate_busy.</figcaption>
       </figure>
   </div>
 </main>

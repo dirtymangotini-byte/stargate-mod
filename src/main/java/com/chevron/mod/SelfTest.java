@@ -63,7 +63,7 @@ public final class SelfTest {
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     public static final String PREP_WORLD_PROPERTY = "chevron.prepworld";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 55;
+    private static final int NEW_CHECKS = 69;
 
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
@@ -626,6 +626,7 @@ public final class SelfTest {
             failed |= runGateChecks(lines, level, server, base);
             failed |= runV20Checks(lines, level, server, base);
             failed |= runV21Checks(lines, level, server, base);
+            failed |= runV22Checks(lines, level, server, base);
 
             // ---- v0.18.0 checks ----
             // 26. MALP remote links, scans and accepts movement commands.
@@ -1739,6 +1740,321 @@ public final class SelfTest {
             failed |= check(lines, "v21_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
         }
         return failed;
+    }
+
+    private static boolean runV22Checks(List<String> lines, ServerLevel level, MinecraftServer server, BlockPos base) {
+        boolean failed = false;
+        FakePlayer player = fakePlayer(level, "00000000-0000-0000-0000-0000000000e1", "V22Tester");
+        try {
+            BlockPos work = base.offset(140, 0, 140);
+            // 1. Liquid naquadah fluid, bucket item and fluid block.
+            boolean fluidOk = com.chevron.mod.registry.ModFluids.LIQUID_NAQUADAH_SOURCE.get() != null
+                    && com.chevron.mod.registry.ModFluids.LIQUID_NAQUADAH_FLOWING.get() != null
+                    && com.chevron.mod.registry.ModFluids.LIQUID_NAQUADAH_BLOCK.get() != null
+                    && ModItems.LIQUID_NAQUADAH_BUCKET.get() instanceof net.minecraft.world.item.BucketItem
+                    && ModItems.LIQUID_NAQUADAH_BUCKET.get().getDefaultInstance().getItem() != null;
+            failed |= check(lines, "v22_liquid_naquadah_fluid", fluidOk,
+                    "Liquid naquadah source/flowing fluid, fluid block and bucket item present=" + fluidOk + ".");
+
+            // 2. Liquidizer turns raw naquadah into liquid naquadah; tank fills and drains in 1000 mB steps.
+            BlockPos liqPos = work;
+            level.setBlock(liqPos, ModBlocks.LIQUIDIZER.get().defaultBlockState(), 3);
+            boolean liqOk = false;
+            int liqTank = 0;
+            int liqRaw = 0;
+            if (level.getBlockEntity(liqPos) instanceof com.chevron.mod.block.entity.LiquidizerBlockEntity be) {
+                be.addRaw(2);
+                for (int i = 0; i < 40; i++) {
+                    com.chevron.mod.block.entity.LiquidizerBlockEntity.tick(level, liqPos, level.getBlockState(liqPos), be);
+                }
+                liqTank = be.getTank();
+                liqRaw = be.getRaw();
+                int filled = be.addFluid(1000);
+                int drained = be.drainFluid(1000);
+                liqOk = liqTank == 250 && liqRaw == 1 && filled == 1000 && drained == 1000;
+            }
+            failed |= check(lines, "v22_liquidizer", liqOk,
+                    "Liquidizer after 40 ticks: tank=" + liqTank + " mB, raw left=" + liqRaw + ", bucket fill/drain 1000 mB=" + liqOk + ".");
+
+            // 3. Crystallizer grows crystals from liquid naquadah; crystal geode is a world block with crystal loot.
+            BlockPos cryPos = work.offset(2, 0, 0);
+            level.setBlock(cryPos, ModBlocks.CRYSTALLIZER.get().defaultBlockState(), 3);
+            boolean cryOk = false;
+            int grown = 0;
+            if (level.getBlockEntity(cryPos) instanceof com.chevron.mod.block.entity.CrystallizerBlockEntity be) {
+                be.addFluid(1000);
+                for (int i = 0; i < 240; i++) {
+                    com.chevron.mod.block.entity.CrystallizerBlockEntity.tick(level, cryPos, level.getBlockState(cryPos), be);
+                }
+                grown = be.getCrystals();
+                int taken = be.takeCrystals(64);
+                cryOk = grown == 4 && taken == 4 && be.getTank() == 0;
+            }
+            BlockPos geodePos = work.offset(4, 0, 0);
+            level.setBlock(geodePos, ModBlocks.CRYSTAL_GEODE.get().defaultBlockState(), 3);
+            String geodeLoot = resourceText("/data/chevron/loot_table/blocks/crystal_geode.json");
+            boolean geodeOk = level.getBlockState(geodePos).is(ModBlocks.CRYSTAL_GEODE.get())
+                    && geodeLoot.contains("chevron:crystal") && geodeLoot.contains("\"min\": 2.0");
+            failed |= check(lines, "v22_crystallizer_geode", cryOk && geodeOk,
+                    "Crystallizer grew " + grown + " crystals from 1000 mB and collected them=" + cryOk
+                            + ", crystal geode block and 2-3 crystal loot=" + geodeOk + ".");
+
+            // 4. Alloy chain and concrete uses in DHD crystals, gate upgrade and iris tiers.
+            String rangeRecipe = resourceText("/data/chevron/recipe/range_crystal.json");
+            String effRecipe = resourceText("/data/chevron/recipe/efficiency_crystal.json");
+            String upgradeRecipe = resourceText("/data/chevron/recipe/gate_upgrade_crystal.json");
+            String irisRecipe = resourceText("/data/chevron/recipe/iris_plate.json");
+            boolean alloysOk = ModItems.NAQUADAH_ALLOY.get() != null && ModItems.TRINIUM_ALLOY.get() != null
+                    && ModItems.NAQUADRIA_ALLOY.get() != null
+                    && rangeRecipe.contains("chevron:naquadah_alloy")
+                    && effRecipe.contains("chevron:naquadah_alloy")
+                    && upgradeRecipe.contains("chevron:trinium_alloy")
+                    && irisRecipe.contains("chevron:naquadria_alloy");
+            failed |= check(lines, "v22_alloy_chain", alloysOk,
+                    "Naquadah alloy in range/efficiency crystals=" + (rangeRecipe.contains("naquadah_alloy") && effRecipe.contains("naquadah_alloy"))
+                            + ", trinium alloy in gate upgrade=" + upgradeRecipe.contains("chevron:trinium_alloy")
+                            + ", naquadria alloy in iris plate=" + irisRecipe.contains("chevron:naquadria_alloy") + ".");
+
+            // 5. Arc Furnace makes plates, rods and nugget-efficient ingots.
+            BlockPos arcPos = work.offset(6, 0, 0);
+            level.setBlock(arcPos, ModBlocks.ARC_FURNACE.get().defaultBlockState(), 3);
+            boolean arcOk = false;
+            int recipes = com.chevron.mod.block.entity.ArcFurnaceBlockEntity.recipes().size();
+            if (level.getBlockEntity(arcPos) instanceof com.chevron.mod.block.entity.ArcFurnaceBlockEntity be) {
+                int inserted = be.insert(new ItemStack(ModItems.NAQUADAH_INGOT.get(), 1));
+                for (int i = 0; i < com.chevron.mod.block.entity.ArcFurnaceBlockEntity.TICKS_PER_CRAFT; i++) {
+                    com.chevron.mod.block.entity.ArcFurnaceBlockEntity.tick(level, arcPos, level.getBlockState(arcPos), be);
+                }
+                ItemStack plates = be.collect();
+                int nuggets = be.insert(new ItemStack(ModItems.NAQUADAH_NUGGET.get(), 4));
+                for (int i = 0; i < com.chevron.mod.block.entity.ArcFurnaceBlockEntity.TICKS_PER_CRAFT; i++) {
+                    com.chevron.mod.block.entity.ArcFurnaceBlockEntity.tick(level, arcPos, level.getBlockState(arcPos), be);
+                }
+                ItemStack ingot = be.collect();
+                arcOk = inserted == 1 && plates.is(ModItems.NAQUADAH_PLATE.get()) && plates.getCount() == 2
+                        && nuggets == 4 && ingot.is(ModItems.NAQUADAH_INGOT.get()) && ingot.getCount() == 1 && recipes >= 6;
+            }
+            failed |= check(lines, "v22_arc_furnace", arcOk,
+                    "Arc furnace recipes=" + recipes + ", 1 ingot gives 2 plates, 4 nuggets give 1 ingot=" + arcOk + ".");
+
+            // 6. Iris tiers: naquadria iris plate raises Iris Control tier and lowers move cost.
+            BlockPos irisPos = work.offset(8, 0, 0);
+            level.setBlock(irisPos, ModBlocks.IRIS_CONTROL.get().defaultBlockState(), 3);
+            boolean irisOk = false;
+            int tier = 0;
+            int cost = 0;
+            if (level.getBlockEntity(irisPos) instanceof com.chevron.mod.block.entity.IrisControlBlockEntity console) {
+                for (int i = 0; i < 4; i++) {
+                    ItemStack plate = new ItemStack(ModItems.IRIS_PLATE.get());
+                    useOn(player, plate, irisPos);
+                }
+                tier = console.getTier();
+                cost = com.chevron.mod.block.IrisControlBlock.moveCostFor(level, irisPos);
+                irisOk = tier == com.chevron.mod.block.entity.IrisControlBlockEntity.MAX_TIER && cost == 250;
+            }
+            failed |= check(lines, "v22_iris_tiers", irisOk,
+                    "Iris tier after four plates=" + tier + "/3, move cost=" + cost + " FE (base 1000, -250 per tier).");
+
+            // 7. Gate energy config defaults: off and cheap.
+            boolean defaults = !com.chevron.mod.ChevronConfig.GATE_ENERGY_MODEL.get()
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_OPEN_COST.get() == 50
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_SUSTAIN_PER_TICK.get() == 1
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_CLOSE_DISTANCE.get() == 256
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_FAR_DISTANCE.get() == 1024
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_CLOSE_MULTIPLIER.get() == 1.0
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_MID_MULTIPLIER.get() == 2.0
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_FAR_MULTIPLIER.get() == 4.0
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_CROSS_DIM_MULTIPLIER.get() == 2.0
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_EIGHT_SYMBOL_MULTIPLIER.get() == 2.0
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_NINE_SYMBOL_MULTIPLIER.get() == 4.0
+                    && com.chevron.mod.gate.GateEnergy.payFrom() == com.chevron.mod.gate.GateEnergy.PayFrom.ORIGIN
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_HUB_RANGE.get() == 8;
+            failed |= check(lines, "v22_energy_config", defaults,
+                    "Energy model default off, open=50, sustain=1/t, tiers 256/1024 x1/2/4, cross=2, symbols 8/9 x2/4, pay=origin, hub range 8=" + defaults + ".");
+
+            // 8. Cost scaling: distance tiers, cross-dimension, 8 and 9 symbols.
+            boolean scale = com.chevron.mod.gate.GateEnergy.scaledCost(50, 100, true, 7) == 50
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 500, true, 7) == 100
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 2000, true, 7) == 200
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 100, false, 7) == 100
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 100, true, 8) == 100
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 100, true, 9) == 200
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 100, false, 9) == 400;
+            failed |= check(lines, "v22_energy_cost_scaling", scale,
+                    "Close 50, mid 100, far 200, cross 100, 8-symbol 100, 9-symbol 200, cross+9-symbol 400=" + scale + ".");
+
+            // 9. Payment from origin, destination or both.
+            BlockPos pGateA = work.offset(10, 0, 0);
+            BlockPos pGateB = work.offset(12, 0, 0);
+            level.setBlock(pGateA, ModBlocks.STARGATE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.StargateBlock.FACING, Direction.NORTH), 3);
+            level.setBlock(pGateB, ModBlocks.STARGATE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.StargateBlock.FACING, Direction.NORTH), 3);
+            var payGateA = (StargateBlockEntity) level.getBlockEntity(pGateA);
+            var payGateB = (StargateBlockEntity) level.getBlockEntity(pGateB);
+            var payDefault = com.chevron.mod.gate.GateEnergy.payFrom();
+            com.chevron.mod.ChevronConfig.GATE_ENERGY_PAY_FROM.set(com.chevron.mod.gate.GateEnergy.PayFrom.ORIGIN);
+            payGateA.setGateEnergy(100);
+            payGateB.setGateEnergy(100);
+            boolean originPaid = com.chevron.mod.gate.GateEnergy.pay(60, level, pGateA, payGateA, level, pGateB, payGateB)
+                    && payGateA.getGateEnergy() == 40 && payGateB.getGateEnergy() == 100;
+            com.chevron.mod.ChevronConfig.GATE_ENERGY_PAY_FROM.set(com.chevron.mod.gate.GateEnergy.PayFrom.DESTINATION);
+            boolean destPaid = com.chevron.mod.gate.GateEnergy.pay(60, level, pGateA, payGateA, level, pGateB, payGateB)
+                    && payGateA.getGateEnergy() == 40 && payGateB.getGateEnergy() == 40;
+            com.chevron.mod.ChevronConfig.GATE_ENERGY_PAY_FROM.set(com.chevron.mod.gate.GateEnergy.PayFrom.BOTH);
+            boolean bothPaid = com.chevron.mod.gate.GateEnergy.pay(80, level, pGateA, payGateA, level, pGateB, payGateB)
+                    && payGateA.getGateEnergy() == 0 && payGateB.getGateEnergy() == 0;
+            com.chevron.mod.ChevronConfig.GATE_ENERGY_PAY_FROM.set(payDefault);
+            boolean tooMuch = !com.chevron.mod.gate.GateEnergy.pay(80, level, pGateA, payGateA, level, pGateB, payGateB);
+            failed |= check(lines, "v22_energy_payment", originPaid && destPaid && bothPaid && tooMuch,
+                    "Pay origin=" + originPaid + ", destination=" + destPaid + ", both=" + bothPaid
+                            + ", refuses when both empty=" + tooMuch + ".");
+
+            // 10. Gate energy model: dial pays open cost and an open gate closes when sustain power runs out.
+            BlockPos leakPos = work.offset(14, 0, 0);
+            level.setBlock(leakPos, ModBlocks.STARGATE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.StargateBlock.FACING, Direction.NORTH), 3);
+            var leakGate = (StargateBlockEntity) level.getBlockEntity(leakPos);
+            GateSavedData saved = GateSavedData.get(level);
+            saved.register(level.dimension(), leakPos);
+            var abydosLevel = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+            BlockPos abydosPos = abydosLevel == null ? null : com.chevron.mod.gate.Abydos.ensureGate(abydosLevel);
+            if (abydosLevel != null && abydosPos != null && abydosLevel.getBlockEntity(abydosPos) instanceof StargateBlockEntity abydosGate
+                    && abydosGate.getState() != GateState.IDLE) {
+                abydosGate.close(false, false);
+            }
+            boolean modelCfg = com.chevron.mod.ChevronConfig.GATE_ENERGY_MODEL.get();
+            int openCfg = com.chevron.mod.ChevronConfig.GATE_ENERGY_OPEN_COST.get();
+            int sustainCfg = com.chevron.mod.ChevronConfig.GATE_ENERGY_SUSTAIN_PER_TICK.get();
+            com.chevron.mod.ChevronConfig.GATE_ENERGY_MODEL.set(true);
+            com.chevron.mod.ChevronConfig.GATE_ENERGY_OPEN_COST.set(0);
+            com.chevron.mod.ChevronConfig.GATE_ENERGY_SUSTAIN_PER_TICK.set(500);
+            leakGate.setGateEnergy(100);
+            String leakDial = leakGate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                    com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+            boolean sawOpen = false;
+            for (int i = 0; i < 400 && leakGate.getState() != GateState.IDLE; i++) {
+                if (leakGate.getState() == GateState.OPENING || leakGate.getState() == GateState.ACTIVE) {
+                    sawOpen = true;
+                }
+                com.chevron.mod.block.entity.StargateBlockEntity.tick(level, leakPos, level.getBlockState(leakPos), leakGate);
+            }
+            StargateBlockEntity abydosPartner = gateAtLevel(abydosLevel);
+            boolean closedNoPower = leakDial == null && sawOpen && leakGate.getState() == GateState.IDLE
+                    && leakGate.getGateEnergy() == 100
+                    && abydosPartner != null && abydosPartner.getState() == GateState.IDLE;
+            com.chevron.mod.ChevronConfig.GATE_ENERGY_MODEL.set(modelCfg);
+            com.chevron.mod.ChevronConfig.GATE_ENERGY_OPEN_COST.set(openCfg);
+            com.chevron.mod.ChevronConfig.GATE_ENERGY_SUSTAIN_PER_TICK.set(sustainCfg);
+            failed |= check(lines, "v22_energy_model_close", closedNoPower,
+                    "Model on, sustain 500/t, gate buffer 100: dial=" + leakDial + ", reached open=" + sawOpen
+                            + ", closed on no power=" + (leakGate.getState() == GateState.IDLE)
+                            + ", gate FE kept=" + leakGate.getGateEnergy() + ".");
+
+            // 11. ZPM Hub stores ZPMs, shares charge and pays for a nearby gate.
+            BlockPos hubPos = work.offset(16, 0, 0);
+            BlockPos hubGatePos = work.offset(17, 0, 0);
+            level.setBlock(hubPos, ModBlocks.ZPM_HUB.get().defaultBlockState(), 3);
+            level.setBlock(hubGatePos, ModBlocks.STARGATE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.StargateBlock.FACING, Direction.NORTH), 3);
+            boolean hubOk = false;
+            int sharedCharge = 0;
+            if (level.getBlockEntity(hubPos) instanceof com.chevron.mod.block.entity.ZpmHubBlockEntity hub
+                    && level.getBlockEntity(hubGatePos) instanceof StargateBlockEntity hubGate) {
+                ItemStack low = new ItemStack(ModItems.ZPM.get());
+                low.setDamageValue(900);
+                ItemStack high = new ItemStack(ModItems.ZPM.get());
+                high.setDamageValue(100);
+                hub.addZpm(low);
+                hub.addZpm(high);
+                hub.shareCharge();
+                sharedCharge = hub.totalCharge();
+                int before = sharedCharge;
+                boolean paid = com.chevron.mod.gate.GateEnergy.pay(2000, level, hubGatePos, hubGate, level, hubGatePos, hubGate);
+                hubOk = hub.zpms().size() == 2 && sharedCharge == 1000 && paid
+                        && hub.totalCharge() == before - 10 && hubGate.getGateEnergy() == 0;
+            }
+            failed |= check(lines, "v22_zpm_hub", hubOk,
+                    "Two ZPMs (100 and 900 units) shared to total=" + sharedCharge
+                            + " units, hub paid 2000 FE for a gate at 0 FE=" + hubOk + ".");
+
+            // 12. ZPM-only route setting on a destination gate.
+            if (abydosLevel != null && abydosPos != null) {
+                GateSavedData.get(abydosLevel).setZpmOnly(abydosLevel, abydosPos, true);
+                if (level.getBlockEntity(hubPos) instanceof com.chevron.mod.block.entity.ZpmHubBlockEntity hubClear) {
+                    while (hubClear.removeZpm() != null) {
+                        // Empty the hub so only a carried ZPM can pay this route.
+                    }
+                }
+            }
+            boolean zpmOnlyOk = false;
+            String noZpm = "not run";
+            String withZpm = "not run";
+            if (abydosLevel != null && abydosPos != null) {
+                GateSavedData abydosSaved = GateSavedData.get(abydosLevel);
+                abydosSaved.setZpmOnly(abydosLevel, abydosPos, true);
+                if (leakGate.getState() != GateState.IDLE) {
+                    leakGate.close(false, false);
+                }
+                if (abydosLevel.getBlockEntity(abydosPos) instanceof StargateBlockEntity abydosGate2
+                        && abydosGate2.getState() != GateState.IDLE) {
+                    abydosGate2.close(false, false);
+                }
+                player.getInventory().clearContent();
+                noZpm = leakGate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                        com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+                if (leakGate.getState() != GateState.IDLE) {
+                    leakGate.close(false, false);
+                }
+                ItemStack zpm = new ItemStack(ModItems.ZPM.get());
+                player.getInventory().setItem(0, zpm);
+                withZpm = leakGate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                        com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+                int afterCharge = ZpmItem.getCharge(player.getInventory().getItem(0));
+                zpmOnlyOk = "message.chevron.zpm_required".equals(noZpm) && withZpm == null && afterCharge == 900;
+                abydosSaved.setZpmOnly(abydosLevel, abydosPos, false);
+                leakGate.close(true, false);
+            }
+            failed |= check(lines, "v22_zpm_only_route", zpmOnlyOk,
+                    "ZPM-only destination: dial without ZPM=" + noZpm + ", dial with ZPM=" + withZpm
+                            + ", ZPM charge after=" + ZpmItem.getCharge(player.getInventory().getItem(0)) + ".");
+
+            // 13. Low-charge ZPM and spent ZPM in loot; spent ZPM never refills.
+            String cacheLoot = resourceText("/data/chevron/loot_table/chests/gate_cache.json");
+            String landmarkLoot = resourceText("/data/chevron/loot_table/chests/landmark.json");
+            boolean lootZpm = cacheLoot.contains("chevron:zpm") && cacheLoot.contains("minecraft:damage\": 900")
+                    && cacheLoot.contains("chevron:spent_zpm") && landmarkLoot.contains("chevron:zpm")
+                    && landmarkLoot.contains("chevron:spent_zpm");
+            ItemStack spent = new ItemStack(ModItems.SPENT_ZPM.get());
+            boolean noRefill = ZpmItem.addCharge(spent, 100) == 0 && ZpmItem.getCharge(spent) == 0
+                    && com.chevron.mod.compat.ZpmCharging.charge(new com.chevron.mod.compat.ChevronEnergyStorage(20000, 0, 0), spent) == 0;
+            failed |= check(lines, "v22_zpm_loot_spent", lootZpm && noRefill,
+                    "Low-charge ZPM (damage 900) and spent ZPM in gate and landmark loot=" + lootZpm
+                            + ", spent ZPM never refills=" + noRefill + ".");
+
+            // 14. Power audit command and gate-screen audit text.
+            var source = player.createCommandSourceStack().withPermission(4);
+            int auditCode = runCmd(server, source, "chevron power audit");
+            String audit = level.getBlockEntity(pGateA) instanceof StargateBlockEntity auditGate
+                    ? com.chevron.mod.gate.GateEnergy.audit(level, pGateA, auditGate) : "";
+            String summary = com.chevron.mod.gate.GateEnergy.modelSummary();
+            boolean auditOk = auditCode > 0 && audit.contains("model=") && audit.contains("hubFE=")
+                    && audit.contains("sustain=") && audit.contains("activeSustain=")
+                    && summary.contains("payFrom=") && summary.contains("symbols9=");
+            failed |= check(lines, "v22_power_audit", auditOk,
+                    "Command code=" + auditCode + ", gate audit=\"" + audit + "\", summary has model fields=" + auditOk + ".");
+        } catch (Throwable error) {
+            failed |= check(lines, "v22_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
+        }
+        return failed;
+    }
+
+    private static StargateBlockEntity gateAtLevel(ServerLevel level) {
+        if (level == null) {
+            return null;
+        }
+        BlockPos pos = com.chevron.mod.gate.Abydos.ensureGate(level);
+        return level.getBlockEntity(pos) instanceof StargateBlockEntity gate ? gate : null;
     }
 
     private static int runCmd(MinecraftServer server, net.minecraft.commands.CommandSourceStack source, String cmd) {

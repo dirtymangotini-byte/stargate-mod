@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P P",
+    "PGP",
+    "IRI"
+  ],
+  "key": {
+    "P": {
+      "item": "chevron:naquadah_plate"
+    },
+    "G": {
+      "item": "chevron:crystal"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:liquidizer"
+  }
+}

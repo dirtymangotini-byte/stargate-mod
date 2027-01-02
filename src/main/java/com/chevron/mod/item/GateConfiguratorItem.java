@@ -32,6 +32,14 @@ public final class GateConfiguratorItem extends Item {
         if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
             GateSavedData saved = GateSavedData.get(serverLevel);
             GateSavedData.GateSettings settings = saved.settingsMutable(serverLevel, pos);
+            if (player != null && player.isShiftKeyDown()) {
+                saved.setZpmOnly(serverLevel, pos, !saved.isZpmOnly(serverLevel, pos));
+                player.displayClientMessage(Component.translatable("message.chevron.configurator_zpm_only",
+                        saved.isZpmOnly(serverLevel, pos) ? "on" : "off"), true);
+                saved.setDirty();
+                level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.8F, 1.0F);
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
             int mode = settings.configuratorMode % 4;
             switch (mode) {
                 case 0 -> {

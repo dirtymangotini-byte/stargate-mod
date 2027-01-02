@@ -44,6 +44,9 @@ public final class Chevron {
         ModBlocks.BLOCKS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
+        com.chevron.mod.registry.ModFluids.FLUID_TYPES.register(modEventBus);
+        com.chevron.mod.registry.ModFluids.FLUIDS.register(modEventBus);
+        com.chevron.mod.registry.ModFluids.FLUID_BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModSounds.SOUNDS.register(modEventBus);

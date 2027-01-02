@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "IRI"
+  ],
+  "key": {
+    "P": {
+      "item": "chevron:naquadah_plate"
+    },
+    "C": {
+      "item": "chevron:crystal"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:arc_furnace"
+  }
+}

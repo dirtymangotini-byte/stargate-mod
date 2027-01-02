@@ -127,6 +127,23 @@ public final class ModTabs {
                         output.accept(ModItems.NAQUADAH_CHESTPLATE.get());
                         output.accept(ModItems.NAQUADAH_LEGGINGS.get());
                         output.accept(ModItems.NAQUADAH_BOOTS.get());
+                        output.accept(ModItems.LIQUIDIZER.get());
+                        output.accept(ModItems.CRYSTALLIZER.get());
+                        output.accept(ModItems.ARC_FURNACE.get());
+                        output.accept(ModItems.ZPM_HUB.get());
+                        output.accept(ModItems.CRYSTAL_GEODE.get());
+                        output.accept(ModItems.LIQUID_NAQUADAH_BUCKET.get());
+                        output.accept(ModItems.NAQUADAH_ALLOY.get());
+                        output.accept(ModItems.TRINIUM_ALLOY.get());
+                        output.accept(ModItems.NAQUADRIA_ALLOY.get());
+                        output.accept(ModItems.NAQUADAH_PLATE.get());
+                        output.accept(ModItems.TRINIUM_PLATE.get());
+                        output.accept(ModItems.NAQUADAH_ROD.get());
+                        output.accept(ModItems.TRINIUM_ROD.get());
+                        output.accept(ModItems.NAQUADAH_NUGGET.get());
+                        output.accept(ModItems.TRINIUM_NUGGET.get());
+                        output.accept(ModItems.IRIS_PLATE.get());
+                        output.accept(ModItems.SPENT_ZPM.get());
                     })
                     .build());
 

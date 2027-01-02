@@ -38,6 +38,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -77,6 +78,8 @@ public final class StargateBlockEntity extends BlockEntity {
     private int rippleTicks;
     private int gateEnergy;
     private int autoCloseTicks;
+    private int sustainCost;
+    private boolean energyPayer;
     private boolean returnBlocked;
     private boolean outgoingOneWay;
 
@@ -186,6 +189,16 @@ public final class StargateBlockEntity extends BlockEntity {
 
     private void tickActive(Level level) {
         activeTicks++;
+        if (energyPayer && sustainCost > 0 && level instanceof ServerLevel serverLevel) {
+            if (!com.chevron.mod.gate.GateEnergy.paySustain(serverLevel, worldPosition, this)) {
+                if (serverLevel.getBlockEntity(worldPosition) == this) {
+                    GateSavedData.get(serverLevel).addLog("Closed: no power at "
+                            + serverLevel.dimension().location() + " " + worldPosition.toShortString());
+                }
+                close(true, true);
+                return;
+            }
+        }
         GateTravel.tick(this);
         if (activeTicks % 8 == 0 && level instanceof ServerLevel serverLevel) {
             spawnActiveParticles(serverLevel, worldPosition);
@@ -321,10 +334,31 @@ public final class StargateBlockEntity extends BlockEntity {
             // Load the destination chunk before the dial starts so the far gate can tick.
             targetLevel.getChunkAt(targetPos);
         }
+        if (targetSaved.isZpmOnly(targetLevel, targetPos)) {
+            ItemStack zpm = dialler == null ? null : GatePower.findChargedZpm(dialler);
+            if (zpm != null) {
+                GatePower.drainZpm(zpm);
+            } else {
+                var hub = com.chevron.mod.block.entity.ZpmHubBlockEntity.nearest(serverLevel, worldPosition,
+                        ChevronConfig.GATE_ENERGY_HUB_RANGE.get());
+                int neededFe = GatePower.ZPM_COST * com.chevron.mod.compat.ZpmCharging.fePerChargeUnit();
+                if (hub == null || !hub.canPay(neededFe)) {
+                    return "message.chevron.zpm_required";
+                }
+                hub.drawFe(neededFe);
+            }
+        }
         int dialCost = ChevronConfig.GATE_DIAL_FE_COST.get();
         if (dialCost > 0 && !GatePower.payDialCost(serverLevel, worldPosition, this, dialCost)) {
             return "message.chevron.not_enough_power";
         }
+        if (!com.chevron.mod.gate.GateEnergy.payOpen(serverLevel, worldPosition, this,
+                targetLevel, targetPos, other, symbols.length)) {
+            return "message.chevron.not_enough_power";
+        }
+        this.sustainCost = com.chevron.mod.gate.GateEnergy.sustainCost(serverLevel, worldPosition,
+                targetLevel, targetPos, symbols.length);
+        this.energyPayer = this.sustainCost > 0;
         this.autoCloseTicks = com.chevron.mod.block.entity.DhdBlockEntity.autoCloseTicksNear(serverLevel, worldPosition);
         this.outgoingOneWay = ChevronConfig.GATE_ONE_WAY.get() || saved.isOneWay(serverLevel, worldPosition);
         // Generated worlds get a village, a Cartouche and a civilization at the far gate.
@@ -374,6 +408,11 @@ public final class StargateBlockEntity extends BlockEntity {
         this.lockedChevrons = dialSymbols.length;
         this.activeTicks = 0;
         this.warned = false;
+        this.sustainCost = com.chevron.mod.gate.GateEnergy.sustainCost(serverLevel, worldPosition,
+                target, linkPos, dialSymbols.length);
+        this.energyPayer = this.sustainCost > 0;
+        other.energyPayer = false;
+        other.sustainCost = 0;
         setLit(true);
         playSound(ModSounds.GATE_OPEN.get(), 1.4F, 1.0F);
         // Keep the destination chunk loaded so the receiving gate can tick through
@@ -412,6 +451,8 @@ public final class StargateBlockEntity extends BlockEntity {
         this.activeTicks = 0;
         this.lockedChevrons = 0;
         this.warned = false;
+        this.sustainCost = 0;
+        this.energyPayer = false;
         this.dialSymbols = symbols == null ? new int[0] : symbols.clone();
         this.linkPos = origin;
         this.linkDim = originDim;
@@ -473,6 +514,8 @@ public final class StargateBlockEntity extends BlockEntity {
         this.returnBlocked = false;
         this.outgoingOneWay = false;
         this.autoCloseTicks = 0;
+        this.sustainCost = 0;
+        this.energyPayer = false;
         setLit(false);
         syncNow = true;
         setChanged();
@@ -595,6 +638,14 @@ public final class StargateBlockEntity extends BlockEntity {
         return autoCloseTicks;
     }
 
+    public int getSustainCost() {
+        return sustainCost;
+    }
+
+    public boolean isEnergyPayer() {
+        return energyPayer;
+    }
+
     /** Open time in ticks: configurable open time, shortened by an auto-close crystal. */
     public int getEffectiveOpenTicks() {
         int configured = Math.max(0, ChevronConfig.GATE_OPEN_SECONDS.get()) * 20;
@@ -658,6 +709,8 @@ public final class StargateBlockEntity extends BlockEntity {
         rippleTicks = tag.getInt("RippleTicks");
         gateEnergy = tag.getInt("GateEnergy");
         autoCloseTicks = tag.getInt("AutoCloseTicks");
+        sustainCost = tag.getInt("SustainCost");
+        energyPayer = tag.getBoolean("EnergyPayer");
         returnBlocked = tag.getBoolean("ReturnBlocked");
         outgoingOneWay = tag.getBoolean("OutgoingOneWay");
         if (tag.contains("LinkPos")) {
@@ -714,6 +767,8 @@ public final class StargateBlockEntity extends BlockEntity {
         tag.putInt("RippleTicks", rippleTicks);
         tag.putInt("GateEnergy", gateEnergy);
         tag.putInt("AutoCloseTicks", autoCloseTicks);
+        tag.putInt("SustainCost", sustainCost);
+        tag.putBoolean("EnergyPayer", energyPayer);
         tag.putBoolean("ReturnBlocked", returnBlocked);
         tag.putBoolean("OutgoingOneWay", outgoingOneWay);
         if (linkPos != null) {

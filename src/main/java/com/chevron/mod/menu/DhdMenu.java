@@ -116,9 +116,12 @@ public final class DhdMenu extends AbstractContainerMenu {
         boolean extended = false;
         boolean efficiency = false;
         boolean rangeCrystal = false;
+        boolean zpmOnly = false;
+        String audit = "Power: no linked gate";
         if (gatePos != null) {
             oneWay = saved.isOneWay(level, gatePos);
             filter = saved.isAddressFilter(level, gatePos);
+            zpmOnly = saved.isZpmOnly(level, gatePos);
             DhdBlockEntity dhd = DhdBlockEntity.findDhdForGate(level, gatePos);
             if (dhd != null) {
                 autoClose = dhd.hasAutoCloseCrystal();
@@ -127,14 +130,17 @@ public final class DhdMenu extends AbstractContainerMenu {
                 efficiency = dhd.hasEfficiencyCrystal();
                 rangeCrystal = dhd.hasRangeCrystal();
             }
-            if (level.getBlockEntity(gatePos) instanceof StargateBlockEntity gate && gate.getAutoCloseTicks() > 0) {
-                autoClose = true;
+            if (level.getBlockEntity(gatePos) instanceof StargateBlockEntity gate) {
+                if (gate.getAutoCloseTicks() > 0) {
+                    autoClose = true;
+                }
+                audit = com.chevron.mod.gate.GateEnergy.audit(level, gatePos, gate);
             }
         } else if (level.getBlockEntity(player.blockPosition()) instanceof DhdBlockEntity dhd) {
             range = dhd.linkRange();
         }
         PacketDistributor.sendToPlayer(player, new GateSettingsStatePayload(
-                oneWay, filter, autoClose, range, extended, efficiency, rangeCrystal));
+                oneWay, filter, autoClose, range, extended, efficiency, rangeCrystal, zpmOnly, audit));
     }
 
     /** Finds the gate linked to a DHD anchor (range comes from the DHD crystal) or near a book user. */

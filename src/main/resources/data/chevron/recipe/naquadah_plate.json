@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chevron:naquadah_ingot"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:naquadah_plate"
+  }
+}

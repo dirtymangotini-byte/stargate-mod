@@ -61,6 +61,21 @@ public final class ChevronConfig {
     public static final ModConfigSpec.IntValue DHD_AUTO_CLOSE_SECONDS;
     public static final ModConfigSpec.IntValue PORTABLE_DIALER_SAVES;
 
+    // ---- v0.22.0 optional gate energy model ----
+    public static final ModConfigSpec.BooleanValue GATE_ENERGY_MODEL;
+    public static final ModConfigSpec.IntValue GATE_ENERGY_OPEN_COST;
+    public static final ModConfigSpec.IntValue GATE_ENERGY_SUSTAIN_PER_TICK;
+    public static final ModConfigSpec.IntValue GATE_ENERGY_CLOSE_DISTANCE;
+    public static final ModConfigSpec.IntValue GATE_ENERGY_FAR_DISTANCE;
+    public static final ModConfigSpec.DoubleValue GATE_ENERGY_CLOSE_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATE_ENERGY_MID_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATE_ENERGY_FAR_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATE_ENERGY_CROSS_DIM_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATE_ENERGY_EIGHT_SYMBOL_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue GATE_ENERGY_NINE_SYMBOL_MULTIPLIER;
+    public static final ModConfigSpec.EnumValue<com.chevron.mod.gate.GateEnergy.PayFrom> GATE_ENERGY_PAY_FROM;
+    public static final ModConfigSpec.IntValue GATE_ENERGY_HUB_RANGE;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         GENERATOR_FE_PER_TICK = builder.comment("FE made per tick by a fuelled Naquadah Generator.")
@@ -154,6 +169,35 @@ public final class ChevronConfig {
                 .defineInRange("dhdAutoCloseSeconds", 10, 1, 3600);
         PORTABLE_DIALER_SAVES = builder.comment("Maximum saved addresses in a Portable Dialer.")
                 .defineInRange("portableDialerSaves", 5, 1, 16);
+
+        builder.push("gateEnergy");
+        GATE_ENERGY_MODEL = builder.comment("Optional gate energy model. False by default: gates dial and stay open without power cost.")
+                .define("gateEnergyModel", false);
+        GATE_ENERGY_OPEN_COST = builder.comment("Base FE cost to open a wormhole when the gate energy model is on.")
+                .defineInRange("gateEnergyOpenCost", 50, 0, 2_000_000_000);
+        GATE_ENERGY_SUSTAIN_PER_TICK = builder.comment("Base FE cost each tick while a wormhole is open. The gate closes when it cannot pay.")
+                .defineInRange("gateEnergySustainPerTick", 1, 0, 1_000_000);
+        GATE_ENERGY_CLOSE_DISTANCE = builder.comment("Within-dimension distance in blocks for the close tier multiplier.")
+                .defineInRange("gateEnergyCloseDistance", 256, 0, 30_000_000);
+        GATE_ENERGY_FAR_DISTANCE = builder.comment("Within-dimension distance in blocks where the far tier starts. Between close and far uses the mid tier.")
+                .defineInRange("gateEnergyFarDistance", 1024, 0, 30_000_000);
+        GATE_ENERGY_CLOSE_MULTIPLIER = builder.comment("Cost multiplier for a close within-dimension dial.")
+                .defineInRange("gateEnergyCloseMultiplier", 1.0, 0.0, 100.0);
+        GATE_ENERGY_MID_MULTIPLIER = builder.comment("Cost multiplier for a mid-distance within-dimension dial.")
+                .defineInRange("gateEnergyMidMultiplier", 2.0, 0.0, 100.0);
+        GATE_ENERGY_FAR_MULTIPLIER = builder.comment("Cost multiplier for a far within-dimension dial.")
+                .defineInRange("gateEnergyFarMultiplier", 4.0, 0.0, 100.0);
+        GATE_ENERGY_CROSS_DIM_MULTIPLIER = builder.comment("Cost multiplier for a cross-dimension dial.")
+                .defineInRange("gateEnergyCrossDimensionMultiplier", 2.0, 0.0, 100.0);
+        GATE_ENERGY_EIGHT_SYMBOL_MULTIPLIER = builder.comment("Cost multiplier for an eight-symbol address.")
+                .defineInRange("gateEnergyEightSymbolMultiplier", 2.0, 0.0, 100.0);
+        GATE_ENERGY_NINE_SYMBOL_MULTIPLIER = builder.comment("Cost multiplier for a nine-symbol address.")
+                .defineInRange("gateEnergyNineSymbolMultiplier", 4.0, 0.0, 100.0);
+        GATE_ENERGY_PAY_FROM = builder.comment("Which gate pays the energy model cost: ORIGIN, DESTINATION or BOTH.")
+                .defineEnum("gateEnergyPayFrom", com.chevron.mod.gate.GateEnergy.PayFrom.ORIGIN);
+        GATE_ENERGY_HUB_RANGE = builder.comment("Range in blocks for a ZPM Hub to supply a gate.")
+                .defineInRange("gateEnergyHubRange", 8, 1, 32);
+        builder.pop();
         SPEC = builder.build();
     }
 

@@ -15,7 +15,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * once per tick at that source's transfer rate. An iris move costs 1,000 FE from this buffer.
  */
 public final class IrisControlBlockEntity extends BlockEntity {
+    public static final int MAX_TIER = 3;
     private final ChevronEnergyStorage energy = new ChevronEnergyStorage(com.chevron.mod.ChevronConfig.IRIS_CAPACITY.get(), 0, 0);
+    private int tier;
 
     public IrisControlBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.IRIS_CONTROL.get(), pos, state);
@@ -39,15 +41,26 @@ public final class IrisControlBlockEntity extends BlockEntity {
         return energy;
     }
 
+    public int getTier() {
+        return tier;
+    }
+
+    public void setTier(int tier) {
+        this.tier = Math.max(0, Math.min(MAX_TIER, tier));
+        setChanged();
+    }
+
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         energy.setEnergy(tag.getInt("Energy"));
+        tier = Math.max(0, Math.min(MAX_TIER, tag.getInt("Tier")));
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("Energy", energy.getEnergyStored());
+        tag.putInt("Tier", tier);
     }
 }

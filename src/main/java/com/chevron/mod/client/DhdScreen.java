@@ -45,6 +45,8 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
     private static boolean settingExtended = false;
     private static boolean settingEfficiency = false;
     private static boolean settingRangeCrystal = false;
+    private static boolean settingZpmOnly = false;
+    private static String auditLine = "";
     private boolean helperEnabled = false;
     private int[] helperTarget = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
     private String feedbackCode = "";
@@ -72,7 +74,8 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
     }
 
     public static void setSettings(boolean oneWay, boolean addressFilter, boolean autoClose, int linkRange,
-                                 boolean extended, boolean efficiency, boolean rangeCrystal) {
+                                 boolean extended, boolean efficiency, boolean rangeCrystal,
+                                 boolean zpmOnly, String audit) {
         settingOneWay = oneWay;
         settingFilter = addressFilter;
         settingAutoClose = autoClose;
@@ -80,9 +83,19 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         settingExtended = extended;
         settingEfficiency = efficiency;
         settingRangeCrystal = rangeCrystal;
+        settingZpmOnly = zpmOnly;
+        auditLine = audit == null ? "" : audit;
         if (Minecraft.getInstance().screen instanceof DhdScreen screen) {
             screen.rebuild();
         }
+    }
+
+    public static String auditLine() {
+        return auditLine;
+    }
+
+    public static boolean settingZpmOnly() {
+        return settingZpmOnly;
     }
 
     public static void setPortable(String data) {
@@ -596,6 +609,10 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
                         ? Component.translatable("label.chevron.world_none")
                         : Component.translatable("label.chevron.world_current", currentName),
                 left + 240, top + 210, 0xFFFFD070, false);
+        if (auditLine != null && !auditLine.isEmpty()) {
+            graphics.drawString(font, Component.literal(auditLine + " | zpmOnly=" + (settingZpmOnly ? "on" : "off")),
+                    left + 20, top + 253, 0xFF7FE6FF, false);
+        }
         graphics.drawCenteredString(font, status, left + WIDTH / 2, top + HEIGHT - 23, 0xFFFFD070);
         graphics.pose().popPose();
     }

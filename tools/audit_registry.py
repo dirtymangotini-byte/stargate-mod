@@ -28,6 +28,7 @@ entities = set(re.findall(r'ENTITY_TYPES\.register\("([a-z0-9_]+)"', JAVA))
 NO_RECIPE_OK = {
     "naquadah_ore", "deepslate_naquadah_ore", "naquadria_ore", "trinium_ore",
     "deepslate_trinium_ore", "raw_naquadria", "raw_trinium", "abydos_sand", "abydos_sandstone",
+    "liquid_naquadah_bucket", "spent_zpm", "crystal_geode",
 }
 NOT_A_MOB = {"ship", "bullet", "grenade"}
 

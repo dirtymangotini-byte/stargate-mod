@@ -69,8 +69,22 @@ public final class IrisControlBlock extends HorizontalDirectionalBlock implement
                 com.chevron.mod.ChevronConfig.IRIS_MOVE_COST.get(), have);
     }
 
+    public static Component noPowerMessage(int cost, int have) {
+        return Component.translatable("message.chevron.iris_no_power", cost, have);
+    }
+
+    /** Iris move cost after iris tier upgrades (-250 FE per tier). */
+    public static int moveCostFor(Level level, BlockPos pos) {
+        int tier = level.getBlockEntity(pos) instanceof IrisControlBlockEntity console ? console.getTier() : 0;
+        return Math.max(0, com.chevron.mod.ChevronConfig.IRIS_MOVE_COST.get() - tier * 250);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player.getMainHandItem().is(com.chevron.mod.registry.ModItems.IRIS_PLATE.get())
+                || player.getOffhandItem().is(com.chevron.mod.registry.ModItems.IRIS_PLATE.get())) {
+            return InteractionResult.PASS;
+        }
         if (!level.isClientSide) {
             BlockPos gatePos = DhdBlock.findGate(level, pos, 12);
             if (gatePos == null || !(level.getBlockEntity(gatePos) instanceof StargateBlockEntity gate)) {
@@ -78,10 +92,11 @@ public final class IrisControlBlock extends HorizontalDirectionalBlock implement
             } else if (ChevronEnergy.hasAdjacentFeSource(level, pos)
                     && level.getBlockEntity(pos) instanceof IrisControlBlockEntity console) {
                 int have = console.getEnergyStorage().getEnergyStored();
-                if (have < com.chevron.mod.ChevronConfig.IRIS_MOVE_COST.get()) {
-                    player.displayClientMessage(noPowerMessage(have), true);
+                int moveCost = moveCostFor(level, pos);
+                if (have < moveCost) {
+                    player.displayClientMessage(noPowerMessage(moveCost, have), true);
                 } else {
-                    console.getEnergyStorage().useEnergy(com.chevron.mod.ChevronConfig.IRIS_MOVE_COST.get());
+                    console.getEnergyStorage().useEnergy(moveCost);
                     console.setChanged();
                     gate.toggleIris();
                     player.displayClientMessage(Component.translatable(gate.isIrisClosed()
@@ -112,7 +127,7 @@ public final class IrisControlBlock extends HorizontalDirectionalBlock implement
         }
         if (ChevronEnergy.hasAdjacentFeSource(level, pos)
                 && level.getBlockEntity(pos) instanceof IrisControlBlockEntity console) {
-            int cost = com.chevron.mod.ChevronConfig.IRIS_MOVE_COST.get();
+            int cost = moveCostFor(level, pos);
             if (console.getEnergyStorage().getEnergyStored() < cost) {
                 return;
             }

@@ -66,6 +66,23 @@ public final class ModBlockEntities {
             .of(DhdBlockEntity::new, ModBlocks.DHD.get())
             .build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.chevron.mod.block.entity.LiquidizerBlockEntity>> LIQUIDIZER =
+            BLOCK_ENTITIES.register("liquidizer", () -> BlockEntityType.Builder
+                    .of(com.chevron.mod.block.entity.LiquidizerBlockEntity::new, ModBlocks.LIQUIDIZER.get())
+                    .build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.chevron.mod.block.entity.CrystallizerBlockEntity>> CRYSTALLIZER =
+            BLOCK_ENTITIES.register("crystallizer", () -> BlockEntityType.Builder
+                    .of(com.chevron.mod.block.entity.CrystallizerBlockEntity::new, ModBlocks.CRYSTALLIZER.get())
+                    .build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.chevron.mod.block.entity.ArcFurnaceBlockEntity>> ARC_FURNACE =
+            BLOCK_ENTITIES.register("arc_furnace", () -> BlockEntityType.Builder
+                    .of(com.chevron.mod.block.entity.ArcFurnaceBlockEntity::new, ModBlocks.ARC_FURNACE.get())
+                    .build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.chevron.mod.block.entity.ZpmHubBlockEntity>> ZPM_HUB =
+            BLOCK_ENTITIES.register("zpm_hub", () -> BlockEntityType.Builder
+                    .of(com.chevron.mod.block.entity.ZpmHubBlockEntity::new, ModBlocks.ZPM_HUB.get())
+                    .build(null));
+
     private ModBlockEntities() {
     }
 }

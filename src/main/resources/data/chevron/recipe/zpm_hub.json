@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "PCP",
+    "TRT"
+  ],
+  "key": {
+    "P": {
+      "item": "chevron:trinium_plate"
+    },
+    "A": {
+      "item": "chevron:naquadria_alloy"
+    },
+    "C": {
+      "item": "chevron:crystal"
+    },
+    "T": {
+      "item": "chevron:trinium_plate"
+    },
+    "R": {
+      "item": "chevron:naquadah_rod"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:zpm_hub"
+  }
+}

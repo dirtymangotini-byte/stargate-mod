@@ -49,7 +49,8 @@ public final class ChevronNetwork {
         context.enqueueWork(() -> {
             if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
                 DhdScreen.setSettings(payload.oneWay(), payload.addressFilter(), payload.autoClose(),
-                        payload.linkRange(), payload.extended(), payload.efficiency(), payload.rangeCrystal());
+                        payload.linkRange(), payload.extended(), payload.efficiency(), payload.rangeCrystal(),
+                        payload.zpmOnly(), payload.audit());
             }
         });
     }

@@ -309,6 +309,23 @@ public final class ModBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(3.0F, 8.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(state -> 14)));
 
+    // ---- v0.22.0: industry, power and ZPMs ----
+    public static final DeferredBlock<com.chevron.mod.block.LiquidizerBlock> LIQUIDIZER = BLOCKS.register("liquidizer",
+            () -> new com.chevron.mod.block.LiquidizerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
+                    .strength(4.0F, 10.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<com.chevron.mod.block.CrystallizerBlock> CRYSTALLIZER = BLOCKS.register("crystallizer",
+            () -> new com.chevron.mod.block.CrystallizerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .strength(4.0F, 10.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<com.chevron.mod.block.ArcFurnaceBlock> ARC_FURNACE = BLOCKS.register("arc_furnace",
+            () -> new com.chevron.mod.block.ArcFurnaceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
+                    .strength(5.0F, 12.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<com.chevron.mod.block.ZpmHubBlock> ZPM_HUB = BLOCKS.register("zpm_hub",
+            () -> new com.chevron.mod.block.ZpmHubBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
+                    .strength(5.0F, 12.0F).requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(state -> 7)));
+    public static final DeferredBlock<com.chevron.mod.block.CrystalGeodeBlock> CRYSTAL_GEODE = BLOCKS.register("crystal_geode",
+            () -> new com.chevron.mod.block.CrystalGeodeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
+                    .strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.AMETHYST_CLUSTER).lightLevel(state -> 5)));
+
     // ---- v0.21.0: Egyptian decor ----
     public static final DeferredBlock<com.chevron.mod.block.FacingBlock> EGYPTIAN_STATUE = BLOCKS.register("egyptian_statue",
             () -> new com.chevron.mod.block.FacingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND)

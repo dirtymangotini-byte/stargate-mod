@@ -138,6 +138,8 @@ public final class WorldGateSites {
                 }
             }
         }
+        // Crystal geode: a rare find on the site corner.
+        set(level, origin.offset(-2, 0, -2), ModBlocks.CRYSTAL_GEODE.get().defaultBlockState());
         // Gate.
         BlockState gateState = ModBlocks.STARGATE.get().defaultBlockState()
                 .setValue(com.chevron.mod.block.StargateBlock.FACING, facing)

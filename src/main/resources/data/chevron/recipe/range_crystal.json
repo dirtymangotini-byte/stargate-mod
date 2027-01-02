@@ -2,8 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    { "item": "chevron:crystal" },
-    { "item": "chevron:trinium_ingot" }
+    {
+      "item": "chevron:crystal"
+    },
+    {
+      "item": "chevron:trinium_ingot"
+    },
+    {
+      "item": "chevron:naquadah_alloy"
+    }
   ],
   "result": {
     "count": 1,

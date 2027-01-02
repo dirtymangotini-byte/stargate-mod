@@ -148,6 +148,62 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "arc_furnace",
+  "category": "Building blocks",
+  "resultName": "Arc Furnace",
+  "resultIcon": "assets/icons/blocks/arc_furnace.png",
+  "resultCount": 1,
+  "resultRaw": "arc_furnace",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   }
+  ]
+ },
+ {
   "file": "asgard_beaming_device",
   "category": "Weapons & devices",
   "resultName": "Asgard Beaming Device",
@@ -602,6 +658,62 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "crystallizer",
+  "category": "Building blocks",
+  "resultName": "Crystallizer",
+  "resultIcon": "assets/icons/blocks/crystallizer.png",
+  "resultCount": 1,
+  "resultRaw": "crystallizer",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:naquadah_rod",
+    "label": "Naquadah Rod",
+    "icon": "assets/icons/items/naquadah_rod.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:naquadah_rod",
+    "label": "Naquadah Rod",
+    "icon": "assets/icons/items/naquadah_rod.png"
+   },
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "chevron:naquadah_rod",
+    "label": "Naquadah Rod",
+    "icon": "assets/icons/items/naquadah_rod.png"
+   },
+   {
+    "raw": "chevron:trinium_rod",
+    "label": "Trinium Rod",
+    "icon": "assets/icons/items/trinium_rod.png"
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "chevron:trinium_rod",
+    "label": "Trinium Rod",
+    "icon": "assets/icons/items/trinium_rod.png"
+   }
+  ]
+ },
+ {
   "file": "daedalus_core",
   "category": "Ships",
   "resultName": "Daedalus Core",
@@ -835,6 +947,11 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:naquadah_ingot",
     "label": "Naquadah Ingot",
     "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "chevron:naquadah_alloy",
+    "label": "Naquadah Alloy",
+    "icon": "assets/icons/items/naquadah_alloy.png"
    }
   ]
  },
@@ -1262,14 +1379,14 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/items/crystal.png"
    },
    {
-    "raw": "chevron:naquadah_ingot",
-    "label": "Naquadah Ingot",
-    "icon": "assets/icons/items/naquadah_ingot.png"
+    "raw": "chevron:naquadah_alloy",
+    "label": "Naquadah Alloy",
+    "icon": "assets/icons/items/naquadah_alloy.png"
    },
    {
-    "raw": "chevron:trinium_ingot",
-    "label": "Trinium Ingot",
-    "icon": "assets/icons/items/trinium_ingot.png"
+    "raw": "chevron:trinium_alloy",
+    "label": "Trinium Alloy",
+    "icon": "assets/icons/items/trinium_alloy.png"
    }
   ]
  },
@@ -1639,6 +1756,32 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "iris_plate",
+  "category": "Building blocks",
+  "resultName": "Naquadria Iris Plate",
+  "resultIcon": "assets/icons/items/iris_plate.png",
+  "resultCount": 2,
+  "resultRaw": "iris_plate",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:naquadria_alloy",
+    "label": "Naquadria Alloy",
+    "icon": "assets/icons/items/naquadria_alloy.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   }
+  ]
+ },
+ {
   "file": "jaffa_spawn_egg",
   "category": "Mobs",
   "resultName": "Jaffa Spawn Egg",
@@ -1676,6 +1819,58 @@ window.CHEVRON_RECIPES = [
     "icon": null
    },
    null
+  ]
+ },
+ {
+  "file": "liquidizer",
+  "category": "Building blocks",
+  "resultName": "Liquidizer",
+  "resultIcon": "assets/icons/blocks/liquidizer.png",
+  "resultCount": 1,
+  "resultRaw": "liquidizer",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   null,
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   }
   ]
  },
  {
@@ -1998,6 +2193,27 @@ window.CHEVRON_RECIPES = [
     "icon": null
    },
    null
+  ]
+ },
+ {
+  "file": "naquadah_alloy",
+  "category": "Building blocks",
+  "resultName": "Naquadah Alloy",
+  "resultIcon": "assets/icons/items/naquadah_alloy.png",
+  "resultCount": 2,
+  "resultRaw": "naquadah_alloy",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   }
   ]
  },
  {
@@ -2403,6 +2619,22 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "naquadah_nugget",
+  "category": "Building blocks",
+  "resultName": "Naquadah Nugget",
+  "resultIcon": "assets/icons/items/naquadah_nugget.png",
+  "resultCount": 9,
+  "resultRaw": "naquadah_nugget",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   }
+  ]
+ },
+ {
   "file": "naquadah_pillar",
   "category": "Building blocks",
   "resultName": "Naquadah Pillar",
@@ -2420,6 +2652,38 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:naquadah_block",
     "label": "Block of Naquadah",
     "icon": "assets/icons/blocks/naquadah_block.png"
+   }
+  ]
+ },
+ {
+  "file": "naquadah_plate",
+  "category": "Building blocks",
+  "resultName": "Naquadah Plate",
+  "resultIcon": "assets/icons/items/naquadah_plate.png",
+  "resultCount": 1,
+  "resultRaw": "naquadah_plate",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   }
+  ]
+ },
+ {
+  "file": "naquadah_rod",
+  "category": "Building blocks",
+  "resultName": "Naquadah Rod",
+  "resultIcon": "assets/icons/items/naquadah_rod.png",
+  "resultCount": 2,
+  "resultRaw": "naquadah_rod",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
    }
   ]
  },
@@ -2490,6 +2754,27 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:naquadah_block",
     "label": "Block of Naquadah",
     "icon": "assets/icons/blocks/naquadah_block.png"
+   }
+  ]
+ },
+ {
+  "file": "naquadria_alloy",
+  "category": "Building blocks",
+  "resultName": "Naquadria Alloy",
+  "resultIcon": "assets/icons/items/naquadria_alloy.png",
+  "resultCount": 2,
+  "resultRaw": "naquadria_alloy",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_alloy",
+    "label": "Naquadah Alloy",
+    "icon": "assets/icons/items/naquadah_alloy.png"
+   },
+   {
+    "raw": "chevron:naquadria_ingot",
+    "label": "Naquadria Ingot",
+    "icon": "assets/icons/items/naquadria_ingot.png"
    }
   ]
  },
@@ -3029,6 +3314,11 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:trinium_ingot",
     "label": "Trinium Ingot",
     "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   {
+    "raw": "chevron:naquadah_alloy",
+    "label": "Naquadah Alloy",
+    "icon": "assets/icons/items/naquadah_alloy.png"
    }
   ]
  },
@@ -3964,6 +4254,27 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "trinium_alloy",
+  "category": "Building blocks",
+  "resultName": "Trinium Alloy",
+  "resultIcon": "assets/icons/items/trinium_alloy.png",
+  "resultCount": 2,
+  "resultRaw": "trinium_alloy",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   }
+  ]
+ },
+ {
   "file": "trinium_block",
   "category": "Materials",
   "resultName": "Block of Trinium",
@@ -4124,6 +4435,22 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "trinium_nugget",
+  "category": "Building blocks",
+  "resultName": "Trinium Nugget",
+  "resultIcon": "assets/icons/items/trinium_nugget.png",
+  "resultCount": 9,
+  "resultRaw": "trinium_nugget",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   }
+  ]
+ },
+ {
   "file": "trinium_pillar",
   "category": "Building blocks",
   "resultName": "Trinium Pillar",
@@ -4141,6 +4468,38 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:trinium_block",
     "label": "Block of Trinium",
     "icon": "assets/icons/blocks/trinium_block.png"
+   }
+  ]
+ },
+ {
+  "file": "trinium_plate",
+  "category": "Building blocks",
+  "resultName": "Trinium Plate",
+  "resultIcon": "assets/icons/items/trinium_plate.png",
+  "resultCount": 1,
+  "resultRaw": "trinium_plate",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   }
+  ]
+ },
+ {
+  "file": "trinium_rod",
+  "category": "Building blocks",
+  "resultName": "Trinium Rod",
+  "resultIcon": "assets/icons/items/trinium_rod.png",
+  "resultCount": 2,
+  "resultRaw": "trinium_rod",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
    }
   ]
  },
@@ -4450,6 +4809,62 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/items/refined_naquadah.png"
    },
    null
+  ]
+ },
+ {
+  "file": "zpm_hub",
+  "category": "Building blocks",
+  "resultName": "ZPM Hub",
+  "resultIcon": "assets/icons/blocks/zpm_hub.png",
+  "resultCount": 1,
+  "resultRaw": "zpm_hub",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:naquadria_alloy",
+    "label": "Naquadria Alloy",
+    "icon": "assets/icons/items/naquadria_alloy.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:naquadah_rod",
+    "label": "Naquadah Rod",
+    "icon": "assets/icons/items/naquadah_rod.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   }
   ]
  }
 ];

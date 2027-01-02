@@ -447,16 +447,27 @@ public final class ChevronCommands {
                         })))
                 .then(Commands.literal("power")
                         .then(Commands.literal("audit").executes(ctx -> {
-                            int[] counts = new int[4];
+                            int[] counts = new int[5];
                             int total = 0;
+                            int hubCharge = 0;
+                            java.util.Set<BlockPos> seenHubs = new java.util.HashSet<>();
+                            int zpmOnly = 0;
                             for (ServerLevel lvl : ctx.getSource().getServer().getAllLevels()) {
-                                for (BlockPos pos : GateSavedData.get(lvl).positions(lvl)) {
+                                GateSavedData saved = GateSavedData.get(lvl);
+                                zpmOnly += saved.countZpmOnly();
+                                for (BlockPos pos : saved.positions(lvl)) {
                                     if (lvl.getBlockEntity(pos) instanceof StargateBlockEntity gate) {
                                         counts[0]++;
                                         total += gate.getGateEnergy();
+                                        var hub = com.chevron.mod.block.entity.ZpmHubBlockEntity.nearest(lvl, pos,
+                                                com.chevron.mod.ChevronConfig.GATE_ENERGY_HUB_RANGE.get());
+                                        if (hub != null && seenHubs.add(hub.getBlockPos())) {
+                                            counts[2]++;
+                                            hubCharge += hub.totalCharge();
+                                        }
                                     }
                                 }
-                                for (BlockPos pos : GateSavedData.get(lvl).positions(lvl)) {
+                                for (BlockPos pos : saved.positions(lvl)) {
                                     com.chevron.mod.block.entity.DhdBlockEntity dhd =
                                             com.chevron.mod.block.entity.DhdBlockEntity.findDhdForGate(lvl, pos);
                                     if (dhd != null) {
@@ -467,11 +478,18 @@ public final class ChevronCommands {
                             }
                             final int gateCount = counts[0];
                             final int dhdCount = counts[1];
+                            final int hubCount = counts[2];
                             final int stored = total;
-                            ctx.getSource().sendSuccess(() -> Component.literal("Power audit: gates=" + gateCount
-                                    + ", gateBufferFE=" + stored + ", linkedDhd=" + dhdCount
+                            final int hubTotalCharge = hubCharge;
+                            final int zpmOnlyGates = zpmOnly;
+                            String model = com.chevron.mod.gate.GateEnergy.modelSummary();
+                            String line = "Power audit: gates=" + gateCount + ", gateBufferFE=" + stored
+                                    + ", linkedDhd=" + dhdCount
                                     + ", gateDialCost=" + com.chevron.mod.ChevronConfig.GATE_DIAL_FE_COST.get()
-                                    + ", dhdCapacity=" + com.chevron.mod.ChevronConfig.DHD_CAPACITY.get()), false);
+                                    + ", dhdCapacity=" + com.chevron.mod.ChevronConfig.DHD_CAPACITY.get()
+                                    + ", zpmHubs=" + hubCount + ", hubChargeUnits=" + hubTotalCharge
+                                    + ", zpmOnlyGates=" + zpmOnlyGates + ", " + model;
+                            ctx.getSource().sendSuccess(() -> Component.literal(line), false);
                             return 1;
                         })))
                 .then(Commands.literal("gate")

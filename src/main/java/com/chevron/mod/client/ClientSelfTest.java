@@ -3315,10 +3315,523 @@ public final class ClientSelfTest {
                     "Client used the medical kit: health=" + (player == null ? "none" : player.getHealth())
                             + ", kit damage used=" + (player == null ? -1 : player.getInventory().getItem(0).getDamageValue()) + ".");
         }));
+
+        // ---- v0.22.0: industry, power and ZPMs ----
+        final BlockPos liqPos = new BlockPos(14, 120, 34);
+        final BlockPos cryPos = new BlockPos(16, 120, 34);
+        final BlockPos arcPos = new BlockPos(18, 120, 34);
+        final BlockPos geodePos = new BlockPos(20, 120, 34);
+        final BlockPos hubPos = new BlockPos(22, 120, 34);
+        final BlockPos irisPos = new BlockPos(24, 120, 34);
+        final BlockPos leakPos = new BlockPos(28, 120, 40);
+        final BlockPos mainHubPos = new BlockPos(3, 120, -4);
+        featureSteps.add(serverStep("v22_scene_setup", server -> {
+            ServerLevel level = server.overworld();
+            for (int dx = 10; dx <= 40; dx++) {
+                for (int dz = 30; dz <= 44; dz++) {
+                    for (int dy = 0; dy <= 5; dy++) {
+                        level.setBlock(new BlockPos(dx, 120 + dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                    level.setBlock(new BlockPos(dx, 119, dz), Blocks.STONE.defaultBlockState(), 3);
+                }
+            }
+            level.setBlock(liqPos, ModBlocks.LIQUIDIZER.get().defaultBlockState(), 3);
+            level.setBlock(cryPos, ModBlocks.CRYSTALLIZER.get().defaultBlockState(), 3);
+            level.setBlock(arcPos, ModBlocks.ARC_FURNACE.get().defaultBlockState(), 3);
+            level.setBlock(geodePos, ModBlocks.CRYSTAL_GEODE.get().defaultBlockState(), 3);
+            level.setBlock(hubPos, ModBlocks.ZPM_HUB.get().defaultBlockState(), 3);
+            level.setBlock(irisPos, ModBlocks.IRIS_CONTROL.get().defaultBlockState(), 3);
+            level.setBlock(leakPos, ModBlocks.STARGATE.get().defaultBlockState()
+                    .setValue(StargateBlock.FACING, Direction.NORTH), 3);
+            if (level.getBlockEntity(liqPos) instanceof com.chevron.mod.block.entity.LiquidizerBlockEntity be) {
+                be.addRaw(8);
+                be.addFluid(1000);
+            }
+            if (level.getBlockEntity(cryPos) instanceof com.chevron.mod.block.entity.CrystallizerBlockEntity be) {
+                be.addFluid(1500);
+                for (int i = 0; i < 120; i++) {
+                    com.chevron.mod.block.entity.CrystallizerBlockEntity.tick(level, cryPos, level.getBlockState(cryPos), be);
+                }
+            }
+            if (level.getBlockEntity(arcPos) instanceof com.chevron.mod.block.entity.ArcFurnaceBlockEntity be) {
+                be.insert(new ItemStack(ModItems.NAQUADAH_INGOT.get(), 4));
+            }
+            if (level.getBlockEntity(hubPos) instanceof com.chevron.mod.block.entity.ZpmHubBlockEntity hub) {
+                ItemStack low = new ItemStack(ModItems.ZPM.get());
+                low.setDamageValue(900);
+                ItemStack high = new ItemStack(ModItems.ZPM.get());
+                high.setDamageValue(100);
+                hub.addZpm(low);
+                hub.addZpm(high);
+                hub.shareCharge();
+            }
+            if (level.getBlockEntity(irisPos) instanceof com.chevron.mod.block.entity.IrisControlBlockEntity console) {
+                console.setTier(2);
+            }
+            if (level.getBlockEntity(leakPos) instanceof StargateBlockEntity gate) {
+                gate.setGateEnergy(3000);
+            }
+            GateSavedData.get(level).setZpmOnly(level, leakPos, true);
+            level.setBlock(mainHubPos, ModBlocks.ZPM_HUB.get().defaultBlockState(), 3);
+            if (level.getBlockEntity(mainHubPos) instanceof com.chevron.mod.block.entity.ZpmHubBlockEntity hub) {
+                ItemStack zpm = new ItemStack(ModItems.ZPM.get());
+                zpm.setDamageValue(800);
+                hub.addZpm(zpm);
+            }
+            if (level.getBlockEntity(GATE_POS) instanceof StargateBlockEntity gate) {
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+                gate.setGateEnergy(4500);
+            }
+            GateSavedData.get(level).setZpmOnly(level, GATE_POS, true);
+            level.setDayTime(6000L);
+        }));
+        featureSteps.add(serverStep("v22_industry_camera", server ->
+                placeCamera(server, 20.5, 120.0, 42.5, new Vec3(19.0, 120.8, 34.0))));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v22_clear_hud_1", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v22_industry.png"));
+        featureSteps.add(clientStep("v22_industry_client", mc -> {
+            boolean ok = mc.level != null
+                    && mc.level.getBlockState(liqPos).is(ModBlocks.LIQUIDIZER.get())
+                    && mc.level.getBlockState(cryPos).is(ModBlocks.CRYSTALLIZER.get())
+                    && mc.level.getBlockState(arcPos).is(ModBlocks.ARC_FURNACE.get())
+                    && mc.level.getBlockState(geodePos).is(ModBlocks.CRYSTAL_GEODE.get())
+                    && mc.level.getBlockState(hubPos).is(ModBlocks.ZPM_HUB.get())
+                    && mc.level.getBlockState(irisPos).is(ModBlocks.IRIS_CONTROL.get());
+            record(ok, "v22_industry_client", "Client sees Liquidizer, Crystallizer, Arc Furnace, crystal geode, ZPM Hub and Iris Control in the world=" + ok + ".");
+        }));
+        featureSteps.add(serverStep("v22_geode_loot_client", server -> {
+            String loot = "";
+            try (var in = ClientSelfTest.class.getResourceAsStream("/data/chevron/loot_table/blocks/crystal_geode.json")) {
+                if (in != null) {
+                    loot = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                }
+            } catch (Exception ignored) {
+            }
+            boolean ok = loot.contains("chevron:crystal") && loot.contains("\"min\": 2.0");
+            record(ok, "v22_crystal_geode_client", "Crystal geode block is visible on the client and its loot table drops 2-3 crystals=" + ok + ".");
+        }));
+        featureSteps.add(serverStep("v22_liquidizer_setup", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.setGameMode(GameType.SURVIVAL);
+                player.teleportTo(server.overworld(), 13.5, 120.0, 35.5, 45.0F, 15.0F);
+                giveSlot0(player, new ItemStack(ModItems.RAW_NAQUADAH.get(), 2));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(clientStep("v22_liquidizer_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(liqPos, Direction.UP));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v22_liquidizer_check", server -> {
+            ServerPlayer player = firstPlayer(server);
+            int raw = server.overworld().getBlockEntity(liqPos) instanceof com.chevron.mod.block.entity.LiquidizerBlockEntity be ? be.getRaw() : -1;
+            int left = player == null ? -1 : player.getInventory().getItem(0).getCount();
+            boolean ok = raw == 10 && left == 0;
+            record(ok, "v22_liquidizer_client", "Client clicked the Liquidizer with 2 raw naquadah: raw buffer=" + raw + " (8+2 expected), item left=" + left + ".");
+        }));
+        featureSteps.add(serverStep("v22_crystallizer_setup", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.teleportTo(server.overworld(), 15.5, 120.0, 35.5, -45.0F, 15.0F);
+                giveSlot0(player, ItemStack.EMPTY);
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(clientStep("v22_crystallizer_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(cryPos, Direction.UP));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v22_crystallizer_check", server -> {
+            ServerPlayer player = firstPlayer(server);
+            int crystals = 0;
+            int beLeft = -1;
+            if (server.overworld().getBlockEntity(cryPos) instanceof com.chevron.mod.block.entity.CrystallizerBlockEntity be) {
+                beLeft = be.getCrystals();
+            }
+            if (player != null) {
+                for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                    if (player.getInventory().getItem(i).is(ModItems.CRYSTAL.get())) {
+                        crystals += player.getInventory().getItem(i).getCount();
+                    }
+                }
+            }
+            boolean ok = crystals >= 2 && beLeft == 0;
+            record(ok, "v22_crystallizer_client", "Client collected grown crystals from the Crystallizer: crystals in inventory=" + crystals + ", left in machine=" + beLeft + ".");
+        }));
+        featureSteps.add(serverStep("v22_arc_setup", server -> {
+            ServerLevel level = server.overworld();
+            if (level.getBlockEntity(arcPos) instanceof com.chevron.mod.block.entity.ArcFurnaceBlockEntity be) {
+                for (int i = 0; i < com.chevron.mod.block.entity.ArcFurnaceBlockEntity.TICKS_PER_CRAFT; i++) {
+                    com.chevron.mod.block.entity.ArcFurnaceBlockEntity.tick(level, arcPos, level.getBlockState(arcPos), be);
+                }
+            }
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.teleportTo(level, 17.5, 120.0, 35.5, 45.0F, 15.0F);
+                giveSlot0(player, ItemStack.EMPTY);
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(clientStep("v22_arc_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(arcPos, Direction.UP));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v22_arc_check", server -> {
+            ServerPlayer player = firstPlayer(server);
+            int plates = 0;
+            if (player != null) {
+                for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                    if (player.getInventory().getItem(i).is(ModItems.NAQUADAH_PLATE.get())) {
+                        plates += player.getInventory().getItem(i).getCount();
+                    }
+                }
+            }
+            boolean ok = plates >= 2 && plates % 2 == 0;
+            record(ok, "v22_arc_furnace_client", "Client collected Arc Furnace output: naquadah plates in inventory=" + plates + " (2 per ingot, 2 to 4 expected from the 4 loaded ingots).");
+        }));
+        featureSteps.add(serverStep("v22_inventory_setup", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.setGameMode(GameType.SURVIVAL);
+                player.getInventory().clearContent();
+                player.teleportTo(server.overworld(), 20.5, 120.0, 38.5, 180.0F, 0.0F);
+                ItemStack[] items = new ItemStack[]{
+                        new ItemStack(ModItems.LIQUID_NAQUADAH_BUCKET.get()),
+                        new ItemStack(ModItems.NAQUADAH_ALLOY.get(), 8),
+                        new ItemStack(ModItems.TRINIUM_ALLOY.get(), 8),
+                        new ItemStack(ModItems.NAQUADRIA_ALLOY.get(), 8),
+                        new ItemStack(ModItems.NAQUADAH_PLATE.get(), 8),
+                        new ItemStack(ModItems.TRINIUM_PLATE.get(), 8),
+                        new ItemStack(ModItems.NAQUADAH_ROD.get(), 8),
+                        new ItemStack(ModItems.TRINIUM_ROD.get(), 8),
+                        new ItemStack(ModItems.IRIS_PLATE.get(), 4),
+                        new ItemStack(ModItems.NAQUADAH_NUGGET.get(), 8),
+                        new ItemStack(ModItems.TRINIUM_NUGGET.get(), 8),
+                        new ItemStack(ModItems.CRYSTAL.get(), 8),
+                        new ItemStack(ModItems.ZPM.get()),
+                        new ItemStack(ModItems.SPENT_ZPM.get()),
+                        new ItemStack(ModItems.LIQUIDIZER.get()),
+                        new ItemStack(ModItems.CRYSTALLIZER.get()),
+                        new ItemStack(ModItems.ARC_FURNACE.get()),
+                        new ItemStack(ModItems.ZPM_HUB.get()),
+                        new ItemStack(ModItems.CRYSTAL_GEODE.get()),
+                        new ItemStack(ModItems.NAQUADAH_INGOT.get(), 8),
+                        new ItemStack(ModItems.TRINIUM_INGOT.get(), 8),
+                        new ItemStack(ModItems.NAQUADRIA_INGOT.get(), 8)};
+                for (int i = 0; i < items.length; i++) {
+                    if (i == 12) {
+                        items[i].setDamageValue(900);
+                    }
+                    player.getInventory().setItem(i, items[i]);
+                }
+                player.getInventory().selected = 0;
+                player.inventoryMenu.broadcastChanges();
+            }
+        }));
+        featureSteps.add(clientStep("v22_open_inventory", mc -> {
+            if (mc.player != null) {
+                mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            }
+        }));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("v22_clear_hud_2", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v22_alloys.png"));
+        featureSteps.add(clientStep("v22_close_inventory", mc -> mc.setScreen(null)));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(serverStep("v22_alloy_chain_client", server -> {
+            ServerPlayer player = firstPlayer(server);
+            boolean items = player != null && player.getInventory().getItem(1).is(ModItems.NAQUADAH_ALLOY.get())
+                    && player.getInventory().getItem(2).is(ModItems.TRINIUM_ALLOY.get())
+                    && player.getInventory().getItem(3).is(ModItems.NAQUADRIA_ALLOY.get())
+                    && player.getInventory().getItem(8).is(ModItems.IRIS_PLATE.get())
+                    && player.getInventory().getItem(13).is(ModItems.SPENT_ZPM.get());
+            String range = resourceText("/data/chevron/recipe/range_crystal.json");
+            String eff = resourceText("/data/chevron/recipe/efficiency_crystal.json");
+            String upgrade = resourceText("/data/chevron/recipe/gate_upgrade_crystal.json");
+            String iris = resourceText("/data/chevron/recipe/iris_plate.json");
+            boolean uses = range.contains("chevron:naquadah_alloy") && eff.contains("chevron:naquadah_alloy")
+                    && upgrade.contains("chevron:trinium_alloy") && iris.contains("chevron:naquadria_alloy");
+            record(items && uses, "v22_alloy_chain_client",
+                    "Alloy, plate, rod, crystal, ZPM and spent ZPM items are in the client inventory=" + items
+                            + "; alloys are used by crystals, gate upgrade and iris plate recipes=" + uses + ".");
+        }));
+        featureSteps.add(serverStep("v22_zpm_hub_setup", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.teleportTo(server.overworld(), 21.5, 120.0, 35.5, -45.0F, 15.0F);
+                ItemStack zpm = new ItemStack(ModItems.ZPM.get());
+                zpm.setDamageValue(950);
+                giveSlot0(player, zpm);
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(clientStep("v22_zpm_hub_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(hubPos, Direction.UP));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v22_zpm_hub_check", server -> {
+            boolean ok = false;
+            int count = 0;
+            int total = 0;
+            if (server.overworld().getBlockEntity(hubPos) instanceof com.chevron.mod.block.entity.ZpmHubBlockEntity hub) {
+                hub.shareCharge();
+                count = hub.zpms().size();
+                total = hub.totalCharge();
+                ok = count == 3 && total == 1050;
+            }
+            record(ok, "v22_zpm_hub_client", "Client inserted a third ZPM into the ZPM Hub: stored=" + count
+                    + " (3 expected), shared charge units=" + total + " (100+900+50=1050 expected).");
+        }));
+        featureSteps.add(serverStep("v22_zpm_hub_camera", server ->
+                placeCamera(server, 22.5, 120.0, 39.5, new Vec3(22.5, 121.0, 34.0))));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v22_clear_hud_3", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v22_zpm_hub.png"));
+        featureSteps.add(serverStep("v22_power_screen_setup", server -> {
+            ServerLevel level = server.overworld();
+            if (level.getBlockEntity(GATE_POS) instanceof StargateBlockEntity gate) {
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+                gate.setGateEnergy(4500);
+            }
+            GateSavedData.get(level).setZpmOnly(level, GATE_POS, true);
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.getInventory().selected = 8;
+                placeCamera(server, 0.5, 120.0, 3.0, new Vec3(0.5, 120.8, 0.0));
+            }
+        }));
+        featureSteps.add(openDhd("v22_open_dhd"));
+        featureSteps.add(clientStep("v22_power_screen_client", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                String audit = screen.auditLine();
+                boolean ok = audit.contains("model=off") && audit.contains("hubFE=") && audit.contains("sustain=")
+                        && screen.settingZpmOnly();
+                record(ok, "v22_power_screen_client", "DHD gate screen audit line=\"" + audit
+                        + "\", zpmOnly setting=" + screen.settingZpmOnly() + ".");
+            } else {
+                record(false, "v22_power_screen_client", "DHD screen was not open. Current screen=" + mc.screen + ".");
+            }
+        }));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(clientStep("v22_clear_hud_4", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v22_power_gate_screen.png"));
+        featureSteps.add(clientStep("v22_close_dhd", mc -> mc.setScreen(null)));
+        featureSteps.add(serverStep("v22_energy_rules_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean defaults = !com.chevron.mod.ChevronConfig.GATE_ENERGY_MODEL.get()
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_OPEN_COST.get() == 50
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_SUSTAIN_PER_TICK.get() == 1
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_CLOSE_DISTANCE.get() == 256
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_FAR_DISTANCE.get() == 1024
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_CLOSE_MULTIPLIER.get() == 1.0
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_MID_MULTIPLIER.get() == 2.0
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_FAR_MULTIPLIER.get() == 4.0
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_CROSS_DIM_MULTIPLIER.get() == 2.0
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_EIGHT_SYMBOL_MULTIPLIER.get() == 2.0
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_NINE_SYMBOL_MULTIPLIER.get() == 4.0
+                    && com.chevron.mod.gate.GateEnergy.payFrom() == com.chevron.mod.gate.GateEnergy.PayFrom.ORIGIN
+                    && com.chevron.mod.ChevronConfig.GATE_ENERGY_HUB_RANGE.get() == 8;
+            record(defaults, "v22_energy_config_client", "Gate energy model defaults are off and cheap: open=50, sustain=1/t, close 256, far 1024, x1/2/4, cross=2, 8/9 symbols x2/4, pay=origin, hub range 8=" + defaults + ".");
+            boolean scale = com.chevron.mod.gate.GateEnergy.scaledCost(50, 100, true, 7) == 50
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 500, true, 7) == 100
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 2000, true, 7) == 200
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 100, false, 7) == 100
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 100, true, 8) == 100
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 100, true, 9) == 200
+                    && com.chevron.mod.gate.GateEnergy.scaledCost(50, 100, false, 9) == 400;
+            BlockPos payA = new BlockPos(34, 120, 40);
+            BlockPos payB = new BlockPos(36, 120, 40);
+            level.setBlock(payA, ModBlocks.STARGATE.get().defaultBlockState().setValue(StargateBlock.FACING, Direction.NORTH), 3);
+            level.setBlock(payB, ModBlocks.STARGATE.get().defaultBlockState().setValue(StargateBlock.FACING, Direction.NORTH), 3);
+            boolean payOk = false;
+            if (level.getBlockEntity(payA) instanceof StargateBlockEntity a && level.getBlockEntity(payB) instanceof StargateBlockEntity b) {
+                var originalPay = com.chevron.mod.gate.GateEnergy.payFrom();
+                try {
+                    com.chevron.mod.ChevronConfig.GATE_ENERGY_PAY_FROM.set(com.chevron.mod.gate.GateEnergy.PayFrom.ORIGIN);
+                    a.setGateEnergy(100);
+                    b.setGateEnergy(100);
+                    boolean origin = com.chevron.mod.gate.GateEnergy.pay(60, level, payA, a, level, payB, b)
+                            && a.getGateEnergy() == 40 && b.getGateEnergy() == 100;
+                    com.chevron.mod.ChevronConfig.GATE_ENERGY_PAY_FROM.set(com.chevron.mod.gate.GateEnergy.PayFrom.DESTINATION);
+                    boolean dest = com.chevron.mod.gate.GateEnergy.pay(60, level, payA, a, level, payB, b)
+                            && a.getGateEnergy() == 40 && b.getGateEnergy() == 40;
+                    com.chevron.mod.ChevronConfig.GATE_ENERGY_PAY_FROM.set(com.chevron.mod.gate.GateEnergy.PayFrom.BOTH);
+                    boolean both = com.chevron.mod.gate.GateEnergy.pay(80, level, payA, a, level, payB, b)
+                            && a.getGateEnergy() == 0 && b.getGateEnergy() == 0;
+                    boolean none = !com.chevron.mod.gate.GateEnergy.pay(80, level, payA, a, level, payB, b);
+                    payOk = origin && dest && both && none;
+                } finally {
+                    com.chevron.mod.ChevronConfig.GATE_ENERGY_PAY_FROM.set(originalPay);
+                    level.setBlock(payA, Blocks.AIR.defaultBlockState(), 2);
+                    level.setBlock(payB, Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+            record(scale && payOk, "v22_energy_rules_client",
+                    "Cost scaling close/mid/far/cross/8/9 symbols=" + scale
+                            + ", pay from origin/destination/both and refusal when empty=" + payOk + ".");
+        }));
+        featureSteps.add(serverStep("v22_energy_model_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean ok = false;
+            String dial = "not run";
+            boolean sawOpen = false;
+            boolean model = com.chevron.mod.ChevronConfig.GATE_ENERGY_MODEL.get();
+            int open = com.chevron.mod.ChevronConfig.GATE_ENERGY_OPEN_COST.get();
+            int sustain = com.chevron.mod.ChevronConfig.GATE_ENERGY_SUSTAIN_PER_TICK.get();
+            try {
+                for (BlockPos hp : new BlockPos[]{hubPos, mainHubPos}) {
+                    if (level.getBlockEntity(hp) instanceof com.chevron.mod.block.entity.ZpmHubBlockEntity hub) {
+                        while (hub.removeZpm() != null) {
+                            // Empty hubs so only the gate buffer can pay the sustain cost.
+                        }
+                    }
+                }
+                ServerPlayer player = firstPlayer(server);
+                ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+                BlockPos targetPos = abydos == null ? null : com.chevron.mod.gate.Abydos.ensureGate(abydos);
+                if (abydos != null && targetPos != null && abydos.getBlockEntity(targetPos) instanceof StargateBlockEntity target
+                        && target.getState() != GateState.IDLE) {
+                    target.close(true, false);
+                }
+                if (abydos != null) {
+                    GateSavedData.get(abydos).setZpmOnly(abydos, targetPos, false);
+                }
+                GateSavedData.get(level).setZpmOnly(level, leakPos, false);
+                if (level.getBlockEntity(leakPos) instanceof StargateBlockEntity gate && player != null) {
+                    if (gate.getState() != GateState.IDLE) {
+                        gate.close(true, false);
+                    }
+                    gate.setGateEnergy(60);
+                    com.chevron.mod.ChevronConfig.GATE_ENERGY_MODEL.set(true);
+                    com.chevron.mod.ChevronConfig.GATE_ENERGY_OPEN_COST.set(0);
+                    com.chevron.mod.ChevronConfig.GATE_ENERGY_SUSTAIN_PER_TICK.set(100000);
+                    dial = gate.startDial(GateAddresses.ABYDOS, GateAddresses.ABYDOS.symbols(), player);
+                    for (int i = 0; i < 400 && gate.getState() != GateState.IDLE; i++) {
+                        if (gate.getState() == GateState.OPENING || gate.getState() == GateState.ACTIVE) {
+                            sawOpen = true;
+                        }
+                        com.chevron.mod.block.entity.StargateBlockEntity.tick(level, leakPos, level.getBlockState(leakPos), gate);
+                    }
+                    ok = dial == null && sawOpen && gate.getState() == GateState.IDLE && gate.getGateEnergy() == 60;
+                    dial = dial + ", reached open=" + sawOpen + ", state=" + gate.getState() + ", FE kept=" + gate.getGateEnergy();
+                }
+            } finally {
+                com.chevron.mod.ChevronConfig.GATE_ENERGY_MODEL.set(model);
+                com.chevron.mod.ChevronConfig.GATE_ENERGY_OPEN_COST.set(open);
+                com.chevron.mod.ChevronConfig.GATE_ENERGY_SUSTAIN_PER_TICK.set(sustain);
+            }
+            record(ok, "v22_energy_model_client", "Gate energy model on with sustain 100000/t and gate buffer 60: dial=" + dial + ".");
+        }));
+        featureSteps.add(serverStep("v22_zpm_only_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean ok = false;
+            String noZpm = "not run";
+            String withZpm = "not run";
+            int charge = -1;
+            ServerPlayer player = firstPlayer(server);
+            ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+            BlockPos targetPos = abydos == null ? null : com.chevron.mod.gate.Abydos.ensureGate(abydos);
+            if (abydos != null && targetPos != null) {
+                if (abydos.getBlockEntity(targetPos) instanceof StargateBlockEntity target && target.getState() != GateState.IDLE) {
+                    target.close(true, false);
+                }
+                GateSavedData.get(abydos).setZpmOnly(abydos, targetPos, true);
+            }
+            if (level.getBlockEntity(leakPos) instanceof StargateBlockEntity gate && player != null) {
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+                GateSavedData.get(level).setZpmOnly(level, leakPos, false);
+                giveSlot0(player, ItemStack.EMPTY);
+                noZpm = gate.startDial(GateAddresses.ABYDOS, GateAddresses.ABYDOS.symbols(), player);
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+                ItemStack zpm = new ItemStack(ModItems.ZPM.get());
+                giveSlot0(player, zpm);
+                withZpm = gate.startDial(GateAddresses.ABYDOS, GateAddresses.ABYDOS.symbols(), player);
+                charge = ZpmItem.getCharge(player.getInventory().getItem(0));
+                ok = "message.chevron.zpm_required".equals(noZpm) && withZpm == null && charge == 900;
+                gate.close(true, false);
+            }
+            if (abydos != null && targetPos != null) {
+                GateSavedData.get(abydos).setZpmOnly(abydos, targetPos, false);
+            }
+            record(ok, "v22_zpm_only_route_client", "ZPM-only route: dial without ZPM=" + noZpm
+                    + ", dial with ZPM=" + withZpm + ", charge left=" + charge + " (900 expected).");
+        }));
+        featureSteps.add(serverStep("v22_loot_spent_client", server -> {
+            String cache = resourceText("/data/chevron/loot_table/chests/gate_cache.json");
+            String landmark = resourceText("/data/chevron/loot_table/chests/landmark.json");
+            boolean loot = cache.contains("chevron:zpm") && cache.contains("minecraft:damage\": 900")
+                    && cache.contains("chevron:spent_zpm") && landmark.contains("chevron:zpm")
+                    && landmark.contains("chevron:spent_zpm");
+            ItemStack spent = new ItemStack(ModItems.SPENT_ZPM.get());
+            boolean spentOk = ZpmItem.addCharge(spent, 100) == 0 && ZpmItem.getCharge(spent) == 0
+                    && com.chevron.mod.compat.ZpmCharging.charge(new com.chevron.mod.compat.ChevronEnergyStorage(20000, 0, 0), spent) == 0;
+            record(loot && spentOk, "v22_zpm_loot_spent_client",
+                    "Low-charge ZPM (damage 900) and spent ZPM are in gate cache and landmark loot=" + loot
+                            + ", spent ZPM never refills=" + spentOk + ".");
+        }));
+        featureSteps.add(serverStep("v22_power_audit_client", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            int code = -1;
+            String audit = "";
+            if (player != null) {
+                try {
+                    code = server.getCommands().getDispatcher().execute("chevron power audit",
+                            player.createCommandSourceStack().withPermission(4));
+                } catch (Exception e) {
+                    code = -1;
+                }
+            }
+            if (level.getBlockEntity(GATE_POS) instanceof StargateBlockEntity gate) {
+                audit = com.chevron.mod.gate.GateEnergy.audit(level, GATE_POS, gate);
+            }
+            String summary = com.chevron.mod.gate.GateEnergy.modelSummary();
+            boolean ok = code > 0 && audit.contains("hubFE=") && audit.contains("sustain=")
+                    && summary.contains("payFrom=") && summary.contains("symbols9=");
+            record(ok, "v22_power_audit_client", "Power audit command result=" + code
+                    + ", gate audit=\"" + audit + "\", summary fields present=" + ok + ".");
+        }));
+        featureSteps.add(serverStep("v22_cleanup", server -> {
+            ServerLevel level = server.overworld();
+            GateSavedData.get(level).setZpmOnly(level, GATE_POS, false);
+            GateSavedData.get(level).setZpmOnly(level, leakPos, false);
+            ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+            if (abydos != null) {
+                BlockPos targetPos = com.chevron.mod.gate.Abydos.ensureGate(abydos);
+                GateSavedData.get(abydos).setZpmOnly(abydos, targetPos, false);
+            }
+        }));
+    }
+
+    private static String resourceText(String path) {
+        try (var in = ClientSelfTest.class.getResourceAsStream(path)) {
+            return in == null ? "" : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private static void clearHud(Minecraft mc) {
         mc.gui.getChat().clearMessages(true);
+        mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
         mc.getToasts().clear();
     }
 

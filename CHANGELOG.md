@@ -2,6 +2,28 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.22.0] - 2027-01-02
+
+### Added
+- **Liquid naquadah fluid**: a new liquid naquadah fluid source and flowing block, a liquid naquadah bucket item, and a Liquidizer machine that turns raw naquadah into 250 mB liquid every 40 ticks. The Liquidizer tank holds 4000 mB and accepts or fills buckets.
+- **Crystallizer and crystal geodes**: the Crystallizer grows one crystal per 250 mB of liquid naquadah every 60 ticks, up to 8 crystals. Crystal geodes now generate at gate sites as a world source of crystals and drop 2 to 3 crystals.
+- **Alloy chain**: naquadah alloy (iron and naquadah ingot), trinium alloy (iron and trinium ingot) and naquadria alloy (naquadah alloy and naquadria ingot). Range and efficiency crystals require naquadah alloy, the gate upgrade crystal requires trinium alloy, and the new iris plate requires naquadria alloy.
+- **Arc Furnace**: one machine makes plates (2 per ingot), rods (2 per plate) and compacting recipes (4 nuggets make 1 ingot). Right-click to load or collect.
+- **Iris tiers**: the Iris Control console now has tiers 0 to 3. Each iris plate raises the tier by one and lowers the iris move cost by 250 FE, down to 250 FE at tier 3.
+- **Gate energy model**: new `[gateEnergy]` config section with open cost, sustain cost per tick, close and far distance tiers with multipliers, cross-dimension multiplier, 8 and 9 symbol multipliers, payment from origin, destination or both, and hub range. Off by default, with cheap defaults when on (open 50 FE, sustain 1 FE/t, close 256, far 1024, x1/2/4, cross x2, 8 symbols x2, 9 symbols x4). The gate pays the open cost when dialling and closes when sustain power runs out.
+- **ZPM Hub**: a block with six ZPM slots. It equalises ZPM charge every 20 ticks, shares charge between ZPMs, converts charge to FE at 200 FE per unit, and lets gates within 8 blocks draw from hub charge. ZPM items stay FE compatible.
+- **ZPM-only routes**: sneak plus use with the Gate Configurator on a gate toggles the ZPM-only option for that address. Dialling a ZPM-only gate needs a charged ZPM in the dialler's inventory or a nearby ZPM Hub with charge, and drains 100 charge units.
+- **ZPM loot and spent ZPM**: gate cache and landmark chests now include a low-charge ZPM (10% charge) and a spent ZPM item. A spent ZPM has no charge, never refills and cannot be charged by FE.
+- **Power audit**: the gate screen shows a live power audit line with model state, pay mode, gate FE, hub FE and open/sustain costs. `/chevron power audit` now reports gates, gate buffer FE, linked DHD, dial cost, DHD capacity, ZPM hubs, hub charge units, ZPM-only gates and the model summary.
+- **Scope**: closes Gap 8 and Gap 7 from `docs/stargate-mods-review.md`. All code and art are new.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.22.0.jar`.
+- `python3 tools/audit_registry.py` passes: 63 blocks, 138 items, 13 entities, 126 recipe results, 580 JSON files.
+- `tools/run_fe_selftest.sh` passes 78 of 78 checks (64 old + 14 new for v0.22.0).
+- `tools/run_client_test.sh` passes 296 of 296 checks with 91 screenshots (19 new checks, including 4 screenshot checks, for v0.22.0).
+- Gallery rebuilt at `docs/gallery.html`; site rebuilt at `docs/index.html`.
+
 ## [v0.21.0] - 2027-01-02
 
 ### Added

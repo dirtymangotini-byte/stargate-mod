@@ -21,6 +21,9 @@ public final class ZpmItem extends Item {
     }
 
     public static int getCharge(ItemStack stack) {
+        if (stack.is(com.chevron.mod.registry.ModItems.SPENT_ZPM.get())) {
+            return 0;
+        }
         return MAX_CHARGE - stack.getDamageValue();
     }
 
@@ -36,6 +39,9 @@ public final class ZpmItem extends Item {
      * Adds charge to a ZPM. Returns the number of charge units actually added.
      */
     public static int addCharge(ItemStack stack, int amount) {
+        if (stack.is(com.chevron.mod.registry.ModItems.SPENT_ZPM.get())) {
+            return 0;
+        }
         int damage = stack.getDamageValue();
         if (damage <= 0 || amount <= 0) {
             return 0;

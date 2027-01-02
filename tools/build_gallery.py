@@ -102,6 +102,10 @@ CAPTIONS = {
     "v21_orlin_gate.png": ("One-use Orlin gate", "Close-up of the craftable survival fallback gate before its single wormhole."),
     "v21_decor.png": ("Naquadah, trinium and Egyptian decor", "Chiselled block, stairs, slab, pillar and lamp for both metals, plus statue, brazier, sarcophagus and gate camouflage."),
     "v21_tools_armor.png": ("Tools, armour and medical kit", "Inventory with the full naquadah-trinium armour set, tool items, locator items and the Medical Kit."),
+    "v22_industry.png": ("Industry row (v0.22.0)", "Liquidizer, Crystallizer, Arc Furnace, crystal geode, ZPM Hub and Iris Control in a row."),
+    "v22_alloys.png": ("Alloys, plates, rods and ZPMs (v0.22.0)", "Inventory with liquid naquadah bucket, three alloys, plates, rods, nuggets, iris plate, crystals, a low-charge ZPM, a spent ZPM and the new machines."),
+    "v22_zpm_hub.png": ("ZPM Hub (v0.22.0)", "ZPM Hub holding three ZPMs with shared charge next to the industry machines."),
+    "v22_power_gate_screen.png": ("Gate energy audit on the DHD screen (v0.22.0)", "DHD gate screen showing the live power audit line with model state, gate and hub FE, open and sustain cost, and the ZPM-only setting."),
 }
 
 ORDER = list(CAPTIONS.keys())

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chevron:naquadria_alloy"
+    },
+    {
+      "item": "chevron:trinium_plate"
+    },
+    {
+      "item": "chevron:naquadah_plate"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "chevron:iris_plate"
+  }
+}

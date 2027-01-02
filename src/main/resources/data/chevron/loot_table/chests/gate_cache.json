@@ -83,6 +83,24 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chevron:zpm",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:damage": 900
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chevron:spent_zpm",
+          "weight": 3
         }
       ]
     }

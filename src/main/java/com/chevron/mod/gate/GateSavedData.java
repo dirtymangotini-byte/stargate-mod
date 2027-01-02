@@ -46,6 +46,7 @@ public final class GateSavedData extends SavedData {
         public boolean oneWay;
         public boolean addressFilter;
         public boolean camouflage;
+        public boolean zpmOnly;
         public int configuratorMode;
 
         CompoundTag save() {
@@ -53,6 +54,7 @@ public final class GateSavedData extends SavedData {
             tag.putBoolean("OneWay", oneWay);
             tag.putBoolean("AddressFilter", addressFilter);
             tag.putBoolean("Camouflage", camouflage);
+            tag.putBoolean("ZpmOnly", zpmOnly);
             tag.putInt("ConfiguratorMode", configuratorMode);
             return tag;
         }
@@ -62,6 +64,7 @@ public final class GateSavedData extends SavedData {
             settings.oneWay = tag.getBoolean("OneWay");
             settings.addressFilter = tag.getBoolean("AddressFilter");
             settings.camouflage = tag.getBoolean("Camouflage");
+            settings.zpmOnly = tag.getBoolean("ZpmOnly");
             settings.configuratorMode = tag.getInt("ConfiguratorMode");
             return settings;
         }
@@ -461,6 +464,27 @@ public final class GateSavedData extends SavedData {
 
     public boolean isAddressFilter(ServerLevel level, BlockPos pos) {
         return settings(level, pos).addressFilter;
+    }
+
+    /** True when this destination gate demands a ZPM for a dial. */
+    public boolean isZpmOnly(ServerLevel level, BlockPos pos) {
+        return settings(level, pos).zpmOnly;
+    }
+
+    public void setZpmOnly(ServerLevel level, BlockPos pos, boolean zpmOnly) {
+        settingsForWrite(level, pos).zpmOnly = zpmOnly;
+        setDirty();
+    }
+
+    /** Number of gates with the ZPM-only route option on. */
+    public int countZpmOnly() {
+        int count = 0;
+        for (GateSettings settings : gateSettings.values()) {
+            if (settings.zpmOnly) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public void setAddressFilter(ServerLevel level, BlockPos pos, boolean filter) {

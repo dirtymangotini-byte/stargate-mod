@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "RCR",
+    "TIT"
+  ],
+  "key": {
+    "P": {
+      "item": "chevron:trinium_plate"
+    },
+    "R": {
+      "item": "chevron:naquadah_rod"
+    },
+    "C": {
+      "item": "chevron:crystal"
+    },
+    "T": {
+      "item": "chevron:trinium_rod"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:crystallizer"
+  }
+}

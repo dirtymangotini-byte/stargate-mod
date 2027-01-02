@@ -205,6 +205,29 @@ public final class ModItems {
     public static final DeferredItem<ArmorItem> NAQUADAH_BOOTS = ITEMS.register("naquadah_boots",
             () -> new ArmorItem(ModArmorMaterials.NAQUADAH, ArmorItem.Type.BOOTS, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(38))));
 
+    // ---- v0.22.0: industry, power and ZPMs ----
+    public static final DeferredItem<BlockItem> LIQUIDIZER = ITEMS.registerSimpleBlockItem("liquidizer", ModBlocks.LIQUIDIZER);
+    public static final DeferredItem<BlockItem> CRYSTALLIZER = ITEMS.registerSimpleBlockItem("crystallizer", ModBlocks.CRYSTALLIZER);
+    public static final DeferredItem<BlockItem> ARC_FURNACE = ITEMS.registerSimpleBlockItem("arc_furnace", ModBlocks.ARC_FURNACE);
+    public static final DeferredItem<BlockItem> ZPM_HUB = ITEMS.registerSimpleBlockItem("zpm_hub", ModBlocks.ZPM_HUB);
+    public static final DeferredItem<BlockItem> CRYSTAL_GEODE = ITEMS.registerSimpleBlockItem("crystal_geode", ModBlocks.CRYSTAL_GEODE);
+    public static final DeferredItem<net.minecraft.world.item.BucketItem> LIQUID_NAQUADAH_BUCKET = ITEMS.register("liquid_naquadah_bucket",
+            () -> new net.minecraft.world.item.BucketItem(com.chevron.mod.registry.ModFluids.LIQUID_NAQUADAH_SOURCE.get(),
+                    new Item.Properties().craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<Item> NAQUADAH_ALLOY = ITEMS.registerSimpleItem("naquadah_alloy", new Item.Properties());
+    public static final DeferredItem<Item> TRINIUM_ALLOY = ITEMS.registerSimpleItem("trinium_alloy", new Item.Properties());
+    public static final DeferredItem<Item> NAQUADRIA_ALLOY = ITEMS.registerSimpleItem("naquadria_alloy", new Item.Properties());
+    public static final DeferredItem<Item> NAQUADAH_PLATE = ITEMS.registerSimpleItem("naquadah_plate", new Item.Properties());
+    public static final DeferredItem<Item> TRINIUM_PLATE = ITEMS.registerSimpleItem("trinium_plate", new Item.Properties());
+    public static final DeferredItem<Item> NAQUADAH_ROD = ITEMS.registerSimpleItem("naquadah_rod", new Item.Properties());
+    public static final DeferredItem<Item> TRINIUM_ROD = ITEMS.registerSimpleItem("trinium_rod", new Item.Properties());
+    public static final DeferredItem<Item> NAQUADAH_NUGGET = ITEMS.registerSimpleItem("naquadah_nugget", new Item.Properties());
+    public static final DeferredItem<Item> TRINIUM_NUGGET = ITEMS.registerSimpleItem("trinium_nugget", new Item.Properties());
+    public static final DeferredItem<com.chevron.mod.item.IrisPlateItem> IRIS_PLATE = ITEMS.register("iris_plate",
+            () -> new com.chevron.mod.item.IrisPlateItem(new Item.Properties().stacksTo(8)));
+    public static final DeferredItem<com.chevron.mod.item.SpentZpmItem> SPENT_ZPM = ITEMS.register("spent_zpm",
+            () -> new com.chevron.mod.item.SpentZpmItem(new Item.Properties().stacksTo(1)));
+
     private ModItems() {
     }
 }

@@ -68,6 +68,12 @@ public final class StargateBlockEntity extends BlockEntity {
     @Nullable
     private ResourceKey<Level> linkDim;
     private boolean irisClosed;
+    private int irisTier = 1;
+    private int irisOpenness = 15;
+    private int irisHeat;
+    private boolean shieldActive;
+    private String irisCode = "SGC-1";
+    private int lastRedstoneSignal;
     private boolean chalked;
     @Nullable
     private Direction frameFacing;
@@ -106,6 +112,9 @@ public final class StargateBlockEntity extends BlockEntity {
             case ACTIVE -> gate.tickActive(level);
         }
         if (!level.isClientSide) {
+            if (gate.state == GateState.IDLE && gate.irisTier > 0 && gate.irisHeat > 0 && level.getGameTime() % 20L == 0L) {
+                gate.irisHeat = Math.max(0, gate.irisHeat - com.chevron.mod.ChevronConfig.IRIS_COOL_PER_SECOND.get());
+            }
             boolean animating = gate.state == GateState.DIALING && gate.dialTicks % 2 == 0;
             if (gate.syncNow || animating) {
                 gate.syncNow = false;
@@ -269,6 +278,9 @@ public final class StargateBlockEntity extends BlockEntity {
         if (state != GateState.IDLE) {
             return "message.chevron.gate_busy";
         }
+        if (shieldActive && !(dialler != null && hasBypass(dialler))) {
+            return "message.chevron.shield_blocked";
+        }
         GateSavedData saved = GateSavedData.get(serverLevel);
         if (dialler != null) {
             saved.setOwnerIfAbsent(serverLevel, worldPosition, dialler);
@@ -326,6 +338,9 @@ public final class StargateBlockEntity extends BlockEntity {
         }
         if (other.isIrisClosed() && ChevronConfig.IRIS_BLOCKS_DIAL.get()) {
             return "message.chevron.iris_closed";
+        }
+        if (other.isShieldActive() && !(dialler != null && hasBypass(dialler))) {
+            return "message.chevron.shield_blocked";
         }
         GateReleased: {
             // Placeholder block keeps the control flow readable; nothing to do.
@@ -387,6 +402,7 @@ public final class StargateBlockEntity extends BlockEntity {
         playSound(ModSounds.GATE_DIAL.get(), 1.0F, 1.0F);
         saved.addLog("Dial " + address.id() + " from " + serverLevel.dimension().location() + " "
                 + worldPosition.toShortString() + " by " + (dialler == null ? "redstone" : dialler.getGameProfile().getName()));
+        com.chevron.mod.compat.FtbQuestsCompat.onDial(serverLevel, worldPosition, address.id());
         syncNow = true;
         setChanged();
         return null;
@@ -526,9 +542,153 @@ public final class StargateBlockEntity extends BlockEntity {
     }
 
     public void toggleIris() {
-        irisClosed = !irisClosed;
+        moveIris(!irisClosed);
+    }
+
+    /** Public gate iris openness: 0 closed to 15 open. */
+    public int getIrisOpenness() {
+        return irisOpenness;
+    }
+
+    public void setIrisOpenness(int openness) {
+        int clamped = Math.max(0, Math.min(15, openness));
+        if (clamped == irisOpenness) {
+            return;
+        }
+        irisOpenness = clamped;
+        irisClosed = irisOpenness < ChevronConfig.IRIS_OPEN_THRESHOLD.get();
         syncNow = true;
         setChanged();
+        if (level instanceof ServerLevel serverLevel) {
+            com.chevron.mod.compat.FtbQuestsCompat.onIris(serverLevel, worldPosition, irisOpenness);
+        }
+    }
+
+    /** Redstone signal sets the iris openness from 0 to 15. */
+    public void applyRedstoneIris(int signal) {
+        setIrisOpenness(signal);
+    }
+
+    /** Applies a changed neighbour redstone signal to the iris. */
+    public void applyRedstoneFromNeighbor(int signal) {
+        int clamped = Math.max(0, Math.min(15, signal));
+        if (clamped == lastRedstoneSignal) {
+            return;
+        }
+        lastRedstoneSignal = clamped;
+        applyRedstoneIris(clamped);
+    }
+
+    private boolean moveIris(boolean close) {
+        if (irisTier <= 0 || irisOpenness == (close ? 0 : 15)) {
+            return false;
+        }
+        irisOpenness = close ? 0 : 15;
+        irisClosed = irisOpenness < ChevronConfig.IRIS_OPEN_THRESHOLD.get();
+        int maxHeat = getIrisMaxHeat();
+        irisHeat += ChevronConfig.IRIS_HEAT_PER_MOVE.get();
+        boolean burnedOut = irisHeat >= maxHeat;
+        if (burnedOut) {
+            irisTier = 0;
+            irisHeat = 0;
+            irisOpenness = 15;
+            irisClosed = false;
+        }
+        syncNow = true;
+        setChanged();
+        if (level instanceof ServerLevel serverLevel) {
+            com.chevron.mod.compat.FtbQuestsCompat.onIris(serverLevel, worldPosition, irisOpenness);
+            if (burnedOut) {
+                serverLevel.playSound(null, worldPosition, ModSounds.GATE_SHUTDOWN.get(), SoundSource.BLOCKS, 0.8F, 1.4F);
+                GateSavedData.get(serverLevel).addLog("Iris emitter burned out at "
+                        + serverLevel.dimension().location() + " " + worldPosition.toShortString());
+            }
+        }
+        return burnedOut;
+    }
+
+    public int getIrisTier() {
+        return irisTier;
+    }
+
+    public int getIrisMaxHeat() {
+        return irisTier <= 1 ? ChevronConfig.IRIS_BASIC_MAX_HEAT.get() : ChevronConfig.IRIS_ADVANCED_MAX_HEAT.get();
+    }
+
+    public int getIrisHeat() {
+        return irisHeat;
+    }
+
+    public void installIris(int tier) {
+        irisTier = Math.max(0, Math.min(3, tier));
+        irisHeat = 0;
+        irisOpenness = 0;
+        irisClosed = true;
+        syncNow = true;
+        setChanged();
+        if (level instanceof ServerLevel serverLevel) {
+            com.chevron.mod.compat.FtbQuestsCompat.onIris(serverLevel, worldPosition, 0);
+        }
+    }
+
+    public boolean isShieldActive() {
+        return shieldActive;
+    }
+
+    public void setShieldActive(boolean active) {
+        if (shieldActive == active) {
+            return;
+        }
+        shieldActive = active;
+        syncNow = true;
+        setChanged();
+        if (level instanceof ServerLevel serverLevel) {
+            com.chevron.mod.compat.FtbQuestsCompat.onShield(serverLevel, worldPosition, active);
+        }
+    }
+
+    public boolean toggleShield() {
+        setShieldActive(!shieldActive);
+        return shieldActive;
+    }
+
+    public boolean hasBypass(net.minecraft.world.entity.player.Player player) {
+        if (player == null) {
+            return false;
+        }
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (player.getInventory().getItem(i).is(com.chevron.mod.registry.ModItems.SHIELD_BYPASS.get())) {
+                return true;
+            }
+        }
+        return player.getOffhandItem().is(com.chevron.mod.registry.ModItems.SHIELD_BYPASS.get());
+    }
+
+    public String getIrisCode() {
+        return irisCode;
+    }
+
+    public void setIrisCode(String code) {
+        if (code != null && !code.isBlank()) {
+            irisCode = code.trim();
+            setChanged();
+        }
+    }
+
+    /** GDO result: accept, close or deny. */
+    public String evaluateGdo(String code, boolean closeRequest) {
+        if (code == null || !code.equals(irisCode)) {
+            return "deny";
+        }
+        if (irisTier <= 0) {
+            return "deny";
+        }
+        if (closeRequest) {
+            moveIris(true);
+            return "close";
+        }
+        moveIris(false);
+        return "accept";
     }
 
     private void setLit(boolean lit) {
@@ -700,7 +860,14 @@ public final class StargateBlockEntity extends BlockEntity {
         kawooshTicks = tag.getInt("KawooshTicks");
         activeTicks = tag.getInt("ActiveTicks");
         dialSymbols = tag.getIntArray("DialSymbols");
-        irisClosed = tag.getBoolean("IrisClosed");
+        irisTier = tag.contains("IrisTier") ? tag.getInt("IrisTier") : 1;
+        irisOpenness = tag.contains("IrisOpenness") ? tag.getInt("IrisOpenness") : (tag.getBoolean("IrisClosed") ? 0 : 15);
+        irisOpenness = Math.max(0, Math.min(15, irisOpenness));
+        irisClosed = irisOpenness < com.chevron.mod.ChevronConfig.IRIS_OPEN_THRESHOLD.get();
+        irisHeat = tag.getInt("IrisHeat");
+        shieldActive = tag.getBoolean("ShieldActive");
+        irisCode = tag.contains("IrisCode") ? tag.getString("IrisCode") : "SGC-1";
+        lastRedstoneSignal = tag.getInt("LastRedstoneSignal");
         chalked = tag.getBoolean("Chalked");
         frameFacing = tag.contains("FrameFacing") ? Direction.byName(tag.getString("FrameFacing")) : null;
         incoming = tag.getBoolean("Incoming");
@@ -757,6 +924,12 @@ public final class StargateBlockEntity extends BlockEntity {
         tag.putInt("ActiveTicks", activeTicks);
         tag.putIntArray("DialSymbols", dialSymbols);
         tag.putBoolean("IrisClosed", irisClosed);
+        tag.putInt("IrisTier", irisTier);
+        tag.putInt("IrisOpenness", irisOpenness);
+        tag.putInt("IrisHeat", irisHeat);
+        tag.putBoolean("ShieldActive", shieldActive);
+        tag.putString("IrisCode", irisCode);
+        tag.putInt("LastRedstoneSignal", lastRedstoneSignal);
         tag.putBoolean("Chalked", chalked);
         if (frameFacing != null) {
             tag.putString("FrameFacing", frameFacing.getName());

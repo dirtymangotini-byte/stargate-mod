@@ -24,6 +24,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -40,6 +41,13 @@ public final class CityShieldBlockEntity extends BlockEntity {
 
     private final ChevronEnergyStorage energy = new ChevronEnergyStorage(
             com.chevron.mod.ChevronConfig.SHIELD_CAPACITY.get(), 0, 0);
+    @org.jetbrains.annotations.Nullable
+    private java.util.UUID owner;
+    @org.jetbrains.annotations.Nullable
+    private String ownerName;
+    private final Set<String> guests = new java.util.LinkedHashSet<>();
+    private boolean keepLoaded;
+    private boolean forcedChunk;
     private static final Map<ResourceKey<Level>, Set<BlockPos>> ACTIVE_SHIELDS = new ConcurrentHashMap<>();
 
     public CityShieldBlockEntity(BlockPos pos, BlockState state) {
@@ -48,6 +56,89 @@ public final class CityShieldBlockEntity extends BlockEntity {
 
     public ChevronEnergyStorage getEnergyStorage() {
         return energy;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public java.util.UUID getOwner() {
+        return owner;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public void setOwner(ServerPlayer player) {
+        if (player != null && owner == null) {
+            owner = player.getUUID();
+            ownerName = player.getGameProfile().getName();
+            setChanged();
+        }
+    }
+
+    public boolean canControl(net.minecraft.world.entity.player.Player player) {
+        if (player == null) {
+            return true;
+        }
+        if (owner == null || player.hasPermissions(2) || owner.equals(player.getUUID())) {
+            return true;
+        }
+        return guests.stream().anyMatch(name -> name.equalsIgnoreCase(player.getGameProfile().getName()));
+    }
+
+    public List<String> getGuests() {
+        return List.copyOf(guests);
+    }
+
+    public boolean addGuest(String name) {
+        if (name == null || name.isBlank()) {
+            return false;
+        }
+        boolean added = guests.add(name.trim());
+        if (added) {
+            setChanged();
+        }
+        return added;
+    }
+
+    public boolean removeGuest(String name) {
+        boolean removed = guests.removeIf(g -> g.equalsIgnoreCase(name));
+        if (removed) {
+            setChanged();
+        }
+        return removed;
+    }
+
+    public boolean isKeepLoaded() {
+        return keepLoaded;
+    }
+
+    public void setKeepLoaded(boolean keep) {
+        this.keepLoaded = keep;
+        if (!keep && forcedChunk && level instanceof ServerLevel server) {
+            releaseChunk(server);
+        }
+        setChanged();
+    }
+
+    public boolean isChunkForced() {
+        return forcedChunk;
+    }
+
+    private void holdChunk(ServerLevel server) {
+        if (!forcedChunk) {
+            var chunk = new net.minecraft.world.level.ChunkPos(worldPosition);
+            server.setChunkForced(chunk.x, chunk.z, true);
+            forcedChunk = true;
+        }
+    }
+
+    private void releaseChunk(ServerLevel server) {
+        if (forcedChunk) {
+            var chunk = new net.minecraft.world.level.ChunkPos(worldPosition);
+            server.setChunkForced(chunk.x, chunk.z, false);
+            forcedChunk = false;
+        }
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, CityShieldBlockEntity shield) {
@@ -60,6 +151,13 @@ public final class CityShieldBlockEntity extends BlockEntity {
             activeSet.add(pos.immutable());
         } else {
             activeSet.remove(pos);
+        }
+        if (level instanceof ServerLevel server) {
+            if (active && shield.keepLoaded) {
+                shield.holdChunk(server);
+            } else if (shield.forcedChunk) {
+                shield.releaseChunk(server);
+            }
         }
         int room = shield.energy.getMaxEnergyStored() - shield.energy.getEnergyStored();
         if (room > 0) {
@@ -179,11 +277,31 @@ public final class CityShieldBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         energy.setEnergy(tag.getInt("Energy"));
+        owner = tag.contains("Owner") ? java.util.UUID.fromString(tag.getString("Owner")) : null;
+        ownerName = tag.contains("OwnerName") ? tag.getString("OwnerName") : null;
+        guests.clear();
+        var list = tag.getList("Guests", net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < list.size(); i++) {
+            guests.add(list.getString(i));
+        }
+        keepLoaded = tag.getBoolean("KeepLoaded");
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("Energy", energy.getEnergyStored());
+        if (owner != null) {
+            tag.putString("Owner", owner.toString());
+        }
+        if (ownerName != null) {
+            tag.putString("OwnerName", ownerName);
+        }
+        var list = new net.minecraft.nbt.ListTag();
+        for (String guest : guests) {
+            list.add(net.minecraft.nbt.StringTag.valueOf(guest));
+        }
+        tag.put("Guests", list);
+        tag.putBoolean("KeepLoaded", keepLoaded);
     }
 }

@@ -63,7 +63,7 @@ public final class SelfTest {
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     public static final String PREP_WORLD_PROPERTY = "chevron.prepworld";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 69;
+    private static final int NEW_CHECKS = 84;
 
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
@@ -627,6 +627,7 @@ public final class SelfTest {
             failed |= runV20Checks(lines, level, server, base);
             failed |= runV21Checks(lines, level, server, base);
             failed |= runV22Checks(lines, level, server, base);
+            failed |= runV23Checks(lines, level, server, base);
 
             // ---- v0.18.0 checks ----
             // 26. MALP remote links, scans and accepts movement commands.
@@ -2045,6 +2046,343 @@ public final class SelfTest {
                     "Command code=" + auditCode + ", gate audit=\"" + audit + "\", summary has model fields=" + auditOk + ".");
         } catch (Throwable error) {
             failed |= check(lines, "v22_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
+        }
+        return failed;
+    }
+
+    private static boolean runV23Checks(List<String> lines, ServerLevel level, MinecraftServer server, BlockPos base) {
+        boolean failed = false;
+        FakePlayer player = fakePlayer(level, "00000000-0000-0000-0000-0000000000f1", "V23Tester");
+        try {
+            BlockPos work = base.offset(170, 0, 170);
+            BlockPos gatePos = work;
+            level.setBlock(gatePos, ModBlocks.STARGATE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.StargateBlock.FACING, Direction.NORTH), 3);
+            StargateBlockEntity gate = (StargateBlockEntity) level.getBlockEntity(gatePos);
+            GateSavedData saved = GateSavedData.get(level);
+            saved.register(level.dimension(), gatePos);
+            ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+            BlockPos abydosPos = abydos == null ? null : com.chevron.mod.gate.Abydos.ensureGate(abydos);
+            if (abydos != null) {
+                GateSavedData.get(abydos).setZpmOnly(abydos, abydosPos, false);
+                if (abydos.getBlockEntity(abydosPos) instanceof StargateBlockEntity other && other.getState() != GateState.IDLE) {
+                    other.close(true, false);
+                }
+            }
+
+            // 1. Craftable iris emitters in two tiers install and upgrade a gate iris.
+            player.getInventory().clearContent();
+            player.getInventory().setItem(0, new ItemStack(ModItems.IRIS_ADVANCED.get()));
+            player.getInventory().selected = 0;
+            useOn(player, new ItemStack(ModItems.IRIS_ADVANCED.get()), gatePos);
+            boolean irisItems = ModItems.IRIS_BASIC.get() instanceof com.chevron.mod.item.IrisEmitterItem
+                    && ModItems.IRIS_ADVANCED.get() instanceof com.chevron.mod.item.IrisEmitterItem
+                    && resourceText("/data/chevron/recipe/iris_basic.json").contains("chevron:iris_basic")
+                    && resourceText("/data/chevron/recipe/iris_advanced.json").contains("chevron:iris_advanced");
+            boolean installed = gate.getIrisTier() == 2 && gate.getIrisMaxHeat() == com.chevron.mod.ChevronConfig.IRIS_ADVANCED_MAX_HEAT.get();
+            failed |= check(lines, "v23_iris_emitters", irisItems && installed,
+                    "Iris basic/advanced items and recipes=" + irisItems + ", advanced installed tier=" + gate.getIrisTier()
+                            + ", max heat=" + gate.getIrisMaxHeat() + ".");
+
+            // 2. Cheap tier wears out from heat; advanced tier lasts longer.
+            BlockPos wearPos = work.offset(0, 0, 4);
+            level.setBlock(wearPos, ModBlocks.STARGATE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.StargateBlock.FACING, Direction.NORTH), 3);
+            StargateBlockEntity wearGate = (StargateBlockEntity) level.getBlockEntity(wearPos);
+            wearGate.installIris(1);
+            int moves = 0;
+            while (wearGate.getIrisTier() > 0 && moves < 200) {
+                wearGate.toggleIris();
+                moves++;
+            }
+            boolean wearOk = wearGate.getIrisTier() == 0 && wearGate.getIrisOpenness() == 15 && moves >= 2;
+            gate.installIris(2);
+            gate.setIrisOpenness(0);
+            for (int i = 0; i < 2; i++) {
+                gate.toggleIris();
+            }
+            boolean advancedOk = gate.getIrisTier() == 2 && gate.getIrisHeat() > 0;
+            failed |= check(lines, "v23_iris_heat_burnout", wearOk && advancedOk,
+                    "Basic iris burned out after " + moves + " moves (tier=" + wearGate.getIrisTier()
+                            + ", open=" + wearGate.getIrisOpenness() + "); advanced survived 2 moves at tier "
+                            + gate.getIrisTier() + " heat=" + gate.getIrisHeat() + ".");
+
+            // 3. Iris openness 0 to 15 and redstone sets it.
+            gate.installIris(2);
+            gate.setIrisOpenness(4);
+            boolean closedAt4 = gate.isIrisClosed() && gate.getIrisOpenness() == 4;
+            gate.setIrisOpenness(12);
+            boolean openAt12 = !gate.isIrisClosed() && gate.getIrisOpenness() == 12;
+            BlockPos redPos = gatePos.east();
+            level.setBlock(redPos, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+            int redOn = gate.getIrisOpenness();
+            level.setBlock(redPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            int redOff = gate.getIrisOpenness();
+            boolean redOk = redOn == 15 && redOff == 0;
+            gate.applyRedstoneIris(9);
+            boolean mid = gate.getIrisOpenness() == 9 && !gate.isIrisClosed();
+            failed |= check(lines, "v23_iris_openness_redstone", closedAt4 && openAt12 && redOk && mid,
+                    "Openness 4 closed=" + closedAt4 + ", 12 open=" + openAt12 + ", redstone on=" + redOn
+                            + " off=" + redOff + ", direct 9=" + mid + ".");
+
+            // 4. GDO and transceiver: accept, deny and close replies.
+            gate.installIris(2);
+            gate.setIrisOpenness(0);
+            ItemStack gdo = new ItemStack(ModItems.GDO.get());
+            ItemStack transceiver = new ItemStack(ModItems.TRANSCEIVER.get());
+            useOn(player, gdo, gatePos);
+            boolean accepted = gate.getIrisOpenness() == 15;
+            com.chevron.mod.item.GdoItem.setCode(gdo, "BAD-CODE");
+            gate.setIrisOpenness(0);
+            useOn(player, gdo, gatePos);
+            boolean denied = gate.getIrisOpenness() == 0;
+            com.chevron.mod.item.GdoItem.setCode(transceiver, com.chevron.mod.item.GdoItem.DEFAULT_CODE);
+            boolean closeRes = "close".equals(gate.evaluateGdo(com.chevron.mod.item.GdoItem.getCode(transceiver), true))
+                    && gate.getIrisOpenness() == 0;
+            boolean acceptRes = "accept".equals(gate.evaluateGdo(com.chevron.mod.item.GdoItem.DEFAULT_CODE, false))
+                    && gate.getIrisOpenness() == 15;
+            boolean trans = ModItems.TRANSCEIVER.get().isTransceiver() && !ModItems.GDO.get().isTransceiver();
+            String lang = resourceText("/assets/chevron/lang/en_us.json");
+            boolean msgs = lang.contains("message.chevron.gdo_accept") && lang.contains("message.chevron.gdo_deny")
+                    && lang.contains("message.chevron.gdo_close") && lang.contains("message.chevron.transceiver_code");
+            failed |= check(lines, "v23_gdo_transceiver", accepted && denied && closeRes && acceptRes && trans && msgs,
+                    "GDO accept=" + accepted + ", bad code deny=" + denied + ", transceiver close=" + closeRes
+                            + ", evaluate accept=" + acceptRes + ", reply messages present=" + msgs + ".");
+
+            // 5. Gate shield tier blocks dials and travel until a bypass is carried.
+            gate.setShieldActive(true);
+            player.getInventory().clearContent();
+            String blockedDial = gate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                    com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+            player.getInventory().setItem(0, new ItemStack(ModItems.SHIELD_BYPASS.get()));
+            boolean bypassSeen = gate.hasBypass(player);
+            String openDial = gate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                    com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+            if (gate.getState() != GateState.IDLE) {
+                gate.close(true, false);
+            }
+            useOn(player, new ItemStack(ModItems.GATE_SHIELD_EMITTER.get()), gatePos);
+            boolean shieldOff = !gate.isShieldActive();
+            boolean shieldOk = "message.chevron.shield_blocked".equals(blockedDial) && openDial == null
+                    && bypassSeen && shieldOff;
+            failed |= check(lines, "v23_gate_shield_bypass", shieldOk,
+                    "Shielded dial without bypass='" + blockedDial + "', with bypass='" + openDial
+                            + "', bypass seen=" + bypassSeen + ", emitter toggled shield off=" + shieldOff + ".");
+
+            // 6. Server options: return to previous position and preserve inventory.
+            player.getInventory().clearContent();
+            player.teleportTo(level, gatePos.getX() + 0.5, gatePos.getY(), gatePos.getZ() + 6.5, 0.0F, 0.0F);
+            double markX = player.getX();
+            double markZ = player.getZ();
+            com.chevron.mod.gate.GateOptions.rememberPrevious(player);
+            player.teleportTo(level, gatePos.getX() + 8.5, gatePos.getY(), gatePos.getZ() + 6.5, 0.0F, 0.0F);
+            boolean returned = com.chevron.mod.gate.GateTravel.returnToPrevious(player)
+                    && Math.abs(player.getX() - markX) < 0.1 && Math.abs(player.getZ() - markZ) < 0.1;
+            boolean preserveDefault = !com.chevron.mod.gate.GateOptions.preserveInventoryEnabled();
+            com.chevron.mod.ChevronConfig.PRESERVE_INVENTORY.set(true);
+            try {
+                com.chevron.mod.gate.GateOptions.clearPreserved();
+                ItemStack gems = new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3);
+                com.chevron.mod.gate.GateOptions.preserveDrops(player, List.of(gems));
+                boolean savedHas = com.chevron.mod.gate.GateOptions.hasPreserved(player);
+                player.getInventory().clearContent();
+                int restored = com.chevron.mod.gate.GateOptions.restorePreserved(player);
+                boolean inBag = player.getInventory().contains(gems);
+                boolean preserveOk = savedHas && restored == 1 && inBag;
+                failed |= check(lines, "v23_server_options", returned && preserveDefault && preserveOk,
+                        "Return to previous position=" + returned + ", preserve default off=" + preserveDefault
+                                + ", preserve/restore inventory=" + preserveOk + ".");
+            } finally {
+                com.chevron.mod.ChevronConfig.PRESERVE_INVENTORY.set(false);
+                com.chevron.mod.gate.GateOptions.clearPreserved();
+                player.getInventory().clearContent();
+            }
+
+            // 7. City Shield Core owner, guest list and keep chunk loaded.
+            BlockPos corePos = work.offset(6, 0, 6);
+            level.setBlock(corePos, ModBlocks.CITY_SHIELD_CORE.get().defaultBlockState(), 3);
+            boolean cityOk = false;
+            if (level.getBlockEntity(corePos) instanceof com.chevron.mod.block.entity.CityShieldBlockEntity core) {
+                core.setOwner(player);
+                FakePlayer guest = fakePlayer(level, "00000000-0000-0000-0000-0000000000f2", "ShieldGuest");
+                FakePlayer stranger = fakePlayer(level, "00000000-0000-0000-0000-0000000000f3", "ShieldStranger");
+                boolean ownerOk = core.canControl(player) && !core.canControl(stranger);
+                core.addGuest("ShieldGuest");
+                boolean guestOk = core.canControl(guest);
+                core.removeGuest("ShieldGuest");
+                boolean removedOk = !core.canControl(guest);
+                core.setKeepLoaded(true);
+                level.setBlock(corePos, level.getBlockState(corePos)
+                        .setValue(com.chevron.mod.block.CityShieldCoreBlock.ACTIVE, true), 3);
+                com.chevron.mod.block.entity.CityShieldBlockEntity.tick(level, corePos, level.getBlockState(corePos), core);
+                boolean forced = core.isChunkForced();
+                level.setBlock(corePos, level.getBlockState(corePos)
+                        .setValue(com.chevron.mod.block.CityShieldCoreBlock.ACTIVE, false), 3);
+                com.chevron.mod.block.entity.CityShieldBlockEntity.tick(level, corePos, level.getBlockState(corePos), core);
+                boolean released = !core.isChunkForced();
+                cityOk = ownerOk && guestOk && removedOk && forced && released;
+            }
+            failed |= check(lines, "v23_city_shield_owner_keep", cityOk,
+                    "City shield owner/guest list, guest add/remove, keep-loaded forces chunk while raised and releases=" + cityOk + ".");
+
+            // 8. Gate Interface faces a gate and holds FE.
+            BlockPos facePos = gatePos.west(2);
+            level.setBlock(facePos, ModBlocks.GATE_INTERFACE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.GateInterfaceBlock.FACING, Direction.EAST), 3);
+            boolean interfaceOk = false;
+            if (level.getBlockEntity(facePos) instanceof com.chevron.mod.block.entity.GateInterfaceBlockEntity anInterface) {
+                BlockPos found = anInterface.gatePos();
+                anInterface.getEnergyStorage().addEnergy(4321);
+                var cap = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, facePos, null);
+                interfaceOk = gatePos.equals(found) && anInterface.getEnergyStorage().getEnergyStored() == 4321
+                        && cap != null && cap.getEnergyStored() == 4321;
+            }
+            failed |= check(lines, "v23_interface_faces_gate_fe", interfaceOk,
+                    "Gate Interface facing a gate finds it, holds 4321 FE and exposes the FE capability=" + interfaceOk + ".");
+
+            // 9. Seven signal modes give redstone and comparator values.
+            boolean modesOk = false;
+            if (level.getBlockEntity(facePos) instanceof com.chevron.mod.block.entity.GateInterfaceBlockEntity anInterface) {
+                gate.setIrisOpenness(9);
+                gate.setGateEnergy(5000);
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.IRIS);
+                int irisSignal = anInterface.computeSignal(level);
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.POWER);
+                int powerSignal = anInterface.computeSignal(level);
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.ROTATION);
+                int rotNorth = anInterface.computeSignal(level);
+                level.setBlock(gatePos, level.getBlockState(gatePos)
+                        .setValue(com.chevron.mod.block.StargateBlock.FACING, Direction.EAST), 3);
+                int rotEast = anInterface.computeSignal(level);
+                level.setBlock(gatePos, level.getBlockState(gatePos)
+                        .setValue(com.chevron.mod.block.StargateBlock.FACING, Direction.NORTH), 3);
+                int beforeOrdinal = anInterface.getMode().ordinal();
+                anInterface.cycleMode();
+                int afterOrdinal = anInterface.getMode().ordinal();
+                boolean cycleOk = afterOrdinal == (beforeOrdinal + 1) % 7;
+                // Dial Abydos to move the gate out of IDLE and test the other modes.
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+                gate.setIrisOpenness(15);
+                String dial = gate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                        com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.CHEVRON);
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.WORMHOLE);
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.SEGMENT);
+                int chevronSignal = 0;
+                int wormholeSignal = 0;
+                int segmentSignal = 0;
+                for (int i = 0; i < 400; i++) {
+                    com.chevron.mod.block.entity.StargateBlockEntity.tick(level, gatePos, level.getBlockState(gatePos), gate);
+                    if (gate.getState() == GateState.ACTIVE) {
+                        break;
+                    }
+                }
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.CHEVRON);
+                chevronSignal = anInterface.computeSignal(level);
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.WORMHOLE);
+                wormholeSignal = anInterface.computeSignal(level);
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.SEGMENT);
+                segmentSignal = anInterface.computeSignal(level);
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.INCOMING);
+                int incomingSignal = anInterface.computeSignal(level);
+                gate.close(true, false);
+                modesOk = irisSignal == 9 && powerSignal >= 7 && powerSignal <= 8 && rotNorth == 0 && rotEast == 5
+                        && cycleOk && dial == null && chevronSignal > 0 && wormholeSignal >= 10
+                        && segmentSignal > 0 && incomingSignal == 5;
+                failed |= check(lines, "v23_interface_modes", modesOk,
+                        "Iris=" + irisSignal + ", power=" + powerSignal + ", rotation N/E=" + rotNorth + "/" + rotEast
+                                + ", cycle=" + cycleOk + ", chevron=" + chevronSignal + ", wormhole=" + wormholeSignal
+                                + ", segment=" + segmentSignal + ", incoming=" + incomingSignal + ".");
+            }
+
+            // 10. Computer bridge methods, events and rate limits.
+            boolean bridgeOk = false;
+            if (level.getBlockEntity(facePos) instanceof com.chevron.mod.block.entity.GateInterfaceBlockEntity anInterface) {
+                com.chevron.mod.gate.GateComputerBridge bridge = new com.chevron.mod.gate.GateComputerBridge(anInterface);
+                String a0 = bridge.address();
+                String s0 = bridge.status();
+                int e0 = bridge.energy();
+                String iris1 = bridge.iris("open");
+                String iris2 = bridge.iris("close");
+                String dial1 = bridge.dial("abydos");
+                String dial2 = bridge.dial("abydos");
+                for (int i = 0; i < 25; i++) {
+                    com.chevron.mod.block.entity.GateInterfaceBlockEntity.tick(level, facePos, level.getBlockState(facePos), anInterface);
+                }
+                String disc1 = bridge.disconnect();
+                String disc2 = bridge.disconnect();
+                boolean eventsOk = !anInterface.events().isEmpty() && anInterface.pollEvent() != null;
+                boolean methodsOk = java.util.Arrays.asList(com.chevron.mod.gate.GateComputerBridge.methodNames())
+                        .containsAll(List.of("address", "status", "energy", "iris", "dial", "disconnect"));
+                bridgeOk = "idle".equals(a0) && "idle".equals(s0) && e0 == 4321
+                        && "ok".equals(iris1) && "rate_limited".equals(iris2)
+                        && "ok".equals(dial1) && "rate_limited".equals(dial2)
+                        && "ok".equals(disc1) && "rate_limited".equals(disc2)
+                        && eventsOk && methodsOk;
+                failed |= check(lines, "v23_computer_bridge", bridgeOk,
+                        "Bridge address=" + a0 + ", status=" + s0 + ", energy=" + e0 + ", iris=" + iris1 + "/" + iris2
+                                + ", dial=" + dial1 + "/" + dial2 + ", disconnect=" + disc1 + "/" + disc2
+                                + ", events=" + eventsOk + ", methods=" + methodsOk + ".");
+            }
+
+            // 11. Optional mods are absent in this test and all bridges stay safe.
+            boolean ccAbsent = !com.chevron.mod.compat.ComputerCraftCompat.isLoaded();
+            String ccCall = "none";
+            if (level.getBlockEntity(facePos) instanceof com.chevron.mod.block.entity.GateInterfaceBlockEntity anInterface) {
+                ccCall = com.chevron.mod.compat.ComputerCraftCompat.call(anInterface, "status");
+            }
+            boolean ccOk = ccAbsent && ccCall != null
+                    && com.chevron.mod.compat.ComputerCraftCompat.methodNames().length == 6;
+            failed |= check(lines, "v23_computercraft_absent", ccOk,
+                    "ComputerCraft loaded=" + !ccAbsent + ", safe bridge call status='" + ccCall
+                            + "', method count=" + com.chevron.mod.compat.ComputerCraftCompat.methodNames().length + ".");
+            boolean ocAbsent = !com.chevron.mod.compat.OpenComputersCompat.isLoaded();
+            Object ocModule = null;
+            if (level.getBlockEntity(facePos) instanceof com.chevron.mod.block.entity.GateInterfaceBlockEntity anInterface) {
+                ocModule = com.chevron.mod.compat.OpenComputersCompat.createModule(anInterface);
+            }
+            failed |= check(lines, "v23_opencomputers_absent", ocAbsent && ocModule == null
+                            && com.chevron.mod.compat.OpenComputersCompat.methodNames().length == 6,
+                    "OpenComputers loaded=" + !ocAbsent + ", module created=" + (ocModule != null) + ".");
+            boolean adAbsent = !com.chevron.mod.compat.AdAstraCompat.isLoaded();
+            boolean adSafe = !com.chevron.mod.compat.AdAstraCompat.protectCabin(player, null)
+                    && com.chevron.mod.compat.AdAstraCompat.mapWorld(com.chevron.mod.gate.Abydos.DIMENSION) == null
+                    && com.chevron.mod.compat.AdAstraCompat.tickShipCabin(null) == 0
+                    && !com.chevron.mod.compat.AdAstraCompat.isNoAirWorld(level);
+            failed |= check(lines, "v23_adastra_absent", adAbsent && adSafe,
+                    "Ad Astra loaded=" + !adAbsent + ", cabin and world mapping calls safe=" + adSafe + ".");
+            boolean ftbAbsent = !com.chevron.mod.compat.FtbQuestsCompat.isLoaded();
+            com.chevron.mod.compat.FtbQuestsCompat.clearEvents();
+            com.chevron.mod.compat.FtbQuestsCompat.setTestMode(true);
+            com.chevron.mod.compat.FtbQuestsCompat.record(player, "chevron:gate_dialled:abydos");
+            boolean recorded = com.chevron.mod.compat.FtbQuestsCompat.events(player).contains("chevron:gate_dialled:abydos");
+            com.chevron.mod.compat.FtbQuestsCompat.setTestMode(false);
+            com.chevron.mod.compat.FtbQuestsCompat.record(player, "ignored");
+            boolean ignored = com.chevron.mod.compat.FtbQuestsCompat.events(player).size() == 1;
+            com.chevron.mod.compat.FtbQuestsCompat.clearEvents();
+            boolean ftbOk = ftbAbsent && recorded && ignored
+                    && com.chevron.mod.compat.FtbQuestsCompat.entryPoints().length == 7;
+            failed |= check(lines, "v23_ftbquests_absent", ftbOk,
+                    "FTB Quests loaded=" + !ftbAbsent + ", entry points="
+                            + com.chevron.mod.compat.FtbQuestsCompat.entryPoints().length
+                            + ", hook records when on=" + recorded + ", off when absent=" + ignored + ".");
+
+            // 12. All new language keys and recipes exist.
+            String langKeys = resourceText("/assets/chevron/lang/en_us.json");
+            boolean langOk = langKeys.contains("block.chevron.gate_interface") && langKeys.contains("item.chevron.iris_basic")
+                    && langKeys.contains("item.chevron.iris_advanced") && langKeys.contains("item.chevron.gdo")
+                    && langKeys.contains("item.chevron.transceiver") && langKeys.contains("item.chevron.gate_shield_emitter")
+                    && langKeys.contains("item.chevron.shield_bypass") && langKeys.contains("message.chevron.interface_mode")
+                    && langKeys.contains("message.chevron.shield_blocked");
+            boolean recipesOk = resourceText("/data/chevron/recipe/gate_interface.json").contains("chevron:gate_interface")
+                    && resourceText("/data/chevron/recipe/gdo.json").contains("chevron:gdo")
+                    && resourceText("/data/chevron/recipe/transceiver.json").contains("chevron:transceiver");
+            failed |= check(lines, "v23_lang_recipes", langOk && recipesOk,
+                    "New language keys present=" + langOk + ", new recipes present=" + recipesOk + ".");
+        } catch (Throwable error) {
+            failed |= check(lines, "v23_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
         }
         return failed;
     }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NAM",
+    "MSM",
+    "NAM"
+  ],
+  "key": {
+    "N": {
+      "item": "chevron:naquadah_plate"
+    },
+    "A": {
+      "item": "chevron:trinium_alloy"
+    },
+    "M": {
+      "item": "chevron:naquadria_alloy"
+    },
+    "S": {
+      "item": "chevron:control_crystal"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:iris_advanced"
+  }
+}

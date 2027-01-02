@@ -228,6 +228,21 @@ public final class ModItems {
     public static final DeferredItem<com.chevron.mod.item.SpentZpmItem> SPENT_ZPM = ITEMS.register("spent_zpm",
             () -> new com.chevron.mod.item.SpentZpmItem(new Item.Properties().stacksTo(1)));
 
+    // ---- v0.23.0: defence, interfaces and computers ----
+    public static final DeferredItem<BlockItem> GATE_INTERFACE = ITEMS.registerSimpleBlockItem("gate_interface", ModBlocks.GATE_INTERFACE);
+    public static final DeferredItem<com.chevron.mod.item.IrisEmitterItem> IRIS_BASIC = ITEMS.register("iris_basic",
+            () -> new com.chevron.mod.item.IrisEmitterItem(new Item.Properties().stacksTo(8), 1));
+    public static final DeferredItem<com.chevron.mod.item.IrisEmitterItem> IRIS_ADVANCED = ITEMS.register("iris_advanced",
+            () -> new com.chevron.mod.item.IrisEmitterItem(new Item.Properties().stacksTo(8), 2));
+    public static final DeferredItem<com.chevron.mod.item.GdoItem> GDO = ITEMS.register("gdo",
+            () -> new com.chevron.mod.item.GdoItem(new Item.Properties().stacksTo(1), false));
+    public static final DeferredItem<com.chevron.mod.item.GdoItem> TRANSCEIVER = ITEMS.register("transceiver",
+            () -> new com.chevron.mod.item.GdoItem(new Item.Properties().stacksTo(1), true));
+    public static final DeferredItem<com.chevron.mod.item.GateShieldItem> GATE_SHIELD_EMITTER = ITEMS.register("gate_shield_emitter",
+            () -> new com.chevron.mod.item.GateShieldItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.chevron.mod.item.ShieldBypassItem> SHIELD_BYPASS = ITEMS.register("shield_bypass",
+            () -> new com.chevron.mod.item.ShieldBypassItem(new Item.Properties().stacksTo(1)));
+
     private ModItems() {
     }
 }

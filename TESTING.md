@@ -1,6 +1,6 @@
 # Chevron test guide
 
-This guide lists every test step for Chevron v0.22.0. The automatic client suite runs the real game client under Xvfb with software OpenGL and covers 296 checks across old and new features (see below). The full **manual client checklist has not been run by a person yet**. Run it on a PC with a display and report what breaks.
+This guide lists every test step for Chevron v0.23.0. The automatic client suite runs the real game client under Xvfb with software OpenGL and covers 315 checks across old and new features (see below). The full **manual client checklist has not been run by a person yet**. Run it on a PC with a display and report what breaks.
 
 ## One client test only (permanent rule)
 
@@ -8,16 +8,16 @@ The single client test suite for Chevron is `tools/run_client_test.sh` + `src/ma
 
 ## What the build machine checks
 
-| Check | Command | Result for v0.22.0 |
+| Check | Command | Result for v0.23.0 |
 | --- | --- | --- |
-| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.22.0.jar` |
-| Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 63 blocks, 138 items, 13 entities, 126 recipe results, 580 JSON files |
-| Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 78 of 78 checks (64 old + 14 new for v0.22.0) |
+| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.23.0.jar` |
+| Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 64 blocks, 145 items, 13 entities, 133 recipe results, 597 JSON files |
+| Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 93 of 93 checks (78 old + 15 new for v0.23.0) |
 | Cross-mod FE test | `bash tools/run_crossmod_fe_test.sh` | Pass. 31 of 31 checks with Powah 6.2.10: generator to Powah cell and Powah cell to generator |
 | Server smoke | `./gradlew runServer` | Reaches `Done` with no errors |
-| Headless client suite (Xvfb, software OpenGL) | `bash tools/run_client_test.sh` | **296 checks: 296 PASS, 0 FAIL**. 91 screenshots in `docs/screenshots/client/`, gallery in `docs/gallery.html`. No audio (OpenAL failed). |
+| Headless client suite (Xvfb, software OpenGL) | `bash tools/run_client_test.sh` | **315 checks: 315 PASS, 0 FAIL**. 97 screenshots in `docs/screenshots/client/`, gallery in `docs/gallery.html`. No audio (OpenAL failed). |
 
-The 30 base self-test checks are listed first; 17 v0.20.0 checks follow in `v20_*` (network model, 7/8/9 rules, preferred gate, feedback codes, one-way travel, chunk load, iris feedback, DHD inventory, crystals, Portable Dialer, commands, gamerule, data pack schema, tags, per-gate settings, generated worlds, config switches, gate scan). 17 v0.21.0 checks follow in `v21_*` (generated gate sites, cartouche forms, notebook, chalk and hammer, loot tablets, locator eye/compass/map, gate-keeper trades, gate families, gate frame multiblock, variants and glow, Orlin gate, naquadah/trinium decor, Egyptian decor, gate camouflage, tools, armour bonus, medical kit). 14 v0.22.0 checks follow in `v22_*` (liquid naquadah fluid, Liquidizer, Crystallizer and crystal geode, alloy chain uses, Arc Furnace, iris tiers, energy config defaults, cost scaling, origin/destination/both payment, gate closes on no power, ZPM Hub, ZPM-only route, ZPM loot and spent ZPM, power audit). The 30 base checks are:
+The 30 base self-test checks are listed first; 17 v0.20.0 checks follow in `v20_*` (network model, 7/8/9 rules, preferred gate, feedback codes, one-way travel, chunk load, iris feedback, DHD inventory, crystals, Portable Dialer, commands, gamerule, data pack schema, tags, per-gate settings, generated worlds, config switches, gate scan). 17 v0.21.0 checks follow in `v21_*` (generated gate sites, cartouche forms, notebook, chalk and hammer, loot tablets, locator eye/compass/map, gate-keeper trades, gate families, gate frame multiblock, variants and glow, Orlin gate, naquadah/trinium decor, Egyptian decor, gate camouflage, tools, armour bonus, medical kit). 14 v0.22.0 checks follow in `v22_*` (liquid naquadah fluid, Liquidizer, Crystallizer and crystal geode, alloy chain uses, Arc Furnace, iris tiers, energy config defaults, cost scaling, origin/destination/both payment, gate closes on no power, ZPM Hub, ZPM-only route, ZPM loot and spent ZPM, power audit). 15 v0.23.0 checks follow in `v23_*` (iris emitters and tiers, iris heat burn-out, iris openness and redstone, GDO and transceiver replies, gate shield and bypass, server options return and preserve inventory, City Shield Core owner/guest/keep-loaded, Interface gate link and FE, seven signal modes, computer bridge methods/events/rate limits, ComputerCraft absent, OpenComputers absent, Ad Astra absent, FTB Quests absent, new lang and recipes). The 30 base checks are:
 
 1. `generator_pushes_fe` - 40 FE per tick to a neighbour.
 2. `reactor_pushes_fe_while_online` - 400 FE per tick.
@@ -150,12 +150,33 @@ Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 ## Live command check
 `/chevron selftest` ran on a live headless server through RCON and passed 5 of 5 checks: `live_gate_access_and_log`, `live_gate_signal`, `live_ship_shield_and_hostile`, `live_ore_tool_tags` and `live_malp_remote`. The temporary pad at build height was cleared after the run.
 
+## ComputerCraft Lua example
+
+The Gate Interface is a ComputerCraft peripheral with type `chevron_gate`. It exposes `address()`, `status()`, `energy()`, `iris(action)` (`open`, `close`, `state`), `dial(id)` and `disconnect()`. Actions have cooldowns; a call during a cooldown returns `rate_limited`. Poll `os.pullEvent("peripheral")` or `gate.pollEvent()` for queued events.
+
+```lua
+local gate = peripheral.find("chevron_gate")
+if gate then
+  print("Address: " .. gate.address())
+  print("Status: " .. gate.status())
+  print("Energy: " .. tostring(gate.energy()))
+  print("Iris open: " .. gate.iris("open"))
+  local ok, why = gate.dial("abydos")
+  print("Dial: " .. tostring(ok) .. " " .. tostring(why))
+  os.sleep(2)
+  print("Disconnect: " .. gate.disconnect())
+end
+```
+
+The OpenComputers module is optional and loads only when OpenComputers is present. With either computer mod absent the game still loads and runs; those calls are no-ops or return `null`.
+
 ## Headless client suite (tools/run_client_test.sh)
 `bash tools/run_client_test.sh` prepares a clean world with the server, copies it to `run/saves/chevron-clienttest`, starts the real game client under Xvfb with Mesa software OpenGL and runs `ClientSelfTest.java`. It writes `build/chevron-clienttest.txt`, `build/chevron-clienttest-client.log` and 1280x720 screenshots into `build/chevron-client-shots/screenshots/`. Run `python3 tools/build_gallery.py` to copy the screenshots to `docs/screenshots/client/` and rebuild `docs/gallery.html`.
 
-**Latest v0.22.0 result:** `SUMMARY PASS checks=296` - **296 PASS, 0 FAIL**, **91 PNG screenshots**. Full log: `docs/screenshots/client/result.txt`. One-link gallery: <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local `docs/gallery.html`).
+**Latest v0.23.0 result:** `SUMMARY PASS checks=315` - **315 PASS, 0 FAIL**, **97 PNG screenshots**. Full log: `docs/screenshots/client/result.txt`. One-link gallery: <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local `docs/gallery.html`).
 
 Coverage in the single suite:
+- **v0.23.0 defence, interfaces, computers and integrations:** client sees the Stargate with tier 2 iris, Gate Interface, City Shield Core and the new items; right-click cycles Gate Interface mode and the action bar shows mode, signal and gate position (all seven modes and comparator output checked in the headless test); redstone block sets iris openness 15 and removing it sets 0; GDO client click accepts with code `SGC-1`, a wrong code is denied, transceiver click opens, and close replies; Gate Shield Emitter client click raises the shield, dial without bypass is blocked and dial with Shield Bypass succeeds; `/chevron shield guest add`, `/chevron shield keep on`, `/chevron shield guest list`, guest saved, keep-loaded forces the chunk while raised and releases when lowered; `/chevron gate return` returns to the marked position and preserve inventory stores and restores drops; computer bridge `iris`, `dial`, `disconnect` return `ok` then `rate_limited` and an event is queued; game runs with ComputerCraft, OpenComputers, Ad Astra and FTB Quests all absent and every integration off; new items and block names and recipes present. Screenshots: defence scene, interface mode, GDO reply, gate shield, City Shield Core and new items inventory. Optional-mod absence was also checked in the headless self-test for each of the four mods separately.
 - **v0.22.0 industry and power:** Liquidizer takes raw naquadah by client click and a bucket fills or drains the tank; Crystallizer grows crystals and the client collects them; Arc Furnace collect gives naquadah plates; crystal geode block and 2-3 crystal loot; alloy, plate, rod, crystal, ZPM and spent ZPM items in the inventory, with alloy recipe uses; ZPM Hub accepts a third ZPM by client click and shares charge; DHD gate screen shows the live audit line and ZPM-only setting; gate energy config defaults, cost scaling and origin/destination/both payment; model on makes a gate close when sustain power runs out; ZPM-only route refuses without a ZPM and dials with one, draining 100 units; low-charge and spent ZPM loot, and spent ZPM never refills; `/chevron power audit` result and gate audit text. Screenshots: industry row, alloys and items, ZPM Hub, and gate power audit screen.
 - **v0.21.0 survival start and gate building:** rare buried and pedestal gate sites in the Overworld, Abydos, Chulak and Lantea with gate, DHD, cartouche, chest and some gate-keepers; cartouche blockstates for 6, 7 and 8 symbols with origin and missing symbol options; notebook recording; chalk gate mark; hammer chipping a cartouche page; address tablets and books in gate and temple loot; locator eye, gate compass and gate map; gate-keeper villager and five trades; five gate families with limits and flags; six-way gate frame multiblock merged by screwdriver; upgrade crystal and variant cycling; destination-colour glow and particles; one-use Orlin gate; naquadah, trinium and Egyptian decor; Configurator cache and camouflage; tool items; naquadah-trinium armour set bonus; medical kit.
 - **v0.20.0 foundation:** network model with galaxies and regions; 7/8/9 rules by gate type pair and dimension with config switches; preferred gate by usage and DHD; one-way travel; dial feedback codes in chat and on the DHD screen; destination chunk load check; DHD crystal and fuel inventory screen; range/efficiency/extended/auto-close crystals; dialing helper highlight screenshot; quick Abort screenshot; Portable Dialer screen with saved address; per-gate One-way and Filter toggles; `/chevron network query/list/rebuild`, power audit, gate scan/nearest/teleport, debug givebook; `chevronRandomDialing` gamerule; data pack schema and block/biome tags.
@@ -173,7 +194,9 @@ Coverage in the single suite:
 Earlier v0.18.0 client smoke issues fixed by the other chat: DHD scale-to-fit and mouse mapping, DHD name box persistence, DHD 7/8-symbol dial prefix, clipped address button label, ship shield-zero rounding, shield-down message order, shield recharge delay reset on hull hits, and hostile ship close-range bullet spawn.
 
 ## Known not tested
-- No person has played the game manually through the full client checklist for any version from v0.1.0 to v0.22.0.
+- No person has played the game manually through the full client checklist for any version from v0.1.0 to v0.23.0.
+- The optional mods ComputerCraft, OpenComputers, Ad Astra and FTB Quests were not installed for any test. The tests prove the game loads and runs with each one absent and every integration off. The live behaviour with each mod present (peripheral calls from Lua, OpenComputers module loading, Ad Astra cabin air and world mapping, FTB Quests entry points and hooks) has not been exercised with the mod installed.
+- The computer bridge is exercised through `GateComputerBridge` in the self-tests; the ComputerCraft peripheral registration and the OpenComputers reflection loader were not called from a real computer block in game.
 - TaCZ was not installed in the test environment, so the real TaCZ gun path was not run. Only the optional declaration, safe absence, and plain P90/MP5 firing were tested.
 - The automatic suite does not test audio (OpenAL failed in the VM), key bindings in play, JEI/Jade/EMI plugins, particles in play, terrain exploration, ship flight controls, or mob AI beyond the hostile ship stand-off.
 - The config screen screenshot shows truncated config key labels from the NeoForge config UI; the values and buttons are visible, but the labels need a PC pass.

@@ -79,6 +79,13 @@ public final class GateTravel {
                 }
                 continue;
             }
+            if ((gate.isShieldActive() || destination.isShieldActive())
+                    && !(entity instanceof ServerPlayer bypasser && gate.hasBypass(bypasser))) {
+                if (entity instanceof ServerPlayer blocked && blocked.tickCount % 40 == 0) {
+                    blocked.displayClientMessage(Component.translatable("message.chevron.shield_blocked"), true);
+                }
+                continue;
+            }
             double dx = entity.getX() - centerX;
             double dz = entity.getZ() - centerZ;
             double along = dx * nx + dz * nz;
@@ -99,9 +106,15 @@ public final class GateTravel {
             double exitY = exitBase.getY() + 0.05;
             double exitZ = exitBase.getZ() + 0.5 + exitFacing.getStepZ() * 2.2;
             prepareLanding(target, exitBase, exitFacing, exitX, exitY, exitZ);
+            if (entity instanceof ServerPlayer traveller) {
+                GateOptions.rememberPrevious(traveller);
+            }
             entity.getPersistentData().putLong(COOLDOWN_TAG, target.getGameTime() + 80L);
             boolean moved = entity.teleportTo(target, exitX, exitY, exitZ, Set.of(), exitFacing.toYRot(), 0.0F);
             if (moved) {
+                if (entity instanceof ServerPlayer traveller) {
+                    com.chevron.mod.compat.FtbQuestsCompat.onTravel(traveller, target.dimension().location().toString());
+                }
                 entity.getPersistentData().putLong(COOLDOWN_TAG, target.getGameTime() + 80L);
                 gate.ripple();
                 destination.ripple();
@@ -112,6 +125,11 @@ public final class GateTravel {
                 target.playSound(null, exitBase, ModSounds.GATE_TRAVEL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             }
         }
+    }
+
+    /** Sends a traveller back to the position saved before their last gate trip. */
+    public static boolean returnToPrevious(ServerPlayer player) {
+        return GateOptions.returnToPrevious(player);
     }
 
     public static void prepareLanding(ServerLevel level, BlockPos gateBase, Direction gateFacing,
@@ -160,6 +178,12 @@ public final class GateTravel {
             if (!GateSavedData.get(level).canUse(level, gatePos, pilot)) {
                 if (pilot.tickCount % 40 == 0) {
                     pilot.displayClientMessage(Component.translatable("message.chevron.gate_locked"), true);
+                }
+                continue;
+            }
+            if (gate.isShieldActive() && !gate.hasBypass(pilot)) {
+                if (pilot.tickCount % 40 == 0) {
+                    pilot.displayClientMessage(Component.translatable("message.chevron.shield_blocked"), true);
                 }
                 continue;
             }

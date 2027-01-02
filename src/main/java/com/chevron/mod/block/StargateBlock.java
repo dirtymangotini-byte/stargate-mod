@@ -125,6 +125,15 @@ public final class StargateBlock extends HorizontalDirectionalBlock implements E
     }
 
     @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
+                                   BlockPos fromPos, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, fromPos, movedByPiston);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof StargateBlockEntity gate) {
+            gate.applyRedstoneFromNeighbor(level.getBestNeighborSignal(pos));
+        }
+    }
+
+    @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state,
                             @Nullable net.minecraft.world.entity.LivingEntity placer,
                             net.minecraft.world.item.ItemStack stack) {

@@ -65,6 +65,8 @@ public final class Chevron {
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.worldgen.WorldGateSites::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.registry.ModVillagers::onVillagerTrades);
         NeoForge.EVENT_BUS.addListener(Chevron::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Chevron::onPlayerDrops);
+        NeoForge.EVENT_BUS.addListener(Chevron::onPlayerRespawn);
         LOGGER.info("Chevron {} loaded: Stargate mod for Minecraft 1.21.1, NeoForge 21.1.269", modContainer.getModInfo().getVersion());
     }
 
@@ -74,7 +76,33 @@ public final class Chevron {
         }
     }
 
+    private static void onPlayerDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
+                || !com.chevron.mod.gate.GateOptions.preserveInventoryEnabled()) {
+            return;
+        }
+        java.util.List<net.minecraft.world.item.ItemStack> stacks = new java.util.ArrayList<>();
+        for (net.minecraft.world.entity.item.ItemEntity drop : event.getDrops()) {
+            if (drop != null && !drop.getItem().isEmpty()) {
+                stacks.add(drop.getItem().copy());
+            }
+        }
+        if (!stacks.isEmpty()) {
+            com.chevron.mod.gate.GateOptions.preserveDrops(player, stacks);
+            event.setCanceled(true);
+            event.getDrops().clear();
+        }
+    }
+
+    private static void onPlayerRespawn(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            com.chevron.mod.gate.GateOptions.restorePreserved(player);
+        }
+    }
+
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.GATE_INTERFACE.get(),
+                (anInterface, side) -> anInterface.getEnergyStorage());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.NAQUADAH_GENERATOR.get(),
                 (generator, side) -> generator.getEnergyStorage());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.REACTOR_CONTROLLER.get(),

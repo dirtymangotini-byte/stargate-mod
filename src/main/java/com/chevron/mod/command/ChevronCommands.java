@@ -356,6 +356,15 @@ public final class ChevronCommands {
                             }
                             return count;
                         }))
+                        .then(Commands.literal("return").executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            if (GateTravel.returnToPrevious(player)) {
+                                ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.gate_returned"), true);
+                                return 1;
+                            }
+                            ctx.getSource().sendFailure(Component.translatable("message.chevron.gate_no_previous"));
+                            return 0;
+                        }))
                         .then(Commands.literal("log").executes(ctx -> {
                             List<String> log = GateSavedData.get(ctx.getSource().getLevel()).log();
                             ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.gate_log_header", log.size()), false);
@@ -379,6 +388,75 @@ public final class ChevronCommands {
                                     ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.admin_fe", count, amount), false);
                                     return count > 0 ? 1 : 0;
                                 })))
+                .then(Commands.literal("shield")
+                        .then(Commands.literal("guest")
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("player", StringArgumentType.word()).executes(ctx -> {
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            CityShieldBlockEntity shield = nearbyShield(player.serverLevel(), player.blockPosition());
+                                            if (shield == null) {
+                                                ctx.getSource().sendFailure(Component.translatable("message.chevron.shield_not_found"));
+                                                return 0;
+                                            }
+                                            if (!shield.canControl(player)) {
+                                                ctx.getSource().sendFailure(Component.translatable("message.chevron.shield_guest_denied"));
+                                                return 0;
+                                            }
+                                            String name = StringArgumentType.getString(ctx, "player");
+                                            shield.addGuest(name);
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.shield_guest_added", name), true);
+                                            return 1;
+                                        })))
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("player", StringArgumentType.word()).executes(ctx -> {
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            CityShieldBlockEntity shield = nearbyShield(player.serverLevel(), player.blockPosition());
+                                            if (shield == null) {
+                                                ctx.getSource().sendFailure(Component.translatable("message.chevron.shield_not_found"));
+                                                return 0;
+                                            }
+                                            if (!shield.canControl(player)) {
+                                                ctx.getSource().sendFailure(Component.translatable("message.chevron.shield_guest_denied"));
+                                                return 0;
+                                            }
+                                            String name = StringArgumentType.getString(ctx, "player");
+                                            boolean removed = shield.removeGuest(name);
+                                            ctx.getSource().sendSuccess(() -> Component.translatable(removed
+                                                    ? "message.chevron.shield_guest_removed" : "message.chevron.shield_guest_missing", name), true);
+                                            return removed ? 1 : 0;
+                                        })))
+                                .then(Commands.literal("list").executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    CityShieldBlockEntity shield = nearbyShield(player.serverLevel(), player.blockPosition());
+                                    if (shield == null) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.shield_not_found"));
+                                        return 0;
+                                    }
+                                    String guests = String.join(", ", shield.getGuests());
+                                    ctx.getSource().sendSuccess(() -> Component.literal("Shield owner=" + (shield.getOwnerName() == null ? "none" : shield.getOwnerName())
+                                            + ", guests=" + (guests.isBlank() ? "none" : guests)
+                                            + ", keepLoaded=" + shield.isKeepLoaded()), false);
+                                    return 1;
+                                })))
+                        .then(Commands.literal("keep")
+                                .then(Commands.argument("state", StringArgumentType.word()).executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    CityShieldBlockEntity shield = nearbyShield(player.serverLevel(), player.blockPosition());
+                                    if (shield == null) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.shield_not_found"));
+                                        return 0;
+                                    }
+                                    if (!shield.canControl(player)) {
+                                        ctx.getSource().sendFailure(Component.translatable("message.chevron.shield_guest_denied"));
+                                        return 0;
+                                    }
+                                    String state = StringArgumentType.getString(ctx, "state");
+                                    boolean keep = state.equalsIgnoreCase("on") || state.equalsIgnoreCase("true");
+                                    shield.setKeepLoaded(keep);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable(keep
+                                            ? "message.chevron.shield_keep_on" : "message.chevron.shield_keep_off"), true);
+                                    return 1;
+                                }))))
                 .then(Commands.literal("zpm").executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     ItemStack held = player.getMainHandItem();
@@ -603,6 +681,20 @@ public final class ChevronCommands {
         level.setBlock(centre.offset(4, 0, 0), ModBlocks.TRANSPORT_RINGS.get().defaultBlockState(), 3);
         level.setBlock(centre.offset(-3, 0, 2), ModBlocks.IRIS_CONTROL.get().defaultBlockState(), 3);
         level.setBlock(centre.offset(-1, 0, 2), ModBlocks.CITY_SHIELD_CORE.get().defaultBlockState(), 3);
+    }
+
+    @Nullable
+    private static CityShieldBlockEntity nearbyShield(ServerLevel level, BlockPos around) {
+        for (int dx = -8; dx <= 8; dx++) {
+            for (int dy = -4; dy <= 4; dy++) {
+                for (int dz = -8; dz <= 8; dz++) {
+                    if (level.getBlockEntity(around.offset(dx, dy, dz)) instanceof CityShieldBlockEntity shield) {
+                        return shield;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private record GateAccessTarget(ServerLevel level, BlockPos pos) {

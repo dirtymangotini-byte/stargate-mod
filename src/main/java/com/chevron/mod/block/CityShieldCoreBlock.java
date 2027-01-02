@@ -57,8 +57,27 @@ public final class CityShieldCoreBlock extends Block implements EntityBlock {
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level instanceof net.minecraft.server.level.ServerLevel && placer instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                && level.getBlockEntity(pos) instanceof CityShieldBlockEntity shield) {
+            shield.setOwner(serverPlayer);
+        }
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
+            if (level.getBlockEntity(pos) instanceof CityShieldBlockEntity shield && !shield.canControl(player)) {
+                player.displayClientMessage(Component.translatable("message.chevron.shield_guest_denied"), true);
+                return InteractionResult.sidedSuccess(false);
+            }
+            if (player.isShiftKeyDown() && level.getBlockEntity(pos) instanceof CityShieldBlockEntity shield) {
+                shield.setKeepLoaded(!shield.isKeepLoaded());
+                player.displayClientMessage(Component.translatable(shield.isKeepLoaded()
+                        ? "message.chevron.shield_keep_on" : "message.chevron.shield_keep_off"), true);
+                return InteractionResult.sidedSuccess(false);
+            }
             boolean active = !state.getValue(ACTIVE);
             if (active && ChevronEnergy.hasAdjacentFeSource(level, pos)
                     && level.getBlockEntity(pos) instanceof CityShieldBlockEntity shield) {
@@ -71,6 +90,9 @@ public final class CityShieldCoreBlock extends Block implements EntityBlock {
                 shield.setChanged();
             }
             level.setBlock(pos, state.setValue(ACTIVE, active), 3);
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                com.chevron.mod.compat.FtbQuestsCompat.onShield(serverLevel, pos, active);
+            }
             player.displayClientMessage(Component.translatable(active
                     ? "message.chevron.shield_on" : "message.chevron.shield_off"), true);
         }

@@ -396,6 +396,7 @@ public final class ShipEntity extends Entity {
             engineSoundCooldown--;
         }
         tickShield();
+        com.chevron.mod.compat.AdAstraCompat.tickShipCabin(this);
         ShipKind kind = getKind();
         Player pilot = getControllingPassenger() instanceof Player player ? player : null;
         Vec3 motion = getDeltaMovement();

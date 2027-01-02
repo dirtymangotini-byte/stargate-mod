@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "PRP",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "chevron:trinium_plate"
+    },
+    "R": {
+      "item": "chevron:crystal"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:shield_bypass"
+  }
+}

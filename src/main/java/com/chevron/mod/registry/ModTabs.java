@@ -144,6 +144,13 @@ public final class ModTabs {
                         output.accept(ModItems.TRINIUM_NUGGET.get());
                         output.accept(ModItems.IRIS_PLATE.get());
                         output.accept(ModItems.SPENT_ZPM.get());
+                        output.accept(ModItems.GATE_INTERFACE.get());
+                        output.accept(ModItems.IRIS_BASIC.get());
+                        output.accept(ModItems.IRIS_ADVANCED.get());
+                        output.accept(ModItems.GDO.get());
+                        output.accept(ModItems.TRANSCEIVER.get());
+                        output.accept(ModItems.GATE_SHIELD_EMITTER.get());
+                        output.accept(ModItems.SHIELD_BYPASS.get());
                     })
                     .build());
 

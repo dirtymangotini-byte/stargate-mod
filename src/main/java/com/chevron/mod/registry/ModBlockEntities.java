@@ -83,6 +83,11 @@ public final class ModBlockEntities {
                     .of(com.chevron.mod.block.entity.ZpmHubBlockEntity::new, ModBlocks.ZPM_HUB.get())
                     .build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.chevron.mod.block.entity.GateInterfaceBlockEntity>> GATE_INTERFACE =
+            BLOCK_ENTITIES.register("gate_interface", () -> BlockEntityType.Builder
+                    .of(com.chevron.mod.block.entity.GateInterfaceBlockEntity::new, ModBlocks.GATE_INTERFACE.get())
+                    .build(null));
+
     private ModBlockEntities() {
     }
 }

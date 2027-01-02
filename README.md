@@ -10,13 +10,31 @@ Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, we
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Third-party credits and licences: [CREDITS.md](CREDITS.md)
 
-## Latest release: v0.22.0 — industry and power
+## Latest release: v0.23.0 — defence, interfaces and integrations
 
-v0.22.0 adds the naquadah industry chain and an optional gate power model. Liquid naquadah is now a fluid with a bucket and a Liquidizer machine. A Crystallizer grows crystals from liquid naquadah, and crystal geodes at gate sites give a world source of crystals. Iron, naquadah and trinium make a short alloy chain (naquadah, trinium and naquadria alloy) with uses in range and efficiency crystals, the gate upgrade crystal and the new iris plate, which raises the Iris Control console through four tiers and lowers its move cost. An Arc Furnace makes plates and rods and compacts four nuggets into an ingot. The new gate energy model in `[gateEnergy]` config has open and sustain costs, distance tiers, cross-dimension and 8/9 symbol multipliers, payment from origin, destination or both, and closes a gate when power runs out; it is off and cheap by default. A ZPM Hub shares charge between up to six ZPMs and pays for nearby gates. A ZPM-only route setting makes a gate demand a ZPM. Gate cache and landmark loot can hold a low-charge ZPM or a spent ZPM that never refills. The gate screen and `/chevron power audit` show a live power audit.
+v0.23.0 closes Gap 6 (iris, GDO and shields), Gap 5 (interfaces, redstone and computers) and Gap 18 (integrations). Iris Emitters are craftable in two tiers and use heat: the cheap basic tier wears out after a few moves, the advanced tier lasts longer. Iris openness is a 0 to 15 value and redstone sets it. GDO and Field Transceiver items carry a code and open or close the iris with accept, deny and close reply messages. A Gate Shield Emitter raises a shield above the iris; only a Shield Bypass Transponder lets dials and travel pass. Server options return a traveller to the previous position and preserve inventory on death. The City Shield Core now has an owner, a guest list and a keep-chunk-loaded option. The Gate Interface faces a gate, holds FE and gives seven redstone/comparator modes. A ComputerCraft peripheral with six methods, events and rate limits and an optional OpenComputers module sit above it through soft bridges. Optional bridges add Ad Astra cabin safety and world mapping and FTB Quests entry points; all integrations stay off and safe when their mod is absent.
 
-- **Industry (v0.22.0)**: Liquid naquadah fluid, bucket and Liquidizer; Crystallizer and crystal geodes; naquadah, trinium and naquadria alloys with uses in range/efficiency crystals, gate upgrade crystal and iris plate; Arc Furnace plates, rods and 4-nugget ingots; Iris Control tiers 0 to 3.
-- **Power and ZPMs (v0.22.0)**: optional gate energy model with `[gateEnergy]` config screen fields; origin, destination or both payment; close on no power; ZPM Hub with six slots, charge sharing, 200 FE per charge unit and 8-block gate range; ZPM-only route toggle with sneak and Gate Configurator; low-charge and spent ZPM loot; gate screen audit line and extended `/chevron power audit`.
-- **Scope (v0.22.0)**: closes Gap 8 (naquadah, alloys, crystals and machines) and Gap 7 (power rules and ZPMs) from `docs/stargate-mods-review.md`. All code and art are new.
+- **Iris and defence (v0.23.0)**: basic and advanced Iris Emitter items with heat and burn-out; iris openness 0 to 15 with redstone control; GDO and transceiver with code, accept/deny/close replies; Gate Shield Emitter and Shield Bypass Transponder; `returnToPrevious` and `preserveInventory` server options; City Shield Core owner, guests and keep-loaded chunk; `/chevron gate return` and `/chevron shield guest|keep` commands.
+- **Interfaces and computers (v0.23.0)**: Gate Interface block facing a gate with an FE buffer and seven modes (`segment`, `chevron`, `wormhole`, `iris`, `rotation`, `incoming`, `power`) giving redstone and comparator 0 to 15; right-click cycles mode; ComputerCraft peripheral with `address`, `status`, `energy`, `iris`, `dial`, `disconnect`, events and cooldown rate limits; optional OpenComputers module loaded only when the mod is present.
+- **Integrations (v0.23.0)**: optional Ad Astra bridge for ship cabin air on no-air worlds and world mapping; optional FTB Quests entry points and hooks; FE compatibility unchanged; all optional mods compile as soft bridges and are off with no crash when absent.
+
+### ComputerCraft Lua example
+
+```lua
+local gate = peripheral.find("chevron_gate")
+if gate then
+  print("Address: " .. gate.address())
+  print("Status: " .. gate.status())
+  print("Energy: " .. tostring(gate.energy()))
+  print("Iris open: " .. gate.iris("open"))
+  local ok, why = gate.dial("abydos")
+  print("Dial: " .. tostring(ok) .. " " .. tostring(why))
+  os.sleep(2)
+  print("Disconnect: " .. gate.disconnect())
+end
+```
+
+- **Scope (v0.23.0)**: closes Gap 6, Gap 5 and Gap 18 from `docs/stargate-mods-review.md`. All code and art are new.
 
 ## v0.12.0 (complete content set, v0.1.0 to v0.12.0)
 

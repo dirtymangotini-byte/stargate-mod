@@ -326,6 +326,11 @@ public final class ModBlocks {
             () -> new com.chevron.mod.block.CrystalGeodeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
                     .strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.AMETHYST_CLUSTER).lightLevel(state -> 5)));
 
+    public static final DeferredBlock<com.chevron.mod.block.GateInterfaceBlock> GATE_INTERFACE = BLOCKS.register("gate_interface",
+            () -> new com.chevron.mod.block.GateInterfaceBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(3.5F, 12.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL).lightLevel(state -> 4)));
+
     // ---- v0.21.0: Egyptian decor ----
     public static final DeferredBlock<com.chevron.mod.block.FacingBlock> EGYPTIAN_STATUE = BLOCKS.register("egyptian_statue",
             () -> new com.chevron.mod.block.FacingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND)

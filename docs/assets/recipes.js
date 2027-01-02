@@ -1303,6 +1303,62 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "gate_interface",
+  "category": "Building blocks",
+  "resultName": "Gate Interface",
+  "resultIcon": "assets/icons/blocks/gate_interface.png",
+  "resultCount": 1,
+  "resultRaw": "gate_interface",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   }
+  ]
+ },
+ {
   "file": "gate_manual",
   "category": "Building blocks",
   "resultName": "Field Manual",
@@ -1365,6 +1421,62 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "gate_shield_emitter",
+  "category": "Building blocks",
+  "resultName": "Gate Shield Emitter",
+  "resultIcon": "assets/icons/items/gate_shield_emitter.png",
+  "resultCount": 1,
+  "resultRaw": "gate_shield_emitter",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:naquadria_alloy",
+    "label": "Naquadria Alloy",
+    "icon": "assets/icons/items/naquadria_alloy.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:naquadria_alloy",
+    "label": "Naquadria Alloy",
+    "icon": "assets/icons/items/naquadria_alloy.png"
+   },
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   {
+    "raw": "chevron:naquadria_alloy",
+    "label": "Naquadria Alloy",
+    "icon": "assets/icons/items/naquadria_alloy.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:naquadria_alloy",
+    "label": "Naquadria Alloy",
+    "icon": "assets/icons/items/naquadria_alloy.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   }
+  ]
+ },
+ {
   "file": "gate_upgrade_crystal",
   "category": "Building blocks",
   "resultName": "Gate Upgrade Crystal",
@@ -1388,6 +1500,38 @@ window.CHEVRON_RECIPES = [
     "label": "Trinium Alloy",
     "icon": "assets/icons/items/trinium_alloy.png"
    }
+  ]
+ },
+ {
+  "file": "gdo",
+  "category": "Building blocks",
+  "resultName": "Garage Door Opener (GDO)",
+  "resultIcon": "assets/icons/items/gdo.png",
+  "resultCount": 1,
+  "resultRaw": "gdo",
+  "kind": "shaped",
+  "cells": [
+   null,
+   null,
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   null,
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   null,
+   {
+    "raw": "chevron:naquadah_rod",
+    "label": "Naquadah Rod",
+    "icon": "assets/icons/items/naquadah_rod.png"
+   },
+   null,
+   null
   ]
  },
  {
@@ -1711,6 +1855,118 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:refined_naquadah",
     "label": "Refined Naquadah",
     "icon": "assets/icons/items/refined_naquadah.png"
+   }
+  ]
+ },
+ {
+  "file": "iris_advanced",
+  "category": "Building blocks",
+  "resultName": "Iris Emitter (Advanced)",
+  "resultIcon": "assets/icons/items/iris_advanced.png",
+  "resultCount": 1,
+  "resultRaw": "iris_advanced",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "chevron:trinium_alloy",
+    "label": "Trinium Alloy",
+    "icon": "assets/icons/items/trinium_alloy.png"
+   },
+   {
+    "raw": "chevron:naquadria_alloy",
+    "label": "Naquadria Alloy",
+    "icon": "assets/icons/items/naquadria_alloy.png"
+   },
+   {
+    "raw": "chevron:naquadria_alloy",
+    "label": "Naquadria Alloy",
+    "icon": "assets/icons/items/naquadria_alloy.png"
+   },
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   {
+    "raw": "chevron:naquadria_alloy",
+    "label": "Naquadria Alloy",
+    "icon": "assets/icons/items/naquadria_alloy.png"
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "chevron:trinium_alloy",
+    "label": "Trinium Alloy",
+    "icon": "assets/icons/items/trinium_alloy.png"
+   },
+   {
+    "raw": "chevron:naquadria_alloy",
+    "label": "Naquadria Alloy",
+    "icon": "assets/icons/items/naquadria_alloy.png"
+   }
+  ]
+ },
+ {
+  "file": "iris_basic",
+  "category": "Building blocks",
+  "resultName": "Iris Emitter (Basic)",
+  "resultIcon": "assets/icons/items/iris_basic.png",
+  "resultCount": 1,
+  "resultRaw": "iris_basic",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
    }
   ]
  },
@@ -3993,6 +4249,46 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "shield_bypass",
+  "category": "Building blocks",
+  "resultName": "Shield Bypass Transponder",
+  "resultIcon": "assets/icons/items/shield_bypass.png",
+  "resultCount": 1,
+  "resultRaw": "shield_bypass",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   null,
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   null,
+   {
+    "raw": "chevron:trinium_plate",
+    "label": "Trinium Plate",
+    "icon": "assets/icons/items/trinium_plate.png"
+   },
+   null
+  ]
+ },
+ {
   "file": "ship_hull",
   "category": "Armour",
   "resultName": "Ship Hull",
@@ -4210,6 +4506,27 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:crystal",
     "label": "Naquadah Crystal",
     "icon": "assets/icons/items/crystal.png"
+   }
+  ]
+ },
+ {
+  "file": "transceiver",
+  "category": "Building blocks",
+  "resultName": "Field Transceiver",
+  "resultIcon": "assets/icons/items/transceiver.png",
+  "resultCount": 1,
+  "resultRaw": "transceiver",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:gdo",
+    "label": "Garage Door Opener (GDO)",
+    "icon": "assets/icons/items/gdo.png"
+   },
+   {
+    "raw": "chevron:naquadah_plate",
+    "label": "Naquadah Plate",
+    "icon": "assets/icons/items/naquadah_plate.png"
    }
   ]
  },

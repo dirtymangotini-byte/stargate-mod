@@ -106,6 +106,12 @@ CAPTIONS = {
     "v22_alloys.png": ("Alloys, plates, rods and ZPMs (v0.22.0)", "Inventory with liquid naquadah bucket, three alloys, plates, rods, nuggets, iris plate, crystals, a low-charge ZPM, a spent ZPM and the new machines."),
     "v22_zpm_hub.png": ("ZPM Hub (v0.22.0)", "ZPM Hub holding three ZPMs with shared charge next to the industry machines."),
     "v22_power_gate_screen.png": ("Gate energy audit on the DHD screen (v0.22.0)", "DHD gate screen showing the live power audit line with model state, gate and hub FE, open and sustain cost, and the ZPM-only setting."),
+    "v23_defence.png": ("Defence scene (v0.23.0)", "Stargate with a tier 2 iris, Gate Interface, City Shield Core and the new defence items in the hotbar."),
+    "v23_interface.png": ("Gate Interface mode cycle (v0.23.0)", "Gate Interface facing the gate after a right-click; the action bar shows the new mode and signal."),
+    "v23_gdo_reply.png": ("GDO reply (v0.23.0)", "Client clicked the gate with a GDO; the accept reply shows on screen while the iris opens."),
+    "v23_shield.png": ("Gate shield (v0.23.0)", "Gate shield raised by the shield emitter; dials and travel need a shield bypass transponder."),
+    "v23_city_shield.png": ("City Shield Core (v0.23.0)", "City Shield Core with an owner, guest list and keep-chunk-loaded option."),
+    "v23_items.png": ("Defence and interface items (v0.23.0)", "Inventory with iris basic and advanced emitters, GDO, transceiver, gate shield emitter, shield bypass, gate interface and city shield core."),
 }
 
 ORDER = list(CAPTIONS.keys())

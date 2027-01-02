@@ -24,6 +24,9 @@ public final class ChevronConfig {
     public static final ModConfigSpec.IntValue RINGS_CAPACITY;
     public static final ModConfigSpec.IntValue RINGS_TELEPORT_COST;
 
+    public static final ModConfigSpec.IntValue IRIS_BASIC_MAX_HEAT, IRIS_ADVANCED_MAX_HEAT, IRIS_HEAT_PER_MOVE, IRIS_COOL_PER_SECOND, IRIS_OPEN_THRESHOLD;
+    public static final ModConfigSpec.IntValue INTERFACE_CAPACITY, INTERFACE_RANGE, INTERFACE_DIAL_COOLDOWN, INTERFACE_IRIS_COOLDOWN, INTERFACE_DISCONNECT_COOLDOWN;
+    public static final ModConfigSpec.BooleanValue RETURN_TO_PREVIOUS, PRESERVE_INVENTORY;
     public static final ModConfigSpec.IntValue IRIS_CAPACITY;
     public static final ModConfigSpec.IntValue IRIS_MOVE_COST;
 
@@ -198,6 +201,31 @@ public final class ChevronConfig {
         GATE_ENERGY_HUB_RANGE = builder.comment("Range in blocks for a ZPM Hub to supply a gate.")
                 .defineInRange("gateEnergyHubRange", 8, 1, 32);
         builder.pop();
+
+        IRIS_BASIC_MAX_HEAT = builder.comment("Heat a tier 1 iris emitter can take before it burns out. Lower means the cheap iris wears out sooner.")
+                .defineInRange("irisBasicMaxHeat", 16, 1, 10000);
+        IRIS_ADVANCED_MAX_HEAT = builder.comment("Heat a tier 2 iris emitter can take before it burns out.")
+                .defineInRange("irisAdvancedMaxHeat", 64, 1, 10000);
+        IRIS_HEAT_PER_MOVE = builder.comment("Heat added to the gate iris each time it moves.")
+                .defineInRange("irisHeatPerMove", 2, 0, 1000);
+        IRIS_COOL_PER_SECOND = builder.comment("Heat removed from an idle gate iris each second.")
+                .defineInRange("irisCoolPerSecond", 1, 0, 1000);
+        IRIS_OPEN_THRESHOLD = builder.comment("Iris openness (0 closed to 15 open) at or above which travel is open.")
+                .defineInRange("irisOpenThreshold", 8, 1, 15);
+        INTERFACE_CAPACITY = builder.comment("Gate Interface FE buffer size.")
+                .defineInRange("interfaceCapacity", 10_000, 1, 2_000_000_000);
+        INTERFACE_RANGE = builder.comment("How many blocks in front of a Gate Interface it looks for a gate.")
+                .defineInRange("interfaceRange", 8, 1, 32);
+        INTERFACE_DIAL_COOLDOWN = builder.comment("Ticks between computer bridge dial calls.")
+                .defineInRange("interfaceDialCooldown", 20, 1, 12000);
+        INTERFACE_IRIS_COOLDOWN = builder.comment("Ticks between computer bridge iris changes.")
+                .defineInRange("interfaceIrisCooldown", 10, 1, 12000);
+        INTERFACE_DISCONNECT_COOLDOWN = builder.comment("Ticks between computer bridge disconnect calls.")
+                .defineInRange("interfaceDisconnectCooldown", 10, 1, 12000);
+        RETURN_TO_PREVIOUS = builder.comment("Server option: remember a traveller's position before a gate trip so /chevron gate return sends them back.")
+                .define("returnToPrevious", true);
+        PRESERVE_INVENTORY = builder.comment("Server option: keep a player's inventory on death and give it back after respawn.")
+                .define("preserveInventory", false);
         SPEC = builder.build();
     }
 

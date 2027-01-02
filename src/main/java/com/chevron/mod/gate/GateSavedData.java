@@ -47,6 +47,7 @@ public final class GateSavedData extends SavedData {
         public boolean addressFilter;
         public boolean camouflage;
         public boolean zpmOnly;
+        public boolean shieldBypass;
         public int configuratorMode;
 
         CompoundTag save() {
@@ -55,6 +56,7 @@ public final class GateSavedData extends SavedData {
             tag.putBoolean("AddressFilter", addressFilter);
             tag.putBoolean("Camouflage", camouflage);
             tag.putBoolean("ZpmOnly", zpmOnly);
+            tag.putBoolean("ShieldBypass", shieldBypass);
             tag.putInt("ConfiguratorMode", configuratorMode);
             return tag;
         }
@@ -65,6 +67,7 @@ public final class GateSavedData extends SavedData {
             settings.addressFilter = tag.getBoolean("AddressFilter");
             settings.camouflage = tag.getBoolean("Camouflage");
             settings.zpmOnly = tag.getBoolean("ZpmOnly");
+            settings.shieldBypass = tag.getBoolean("ShieldBypass");
             settings.configuratorMode = tag.getInt("ConfiguratorMode");
             return settings;
         }

@@ -2,6 +2,28 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.23.0] - 2027-01-02
+
+### Added
+- **Iris tiers and heat (Gap 6)**: craftable Iris Emitter items in two tiers (`iris_basic`, `iris_advanced`). Use one on a Stargate to install or upgrade its iris. Tier 1 has a heat limit of 16 and burns out after a few moves; tier 2 holds 64. Each iris move adds heat, idle gates cool every second, and a burned-out iris opens fully and removes its tier. Iris openness is now a 0 to 15 value; a redstone signal next to the gate sets openness directly. New config: `irisBasicMaxHeat`, `irisAdvancedMaxHeat`, `irisHeatPerMove`, `irisCoolPerSecond`, `irisOpenThreshold`.
+- **GDO and transceiver**: craftable GDO and Field Transceiver items carry a code in item data (default `SGC-1`). Use on a gate to ask for the iris to open; sneak-use to ask for it to close. The gate accepts, denies or closes and sends a reply message to the traveller on each result. Use in air prints the stored code.
+- **Gate shield and bypass**: craftable Gate Shield Emitter toggles a shield tier above the iris on a gate. A raised shield blocks dials from that gate and blocks travel through it (players and ships); the craftable Shield Bypass Transponder in the inventory or offhand lets the carrier dial and travel through.
+- **Server options**: `returnToPrevious` (default true) remembers the traveller's last position and `/chevron gate return` sends them back. `preserveInventory` (default false) stores inventory on death and restores it on respawn. Both options are in the common config.
+- **City Shield Core access and chunk keeping**: the core records its owner when placed. The owner, guests and operators can control it; other players are denied. `/chevron shield guest add|remove|list <name>` manages guests and `/chevron shield keep on|off` (or sneak-use on the core) sets keep-chunk-loaded. When raised with keep-loaded on, the core forces its chunk loaded and releases it when lowered or switched off. Owner, guests and keep-loaded save in NBT.
+- **Gate Interface (Gap 5)**: a new block that faces a Stargate, holds FE and exposes seven redstone and comparator modes: `segment`, `chevron`, `wormhole`, `iris`, `rotation`, `incoming` and `power`. Right-click cycles the mode. The output is a redstone signal and a comparator value from 0 to 15. Config: `interfaceCapacity`, `interfaceRange`, `interfaceDialCooldown`, `interfaceIrisCooldown`, `interfaceDisconnectCooldown`.
+- **Computer bridge**: `GateComputerBridge` with six stable methods (`address`, `status`, `energy`, `iris`, `dial`, `disconnect`), an event queue for peripheral polling and per-action cooldowns that return `rate_limited`. `ComputerCraftCompat` and `OpenComputersCompat` are soft guards that use runtime mod detection and reflection; the OpenComputers module loads only when OpenComputers is present. A short Lua example is in `README.md` and `TESTING.md`.
+- **Optional integrations (Gap 18)**: `AdAstraCompat` keeps ship cabins safe on no-air worlds when Ad Astra is present and maps Chevron worlds to Ad Astra planets on request; `tickShipCabin` and `mapWorld` return 0/null when the mod is absent. `FtbQuestsCompat` exposes seven entry points and records gate, travel, iris and shield hooks only when FTB Quests is loaded (plus a test mode for the self-tests). FE compatibility and the existing generators, machines and ZPMs are unchanged.
+- **Commands**: `/chevron gate return`, `/chevron shield guest add|remove|list`, `/chevron shield keep on|off`.
+- **Scope**: closes Gap 6 (iris, GDO and shields), Gap 5 (interfaces, redstone and computers) and Gap 18 (integrations) from `docs/stargate-mods-review.md`. All code and art are new.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.23.0.jar`.
+- `python3 tools/audit_registry.py` passes: 64 blocks, 145 items, 13 entities, 133 recipe results, 597 JSON files.
+- `tools/run_fe_selftest.sh` passes 93 of 93 checks (78 old + 15 new for v0.23.0): iris emitters and tiers, iris heat burn-out, iris openness and redstone, GDO/transceiver replies, gate shield and bypass, server options, City Shield Core owner/guest/keep-loaded, Interface gate link and FE, seven signal modes, computer bridge methods/events/rate limits, ComputerCraft absent, OpenComputers absent, Ad Astra absent, FTB Quests absent, and new lang/recipes.
+- `tools/run_client_test.sh` passes 315 of 315 checks with 97 screenshots (19 new checks including 6 screenshot checks for v0.23.0).
+- All four optional mods (ComputerCraft, OpenComputers, Ad Astra, FTB Quests) were absent in both test runs; the game loaded, ran and passed every check with the integrations off.
+- Gallery rebuilt at `docs/gallery.html`; site rebuilt at `docs/index.html`.
+
 ## [v0.22.0] - 2027-01-02
 
 ### Added

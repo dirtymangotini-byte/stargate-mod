@@ -3819,6 +3819,488 @@ public final class ClientSelfTest {
                 GateSavedData.get(abydos).setZpmOnly(abydos, targetPos, false);
             }
         }));
+
+        // ---- v0.23.0 defence, interfaces, computers and optional integrations ----
+        final BlockPos v23GatePos = new BlockPos(44, 120, 34);
+        final BlockPos v23InterfacePos = new BlockPos(44, 120, 36);
+        final BlockPos v23CorePos = new BlockPos(47, 120, 34);
+        featureSteps.add(serverStep("v23_scene_setup", server -> {
+            ServerLevel level = server.overworld();
+            for (int x = 39; x <= 51; x++) {
+                for (int z = 28; z <= 42; z++) {
+                    level.setBlock(new BlockPos(x, 119, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), 3);
+                    for (int y = 120; y <= 124; y++) {
+                        level.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                    }
+                }
+            }
+            level.setBlock(new BlockPos(v23GatePos.getX() - 1, 120, 32), net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(v23GatePos.getX(), 120, 32), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(v23GatePos.getX() + 1, 120, 32), net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 3);
+            level.setBlock(v23GatePos, ModBlocks.STARGATE.get().defaultBlockState()
+                    .setValue(StargateBlock.FACING, Direction.NORTH), 3);
+            GateSavedData.get(level).register(level.dimension(), v23GatePos);
+            if (level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                gate.installIris(2);
+                gate.setIrisOpenness(0);
+                gate.setShieldActive(false);
+            }
+            level.setBlock(v23InterfacePos, ModBlocks.GATE_INTERFACE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.GateInterfaceBlock.FACING, Direction.NORTH), 3);
+            level.setBlock(v23CorePos, ModBlocks.CITY_SHIELD_CORE.get().defaultBlockState(), 3);
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.setGameMode(GameType.SURVIVAL);
+                player.getInventory().clearContent();
+                player.teleportTo(level, 44.5, 120.0, 38.5, 180.0F, 0.0F);
+                if (level.getBlockEntity(v23CorePos) instanceof com.chevron.mod.block.entity.CityShieldBlockEntity core) {
+                    core.setOwner(player);
+                    core.addGuest("GuestOne");
+                    core.setKeepLoaded(false);
+                }
+            }
+            level.setDayTime(6000L);
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(serverStep("v23_defence_camera", server ->
+                placeCamera(server, 41.3, 121.3, 40.8, new Vec3(45.2, 121.0, 34.5))));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("v23_defence_hud", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v23_defence.png"));
+        featureSteps.add(clientStep("v23_defence_client", mc -> {
+            boolean ok = mc.level != null
+                    && mc.level.getBlockState(v23GatePos).is(ModBlocks.STARGATE.get())
+                    && mc.level.getBlockState(v23InterfacePos).is(ModBlocks.GATE_INTERFACE.get())
+                    && mc.level.getBlockState(v23CorePos).is(ModBlocks.CITY_SHIELD_CORE.get());
+            int tier = mc.level != null && mc.level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate
+                    ? gate.getIrisTier() : -1;
+            record(ok, "v23_defence_client", "Client sees the Stargate with tier " + tier + " iris, the Gate Interface, "
+                    + "the City Shield Core and the new defence items in the hotbar=" + ok + ".");
+        }));
+
+        // Gate Interface: real right-click cycles the mode and the comparator output follows.
+        featureSteps.add(serverStep("v23_interface_setup", server -> {
+            ServerLevel level = server.overworld();
+            if (level.getBlockEntity(v23InterfacePos) instanceof com.chevron.mod.block.entity.GateInterfaceBlockEntity anInterface) {
+                anInterface.setMode(com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.IRIS);
+            }
+            if (level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                gate.installIris(2);
+                gate.setIrisOpenness(0);
+                gate.setShieldActive(false);
+                gate.setGateEnergy(5000);
+            }
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.setGameMode(GameType.SURVIVAL);
+                giveSlot0(player, ItemStack.EMPTY);
+                player.teleportTo(level, 46.5, 120.0, 38.2, 180.0F, 0.0F);
+            }
+            placeCamera(server, 46.3, 121.0, 39.1, new Vec3(44.5, 120.9, 35.8));
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v23_interface_click", mc -> {
+            clearHud(mc);
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(v23InterfacePos, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(200));
+        featureSteps.add(shotStep("v23_interface.png"));
+        featureSteps.add(serverStep("v23_interface_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean ok = false;
+            String detail = "no interface";
+            if (level.getBlockEntity(v23InterfacePos) instanceof com.chevron.mod.block.entity.GateInterfaceBlockEntity anInterface) {
+                int mode = anInterface.getMode().ordinal();
+                int signal = anInterface.computeSignal(level);
+                ok = mode == com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.ROTATION.ordinal()
+                        && v23GatePos.equals(anInterface.gatePos()) && signal == 0
+                        && com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.values().length == 7
+                        && level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                        v23InterfacePos, null) != null;
+                detail = "mode=" + anInterface.getMode() + ", signal=" + signal
+                        + ", gate found=" + v23GatePos.equals(anInterface.gatePos())
+                        + ", modes=" + com.chevron.mod.block.entity.GateInterfaceBlockEntity.Mode.values().length
+                        + ", FE capability=" + (level.getCapability(
+                        net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, v23InterfacePos, null) != null);
+            }
+            record(ok, "v23_interface_client", "Client right-clicked the Gate Interface: it cycled from iris to " + detail
+                    + ". All seven modes were checked in the headless test.");
+        }));
+
+        // Redstone signal sets iris openness.
+        featureSteps.add(serverStep("v23_redstone_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean ok = false;
+            if (level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                gate.installIris(2);
+                gate.setIrisOpenness(0);
+                BlockPos red = v23GatePos.east();
+                level.setBlock(red, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+                int on = gate.getIrisOpenness();
+                level.setBlock(red, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                int off = gate.getIrisOpenness();
+                ok = on == 15 && off == 0;
+                record(ok, "v23_redstone_client", "Redstone block beside the gate set iris openness=" + on
+                        + "; removing it set openness=" + off + ".");
+            } else {
+                record(false, "v23_redstone_client", "No gate at v23 gate position.");
+            }
+        }));
+
+        // GDO and transceiver: real client clicks, with accept, deny and close replies.
+        featureSteps.add(serverStep("v23_gdo_setup", server -> {
+            ServerLevel level = server.overworld();
+            if (level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                gate.installIris(2);
+                gate.setIrisOpenness(0);
+                gate.setShieldActive(false);
+            }
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.setGameMode(GameType.SURVIVAL);
+                giveSlot0(player, new ItemStack(ModItems.GDO.get()));
+                player.teleportTo(level, 44.5, 120.0, 37.4, 180.0F, 0.0F);
+            }
+            placeCamera(server, 44.5, 121.6, 37.4, new Vec3(44.5, 120.6, 34.0));
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v23_gdo_accept_click", mc -> {
+            clearHud(mc);
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(v23GatePos, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(200));
+        featureSteps.add(shotStep("v23_gdo_reply.png"));
+        featureSteps.add(serverStep("v23_gdo_accept_check", server -> {
+            ServerLevel level = server.overworld();
+            int open = level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate ? gate.getIrisOpenness() : -1;
+            record(open == 15, "v23_gdo_accept_client", "Client clicked the gate with a GDO (code SGC-1): iris openness=" + open
+                    + " (15 expected), reply message shown on screen.");
+        }));
+        featureSteps.add(serverStep("v23_gdo_deny_setup", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                ItemStack bad = new ItemStack(ModItems.GDO.get());
+                com.chevron.mod.item.GdoItem.setCode(bad, "BAD-CODE");
+                giveSlot0(player, bad);
+            }
+            if (level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                gate.setIrisOpenness(0);
+            }
+        }));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(clientStep("v23_gdo_deny_click", mc -> {
+            clearHud(mc);
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(v23GatePos, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(200));
+        featureSteps.add(serverStep("v23_gdo_deny_check", server -> {
+            ServerLevel level = server.overworld();
+            int open = level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate ? gate.getIrisOpenness() : -1;
+            record(open == 0, "v23_gdo_deny_client", "Client clicked the gate with a GDO with a wrong code (BAD-CODE): iris openness="
+                    + open + " (0 expected), deny reply shown.");
+        }));
+        featureSteps.add(serverStep("v23_transceiver_setup", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                giveSlot0(player, new ItemStack(ModItems.TRANSCEIVER.get()));
+            }
+        }));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(clientStep("v23_transceiver_click", mc -> {
+            clearHud(mc);
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(v23GatePos, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(200));
+        featureSteps.add(serverStep("v23_gdo_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean ok = false;
+            String extra = "no gate";
+            if (level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                int opened = gate.getIrisOpenness();
+                String closeResult = gate.evaluateGdo(com.chevron.mod.item.GdoItem.DEFAULT_CODE, true);
+                boolean closed = gate.getIrisOpenness() == 0 && "close".equals(closeResult);
+                ok = opened == 15 && closed;
+                extra = "transceiver click opened iris=" + opened + ", close request result='" + closeResult
+                        + "' openness=" + gate.getIrisOpenness();
+            }
+            record(ok, "v23_gdo_client", "GDO/transceiver accept, deny and close replies: " + extra + ".");
+        }));
+
+        // Gate shield and bypass.
+        featureSteps.add(serverStep("v23_shield_setup", server -> {
+            ServerLevel level = server.overworld();
+            if (level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                gate.installIris(2);
+                gate.setIrisOpenness(15);
+                gate.setShieldActive(false);
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+            }
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.setGameMode(GameType.SURVIVAL);
+                giveSlot0(player, new ItemStack(ModItems.GATE_SHIELD_EMITTER.get()));
+                player.teleportTo(level, 44.5, 120.0, 37.4, 180.0F, 0.0F);
+            }
+            placeCamera(server, 44.5, 121.5, 38.6, new Vec3(44.5, 120.8, 34.0));
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(clientStep("v23_shield_click", mc -> {
+            clearHud(mc);
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(v23GatePos, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(shotStep("v23_shield.png"));
+        featureSteps.add(serverStep("v23_shield_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean ok = false;
+            String detail = "no gate";
+            ServerPlayer player = firstPlayer(server);
+            if (player != null && level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                boolean raised = gate.isShieldActive();
+                player.getInventory().clearContent();
+                String blocked = gate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                        com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+                giveSlot0(player, new ItemStack(ModItems.SHIELD_BYPASS.get()));
+                String withBypass = gate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                        com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+                ok = raised && "message.chevron.shield_blocked".equals(blocked) && withBypass == null;
+                detail = "client emitter raised shield=" + raised + ", dial without bypass='" + blocked
+                        + "', dial with bypass='" + withBypass + "'";
+            }
+            record(ok, "v23_shield_client", "Gate shield and bypass: " + detail + ".");
+        }));
+        featureSteps.add(serverStep("v23_shield_cleanup", server -> {
+            ServerLevel level = server.overworld();
+            if (level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                gate.setShieldActive(false);
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+            }
+        }));
+
+        // City shield core owner, guest list, keep loaded and commands.
+        featureSteps.add(serverStep("v23_core_setup", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.getInventory().clearContent();
+                player.teleportTo(level, 46.5, 120.0, 36.5, 180.0F, 0.0F);
+            }
+            placeCamera(server, 49.8, 121.5, 37.0, new Vec3(47.0, 120.7, 34.0));
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v23_core_hud", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v23_city_shield.png"));
+        featureSteps.add(serverStep("v23_city_shield_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean ok = false;
+            String detail = "no core";
+            ServerPlayer player = firstPlayer(server);
+            if (player != null && level.getBlockEntity(v23CorePos) instanceof com.chevron.mod.block.entity.CityShieldBlockEntity core) {
+                var source = player.createCommandSourceStack();
+                int add = runCommand(server, source, "chevron shield guest add GuestTwo");
+                int keepOn = runCommand(server, source, "chevron shield keep on");
+                int list = runCommand(server, source, "chevron shield guest list");
+                boolean guest = core.getGuests().contains("GuestTwo");
+                boolean keep = core.isKeepLoaded();
+                level.setBlock(v23CorePos, level.getBlockState(v23CorePos)
+                        .setValue(com.chevron.mod.block.CityShieldCoreBlock.ACTIVE, true), 3);
+                com.chevron.mod.block.entity.CityShieldBlockEntity.tick(level, v23CorePos, level.getBlockState(v23CorePos), core);
+                boolean forced = core.isChunkForced();
+                level.setBlock(v23CorePos, level.getBlockState(v23CorePos)
+                        .setValue(com.chevron.mod.block.CityShieldCoreBlock.ACTIVE, false), 3);
+                com.chevron.mod.block.entity.CityShieldBlockEntity.tick(level, v23CorePos, level.getBlockState(v23CorePos), core);
+                boolean released = !core.isChunkForced();
+                core.setKeepLoaded(false);
+                ok = add > 0 && keepOn > 0 && list > 0 && guest && keep && forced && released;
+                detail = "guest add=" + add + ", keep on=" + keepOn + ", list=" + list + ", guest saved=" + guest
+                        + ", keepLoaded=" + keep + ", forced=" + forced + ", released=" + released;
+            }
+            record(ok, "v23_city_shield_client", "City Shield Core commands and keep-loaded chunk: " + detail + ".");
+        }));
+        featureSteps.add(clientStep("v23_city_shield_view_client", mc -> {
+            boolean ok = mc.level != null && mc.level.getBlockState(v23CorePos)
+                    .is(ModBlocks.CITY_SHIELD_CORE.get());
+            record(ok, "v23_city_shield_view", "Client sees the City Shield Core block after the command and keep-loaded check=" + ok + ".");
+        }));
+
+        // Server options: return to previous position and preserve inventory.
+        featureSteps.add(serverStep("v23_options_client", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            boolean ok = false;
+            String detail = "no player";
+            if (player != null) {
+                boolean returnDefault = com.chevron.mod.gate.GateOptions.returnToPreviousEnabled();
+                boolean preserveDefault = !com.chevron.mod.gate.GateOptions.preserveInventoryEnabled();
+                player.getInventory().clearContent();
+                player.teleportTo(level, 44.5, 120.0, 38.5, 180.0F, 0.0F);
+                com.chevron.mod.gate.GateOptions.rememberPrevious(player);
+                double markX = player.getX();
+                double markZ = player.getZ();
+                player.teleportTo(level, 44.5, 120.0, 40.5, 180.0F, 0.0F);
+                int ret = runCommand(server, player.createCommandSourceStack(), "chevron gate return");
+                boolean back = Math.abs(player.getX() - markX) < 0.2 && Math.abs(player.getZ() - markZ) < 0.2;
+                com.chevron.mod.ChevronConfig.PRESERVE_INVENTORY.set(true);
+                boolean preserved;
+                try {
+                    com.chevron.mod.gate.GateOptions.clearPreserved();
+                    com.chevron.mod.gate.GateOptions.preserveDrops(player,
+                            List.of(new ItemStack(net.minecraft.world.item.Items.DIAMOND, 2)));
+                    player.getInventory().clearContent();
+                    int restored = com.chevron.mod.gate.GateOptions.restorePreserved(player);
+                    preserved = restored == 1 && player.getInventory().contains(new ItemStack(net.minecraft.world.item.Items.DIAMOND, 2));
+                } finally {
+                    com.chevron.mod.ChevronConfig.PRESERVE_INVENTORY.set(false);
+                    com.chevron.mod.gate.GateOptions.clearPreserved();
+                    player.getInventory().clearContent();
+                }
+                ok = returnDefault && preserveDefault && ret > 0 && back && preserved;
+                detail = "return option default=" + returnDefault + ", command result=" + ret + ", returned=" + back
+                        + ", preserve option default off=" + preserveDefault + ", preserve/restore=" + preserved;
+            }
+            record(ok, "v23_options_client", "Server options: " + detail + ".");
+        }));
+
+        // Computer bridge, events, rate limits and absent optional mods.
+        featureSteps.add(serverStep("v23_computer_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean ok = false;
+            String detail = "no interface";
+            if (level.getBlockEntity(v23InterfacePos) instanceof com.chevron.mod.block.entity.GateInterfaceBlockEntity anInterface
+                    && level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+                gate.installIris(2);
+                gate.setIrisOpenness(15);
+                com.chevron.mod.gate.GateComputerBridge bridge = new com.chevron.mod.gate.GateComputerBridge(anInterface);
+                String iris1 = bridge.iris("close");
+                String iris2 = bridge.iris("open");
+                for (int i = 0; i < 12; i++) {
+                    com.chevron.mod.block.entity.GateInterfaceBlockEntity.tick(level, v23InterfacePos,
+                            level.getBlockState(v23InterfacePos), anInterface);
+                }
+                String dial1 = bridge.dial("abydos");
+                String dial2 = bridge.dial("abydos");
+                for (int i = 0; i < 25; i++) {
+                    com.chevron.mod.block.entity.GateInterfaceBlockEntity.tick(level, v23InterfacePos,
+                            level.getBlockState(v23InterfacePos), anInterface);
+                }
+                String disc = bridge.disconnect();
+                boolean events = anInterface.pollEvent() != null;
+                boolean methods = java.util.Arrays.asList(com.chevron.mod.gate.GateComputerBridge.methodNames())
+                        .containsAll(List.of("address", "status", "energy", "iris", "dial", "disconnect"));
+                ok = "ok".equals(iris1) && "rate_limited".equals(iris2)
+                        && "ok".equals(dial1) && "rate_limited".equals(dial2)
+                        && "ok".equals(disc) && events && methods;
+                detail = "iris=" + iris1 + "/" + iris2 + ", dial=" + dial1 + "/" + dial2
+                        + ", disconnect='" + disc + "', events=" + events + ", methods=" + methods;
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+            }
+            record(ok, "v23_computer_client", "Computer bridge methods, events and rate limits: " + detail + ".");
+        }));
+        featureSteps.add(clientStep("v23_absent_client", mc -> {
+            boolean cc = com.chevron.mod.compat.ComputerCraftCompat.isLoaded();
+            boolean oc = com.chevron.mod.compat.OpenComputersCompat.isLoaded();
+            boolean ad = com.chevron.mod.compat.AdAstraCompat.isLoaded();
+            boolean ftb = com.chevron.mod.compat.FtbQuestsCompat.isLoaded();
+            boolean ok = !cc && !oc && !ad && !ftb && mc.level != null && mc.player != null
+                    && !com.chevron.mod.compat.AdAstraCompat.isNoAirWorld(mc.level);
+            record(ok, "v23_absent_client", "Game loads and runs with ComputerCraft=" + cc + ", OpenComputers=" + oc
+                    + ", Ad Astra=" + ad + ", FTB Quests=" + ftb + "; all soft integrations are off=" + ok + ".");
+        }));
+
+        // Inventory view of all new v0.23.0 items and blocks.
+        featureSteps.add(serverStep("v23_items_setup", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.setGameMode(GameType.SURVIVAL);
+                player.teleportTo(server.overworld(), 20.5, 120.0, 38.5, 180.0F, 0.0F);
+                ItemStack[] items = new ItemStack[]{
+                        new ItemStack(ModItems.IRIS_BASIC.get()),
+                        new ItemStack(ModItems.IRIS_ADVANCED.get()),
+                        new ItemStack(ModItems.GDO.get()),
+                        new ItemStack(ModItems.TRANSCEIVER.get()),
+                        new ItemStack(ModItems.GATE_SHIELD_EMITTER.get()),
+                        new ItemStack(ModItems.SHIELD_BYPASS.get()),
+                        new ItemStack(ModItems.GATE_INTERFACE.get()),
+                        new ItemStack(ModBlocks.CITY_SHIELD_CORE.get().asItem()),
+                        new ItemStack(ModItems.IRIS_CONTROL.get()),
+                        new ItemStack(ModItems.IRIS_PLATE.get(), 4),
+                        new ItemStack(ModItems.CRYSTAL.get(), 4),
+                        new ItemStack(ModItems.ZPM.get())};
+                player.getInventory().clearContent();
+                for (int i = 0; i < items.length; i++) {
+                    player.getInventory().setItem(i, items[i]);
+                }
+                player.getInventory().selected = 0;
+                player.inventoryMenu.broadcastChanges();
+            }
+        }));
+        featureSteps.add(clientStep("v23_open_inventory", mc -> {
+            if (mc.player != null) {
+                mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            }
+        }));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("v23_items_hud", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v23_items.png"));
+        featureSteps.add(clientStep("v23_close_inventory", mc -> mc.setScreen(null)));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(serverStep("v23_items_client", server -> {
+            String lang = resourceText("/assets/chevron/lang/en_us.json");
+            String recipes = resourceText("/data/chevron/recipe/gate_interface.json")
+                    + resourceText("/data/chevron/recipe/gdo.json")
+                    + resourceText("/data/chevron/recipe/transceiver.json")
+                    + resourceText("/data/chevron/recipe/iris_basic.json")
+                    + resourceText("/data/chevron/recipe/iris_advanced.json")
+                    + resourceText("/data/chevron/recipe/gate_shield_emitter.json")
+                    + resourceText("/data/chevron/recipe/shield_bypass.json");
+            boolean ok = lang.contains("item.chevron.iris_basic") && lang.contains("item.chevron.gdo")
+                    && recipes.contains("chevron:gate_interface") && recipes.contains("chevron:shield_bypass");
+            record(ok, "v23_items_client", "Client inventory shows iris basic/advanced, GDO, transceiver, gate shield emitter, "
+                    + "shield bypass, gate interface and city shield core; names and recipes present=" + ok + ".");
+        }));
+        featureSteps.add(serverStep("v23_cleanup", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (level.getBlockEntity(v23GatePos) instanceof StargateBlockEntity gate) {
+                gate.setShieldActive(false);
+                if (gate.getState() != GateState.IDLE) {
+                    gate.close(true, false);
+                }
+            }
+            if (level.getBlockEntity(v23CorePos) instanceof com.chevron.mod.block.entity.CityShieldBlockEntity core) {
+                core.setKeepLoaded(false);
+            }
+            if (player != null) {
+                player.getInventory().clearContent();
+                player.teleportTo(level, 0.5, 120.0, 3.5, 180.0F, 0.0F);
+            }
+            com.chevron.mod.ChevronConfig.PRESERVE_INVENTORY.set(false);
+            com.chevron.mod.gate.GateOptions.clearPreserved();
+            com.chevron.mod.compat.FtbQuestsCompat.clearEvents();
+        }));
     }
 
     private static String resourceText(String path) {

@@ -126,6 +126,11 @@ CAPTIONS = {
     "mob_traveler.png": ("Traveler close-up (v0.25.0)", "Close-up of the traveler villager profession with Stargate trades."),
     "v25_rules_worlds.png": ("Rule worlds raid and hazard (v0.25.0)", "Ignis treasure taken: the world turns hostile, Jaffa raid and Tempest lightning strikes nearby."),
     "v25_galaxy_record.png": ("Galaxy Record screen (v0.25.0)", "The readable Galaxy Record screen with gates used, treasures taken, System Lords angered and raids."),
+    "v26_manual_endgame.png": ("Field Manual with gene and address hunt (v0.26.0)", "The Field Manual page showing the Ancient gene line (temporary therapy active) and the address hunt line (3 of 3 fragments, hidden address learned)."),
+    "v26_gene_sites.png": ("Gene-locked sites (v0.26.0)", "The Ancient outpost building and the dormant ship above its landing dock in the test area."),
+    "v26_expedition.png": ("Expedition site wave one (v0.26.0)", "Expedition wave beacon, rest point and wave enemies in the gate-reached expedition site."),
+    "v26_api_record.png": ("Galaxy Record with addon line (v0.26.0)", "The Galaxy Record screen showing an addon record line registered through the public API."),
+    "v26_dungeon_run.png": ("Seeded Dungeon Run screen (v0.26.0)", "The seeded dungeon run result screen with run title, address, seed, room plan and result."),
 }
 
 ORDER = list(CAPTIONS.keys())

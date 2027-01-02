@@ -41,6 +41,7 @@ public final class ChevronClient {
         event.registerEntityRenderer(ModEntities.ASGARD.get(), AsgardRenderer::new);
         event.registerEntityRenderer(ModEntities.ORI_PRIOR.get(), OriPriorRenderer::new);
         event.registerEntityRenderer(ModEntities.SHIP.get(), ShipRenderer::new);
+        event.registerEntityRenderer(ModEntities.DORMANT_SHIP.get(), ShipRenderer::new);
         event.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
         event.registerEntityRenderer(ModEntities.GRENADE.get(), GrenadeRenderer::new);
         event.registerEntityRenderer(ModEntities.PACK_BEAST.get(), context -> new CreatureRenderer<>(context, "pack_beast"));

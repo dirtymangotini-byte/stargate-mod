@@ -59,8 +59,10 @@ public final class ManualScreen extends Screen {
             }
             y += 18;
         }
+        graphics.drawCenteredString(font, Component.literal(EndgameClient.geneLine()), width / 2, height - 92, 0x9FFFD0);
+        graphics.drawCenteredString(font, Component.literal(EndgameClient.huntLine()), width / 2, height - 80, 0xFFE08A);
         graphics.drawCenteredString(font, Component.translatable("manual.chevron.page_number", page + 1, PAGES),
-                width / 2, height - 74, 0xAAAAAA);
+                width / 2, height - 66, 0xAAAAAA);
     }
 
     private void play() {

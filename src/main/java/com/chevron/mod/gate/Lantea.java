@@ -42,7 +42,8 @@ public final class Lantea {
     public static BlockPos ensureGate(ServerLevel level) {
         BlockPos gatePos = GateTerrain.ensureGate(level, GATE_SITE, GATE_FACING, Blocks.STONE, true);
         GateSites.ensure(level, GateSites.LANTEA, gatePos, GATE_FACING);
-        com.chevron.mod.world.WorldStructures.ensure(level, "lantea", gatePos, GATE_FACING);
+        com.chevron.mod.world.        WorldStructures.ensure(level, "lantea", gatePos, GATE_FACING);
+        com.chevron.mod.world.EndgameStructures.ensureDormantDock(level, gatePos, GATE_FACING);
         GateSavedData.get(level).register(level.dimension(), gatePos);
         return gatePos;
     }

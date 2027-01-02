@@ -1,0 +1,23 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.example'
+version = '1.0.0'
+
+def rootProps = new Properties()
+file('../../gradle.properties').withInputStream { rootProps.load(it) }
+def chevronVersion = rootProps.getProperty('mod_version', '0.26.0').trim()
+
+dependencies {
+    implementation files("../../build/libs/chevron-${chevronVersion}.jar")
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}

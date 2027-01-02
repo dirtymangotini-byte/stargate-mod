@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="exampleaddon"
+version="1.0.0"
+displayName="Chevron Example Addon"
+description="Small working example addon for the Chevron addon API."
+
+[[dependencies.chevron]]
+modId="chevron"
+type="required"
+versionRange="[0.26.0,)"
+ordering="AFTER"
+side="BOTH"

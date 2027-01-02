@@ -65,9 +65,12 @@ public final class ModVillagers {
             t2.add((entity, random) -> new MerchantOffer(new ItemCost(Items.EMERALD, 18),
                     new ItemStack(ModItems.STAR_SHARD.get()), 3, 10, 0.05F));
             registeredTrades = t1.size() + t2.size();
+            addApiTrades(event, "chevron:traveler");
             return;
         }
         if (event.getType() != GATE_KEEPER.get()) {
+            addApiTrades(event, net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(event.getType()) == null
+                    ? "" : net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(event.getType()).toString());
             return;
         }
         List<VillagerTrades.ItemListing> level1 = event.getTrades().get(1);
@@ -87,6 +90,25 @@ public final class ModVillagers {
         level2.add((entity, random) -> new MerchantOffer(new ItemCost(Items.EMERALD, 8),
                 new ItemStack(ModItems.ADDRESS_BOOK.get()), 3, 8, 0.05F));
         registeredTrades = level1.size() + level2.size();
+        addApiTrades(event, "chevron:gate_keeper");
+    }
+
+    /** Adds trades registered through the addon API. Nothing is added when no addon registered trades. */
+    private static void addApiTrades(VillagerTradesEvent event, String professionId) {
+        for (com.chevron.mod.api.ChevronApi.TradeDef trade : com.chevron.mod.api.ChevronApiHooks.tradesFor(professionId)) {
+            int level = Math.max(1, Math.min(5, trade.level()));
+            if (!event.getTrades().containsKey(level)) {
+                continue;
+            }
+            var costItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(trade.costItem()));
+            var resultItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(trade.resultItem()));
+            if (costItem == null || costItem == Items.AIR || resultItem == null || resultItem == Items.AIR) {
+                continue;
+            }
+            event.getTrades().get(level).add((entity, random) -> new MerchantOffer(
+                    new ItemCost(costItem, Math.max(1, trade.costCount())),
+                    new ItemStack(resultItem, Math.max(1, trade.resultCount())), 6, 4, 0.05F));
+        }
     }
 
     private ModVillagers() {

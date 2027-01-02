@@ -89,6 +89,15 @@ public final class ModBlockEntities {
                     .of(com.chevron.mod.block.entity.GateInterfaceBlockEntity::new, ModBlocks.GATE_INTERFACE.get())
                     .build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.chevron.mod.block.entity.ControlChairBlockEntity>> CONTROL_CHAIR =
+            BLOCK_ENTITIES.register("control_chair", () -> BlockEntityType.Builder
+                    .of(com.chevron.mod.block.entity.ControlChairBlockEntity::new, ModBlocks.CONTROL_CHAIR.get())
+                    .build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.chevron.mod.block.entity.DungeonRunBlockEntity>> DUNGEON_RUN =
+            BLOCK_ENTITIES.register("dungeon_run", () -> BlockEntityType.Builder
+                    .of(com.chevron.mod.block.entity.DungeonRunBlockEntity::new, ModBlocks.DUNGEON_RUN.get())
+                    .build(null));
+
     private ModBlockEntities() {
     }
 }

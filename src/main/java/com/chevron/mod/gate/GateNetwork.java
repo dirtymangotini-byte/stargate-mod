@@ -138,6 +138,7 @@ public final class GateNetwork {
         addRegion(new Region("destiny_region", UNIVERSE, Set.of(dimId(Destiny.DIMENSION)), "destiny", "universe"));
         addRegion(new Region("ignis_region", MILKY_WAY, Set.of(dimId(com.chevron.mod.world.Ignis.DIMENSION)), "ignis", "milky_way"));
         addRegion(new Region("tempest_region", MILKY_WAY, Set.of(dimId(com.chevron.mod.world.Tempest.DIMENSION)), "tempest", "milky_way"));
+        addRegion(new Region("expedition_region", MILKY_WAY, Set.of(dimId(com.chevron.mod.world.Expedition.DIMENSION)), "expedition", "milky_way"));
         BASE_GALAXIES.putAll(GALAXIES);
         BASE_REGIONS.putAll(REGIONS);
         BASE_DIM_GALAXY.putAll(DIMENSION_GALAXY);

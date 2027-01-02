@@ -38,6 +38,25 @@ public final class ChevronNetwork {
         event.registrar("1").playToClient(RingStatePayload.TYPE, RingStatePayload.STREAM_CODEC, ChevronNetwork::handleRingState);
         event.registrar("1").playToServer(RingActionPayload.TYPE, RingActionPayload.STREAM_CODEC, ChevronNetwork::handleRingAction);
         event.registrar("1").playToClient(GalaxyStatePayload.TYPE, GalaxyStatePayload.STREAM_CODEC, ChevronNetwork::handleGalaxyState);
+        event.registrar("1").playToClient(EndgameStatePayload.TYPE, EndgameStatePayload.STREAM_CODEC, ChevronNetwork::handleEndgameState);
+        event.registrar("1").playToClient(DungeonRunPayload.TYPE, DungeonRunPayload.STREAM_CODEC, ChevronNetwork::handleDungeonRun);
+    }
+
+    private static void handleEndgameState(EndgameStatePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+                com.chevron.mod.client.EndgameClient.apply(payload.rolled(), payload.carrier(),
+                        payload.therapyTicks(), payload.fragments(), payload.hiddenKnown());
+            }
+        });
+    }
+
+    private static void handleDungeonRun(DungeonRunPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+                com.chevron.mod.client.DungeonRunScreen.open(payload.text(), payload.title());
+            }
+        });
     }
 
 

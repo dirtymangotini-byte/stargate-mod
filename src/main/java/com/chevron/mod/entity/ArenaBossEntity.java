@@ -93,6 +93,10 @@ public final class ArenaBossEntity extends PathfinderMob {
                     new ItemStack(com.chevron.mod.registry.ModItems.STAR_SHARD.get(), 1));
             drop.setDefaultPickUpDelay();
             this.level().addFreshEntity(drop);
+            ItemEntity fragment = new ItemEntity(this.level(), this.getX(), this.getY() + 0.5, this.getZ(),
+                    new ItemStack(com.chevron.mod.registry.ModItems.ADDRESS_FRAGMENT_THREE.get(), 1));
+            fragment.setDefaultPickUpDelay();
+            this.level().addFreshEntity(fragment);
         }
         super.die(source);
     }

@@ -355,6 +355,10 @@ public final class GateSavedData extends SavedData {
         if (GateAddresses.isShowWorld(id)) {
             return GateAddresses.englishName(id);
         }
+        com.chevron.mod.gate.GateAddress apiGate = com.chevron.mod.api.ChevronApiHooks.gate(id).orElse(null);
+        if (apiGate != null && com.chevron.mod.api.ChevronApi.gate(id) != null) {
+            return com.chevron.mod.api.ChevronApi.gate(id).displayName();
+        }
         GeneratedWorlds.Planet planet = generated(id);
         if (planet != null) {
             return planet.defaultName();

@@ -338,6 +338,10 @@ public final class StargateBlockEntity extends BlockEntity {
             targetPos = com.chevron.mod.world.Ignis.ensureGate(targetLevel);
         } else if (com.chevron.mod.world.Tempest.isTempest(address.dimension())) {
             targetPos = com.chevron.mod.world.Tempest.ensureGate(targetLevel);
+        } else if (com.chevron.mod.world.Expedition.isExpedition(address.dimension())) {
+            targetPos = com.chevron.mod.world.Expedition.ensureGate(targetLevel);
+        } else if (com.chevron.mod.api.ChevronApi.gate(address.id()) != null) {
+            targetPos = saved.find(targetLevel);
         } else {
             targetPos = saved.find(targetLevel);
         }

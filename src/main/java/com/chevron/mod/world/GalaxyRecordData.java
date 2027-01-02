@@ -251,12 +251,16 @@ public final class GalaxyRecordData extends SavedData {
         int lords = entry == null ? 0 : entry.lordsAngered;
         String lordNames = entry == null || entry.lords.isEmpty() ? "none" : String.join(", ", entry.lords);
         String treasureNames = entry == null || entry.treasures.isEmpty() ? "none" : String.join(", ", entry.treasures);
-        return "Galaxy Record\n"
+        StringBuilder builder = new StringBuilder("Galaxy Record\n"
                 + "Gates used: " + gates + "\n"
                 + "Treasures taken: " + treasures + " (" + treasureNames + ")\n"
                 + "System Lords angered: " + lords + " (" + lordNames + ")\n"
                 + "Raids on gates and worlds: " + raids + "\n"
                 + "Ignis hostile: " + (ignisHostile ? "yes" : "no") + "\n"
-                + "Tempest lightning strikes: " + hazardStrikes;
+                + "Tempest lightning strikes: " + hazardStrikes);
+        for (String line : com.chevron.mod.api.ChevronApiHooks.extraGalaxyLines(player)) {
+            builder.append('\n').append(line);
+        }
+        return builder.toString();
     }
 }

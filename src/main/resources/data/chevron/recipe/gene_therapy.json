@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chevron:crystal"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    },
+    {
+      "item": "chevron:naquadah_nugget"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:gene_therapy"
+  }
+}

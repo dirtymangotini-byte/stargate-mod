@@ -29,6 +29,7 @@ public final class GalaxyRecordItem extends Item {
                 && player instanceof ServerPlayer serverPlayer) {
             GalaxyRecordData data = GalaxyRecordData.get(serverLevel);
             PacketDistributor.sendToPlayer(serverPlayer, new GalaxyStatePayload(data.summary(serverPlayer)));
+            com.chevron.mod.api.ChevronApiHooks.galaxyRecordRead(serverPlayer);
             serverPlayer.displayClientMessage(Component.translatable("message.chevron.galaxy_record_open"), true);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

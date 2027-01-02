@@ -60,7 +60,7 @@ public final class WorldStructures {
         }
         set(level, base.below(), marker.defaultBlockState());
         if (!world.equals("ignis")) {
-            ensureChest(level, chest);
+            ensureChest(level, world, chest);
         }
         placeNpc(level, world, base, spawn);
         spawnBoss(level, world, spawn);
@@ -520,13 +520,18 @@ public final class WorldStructures {
         level.addFreshEntity(villager);
     }
 
-    private static void ensureChest(ServerLevel level, BlockPos pos) {
+    private static void ensureChest(ServerLevel level, String world, BlockPos pos) {
         if (level.getBlockState(pos).is(Blocks.CHEST)) {
             return;
         }
         set(level, pos, Blocks.CHEST.defaultBlockState());
         if (level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity chest) {
-            chest.setLootTable(LOOT, level.random.nextLong());
+            ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table = LOOT;
+            if (world.equals("abydos") || world.equals("lantea")) {
+                table = ResourceKey.create(Registries.LOOT_TABLE,
+                        ResourceLocation.fromNamespaceAndPath("chevron", "chests/landmark_" + world));
+            }
+            chest.setLootTable(table, level.random.nextLong());
         }
     }
 

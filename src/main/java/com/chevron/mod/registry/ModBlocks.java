@@ -380,6 +380,34 @@ public final class ModBlocks {
             () -> new com.chevron.mod.block.FacingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD)
                     .strength(3.5F, 8.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)));
 
+    // ---- v0.26.0: endgame and API ----
+    public static final DeferredBlock<com.chevron.mod.block.ControlChairBlock> CONTROL_CHAIR = BLOCKS.register("control_chair",
+            () -> new com.chevron.mod.block.ControlChairBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(4.0F, 30.0F).sound(SoundType.METAL)
+                    .noOcclusion().lightLevel(state -> 7)));
+    public static final DeferredBlock<com.chevron.mod.block.ExpeditionBeaconBlock> EXPEDITION_BEACON_ONE = BLOCKS.register("expedition_beacon_one",
+            () -> new com.chevron.mod.block.ExpeditionBeaconBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 10.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> 9), 1));
+    public static final DeferredBlock<com.chevron.mod.block.ExpeditionBeaconBlock> EXPEDITION_BEACON_TWO = BLOCKS.register("expedition_beacon_two",
+            () -> new com.chevron.mod.block.ExpeditionBeaconBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 10.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> 9), 2));
+    public static final DeferredBlock<com.chevron.mod.block.ExpeditionBeaconBlock> EXPEDITION_BEACON_THREE = BLOCKS.register("expedition_beacon_three",
+            () -> new com.chevron.mod.block.ExpeditionBeaconBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 10.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> 9), 3));
+    public static final DeferredBlock<com.chevron.mod.block.ExpeditionRestBlock> EXPEDITION_REST = BLOCKS.register("expedition_rest",
+            () -> new com.chevron.mod.block.ExpeditionRestBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(2.5F, 6.0F).sound(SoundType.STONE).lightLevel(state -> 8)));
+    public static final DeferredBlock<com.chevron.mod.block.ExpeditionCacheBlock> EXPEDITION_CACHE = BLOCKS.register("expedition_cache",
+            () -> new com.chevron.mod.block.ExpeditionCacheBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD).strength(4.0F, 20.0F).sound(SoundType.METAL).lightLevel(state -> 11)));
+    public static final DeferredBlock<com.chevron.mod.block.DungeonRunBlock> DUNGEON_RUN = BLOCKS.register("dungeon_run",
+            () -> new com.chevron.mod.block.DungeonRunBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE).strength(3.5F, 12.0F).sound(SoundType.STONE)
+                    .noOcclusion().lightLevel(state -> 7)));
+
     private static DeferredBlock<Block> atlantisBlock(String name, float strength, MapColor color) {
         return BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of()
                 .mapColor(color)

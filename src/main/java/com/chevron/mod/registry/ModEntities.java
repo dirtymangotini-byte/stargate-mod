@@ -145,6 +145,14 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("chevron:arena_boss"));
 
+    /** Dormant ship site entity. Uses the ship class with the dormant flag set. */
+    public static final DeferredHolder<EntityType<?>, EntityType<ShipEntity>> DORMANT_SHIP =
+            ENTITY_TYPES.register("dormant_ship", () -> EntityType.Builder
+                    .of(ShipEntity::new, MobCategory.MISC)
+                    .sized(2.4F, 1.3F)
+                    .clientTrackingRange(10)
+                    .build("chevron:dormant_ship"));
+
     private ModEntities() {
     }
 }

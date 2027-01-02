@@ -2,6 +2,17 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.26.0] - 2027-01-02
+
+### Added
+- **Gene trait (Gap 12)**: rare Ancient gene trait rolled once per player on first join or first gate use, stored on the player and copied on respawn. The Field Manual shows the plain gene line on every page. Craftable gene scanner reads a player in chat. Craftable gene therapy lets a non-carrier pass gene locks for 2:00 (2400 ticks), shows the remaining time and wears off; the tooltip states the 2:00 time.
+- **Gene-locked places**: Ancient outpost with a control chair in Abydos. The chair has its own 4000 FE power supply (recharges 10 FE/tick), refuses non-carriers, spends 500 FE of its own buffer and dials the hidden expedition address. Dormant Ancient ship above a dock in Lantea: only a gene carrier can wake it; once awake it uses the normal ship flight and gate travel. Both sites are found in the world and both appear in the Address Book once discovered.
+- **Address hunt**: three fragments in three worlds. Abydos landmark chest holds fragment one, Lantea landmark chest holds fragment two, and the Chulak Arena Champion drops fragment three. All three combine (craft the Hidden Address Slate or use it) into the hidden expedition address; the Field Manual shows progress.
+- **Expedition site**: the new `chevron:expedition` dimension is reached by the hidden address. One site holds three wave beacons (three enemies per wave, next wave locked), a rest point that heals between waves, a reward chest room and a deepest room whose cache loot starts a 160-tick hazard: stay within 14 blocks and take 8 damage, or escape and stay safe.
+- **Seeded dungeon runs**: `dungeon_run` block stores an address and seed, generates a repeatable deterministic run with title, rooms and result, and opens the clear `DungeonRunScreen`. Same address and seed give the same run.
+- **Addon API (rest of Gap 11)**: public package `com.chevron.mod.api` with `ChevronApi` and `ChevronAddon`. Register worlds, gates, villager trades and galaxy record lines; listen to `GATE_TRAVEL`, `TREASURE_TAKEN`, `RAID_STARTED`, `GENE_ROLLED`, `DUNGEON_RUN_STARTED` and `GALAXY_RECORD_READ`. Doc page `API.md` and `docs/api.html`; working example addon in `examples/example-addon`, built in the release workflow. With nothing registered, addresses, trades, galaxy record text and behaviour are unchanged.
+- **Tests and docs (v0.26.0)**: 16 new `v26_*` headless checks (total 133) and 16 new client steps (7 explicit checks, 4 wait checks and 5 screenshots), so the total is 360 with 116 screenshots. Registry audit: 78 blocks, 174 items, 18 entities, 155 recipe results, 705 JSON files. CHANGELOG, README, TESTING, CREDITS, the site and the gallery are updated.
+
 ## [v0.25.0] - 2027-01-02
 
 ### Added

@@ -294,7 +294,7 @@ def build_index(recipes, items, world_info, json_count):
   <title>Chevron — Stargate mod for Minecraft 1.21.1 (NeoForge)</title>
   <meta name="description" content="Chevron is an unofficial Stargate mod for Minecraft 1.21.1 on NeoForge. Gates, nine gate worlds, ships, mobs, machines, 70 recipes and full tutorials.">
   <meta property="og:title" content="Chevron — Stargate mod for Minecraft 1.21.1">
-  <meta property="og:description" content="Dial the gate. Visit eleven worlds. Fly ships. Build the SGC. Download v{MOD_VERSION}.">
+  <meta property="og:description" content="Dial the gate. Visit twelve worlds. Fly ships. Build the SGC. Download v{MOD_VERSION}.">
   <meta property="og:image" content="assets/art/hero.png">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="assets/style.css">
@@ -307,6 +307,7 @@ def build_index(recipes, items, world_info, json_count):
   <nav aria-label="Main">
     <a href="#about">About</a>
     <a href="#gallery">Gallery</a>
+    <a href="api.html">Addon API</a>
     <a href="gallery.html">All screenshots</a>
     <a href="#worlds">Worlds</a>
     <a href="#power">Power</a>
@@ -334,10 +335,10 @@ def build_index(recipes, items, world_info, json_count):
       <p class="fine">Concept art below and in the gallery is original art for this project. It is not an in-game screenshot. The full automatic client test suite ran under Xvfb with software OpenGL; screenshots are in the gallery. <a href="#testing">Read what was tested.</a></p>
     </div>
     <div class="stats" aria-label="Mod content numbers">
-      <div><b>71</b><span>blocks</span></div>
+      <div><b>78</b><span>blocks</span></div>
       <div><b>{len(items)}</b><span>items</span></div>
-      <div><b>17</b><span>mobs &amp; entities</span></div>
-      <div><b>11</b><span>gate worlds</span></div>
+      <div><b>18</b><span>mobs &amp; entities</span></div>
+      <div><b>12</b><span>gate worlds</span></div>
       <div><b>7</b><span>ships</span></div>
       <div><b>{len(recipes)}</b><span>recipes</span></div>
     </div>
@@ -348,12 +349,13 @@ def build_index(recipes, items, world_info, json_count):
       <div class="split-text">
         <p class="eyebrow">The mod</p>
         <h2>A whole Stargate programme in one jar</h2>
-        <p>Chevron grows from a working gate and DHD into a full tech tree. Mine naquadah and trinium. Power the SGC base. Dial eleven worlds, from Abydos to Destiny plus the rule worlds Ignis and Tempest. Fight Jaffa, Replicators, Wraith and Ori Priors. Build Death Gliders, Ha'taks and a Daedalus-class cruiser.</p>
-        <p>Every address is real in the mod: the DHD and Address Book have buttons for ten destinations, travelers sell address tablets for the rule worlds Ignis and Tempest, and you can also type symbols by hand. Nine-chevron addresses (Destiny) need a charged ZPM. The mod adds {len(recipes)} recipes, loot tables and advancements.</p>
+        <p>Chevron grows from a working gate and DHD into a full tech tree. Mine naquadah and trinium. Power the SGC base. Dial twelve worlds, from Abydos and Destiny to the rule worlds Ignis and Tempest and the hidden expedition site. Fight Jaffa, Replicators, Wraith and Ori Priors. Build Death Gliders, Ha'taks and a Daedalus-class cruiser.</p>
+        <p>Every address is real in the mod: the DHD and Address Book have buttons for the known destinations, travelers sell address tablets for the rule worlds Ignis and Tempest, and a three-piece address hunt opens the hidden expedition site. You can also type symbols by hand. Nine-chevron addresses (Destiny) need a charged ZPM. The mod adds {len(recipes)} recipes, loot tables and advancements.</p>
         <ul class="check-list">
           <li><b>Gates:</b> Stargate, Pegasus Stargate, DHD, Address Book, Iris, Iris Control.</li>
           <li><b>Worlds:</b> Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny plus rule worlds Ignis (lava, turns hostile when its treasure is taken) and Tempest (one hazard: lightning under open sky).</li>
           <li><b>Mobs:</b> MALP, Jaffa, First Prime, System Lord, Tok'ra, Replicator, Wraith, Wraith Queen, Asgard, Ori Prior, Desert Pack Beast, Sand Lizard, Pyramid Warden, Arena Champion. Gate-keeper and traveler villagers have Stargate trades.</li>
+          <li><b>v0.26.0 endgame and API:</b> rare Ancient gene trait rolled once per player and kept on respawn, shown in the Field Manual; craftable gene scanner and 2-minute gene therapy with a tooltip; gene-locked Ancient outpost control chair with its own power supply that dials the expedition address; dormant ship that only a gene carrier can wake; three-piece address hunt across Abydos, Lantea and Chulak with hidden address; expedition site with three enemy waves, rest point, two reward rooms and a cache hazard to escape; seeded dungeon-run block with title and result screen; public addon API for worlds, gates, trades, galaxy record lines and events, with a doc page and a working example addon that builds in CI.</li>
           <li><b>v0.25.0 worlds and life:</b> own terrain setting, sky and fog per world; large original landmark structure and chest per world (Abydos pyramid and spires, Chulak arena, Lantea Atlantis-block ocean platform, Destiny corridors, Celestis Ori hall); two rule worlds; unique Pyramid Warden and three-phase Arena Champion with Jaffa adds; passive feedable desert pack beast and sand lizard; gate-keeper and traveler professions at structures; galaxy record saved data with raids and a readable Galaxy Record book screen.</li>
           <li><b>Ships:</b> Death Glider, Al'kesh, Ha'tak, Puddle Jumper, Wraith Dart, Hive Ship, Daedalus-class.</li>
           <li><b>v0.24.0 transit:</b> any Chevron ship or another mod's vehicle with a player rider passes an open gate by its bounding box at the event horizon and arrives far side with its riders; Puddle Jumper DHD with a 32-block dial range; ship cloak module that hides the ship to a faint shimmer for ZPM charge each second and turns off with no power; ship cabins keep air on no-air worlds, also with Ad Astra absent; config <code>puddleJumperDhdRange</code>, <code>shipCloakEnabled</code>, <code>shipCloakChargePerSecond</code>.</li>
@@ -383,7 +385,7 @@ def build_index(recipes, items, world_info, json_count):
     <div class="section-head">
       <p class="eyebrow">Gallery</p>
       <h2>Client test screenshots, concept art and real mod textures</h2>
-      <p class="section-sub">The first block holds real game-client screenshots from the v0.25.0 test. The large pictures below are original concept art, made for this page. The icon wall uses the real textures shipped in the mod jar.</p>
+      <p class="section-sub">The first block holds real game-client screenshots from the v0.26.0 test. The large pictures below are original concept art, made for this page. The icon wall uses the real textures shipped in the mod jar.</p>
     </div>
     <div class="gallery-grid">
       <figure class="gallery-card wide">
@@ -394,6 +396,14 @@ def build_index(recipes, items, world_info, json_count):
         <img src="assets/art/lantea.png" alt="Concept art of a Puddle Jumper over the ocean near a city" loading="lazy">
         <figcaption><b>Lantea.</b> Concept art. Not an in-game screenshot.</figcaption>
       </figure>
+    </div>
+    <h3>v0.26.0 client test screenshots</h3>
+    <div class="shot-grid">
+      <figure><img src="screenshots/client/v26_manual_endgame.png" alt="Field Manual with gene therapy and address hunt lines" loading="lazy"><figcaption>Field Manual: Ancient gene therapy line and address hunt 3 of 3, hidden address learned</figcaption></figure>
+      <figure><img src="screenshots/client/v26_gene_sites.png" alt="Ancient outpost control chair and dormant ship dock" loading="lazy"><figcaption>Ancient outpost building and the dormant ship above its dock</figcaption></figure>
+      <figure><img src="screenshots/client/v26_expedition.png" alt="Expedition site wave beacon, rest point and wave enemies" loading="lazy"><figcaption>Expedition site: wave beacon, rest point and first wave enemies</figcaption></figure>
+      <figure><img src="screenshots/client/v26_dungeon_run.png" alt="Seeded Dungeon Run result screen" loading="lazy"><figcaption>Seeded Dungeon Run screen: title, address, seed, rooms and result</figcaption></figure>
+      <figure><img src="screenshots/client/v26_api_record.png" alt="Galaxy Record screen with addon record line" loading="lazy"><figcaption>Galaxy Record screen with an addon line from the public API</figcaption></figure>
     </div>
     <h3>v0.25.0 client test screenshots</h3>
     <div class="shot-grid">
@@ -550,7 +560,7 @@ def build_index(recipes, items, world_info, json_count):
       <b>Machines on FE:</b> when an FE source is next to them, the <b>Transport Rings</b>, <b>Iris Control</b> and <b>City Shield Core</b> each fill their own FE buffer by one pull per tick, at the source's transfer rate. Costs come from the buffer: rings 5,000 FE per teleport (buffer 20,000 FE), iris 1,000 FE per move (buffer 5,000 FE), city shield 10,000 FE to raise plus 100 FE per second while raised (buffer 100,000 FE). If the buffer is too low, the action fails with a message that says how much FE it holds and that it is charging. A raised shield whose buffer runs empty lowers and tells nearby players. With no adjacent FE source, these blocks work free as before.<br><br>
       <b>In-game info:</b> hover over the rings, iris control, city shield core, generator, reactor controller or a ZPM to see its FE buffer, charging rule and costs in the item tooltip.<br><br>
       <b>Config file:</b> server owners can change FE rates, buffer sizes, costs, gate open time, ship hull and crash damage, reactor max heat and relay values in <code>config/chevron-common.toml</code> or the in-game config screen (Options &gt; Mods &gt; Chevron &gt; Config). Tooltips and messages read the configured values. Defaults are the values shown on this page.<br><br>
-      <b>Automated check:</b> <code>tools/run_fe_selftest.sh</code> starts a headless server and checks 117 items, including the v0.21.0 checks, the v0.22.0 checks for industry, alloys and ZPM power, the v0.23.0 checks for defence, interfaces and optional integrations, the v0.24.0 checks for ships and vehicles through gates, Puddle Jumper DHD range, ship cloak power, cabin air, ring styles, access list and link limit, ring transport, glyph mode and Ring Remote, dimensional module, supergate multiblock, ZPM-only 9-chevron dial and slow close with ships, and the v0.25.0 checks for world profiles, landmark structures, Ignis and Tempest rules, passive wildlife, bosses, villagers, galaxy record and raids. All 117 pass. <code>tools/run_crossmod_fe_test.sh</code> loads <b>Powah 6.2.10</b> and its libraries and passes 31 of 31 checks: Chevron generator to Powah cell (200 FE in 5 ticks) and Powah cell to Chevron generator (40 FE).<br><br>
+      <b>Automated check:</b> <code>tools/run_fe_selftest.sh</code> starts a headless server and checks 133 items, including the v0.21.0 checks, the v0.22.0 checks for industry, alloys and ZPM power, the v0.23.0 checks for defence, interfaces and optional integrations, the v0.24.0 checks for ships and vehicles through gates, Puddle Jumper DHD range, ship cloak power, cabin air, ring styles, access list and link limit, ring transport, glyph mode and Ring Remote, dimensional module, supergate multiblock, ZPM-only 9-chevron dial and slow close with ships, the v0.25.0 checks for world profiles, landmark structures, Ignis and Tempest rules, passive wildlife, bosses, villagers, galaxy record and raids, and the v0.26.0 checks for the gene trait, therapy, control chair, dormant ship, address hunt, expedition waves, rest point and cache hazard, seeded dungeon runs, addon registry, events and no-addon baseline. All 133 pass. <code>tools/run_crossmod_fe_test.sh</code> loads <b>Powah 6.2.10</b> and its libraries and passes 31 of 31 checks: Chevron generator to Powah cell (200 FE in 5 ticks) and Powah cell to Chevron generator (40 FE).<br><br>
       <b>Client smoke test (Xvfb, software OpenGL):</b> a real client joined a local test server and checked the MALP remote screen (all 7 buttons, Forward/Stop/Scan, link), DHD access buttons (Allow, Remove, Lock, Unlock with mouse clicks), dialling Abydos and the ripple on the open gate, and ship shield actionbar messages down to &quot;Ship shield down!&quot;. It found and fixed DHD scale-to-fit and mouse mapping, DHD name persistence, 7/8-symbol dial prefix, a clipped address label, and ship shield message, recharge-delay and close-range bullet issues. The run used no audio (OpenAL failed).<br><br>
       <b>Still not tested in a game client:</b> the rest of the screens, key bindings, the field manual, config screen, JEI/Jade/EMI plugins, tooltips, sounds, particles, terrain in play, mob AI beyond the hostile ship stand-off and ship flight have only been compiled and checked on a headless server or not viewed. No person played the game manually. Jade and EMI were compiled against their APIs but not run with those mods installed. The held-gun arm pose has not been seen in a game client.
     </div>
@@ -795,7 +805,7 @@ def build_index(recipes, items, world_info, json_count):
           <li><code>./gradlew build</code> passes and makes <code>chevron-{MOD_VERSION}.jar</code>.</li>
           <li>The audit script passes for all 63 blocks, {len(items)} items, 13 entities, {len(recipes)} recipe files and {json_count} JSON files. Every block has a loot table, blockstate and block item. Every item has a recipe or a world source. Every mob has a spawn egg.</li>
           <li>The FE energy capability is registered on the generator, reactor, power relay and dialing computer, plus an FE item capability for the ZPM.</li>
-          <li><code>tools/run_fe_selftest.sh</code> passes 117 headless checks: the base checks, the v0.17 to v0.21.0 checks, the v0.22.0 checks for industry and ZPM power, the v0.23.0 checks for defence and interfaces, the v0.24.0 checks for ship and vehicle gate travel, Puddle Jumper DHD range, ship cloak, cabin air, ring styles and assets, access list and link limit, ring transport, glyph mode, dimensional module, supergate multiblock, ZPM cost and slow close, and the v0.25.0 checks for world profiles and sky/fog, landmark structures, rule worlds, Tempest hazard, Ignis treasure hostility and raid, passive feedable wildlife, bosses with phases and adds, gate-keeper and traveler NPCs, and galaxy record tracking, raids and record book.</li>
+          <li><code>tools/run_fe_selftest.sh</code> passes 133 headless checks: the base checks, the v0.17 to v0.21.0 checks, the v0.22.0 checks for industry and ZPM power, the v0.23.0 checks for defence and interfaces, the v0.24.0 checks for ship and vehicle gate travel, Puddle Jumper DHD range, ship cloak, cabin air, ring styles and assets, access list and link limit, ring transport, glyph mode, dimensional module, supergate multiblock, ZPM cost and slow close, the v0.25.0 checks for world profiles and sky/fog, landmark structures, rule worlds, Tempest hazard, Ignis treasure hostility and raid, passive feedable wildlife, bosses with phases and adds, gate-keeper and traveler NPCs, galaxy record tracking and raids, and the v0.26.0 checks for gene trait, gene therapy, outpost control chair, dormant ship, Address Book sites, address hunt, fragment loot sources, expedition site, waves and rest, cache hazard, seeded dungeon runs, addon API registry, events, record line and no-addon baseline.</li>
           <li><code>tools/run_crossmod_fe_test.sh</code> loads Chevron with <b>Powah 6.2.10</b> (plus cloth-config and GuideME) and passes 31 of 31 checks, including <b>cross_mod_fe_transfer</b>: a fuelled Chevron generator pushed 200 FE into a real Powah energy cell in 5 ticks, and FE moved back from the Powah cell into a Chevron generator (40 FE). The downloaded jars are removed after the test; Chevron does not bundle Powah.</li>
           <li>A headless 1.21.1 NeoForge server loaded the mod, the data pack and the noise gate worlds, and reached <b>Done</b> with no errors. The test stopped the server by timeout.</li>
         </ul>
@@ -803,8 +813,8 @@ def build_index(recipes, items, world_info, json_count):
       <div class="panel warn">
         <h3>Never tested in a game client</h3>
         <ul>
-          <li>A real client ran under Xvfb with software OpenGL and joined a local test server, but no person played manually. The 344-check suite passed all 344 checks, including screens, DHD flows, gate travel into Abydos, planet discovery, Cartouche and MALP reading, generated worlds and villages, world naming, mob and ship close-ups, weapon shots, TaCZ optional fallback, MALP remote, ships, shields, tools, commands, and the v0.25.0 worlds, wildlife, bosses, rule worlds and galaxy record. Audio was not available (OpenAL failed).</li>
-          <li>Most blocks, items, mobs, ships, worlds, recipes, advancements, sounds, textures, models, screens and actions from v0.1.0 to v0.25.0 have not been seen or used in play. The four optional mods (ComputerCraft, OpenComputers, Ad Astra, FTB Quests) were not installed; the tests only prove the game loads and runs with each absent and every integration off.</li>
+          <li>A real client ran under Xvfb with software OpenGL and joined a local test server, but no person played manually. The 360-check suite passed all 360 checks, including screens, DHD flows, gate travel into Abydos, planet discovery, Cartouche and MALP reading, generated worlds and villages, world naming, mob and ship close-ups, weapon shots, TaCZ optional fallback, MALP remote, ships, shields, tools, commands, the v0.25.0 worlds, wildlife, bosses, rule worlds and galaxy record, and the v0.26.0 Field Manual gene and hunt lines, gene items, gene-locked sites, expedition site, seeded dungeon run screen and addon API record line. Audio was not available (OpenAL failed).</li>
+          <li>Most blocks, items, mobs, ships, worlds, recipes, advancements, sounds, textures, models, screens and actions from v0.1.0 to v0.26.0 have not been seen or used in play. The four optional mods (ComputerCraft, OpenComputers, Ad Astra, FTB Quests) were not installed; the tests only prove the game loads and runs with each absent and every integration off.</li>
           <li>Living gate behaviour beyond dial and ripple, the dialing computer, noise terrain, loot chests, random addresses, the field manual, config screen, mob AI beyond the hostile ship stand-off, ship hull, combat gear, reactor heat, relays, redstone iris, ship shield effects and ore tooltips all need a real play test on a PC.</li>
           <li>Jade and EMI plugins were compiled against their APIs but not run with those mods installed. Cross-mod FE is proven with Powah in both directions; other FE mods need a play test.</li>
           <li>Held-gun arm pose was compiled only and has not been seen in a game client.</li>

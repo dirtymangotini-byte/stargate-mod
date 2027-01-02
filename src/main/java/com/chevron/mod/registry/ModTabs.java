@@ -167,6 +167,19 @@ public final class ModTabs {
                         output.accept(ModItems.SAND_LIZARD_SPAWN_EGG.get());
                         output.accept(ModItems.PYRAMID_WARDEN_SPAWN_EGG.get());
                         output.accept(ModItems.ARENA_BOSS_SPAWN_EGG.get());
+                        output.accept(ModItems.CONTROL_CHAIR.get());
+                        output.accept(ModItems.EXPEDITION_BEACON_ONE.get());
+                        output.accept(ModItems.EXPEDITION_BEACON_TWO.get());
+                        output.accept(ModItems.EXPEDITION_BEACON_THREE.get());
+                        output.accept(ModItems.EXPEDITION_REST.get());
+                        output.accept(ModItems.EXPEDITION_CACHE.get());
+                        output.accept(ModItems.DUNGEON_RUN.get());
+                        output.accept(ModItems.GENE_SCANNER.get());
+                        output.accept(ModItems.GENE_THERAPY.get());
+                        output.accept(ModItems.ADDRESS_FRAGMENT_ONE.get());
+                        output.accept(ModItems.ADDRESS_FRAGMENT_TWO.get());
+                        output.accept(ModItems.ADDRESS_FRAGMENT_THREE.get());
+                        output.accept(ModItems.HIDDEN_ADDRESS.get());
                     })
                     .build());
 

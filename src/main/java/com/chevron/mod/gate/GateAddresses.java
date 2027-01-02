@@ -44,12 +44,20 @@ public final class GateAddresses {
     public static final GateAddress TEMPEST = new GateAddress("tempest", com.chevron.mod.world.Tempest.DIMENSION,
             new int[]{8, 31, 16, 36, 23, 4, 29});
 
+    // v0.26.0 endgame sites and the hidden expedition address.
+    public static final GateAddress OUTPOST = new GateAddress("ancient_outpost", Abydos.DIMENSION,
+            new int[]{15, 34, 9, 24, 6, 37, 20});
+    public static final GateAddress DORMANT_SHIP = new GateAddress("dormant_ship", Lantea.DIMENSION,
+            new int[]{5, 28, 14, 36, 2, 21, 33});
+    public static final GateAddress EXPEDITION = new GateAddress("expedition", com.chevron.mod.world.Expedition.DIMENSION,
+            new int[]{9, 32, 17, 6, 25, 38, 13});
+
     /** The show worlds a player starts without knowledge of. */
     public static final List<GateAddress> SHOW_WORLDS = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA,
             LANGARA, LANTEA, OTHALA, CELESTIS, DESTINY);
 
     public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA, LANGARA,
-            LANTEA, OTHALA, CELESTIS, DESTINY, OVERWORLD, IGNIS, TEMPEST);
+            LANTEA, OTHALA, CELESTIS, DESTINY, OVERWORLD, IGNIS, TEMPEST, OUTPOST, DORMANT_SHIP, EXPEDITION);
 
     /** Gate worlds that unknown addresses can reach (Destiny stays nine-symbol only). */
     private static final ResourceKey<Level>[] UNKNOWN_WORLDS = GeneratedWorlds.UNKNOWN_WORLDS;
@@ -60,7 +68,7 @@ public final class GateAddresses {
                 return address;
             }
         }
-        return null;
+        return com.chevron.mod.api.ChevronApiHooks.gate(id).orElse(null);
     }
 
     public static GateAddress bySymbols(int[] symbols) {
@@ -69,7 +77,7 @@ public final class GateAddresses {
                 return address;
             }
         }
-        return null;
+        return com.chevron.mod.api.ChevronApiHooks.gateBySymbols(symbols).orElse(null);
     }
 
     /**
@@ -146,7 +154,13 @@ public final class GateAddresses {
             case "ignis" -> "Ignis";
             case "tempest" -> "Tempest";
             case "overworld" -> "Overworld";
-            default -> id;
+            case "ancient_outpost" -> "Ancient Outpost";
+            case "dormant_ship" -> "Dormant Ship Dock";
+            case "expedition" -> "Lost Expedition Site";
+            default -> {
+                String apiName = com.chevron.mod.api.ChevronApiHooks.displayName(id);
+                yield apiName == null ? id : apiName;
+            }
         };
     }
 

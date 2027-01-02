@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "chevron:block/expedition_cache"
+    },
+    "open=true": {
+      "model": "chevron:block/expedition_cache"
+    }
+  }
+}

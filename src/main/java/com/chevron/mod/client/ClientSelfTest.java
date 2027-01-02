@@ -4878,6 +4878,271 @@ public final class ClientSelfTest {
                 player.teleportTo(level, 0.5, 120.0, 3.5, 180.0F, 0.0F);
             }
         }));
+        // ---- v0.26.0 endgame and API ----
+        featureSteps.add(serverStep("v26_scene_setup", server -> {
+            ServerLevel level = server.overworld();
+            for (int x = 30; x <= 80; x++) {
+                for (int z = 100; z <= 152; z++) {
+                    boolean lamp = (x - 30) % 7 == 0 && (z - 100) % 7 == 0;
+                    level.setBlock(new BlockPos(x, 119, z), lamp ? Blocks.SEA_LANTERN.defaultBlockState()
+                            : Blocks.STONE_BRICKS.defaultBlockState(), 3);
+                    for (int y = 120; y <= 128; y++) {
+                        level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                    }
+                }
+            }
+            level.setDayTime(6000L);
+            level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, server);
+            for (int gx = 32; gx <= 78; gx += 6) {
+                for (int gz = 104; gz <= 150; gz += 6) {
+                    level.setBlock(new BlockPos(gx, 123, gz), Blocks.LIGHT.defaultBlockState(), 3);
+                }
+            }
+            BlockPos gateRef = new BlockPos(56, 120, 118);
+            com.chevron.mod.world.EndgameStructures.ensureOutpost(level, gateRef, Direction.SOUTH);
+            com.chevron.mod.world.EndgameStructures.ensureDormantDock(level, gateRef, Direction.SOUTH);
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.getInventory().clearContent();
+                player.getInventory().setItem(0, new ItemStack(ModItems.GATE_MANUAL.get()));
+                player.getInventory().setItem(1, new ItemStack(ModItems.GENE_SCANNER.get()));
+                player.getInventory().setItem(2, new ItemStack(ModItems.GENE_THERAPY.get()));
+                player.getInventory().setItem(3, new ItemStack(ModItems.ADDRESS_FRAGMENT_ONE.get()));
+                player.getInventory().setItem(4, new ItemStack(ModItems.ADDRESS_FRAGMENT_TWO.get()));
+                player.getInventory().setItem(5, new ItemStack(ModItems.ADDRESS_FRAGMENT_THREE.get()));
+                player.getInventory().setItem(6, new ItemStack(ModItems.HIDDEN_ADDRESS.get()));
+                player.getInventory().selected = 0;
+                player.inventoryMenu.broadcastChanges();
+                com.chevron.mod.endgame.GeneTrait.setForTests(player, true, false);
+                com.chevron.mod.endgame.GeneTrait.setTherapyTicksForTests(player, 2400);
+                com.chevron.mod.endgame.AddressHunt.resetForTests(player);
+                com.chevron.mod.endgame.AddressHunt.addFragment(player, 0);
+                com.chevron.mod.endgame.AddressHunt.addFragment(player, 1);
+                com.chevron.mod.endgame.AddressHunt.addFragment(player, 2);
+                com.chevron.mod.endgame.AddressHunt.combine(player);
+                var saved = com.chevron.mod.gate.GateSavedData.get(level);
+                saved.discover("ancient_outpost");
+                saved.discover("dormant_ship");
+                com.chevron.mod.endgame.EndgameSync.send(player);
+                placeCamera(server, 40.0, 120.0, 108.0, new Vec3(40.0, 121.0, 112.0));
+            }
+        }));
+        featureSteps.add(pauseStep(1500));
+        featureSteps.add(clientStep("v26_manual_use", mc -> {
+            clearHud(mc);
+            if (mc.player != null) {
+                mc.player.getInventory().selected = 0;
+                mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+            }
+        }));
+        featureSteps.add(waitStep("v26_manual_screen", 5_000L,
+                () -> Minecraft.getInstance().screen instanceof com.chevron.mod.client.ManualScreen,
+                () -> "The Field Manual opened with gene and address hunt lines.",
+                () -> "The Field Manual did not open. Current screen=" + Minecraft.getInstance().screen + "."));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v26_manual_gene_hunt", mc -> {
+            String gene = com.chevron.mod.client.EndgameClient.geneLine();
+            String hunt = com.chevron.mod.client.EndgameClient.huntLine();
+            boolean manual = mc.screen instanceof com.chevron.mod.client.ManualScreen;
+            boolean ok = manual && gene.contains("therapy") && hunt.contains("3/3") && hunt.contains("learned");
+            record(ok, "v26_manual_gene_hunt", "Field Manual open=" + manual + ", gene line='" + gene
+                    + "', hunt line='" + hunt + "'.");
+        }));
+        featureSteps.add(shotStep("v26_manual_endgame.png"));
+        featureSteps.add(clientStep("v26_manual_close", mc -> mc.setScreen(null)));
+        featureSteps.add(clientStep("v26_gene_client", mc -> {
+            if (mc.player == null) {
+                record(false, "v26_gene_client", "No client player.");
+                return;
+            }
+            var inv = mc.player.getInventory();
+            boolean items = inv.getItem(1).is(ModItems.GENE_SCANNER.get()) && inv.getItem(2).is(ModItems.GENE_THERAPY.get());
+            boolean state = !com.chevron.mod.client.EndgameClient.carrier()
+                    && com.chevron.mod.client.EndgameClient.therapyTicks() > 0;
+            boolean ok = items && state;
+            record(ok, "v26_gene_client", "Client has gene scanner and gene therapy=" + items
+                    + ", gene state carrier=false with active therapy=" + state + ".");
+        }));
+        featureSteps.add(clientStep("v26_hunt_client", mc -> {
+            if (mc.player == null) {
+                record(false, "v26_hunt_client", "No client player.");
+                return;
+            }
+            var inv = mc.player.getInventory();
+            boolean items = inv.getItem(3).is(ModItems.ADDRESS_FRAGMENT_ONE.get())
+                    && inv.getItem(4).is(ModItems.ADDRESS_FRAGMENT_TWO.get())
+                    && inv.getItem(5).is(ModItems.ADDRESS_FRAGMENT_THREE.get())
+                    && inv.getItem(6).is(ModItems.HIDDEN_ADDRESS.get());
+            boolean state = com.chevron.mod.client.EndgameClient.fragments() == 3
+                    && com.chevron.mod.client.EndgameClient.hiddenKnown();
+            boolean saved = mc.getSingleplayerServer() != null && com.chevron.mod.gate.GateSavedData.get(
+                    mc.getSingleplayerServer().overworld()).isDiscovered("expedition");
+            boolean ok = items && state && saved;
+            record(ok, "v26_hunt_client", "Client sees three fragments and hidden slate=" + items
+                    + ", hunt 3/3 learned=" + state + ", Address Book expedition entry=" + saved + ".");
+        }));
+        featureSteps.add(serverStep("v26_sites_camera", server ->
+                placeCamera(server, 56.0, 120.0, 100.6, new Vec3(56.0, 122.0, 112.0))));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v26_sites_hud", ClientSelfTest::clearHud));
+        featureSteps.add(pauseStep(700));
+        featureSteps.add(shotStep("v26_gene_sites.png"));
+        featureSteps.add(clientStep("v26_sites_client", mc -> {
+            if (mc.level == null) {
+                record(false, "v26_sites_client", "No client level.");
+                return;
+            }
+            BlockPos chair = com.chevron.mod.world.EndgameStructures.outpostBaseFor(new BlockPos(56, 120, 118));
+            boolean chairBlock = mc.level.getBlockState(chair).is(ModBlocks.CONTROL_CHAIR.get());
+            net.minecraft.world.phys.AABB shipArea = new net.minecraft.world.phys.AABB(40, 120, 106, 54, 130, 120);
+            boolean ship = !mc.level.getEntitiesOfClass(com.chevron.mod.entity.ShipEntity.class, shipArea,
+                    com.chevron.mod.entity.ShipEntity::isDormant).isEmpty();
+            boolean book = com.chevron.mod.gate.GateAddresses.byId("ancient_outpost") != null
+                    && com.chevron.mod.gate.GateAddresses.byId("dormant_ship") != null;
+            boolean ok = chairBlock && ship && book;
+            record(ok, "v26_sites_client", "Client sees the control chair=" + chairBlock
+                    + ", the dormant ship=" + ship + ", and both Address Book sites=" + book + ".");
+        }));
+        featureSteps.add(serverStep("v26_expedition_setup", server -> {
+            ServerLevel level = server.overworld();
+            BlockPos gateRef = new BlockPos(56, 120, 180);
+            com.chevron.mod.world.Expedition.buildSiteForDisplay(level, gateRef);
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                com.chevron.mod.endgame.ExpeditionRun.resetForTests(player);
+                BlockPos b1 = com.chevron.mod.world.Expedition.waveBeaconPos(gateRef, 1);
+                com.chevron.mod.endgame.ExpeditionRun.startWave(level, player, 1, b1);
+                player.getInventory().clearContent();
+                player.inventoryMenu.broadcastChanges();
+                placeCamera(server, 56.0, 120.0, 160.6, new Vec3(56.0, 121.0, 154.0));
+            }
+        }));
+        featureSteps.add(pauseStep(900));
+        featureSteps.add(clientStep("v26_expedition_hud", ClientSelfTest::clearHud));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(shotStep("v26_expedition.png"));
+        featureSteps.add(clientStep("v26_expedition_client", mc -> {
+            if (mc.level == null) {
+                record(false, "v26_expedition_client", "No client level.");
+                return;
+            }
+            BlockPos gateRef = new BlockPos(56, 120, 180);
+            BlockPos b1 = com.chevron.mod.world.Expedition.waveBeaconPos(gateRef, 1);
+            BlockPos b2 = com.chevron.mod.world.Expedition.waveBeaconPos(gateRef, 2);
+            BlockPos rest = com.chevron.mod.world.Expedition.restPos(gateRef);
+            boolean blocks = mc.level.getBlockState(b1).is(ModBlocks.EXPEDITION_BEACON_ONE.get())
+                    && mc.level.getBlockState(b2).is(ModBlocks.EXPEDITION_BEACON_TWO.get())
+                    && mc.level.getBlockState(rest).is(ModBlocks.EXPEDITION_REST.get());
+            net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(48, 119, 136, 64, 127, 170);
+            int zombies = mc.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, area).size();
+            boolean ok = blocks && zombies >= 3;
+            record(ok, "v26_expedition_client", "Client sees wave beacons and rest point=" + blocks
+                    + ", wave enemies=" + zombies + ".");
+        }));
+        featureSteps.add(serverStep("v26_dungeon_setup", server -> {
+            ServerLevel level = server.overworld();
+            BlockPos runPos = new BlockPos(40, 120, 146);
+            level.setBlock(runPos, ModBlocks.DUNGEON_RUN.get().defaultBlockState(), 3);
+            if (level.getBlockEntity(runPos) instanceof com.chevron.mod.block.entity.DungeonRunBlockEntity be) {
+                be.setAddress("abydos");
+                be.setSeed(42L);
+            }
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.getInventory().clearContent();
+                player.getInventory().selected = 0;
+                player.inventoryMenu.broadcastChanges();
+                placeCamera(server, 40.5, 120.0, 142.5, new Vec3(40.5, 120.7, 146.5));
+            }
+        }));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("v26_dungeon_hud", ClientSelfTest::clearHud));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(clientStep("v26_dungeon_click", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(new BlockPos(40, 120, 146), Direction.NORTH));
+            }
+        }));
+        featureSteps.add(waitStep("v26_dungeon_screen", 5_000L,
+                () -> Minecraft.getInstance().screen instanceof com.chevron.mod.client.DungeonRunScreen,
+                () -> "The dungeon-run block opened the seeded run result screen.",
+                () -> "The dungeon-run screen did not open. Current screen=" + Minecraft.getInstance().screen + "."));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v26_dungeon_run_client", mc -> {
+            boolean ok = false;
+            String detail = "no screen";
+            if (mc.screen instanceof com.chevron.mod.client.DungeonRunScreen screen) {
+                String data = screen.data();
+                ok = data.contains("Title: Dungeon Run: Abydos #42") && data.contains("Seed: 42")
+                        && data.contains("Result: ") && screen.runTitle().contains("Dungeon Run: Abydos #42");
+                detail = "title='" + screen.runTitle() + "', data=" + data.replace('\n', ' ');
+            }
+            record(ok, "v26_dungeon_run_client", "Dungeon run screen shows title, seed and result: " + detail);
+        }));
+        featureSteps.add(shotStep("v26_dungeon_run.png"));
+        featureSteps.add(clientStep("v26_dungeon_close", mc -> mc.setScreen(null)));
+        featureSteps.add(serverStep("v26_api_setup", server -> {
+            com.chevron.mod.api.ChevronApi.clearForTests();
+            com.chevron.mod.api.ChevronApi.registerWorld(new com.chevron.mod.api.ChevronApi.WorldDef(
+                    "v26_addon_world", "chevron:abydos", "V26 Addon World", "milky_way", "milky_way"));
+            com.chevron.mod.api.ChevronApi.registerGate(new com.chevron.mod.api.ChevronApi.GateDef(
+                    "v26_addon_world", "v26_addon_world", "chevron:abydos", "V26 Addon World",
+                    new int[]{1, 1, 1, 1, 1, 1, 1}));
+            com.chevron.mod.api.ChevronApi.registerTrade(new com.chevron.mod.api.ChevronApi.TradeDef(
+                    "chevron:traveler", 1, "minecraft:emerald", 1, "minecraft:apple", 1));
+            com.chevron.mod.api.ChevronApi.registerGalaxyRecord(new com.chevron.mod.api.ChevronApi.RecordDef(
+                    "v26_addon_line", "Addon Feed", uuid -> "online"));
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.getInventory().clearContent();
+                player.getInventory().setItem(0, new ItemStack(ModItems.GALAXY_RECORD.get()));
+                player.getInventory().selected = 0;
+                player.inventoryMenu.broadcastChanges();
+                player.teleportTo(server.overworld(), 56.0, 120.0, 108.0, 0.0F, 0.0F);
+            }
+        }));
+        featureSteps.add(clientStep("v26_api_hud", ClientSelfTest::clearHud));
+        featureSteps.add(waitStep("v26_api_sync", 5_000L,
+                () -> Minecraft.getInstance().player != null
+                        && Minecraft.getInstance().player.getInventory().getSelected().is(ModItems.GALAXY_RECORD.get()),
+                () -> "The galaxy record arrived for the addon API check.",
+                () -> "The galaxy record did not arrive for the addon API check."));
+        featureSteps.add(clientStep("v26_api_use", mc -> {
+            if (mc.player != null) {
+                mc.player.getInventory().selected = 0;
+                mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+            }
+        }));
+        featureSteps.add(waitStep("v26_api_screen", 5_000L,
+                () -> Minecraft.getInstance().screen instanceof com.chevron.mod.client.GalaxyRecordScreen,
+                () -> "The galaxy record opened with the addon line.",
+                () -> "The galaxy record did not open for the addon API check. Current screen="
+                        + Minecraft.getInstance().screen + "."));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(clientStep("v26_api_client", mc -> {
+            boolean ok = false;
+            String detail = "no screen";
+            if (mc.screen instanceof com.chevron.mod.client.GalaxyRecordScreen screen) {
+                detail = screen.data().replace('\n', ' ');
+                ok = screen.data().contains("Addon Feed: online")
+                        && com.chevron.mod.api.ChevronApi.world("v26_addon_world") != null
+                        && com.chevron.mod.gate.GateAddresses.byId("v26_addon_world") != null
+                        && com.chevron.mod.api.ChevronApiHooks.tradesFor("chevron:traveler").size() == 1
+                        && com.chevron.mod.api.ChevronApi.extraGalaxyLines("test").contains("Addon Feed: online");
+            }
+            record(ok, "v26_api_client", "Galaxy record screen shows the addon line and the API lists its world, gate and trade: " + detail);
+        }));
+        featureSteps.add(shotStep("v26_api_record.png"));
+        featureSteps.add(clientStep("v26_api_close", mc -> mc.setScreen(null)));
+        featureSteps.add(serverStep("v26_cleanup", server -> {
+            com.chevron.mod.api.ChevronApi.clearForTests();
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.getInventory().clearContent();
+                player.teleportTo(level, 0.5, 120.0, 3.5, 180.0F, 0.0F);
+            }
+        }));
     }
 
     private static void spawnNpc(ServerLevel level, double x, double y, double z,

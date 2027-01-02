@@ -272,6 +272,27 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> ARENA_BOSS_SPAWN_EGG = ITEMS.register("arena_boss_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.ARENA_BOSS, 0x4c3632, 0xbe3024, new Item.Properties()));
 
+    // ---- v0.26.0: endgame and API ----
+    public static final DeferredItem<BlockItem> CONTROL_CHAIR = ITEMS.registerSimpleBlockItem("control_chair", ModBlocks.CONTROL_CHAIR);
+    public static final DeferredItem<BlockItem> EXPEDITION_BEACON_ONE = ITEMS.registerSimpleBlockItem("expedition_beacon_one", ModBlocks.EXPEDITION_BEACON_ONE);
+    public static final DeferredItem<BlockItem> EXPEDITION_BEACON_TWO = ITEMS.registerSimpleBlockItem("expedition_beacon_two", ModBlocks.EXPEDITION_BEACON_TWO);
+    public static final DeferredItem<BlockItem> EXPEDITION_BEACON_THREE = ITEMS.registerSimpleBlockItem("expedition_beacon_three", ModBlocks.EXPEDITION_BEACON_THREE);
+    public static final DeferredItem<BlockItem> EXPEDITION_REST = ITEMS.registerSimpleBlockItem("expedition_rest", ModBlocks.EXPEDITION_REST);
+    public static final DeferredItem<BlockItem> EXPEDITION_CACHE = ITEMS.registerSimpleBlockItem("expedition_cache", ModBlocks.EXPEDITION_CACHE);
+    public static final DeferredItem<BlockItem> DUNGEON_RUN = ITEMS.registerSimpleBlockItem("dungeon_run", ModBlocks.DUNGEON_RUN);
+    public static final DeferredItem<com.chevron.mod.item.GeneScannerItem> GENE_SCANNER = ITEMS.register("gene_scanner",
+            () -> new com.chevron.mod.item.GeneScannerItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.chevron.mod.item.GeneTherapyItem> GENE_THERAPY = ITEMS.register("gene_therapy",
+            () -> new com.chevron.mod.item.GeneTherapyItem(new Item.Properties().stacksTo(4)));
+    public static final DeferredItem<com.chevron.mod.item.AddressFragmentItem> ADDRESS_FRAGMENT_ONE = ITEMS.register("address_fragment_one",
+            () -> new com.chevron.mod.item.AddressFragmentItem(new Item.Properties().stacksTo(1), 0, "tooltip.chevron.fragment_abydos"));
+    public static final DeferredItem<com.chevron.mod.item.AddressFragmentItem> ADDRESS_FRAGMENT_TWO = ITEMS.register("address_fragment_two",
+            () -> new com.chevron.mod.item.AddressFragmentItem(new Item.Properties().stacksTo(1), 1, "tooltip.chevron.fragment_lantea"));
+    public static final DeferredItem<com.chevron.mod.item.AddressFragmentItem> ADDRESS_FRAGMENT_THREE = ITEMS.register("address_fragment_three",
+            () -> new com.chevron.mod.item.AddressFragmentItem(new Item.Properties().stacksTo(1), 2, "tooltip.chevron.fragment_chulak"));
+    public static final DeferredItem<com.chevron.mod.item.HiddenAddressItem> HIDDEN_ADDRESS = ITEMS.register("hidden_address",
+            () -> new com.chevron.mod.item.HiddenAddressItem(new Item.Properties().stacksTo(1)));
+
     private ModItems() {
     }
 }

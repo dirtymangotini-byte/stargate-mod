@@ -632,6 +632,62 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "control_chair",
+  "category": "Building blocks",
+  "resultName": "Ancient Control Chair",
+  "resultIcon": "assets/icons/blocks/control_chair.png",
+  "resultCount": 1,
+  "resultRaw": "control_chair",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "minecraft:quartz_block",
+    "label": "Quartz Block",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:quartz_block",
+    "label": "Quartz Block",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:quartz_block",
+    "label": "Quartz Block",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:quartz_block",
+    "label": "Quartz Block",
+    "icon": null
+   },
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   {
+    "raw": "minecraft:quartz_block",
+    "label": "Quartz Block",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:quartz_block",
+    "label": "Quartz Block",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "minecraft:quartz_block",
+    "label": "Quartz Block",
+    "icon": null
+   }
+  ]
+ },
+ {
   "file": "control_crystal",
   "category": "Power & machines",
   "resultName": "Control Crystal",
@@ -970,6 +1026,62 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "dungeon_run",
+  "category": "Building blocks",
+  "resultName": "Seeded Dungeon Run Block",
+  "resultIcon": "assets/icons/blocks/dungeon_run.png",
+  "resultCount": 1,
+  "resultRaw": "dungeon_run",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "minecraft:obsidian",
+    "label": "Obsidian",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "minecraft:obsidian",
+    "label": "Obsidian",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "minecraft:obsidian",
+    "label": "Obsidian",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "minecraft:obsidian",
+    "label": "Obsidian",
+    "icon": null
+   }
+  ]
+ },
+ {
   "file": "efficiency_crystal",
   "category": "Building blocks",
   "resultName": "Efficiency Crystal",
@@ -1145,6 +1257,192 @@ window.CHEVRON_RECIPES = [
     "label": "Sandstone",
     "icon": null
    }
+  ]
+ },
+ {
+  "file": "expedition_beacon_one",
+  "category": "Building blocks",
+  "resultName": "Expedition Wave Beacon I",
+  "resultIcon": null,
+  "resultCount": 1,
+  "resultRaw": "expedition_beacon_one",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   null,
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   {
+    "raw": "minecraft:glowstone",
+    "label": "Glowstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   null,
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   null
+  ]
+ },
+ {
+  "file": "expedition_beacon_three",
+  "category": "Building blocks",
+  "resultName": "Expedition Wave Beacon III",
+  "resultIcon": "assets/icons/blocks/expedition_beacon_three.png",
+  "resultCount": 1,
+  "resultRaw": "expedition_beacon_three",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   null,
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   {
+    "raw": "minecraft:glowstone",
+    "label": "Glowstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   null,
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   null
+  ]
+ },
+ {
+  "file": "expedition_beacon_two",
+  "category": "Building blocks",
+  "resultName": "Expedition Wave Beacon II",
+  "resultIcon": "assets/icons/blocks/expedition_beacon_two.png",
+  "resultCount": 1,
+  "resultRaw": "expedition_beacon_two",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   null,
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   {
+    "raw": "minecraft:glowstone",
+    "label": "Glowstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   null,
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   },
+   null
+  ]
+ },
+ {
+  "file": "expedition_cache",
+  "category": "Building blocks",
+  "resultName": "Expedition Relic Cache",
+  "resultIcon": "assets/icons/blocks/expedition_cache.png",
+  "resultCount": 1,
+  "resultRaw": "expedition_cache",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "minecraft:chest",
+    "label": "Chest",
+    "icon": null
+   },
+   {
+    "raw": "chevron:star_shard",
+    "label": "Star Shard",
+    "icon": "assets/icons/items/star_shard.png"
+   },
+   {
+    "raw": "chevron:trinium_ingot",
+    "label": "Trinium Ingot",
+    "icon": "assets/icons/items/trinium_ingot.png"
+   }
+  ]
+ },
+ {
+  "file": "expedition_rest",
+  "category": "Building blocks",
+  "resultName": "Expedition Rest Point",
+  "resultIcon": "assets/icons/blocks/expedition_rest.png",
+  "resultCount": 1,
+  "resultRaw": "expedition_rest",
+  "kind": "shaped",
+  "cells": [
+   null,
+   {
+    "raw": "chevron:abydos_sandstone",
+    "label": "Abydos Sandstone",
+    "icon": "assets/icons/blocks/abydos_sandstone_top.png"
+   },
+   null,
+   {
+    "raw": "chevron:abydos_sandstone",
+    "label": "Abydos Sandstone",
+    "icon": "assets/icons/blocks/abydos_sandstone_top.png"
+   },
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "chevron:abydos_sandstone",
+    "label": "Abydos Sandstone",
+    "icon": "assets/icons/blocks/abydos_sandstone_top.png"
+   },
+   null,
+   {
+    "raw": "chevron:abydos_sandstone",
+    "label": "Abydos Sandstone",
+    "icon": "assets/icons/blocks/abydos_sandstone_top.png"
+   },
+   null
   ]
  },
  {
@@ -1601,6 +1899,88 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "gene_scanner",
+  "category": "Building blocks",
+  "resultName": "Gene Scanner",
+  "resultIcon": "assets/icons/items/gene_scanner.png",
+  "resultCount": 1,
+  "resultRaw": "gene_scanner",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:redstone",
+    "label": "Redstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:iron_ingot",
+    "label": "Iron Ingot",
+    "icon": null
+   }
+  ]
+ },
+ {
+  "file": "gene_therapy",
+  "category": "Building blocks",
+  "resultName": "Gene Therapy",
+  "resultIcon": "assets/icons/items/gene_therapy.png",
+  "resultCount": 1,
+  "resultRaw": "gene_therapy",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "minecraft:glowstone_dust",
+    "label": "Glowstone Dust",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_nugget",
+    "label": "Naquadah Nugget",
+    "icon": "assets/icons/items/naquadah_nugget.png"
+   }
+  ]
+ },
+ {
   "file": "goauld_rings",
   "category": "Building blocks",
   "resultName": "Goa'uld Transport Rings",
@@ -1906,6 +2286,32 @@ window.CHEVRON_RECIPES = [
     "icon": "assets/icons/items/naquadah_ingot.png"
    },
    null
+  ]
+ },
+ {
+  "file": "hidden_address",
+  "category": "Building blocks",
+  "resultName": "Hidden Address Slate",
+  "resultIcon": "assets/icons/items/hidden_address.png",
+  "resultCount": 1,
+  "resultRaw": "hidden_address",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:address_fragment_one",
+    "label": "Address Fragment I (Abydos)",
+    "icon": "assets/icons/items/address_fragment_one.png"
+   },
+   {
+    "raw": "chevron:address_fragment_two",
+    "label": "Address Fragment II (Lantea)",
+    "icon": "assets/icons/items/address_fragment_two.png"
+   },
+   {
+    "raw": "chevron:address_fragment_three",
+    "label": "Address Fragment III (Chulak)",
+    "icon": "assets/icons/items/address_fragment_three.png"
+   }
   ]
  },
  {

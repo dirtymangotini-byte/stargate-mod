@@ -99,3 +99,13 @@ jar {
         )
     }
 }
+
+// Build the working example addon as part of the normal build so CI builds it too.
+tasks.register('buildExampleAddon', Exec) {
+    dependsOn tasks.named('jar')
+    workingDir projectDir
+    commandLine 'bash', '-c', './gradlew -p examples/example-addon build --console=plain'
+}
+tasks.named('build') {
+    finalizedBy 'buildExampleAddon'
+}

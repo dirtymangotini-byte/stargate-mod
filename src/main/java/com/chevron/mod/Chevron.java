@@ -69,6 +69,11 @@ public final class Chevron {
         NeoForge.EVENT_BUS.addListener(Chevron::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Chevron::onPlayerDrops);
         NeoForge.EVENT_BUS.addListener(Chevron::onPlayerRespawn);
+        NeoForge.EVENT_BUS.addListener(com.chevron.mod.endgame.EndgameEvents::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.chevron.mod.endgame.EndgameEvents::onClone);
+        NeoForge.EVENT_BUS.addListener(com.chevron.mod.endgame.EndgameEvents::onRespawn);
+        NeoForge.EVENT_BUS.addListener(com.chevron.mod.endgame.EndgameEvents::onTick);
+        com.chevron.mod.api.ChevronApiHooks.init();
         LOGGER.info("Chevron {} loaded: Stargate mod for Minecraft 1.21.1, NeoForge 21.1.269", modContainer.getModInfo().getVersion());
     }
 

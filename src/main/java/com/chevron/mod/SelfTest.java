@@ -63,7 +63,7 @@ public final class SelfTest {
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     public static final String PREP_WORLD_PROPERTY = "chevron.prepworld";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 108;
+    private static final int NEW_CHECKS = 124;
 
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
@@ -630,6 +630,7 @@ public final class SelfTest {
             failed |= runV23Checks(lines, level, server, base);
             failed |= runV24Checks(lines, level, server, base);
             failed |= runV25Checks(lines, level, server, base);
+            failed |= runV26Checks(lines, level, server, base);
 
             // ---- v0.18.0 checks ----
             // 26. MALP remote links, scans and accepts movement commands.
@@ -3101,6 +3102,353 @@ public final class SelfTest {
                     "Galaxy record book item, screen language key and readable summary are present=" + bookOk + ".");
         } catch (Throwable error) {
             failed |= check(lines, "v25_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
+        }
+        return failed;
+    }
+
+    private static boolean runV26Checks(List<String> lines, ServerLevel level, MinecraftServer server, BlockPos base) {
+        boolean failed = false;
+        try {
+            // 1. Gene trait: rolled once per player, scanner reads it, it survives respawn.
+            FakePlayer fresh = fakePlayer(level, "00000000-0000-0000-0000-0000000000b1", "V26Fresh");
+            com.chevron.mod.endgame.GeneTrait.resetForTests(fresh);
+            boolean rolledBefore = com.chevron.mod.endgame.GeneTrait.rolled(fresh);
+            com.chevron.mod.endgame.GeneTrait.ensureRolled(fresh);
+            boolean rolledAfter = com.chevron.mod.endgame.GeneTrait.rolled(fresh);
+            boolean carrierFirst = com.chevron.mod.endgame.GeneTrait.isCarrier(fresh);
+            com.chevron.mod.endgame.GeneTrait.ensureRolled(fresh);
+            boolean carrierSecond = com.chevron.mod.endgame.GeneTrait.isCarrier(fresh);
+            String scan = com.chevron.mod.endgame.GeneTrait.scan(fresh);
+            FakePlayer clone = fakePlayer(level, "00000000-0000-0000-0000-0000000000b2", "V26Clone");
+            com.chevron.mod.endgame.GeneTrait.copy(fresh, clone);
+            boolean respawnOk = com.chevron.mod.endgame.GeneTrait.rolled(clone)
+                    && com.chevron.mod.endgame.GeneTrait.isCarrier(clone) == carrierFirst;
+            boolean geneOk = !rolledBefore && rolledAfter && carrierFirst == carrierSecond
+                    && scan.startsWith("Gene scan: V26Fresh - ") && respawnOk
+                    && ModItems.GENE_SCANNER.get() instanceof com.chevron.mod.item.GeneScannerItem;
+            failed |= check(lines, "v26_gene_trait_roll_scanner_respawn", geneOk,
+                    "Gene rolled once=" + (!rolledBefore && rolledAfter) + ", carrier stable=" + (carrierFirst == carrierSecond)
+                            + ", scan='" + scan + "', respawn copy=" + respawnOk + ".");
+
+            // 2. Temporary gene therapy: lets a non-carrier pass gene locks, then wears off after 2:00.
+            FakePlayer nonCarrier = fakePlayer(level, "00000000-0000-0000-0000-0000000000b3", "V26Therapy");
+            com.chevron.mod.endgame.GeneTrait.setForTests(nonCarrier, true, false);
+            boolean lockedBefore = !com.chevron.mod.endgame.GeneTrait.canUseGeneLocked(nonCarrier);
+            boolean applied = com.chevron.mod.endgame.GeneTrait.applyTherapy(nonCarrier);
+            int therapyTicks = com.chevron.mod.endgame.GeneTrait.therapyTicks(nonCarrier);
+            boolean openDuring = com.chevron.mod.endgame.GeneTrait.canUseGeneLocked(nonCarrier);
+            com.chevron.mod.endgame.GeneTrait.setTherapyTicksForTests(nonCarrier, 1);
+            com.chevron.mod.endgame.GeneTrait.tickTherapy(nonCarrier);
+            boolean lockedAfter = !com.chevron.mod.endgame.GeneTrait.canUseGeneLocked(nonCarrier)
+                    && com.chevron.mod.endgame.GeneTrait.therapyTicks(nonCarrier) == 0;
+            String therapyLang = resourceText("/assets/chevron/lang/en_us.json");
+            boolean tooltipOk = therapyLang.contains("Grants gene access for %s. Then it wears off.")
+                    && com.chevron.mod.endgame.GeneTrait.THERAPY_TICKS == 2400
+                    && ModItems.GENE_THERAPY.get() instanceof com.chevron.mod.item.GeneTherapyItem;
+            boolean therapyOk = lockedBefore && applied && therapyTicks == 2400 && openDuring && lockedAfter && tooltipOk;
+            failed |= check(lines, "v26_gene_therapy", therapyOk,
+                    "Non-carrier locked before=" + lockedBefore + ", therapy applied=" + applied
+                            + ", ticks=" + therapyTicks + " (expected 2400), open during=" + openDuring
+                            + ", wears off=" + lockedAfter + ", tooltip and item=" + tooltipOk + ".");
+
+            // 3. Outpost control chair: own power supply, gene carrier only, dials by itself.
+            BlockPos testGate = com.chevron.mod.gate.Abydos.ensureGate(level);
+            StargateBlockEntity gate = level.getBlockEntity(testGate) instanceof StargateBlockEntity g ? g : null;
+            BlockPos outpost = com.chevron.mod.world.EndgameStructures.outpostBaseFor(testGate);
+            com.chevron.mod.world.EndgameStructures.ensureOutpost(level, testGate, Direction.SOUTH);
+            boolean outpostBlocks = level.getBlockState(outpost).is(ModBlocks.CONTROL_CHAIR.get());
+            boolean chairOk = false;
+            String chairDetail = "no gate or chair";
+            if (gate != null) {
+                closeIfOpen(gate);
+                gate.setGateEnergy(100000);
+                if (level.getBlockEntity(outpost) instanceof com.chevron.mod.block.entity.ControlChairBlockEntity chair) {
+                    chair.setEnergy(com.chevron.mod.block.entity.ControlChairBlockEntity.CAPACITY);
+                    FakePlayer noGene = fakePlayer(level, "00000000-0000-0000-0000-0000000000b4", "V26NoGene");
+                    com.chevron.mod.endgame.GeneTrait.setForTests(noGene, true, false);
+                    boolean blocked = !com.chevron.mod.block.entity.ControlChairBlockEntity.useChair(level, outpost, noGene)
+                            && chair.energy() == com.chevron.mod.block.entity.ControlChairBlockEntity.CAPACITY;
+                    FakePlayer carrier = fakePlayer(level, "00000000-0000-0000-0000-0000000000b5", "V26Carrier");
+                    com.chevron.mod.endgame.GeneTrait.setForTests(carrier, true, true);
+                    boolean dialled = com.chevron.mod.block.entity.ControlChairBlockEntity.useChair(level, outpost, carrier);
+                    boolean started = dialled && gate.getState() == GateState.DIALING;
+                    boolean spentOwnPower = chair.energy() == com.chevron.mod.block.entity.ControlChairBlockEntity.CAPACITY
+                            - com.chevron.mod.block.entity.ControlChairBlockEntity.DIAL_COST;
+                    boolean ownPower = com.chevron.mod.block.entity.ControlChairBlockEntity.RECHARGE > 0
+                            && com.chevron.mod.block.entity.ControlChairBlockEntity.CAPACITY > 0;
+                    chairOk = outpostBlocks && blocked && started && spentOwnPower && ownPower
+                            && com.chevron.mod.gate.GateSavedData.get(level).isDiscovered("ancient_outpost");
+                    chairDetail = "outpost=" + outpostBlocks + ", non-carrier blocked=" + blocked + ", carrier dial=" + started
+                            + ", chair energy left=" + chair.energy() + ", own power=" + ownPower;
+                    closeIfOpen(gate);
+                }
+            }
+            failed |= check(lines, "v26_outpost_control_chair", chairOk, chairDetail + ".");
+
+            // 4. Dormant ship: only a gene carrier can wake it. It is a normal ship after waking.
+            com.chevron.mod.entity.ShipEntity ship = ModEntities.DORMANT_SHIP.get().create(level);
+            boolean shipOk = false;
+            if (ship != null) {
+                BlockPos shipPos = outpost.offset(6, 8, 0);
+                ship.setKind(com.chevron.mod.entity.ShipKind.ALKESH);
+                ship.setDormant(true);
+                ship.setPos(shipPos.getX() + 0.5, shipPos.getY(), shipPos.getZ() + 0.5);
+                level.addFreshEntity(ship);
+                FakePlayer noGene = fakePlayer(level, "00000000-0000-0000-0000-0000000000b6", "V26ShipNoGene");
+                com.chevron.mod.endgame.GeneTrait.setForTests(noGene, true, false);
+                ship.interact(noGene, net.minecraft.world.InteractionHand.MAIN_HAND);
+                boolean stayedDormant = ship.isDormant();
+                FakePlayer carrier = fakePlayer(level, "00000000-0000-0000-0000-0000000000b7", "V26ShipCarrier");
+                com.chevron.mod.endgame.GeneTrait.setForTests(carrier, true, true);
+                ship.interact(carrier, net.minecraft.world.InteractionHand.MAIN_HAND);
+                boolean woken = !ship.isDormant();
+                shipOk = ship instanceof com.chevron.mod.entity.ShipEntity && stayedDormant && woken
+                        && com.chevron.mod.gate.GateSavedData.get(level).isDiscovered("dormant_ship");
+                ship.discard();
+            }
+            failed |= check(lines, "v26_dormant_ship_gene", shipOk,
+                    "Dormant ship blocked non-carrier, woken by carrier, saved as a gate-travelling ship=" + shipOk + ".");
+
+            // 5. Both gene-locked sites are readable in the Address Book once found.
+            com.chevron.mod.gate.GateSavedData saved = com.chevron.mod.gate.GateSavedData.get(level);
+            saved.discover("ancient_outpost");
+            saved.discover("dormant_ship");
+            String csv = saved.discoveryCsv();
+            boolean bookOk = csv.contains("ancient_outpost|") && csv.contains("Ancient Outpost")
+                    && csv.contains("dormant_ship|") && csv.contains("Dormant Ship Dock")
+                    && com.chevron.mod.gate.GateAddresses.byId("ancient_outpost") != null
+                    && com.chevron.mod.gate.GateAddresses.byId("dormant_ship") != null;
+            failed |= check(lines, "v26_gene_sites_address_book", bookOk,
+                    "Address Book lists Ancient Outpost and Dormant Ship Dock after discovery=" + bookOk + ".");
+
+            // 6. Address hunt: three fragments in three worlds combine into one hidden address.
+            FakePlayer hunter = fakePlayer(level, "00000000-0000-0000-0000-0000000000b8", "V26Hunter");
+            com.chevron.mod.endgame.AddressHunt.resetForTests(hunter);
+            boolean f1 = com.chevron.mod.endgame.AddressHunt.addFragment(hunter, 0);
+            boolean combineEarly = !com.chevron.mod.endgame.AddressHunt.combine(hunter);
+            com.chevron.mod.endgame.AddressHunt.addFragment(hunter, 1);
+            com.chevron.mod.endgame.AddressHunt.addFragment(hunter, 2);
+            int progress = Integer.bitCount(com.chevron.mod.endgame.AddressHunt.fragments(hunter));
+            boolean learned = com.chevron.mod.endgame.AddressHunt.combine(hunter);
+            boolean savedDiscovered = saved.isDiscovered("expedition")
+                    && saved.discoveryCsv().contains("Lost Expedition Site");
+            boolean huntOk = f1 && combineEarly && progress == 3 && learned
+                    && com.chevron.mod.endgame.AddressHunt.hasHidden(hunter) && savedDiscovered
+                    && com.chevron.mod.gate.GateAddresses.byId("expedition") != null;
+            failed |= check(lines, "v26_address_hunt_fragments_combine", huntOk,
+                    "Fragments progress=" + progress + "/3, early combine blocked=" + combineEarly
+                            + ", hidden address learned=" + learned + ", Address Book entry=" + savedDiscovered + ".");
+
+            // 7. Hunt sources: Abydos and Lantea landmark chests, and the Chulak Arena Champion drop.
+            boolean lootSources = resourceText("/data/chevron/loot_table/chests/landmark_abydos.json").contains("address_fragment_one")
+                    && resourceText("/data/chevron/loot_table/chests/landmark_lantea.json").contains("address_fragment_two");
+            boolean bossDrop = false;
+            com.chevron.mod.entity.ArenaBossEntity arenaBoss = ModEntities.ARENA_BOSS.get().create(level);
+            if (arenaBoss != null) {
+                BlockPos bossPos = outpost.offset(20, 8, 0);
+                arenaBoss.setPos(bossPos.getX() + 0.5, bossPos.getY(), bossPos.getZ() + 0.5);
+                level.addFreshEntity(arenaBoss);
+                arenaBoss.die(level.damageSources().generic());
+                bossDrop = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new AABB(bossPos).inflate(4.0), item -> item.getItem().is(ModItems.ADDRESS_FRAGMENT_THREE.get()))
+                        .size() >= 1;
+            }
+            failed |= check(lines, "v26_address_hunt_loot_sources", lootSources && bossDrop,
+                    "Abydos and Lantea landmark loot tables hold fragments=" + lootSources
+                            + ", Arena Champion drops Chulak fragment=" + bossDrop + ".");
+
+            // 8. Expedition world site: reached by gate, three wave beacons, rest point, cache and two reward rooms.
+            ServerLevel exp = server.getLevel(com.chevron.mod.world.Expedition.DIMENSION);
+            boolean siteOk = false;
+            BlockPos expGate = null;
+            if (exp != null) {
+                expGate = com.chevron.mod.world.Expedition.ensureGate(exp);
+                com.chevron.mod.gate.GateSavedData.get(exp).register(exp.dimension(), expGate);
+                boolean bGate = exp.getBlockState(expGate).is(ModBlocks.STARGATE.get());
+                boolean b1 = exp.getBlockState(com.chevron.mod.world.Expedition.waveBeaconPos(expGate, 1)).is(ModBlocks.EXPEDITION_BEACON_ONE.get());
+                boolean b2 = exp.getBlockState(com.chevron.mod.world.Expedition.waveBeaconPos(expGate, 2)).is(ModBlocks.EXPEDITION_BEACON_TWO.get());
+                boolean b3 = exp.getBlockState(com.chevron.mod.world.Expedition.waveBeaconPos(expGate, 3)).is(ModBlocks.EXPEDITION_BEACON_THREE.get());
+                boolean bRest = exp.getBlockState(com.chevron.mod.world.Expedition.restPos(expGate)).is(ModBlocks.EXPEDITION_REST.get());
+                boolean bChest = exp.getBlockState(com.chevron.mod.world.Expedition.chestPos(expGate, 0)).is(net.minecraft.world.level.block.Blocks.CHEST);
+                boolean bDeep = exp.getBlockState(com.chevron.mod.world.Expedition.deepestPos(expGate)).is(ModBlocks.EXPEDITION_CACHE.get());
+                siteOk = bGate
+                        && exp.getBlockState(com.chevron.mod.world.Expedition.waveBeaconPos(expGate, 1)).is(ModBlocks.EXPEDITION_BEACON_ONE.get())
+                        && b1 && b2 && b3 && bRest && bChest && bDeep;
+            }
+            failed |= check(lines, "v26_expedition_site", siteOk,
+                    "Expedition dimension loads and builds gate, three beacons, rest point, reward chest and deepest cache=" + siteOk + ".");
+
+            // 9. Three waves, each with enemies, and a rest point between waves.
+            boolean wavesOk = false;
+            String waveDetail = "no expedition level";
+            if (exp != null && expGate != null) {
+                FakePlayer runner = fakePlayer(exp, "00000000-0000-0000-0000-0000000000b9", "V26Runner");
+                com.chevron.mod.endgame.ExpeditionRun.resetForTests(runner);
+                boolean restBefore = !com.chevron.mod.endgame.ExpeditionRun.rest(runner);
+                BlockPos b1 = com.chevron.mod.world.Expedition.waveBeaconPos(expGate, 1);
+                AABB waveBox = new AABB(b1).inflate(24.0, 12.0, 24.0);
+                int before = exp.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, waveBox).size();
+                boolean wave1 = com.chevron.mod.endgame.ExpeditionRun.startWave(exp, runner, 1, b1);
+                int spawned1 = exp.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, waveBox).size() - before;
+                boolean locked3 = !com.chevron.mod.endgame.ExpeditionRun.startWave(exp, runner, 3, b1);
+                for (net.minecraft.world.entity.monster.Zombie zombie : exp.getEntitiesOfClass(
+                        net.minecraft.world.entity.monster.Zombie.class, waveBox)) {
+                    zombie.discard();
+                }
+                com.chevron.mod.endgame.ExpeditionRun.tick(runner);
+                boolean done1 = com.chevron.mod.endgame.ExpeditionRun.completed(runner) == 1
+                        && !com.chevron.mod.endgame.ExpeditionRun.waveActive(runner);
+                runner.setHealth(5.0F);
+                boolean restAfter = com.chevron.mod.endgame.ExpeditionRun.rest(runner)
+                        && runner.getHealth() == runner.getMaxHealth();
+                BlockPos b2 = com.chevron.mod.world.Expedition.waveBeaconPos(expGate, 2);
+                boolean wave2 = com.chevron.mod.endgame.ExpeditionRun.startWave(exp, runner, 2, b2);
+                for (net.minecraft.world.entity.monster.Zombie zombie : exp.getEntitiesOfClass(
+                        net.minecraft.world.entity.monster.Zombie.class, new AABB(b2).inflate(24.0, 12.0, 24.0))) {
+                    zombie.discard();
+                }
+                com.chevron.mod.endgame.ExpeditionRun.tick(runner);
+                BlockPos b3 = com.chevron.mod.world.Expedition.waveBeaconPos(expGate, 3);
+                boolean wave3 = com.chevron.mod.endgame.ExpeditionRun.startWave(exp, runner, 3, b3);
+                for (net.minecraft.world.entity.monster.Zombie zombie : exp.getEntitiesOfClass(
+                        net.minecraft.world.entity.monster.Zombie.class, new AABB(b3).inflate(24.0, 12.0, 24.0))) {
+                    zombie.discard();
+                }
+                com.chevron.mod.endgame.ExpeditionRun.tick(runner);
+                boolean allThree = com.chevron.mod.endgame.ExpeditionRun.completed(runner) == 3;
+                wavesOk = restBefore && wave1 && spawned1 == 3 && locked3 && done1 && restAfter
+                        && wave2 && wave3 && allThree;
+                waveDetail = "wave sizes=" + spawned1 + ", locked wave 3 early=" + locked3 + ", rest before/after="
+                        + restBefore + "/" + restAfter + ", completed=" + com.chevron.mod.endgame.ExpeditionRun.completed(runner);
+            }
+            failed |= check(lines, "v26_expedition_waves_rest", wavesOk, waveDetail + ".");
+
+            // 10. Deepest room cache loot starts a hazard; stay hurts, escape is safe.
+            boolean hazardOk = false;
+            String hazardDetail = "no expedition level";
+            if (exp != null && expGate != null) {
+                BlockPos deepest = com.chevron.mod.world.Expedition.deepestPos(expGate);
+                boolean cacheBlock = exp.getBlockState(deepest).is(ModBlocks.EXPEDITION_CACHE.get())
+                        && exp.getBlockState(deepest).hasProperty(com.chevron.mod.block.ExpeditionCacheBlock.OPEN);
+                FakePlayer looter = fakePlayer(exp, "00000000-0000-0000-0000-0000000000ba", "V26Looter");
+                com.chevron.mod.endgame.ExpeditionHazard.clear(looter);
+                looter.setPos(deepest.getX() + 0.5, deepest.getY(), deepest.getZ() + 0.5);
+                com.chevron.mod.endgame.ExpeditionRun.lootCache(exp, looter, deepest);
+                boolean active = com.chevron.mod.endgame.ExpeditionHazard.active(looter)
+                        && looter.getInventory().contains(new ItemStack(ModItems.STAR_SHARD.get()));
+                looter.getAbilities().invulnerable = false;
+                looter.setInvulnerable(false);
+                com.chevron.mod.endgame.ExpeditionHazard.start(looter, deepest, 1);
+                float before = looter.getHealth();
+                boolean hit = com.chevron.mod.endgame.ExpeditionHazard.detonate(looter);
+                boolean damaged = looter.getHealth() <= before - 7.0F;
+                looter.setHealth(looter.getMaxHealth());
+                looter.setPos(deepest.getX() + 30.0, deepest.getY(), deepest.getZ());
+                com.chevron.mod.endgame.ExpeditionHazard.start(looter, deepest, 1);
+                float beforeEscape = looter.getHealth();
+                boolean safe = !com.chevron.mod.endgame.ExpeditionHazard.detonate(looter);
+                boolean escaped = safe && looter.getHealth() == beforeEscape
+                        && !com.chevron.mod.endgame.ExpeditionHazard.active(looter);
+                hazardOk = cacheBlock && active && hit && damaged && escaped;
+                hazardDetail = "cache block=" + cacheBlock + ", loot starts hazard=" + active
+                        + ", detonate returned hit=" + hit + ", health " + before + " -> " + looter.getHealth()
+                        + " damaged=" + damaged + ", escaping safe=" + escaped;
+            }
+            failed |= check(lines, "v26_expedition_cache_hazard", hazardOk, hazardDetail + ".");
+
+            // 11. Seeded dungeon runs: same address and seed give the same run, with a title and result.
+            com.chevron.mod.endgame.DungeonRuns.Run runA = com.chevron.mod.endgame.DungeonRuns.generate("abydos", 42L);
+            com.chevron.mod.endgame.DungeonRuns.Run runB = com.chevron.mod.endgame.DungeonRuns.generate("abydos", 42L);
+            com.chevron.mod.endgame.DungeonRuns.Run runC = com.chevron.mod.endgame.DungeonRuns.generate("abydos", 43L);
+            com.chevron.mod.endgame.DungeonRuns.Run runD = com.chevron.mod.endgame.DungeonRuns.generate("chulak", 42L);
+            boolean seededOk = com.chevron.mod.endgame.DungeonRuns.sameRun(runA, runB)
+                    && !com.chevron.mod.endgame.DungeonRuns.sameRun(runA, runC)
+                    && !com.chevron.mod.endgame.DungeonRuns.sameRun(runA, runD)
+                    && runA.title().contains("Dungeon Run: Abydos #42")
+                    && runA.rooms().size() >= 4 && !runA.result().isBlank()
+                    && runA.toText().contains("Result: " + runA.result());
+            failed |= check(lines, "v26_dungeon_run_seeded", seededOk,
+                    "Same seed/address equal=" + com.chevron.mod.endgame.DungeonRuns.sameRun(runA, runB)
+                            + ", different seed differs=" + !com.chevron.mod.endgame.DungeonRuns.sameRun(runA, runC)
+                            + ", different address differs=" + !com.chevron.mod.endgame.DungeonRuns.sameRun(runA, runD)
+                            + ", title='" + runA.title() + "', rooms=" + runA.rooms().size() + ", result='" + runA.result() + "'.");
+
+            // 12. Dungeon-run block stores the address and seed and builds the same run.
+            BlockPos runPos = outpost.offset(8, 1, 8);
+            level.setBlock(runPos, ModBlocks.DUNGEON_RUN.get().defaultBlockState(), 3);
+            boolean runBlockOk = false;
+            if (level.getBlockEntity(runPos) instanceof com.chevron.mod.block.entity.DungeonRunBlockEntity be) {
+                be.setAddress("abydos");
+                be.setSeed(42L);
+                runBlockOk = com.chevron.mod.endgame.DungeonRuns.sameRun(be.run(), runA)
+                        && resourceText("/assets/chevron/lang/en_us.json").contains("screen.chevron.dungeon_run")
+                        && ModItems.DUNGEON_RUN.get() instanceof net.minecraft.world.item.BlockItem;
+            }
+            failed |= check(lines, "v26_dungeon_run_block", runBlockOk,
+                    "Dungeon-run block stores address and seed and returns the same run=" + runBlockOk + ".");
+
+            // 13-16. Addon API: world, gate, trade, galaxy record, events and no-addon baseline.
+            com.chevron.mod.api.ChevronApi.clearForTests();
+            FakePlayer apiPlayer = fakePlayer(level, "00000000-0000-0000-0000-0000000000bb", "V26Api");
+            String baseline = com.chevron.mod.world.GalaxyRecordData.get(level).summary(apiPlayer);
+            com.chevron.mod.api.ChevronApi.registerWorld(new com.chevron.mod.api.ChevronApi.WorldDef(
+                    "test_addon_world", "chevron:abydos", "Test Addon World", "milky_way", "milky_way"));
+            com.chevron.mod.api.ChevronApi.registerGate(new com.chevron.mod.api.ChevronApi.GateDef(
+                    "test_addon_world", "test_addon_world", "chevron:abydos", "Test Addon World",
+                    new int[]{0, 0, 0, 0, 0, 0, 0}));
+            com.chevron.mod.api.ChevronApi.registerTrade(new com.chevron.mod.api.ChevronApi.TradeDef(
+                    "chevron:traveler", 1, "minecraft:emerald", 1, "minecraft:apple", 1));
+            com.chevron.mod.api.ChevronApi.registerGalaxyRecord(new com.chevron.mod.api.ChevronApi.RecordDef(
+                    "test_line", "Addon line", uuid -> "42"));
+            boolean registryOk = com.chevron.mod.api.ChevronApi.world("test_addon_world") != null
+                    && com.chevron.mod.api.ChevronApiHooks.tradesFor("chevron:traveler").size() == 1
+                    && com.chevron.mod.gate.GateAddresses.byId("test_addon_world") != null
+                    && com.chevron.mod.gate.GateAddresses.resolve(new int[]{0, 0, 0, 0, 0, 0, 0}) != null
+                    && com.chevron.mod.gate.GateAddresses.resolve(new int[]{0, 0, 0, 0, 0, 0, 0}).id().equals("test_addon_world")
+                    && com.chevron.mod.api.ChevronApiHooks.extraGalaxyLines(apiPlayer).contains("Addon line: 42");
+            failed |= check(lines, "v26_api_registry", registryOk,
+                    "API registers a world, gate address, villager trade and galaxy record line=" + registryOk + ".");
+
+            java.util.List<String> fired = new java.util.ArrayList<>();
+            com.chevron.mod.api.ChevronApi.on(com.chevron.mod.api.ChevronApi.Event.GATE_TRAVEL, (ev, id, d) -> fired.add(ev + ":" + d));
+            com.chevron.mod.api.ChevronApi.on(com.chevron.mod.api.ChevronApi.Event.TREASURE_TAKEN, (ev, id, d) -> fired.add(ev + ":" + d));
+            com.chevron.mod.api.ChevronApi.on(com.chevron.mod.api.ChevronApi.Event.RAID_STARTED, (ev, id, d) -> fired.add(ev + ":" + d));
+            com.chevron.mod.api.ChevronApi.on(com.chevron.mod.api.ChevronApi.Event.GENE_ROLLED, (ev, id, d) -> fired.add(ev + ":" + d));
+            com.chevron.mod.api.ChevronApi.on(com.chevron.mod.api.ChevronApi.Event.DUNGEON_RUN_STARTED, (ev, id, d) -> fired.add(ev + ":" + d));
+            com.chevron.mod.api.ChevronApi.on(com.chevron.mod.api.ChevronApi.Event.GALAXY_RECORD_READ, (ev, id, d) -> fired.add(ev + ":" + d));
+            com.chevron.mod.api.ChevronApiHooks.gateTravel(apiPlayer, level.dimension());
+            com.chevron.mod.api.ChevronApiHooks.treasureTaken(apiPlayer, "test");
+            com.chevron.mod.api.ChevronApiHooks.raidStarted(apiPlayer, "test");
+            com.chevron.mod.api.ChevronApiHooks.geneRolled(apiPlayer, true);
+            com.chevron.mod.api.ChevronApiHooks.dungeonRun(apiPlayer, "test");
+            com.chevron.mod.api.ChevronApiHooks.galaxyRecordRead(apiPlayer);
+            boolean eventsOk = fired.size() == 6 && fired.stream().anyMatch(s -> s.startsWith("GATE_TRAVEL:"))
+                    && fired.stream().anyMatch(s -> s.startsWith("TREASURE_TAKEN:"))
+                    && fired.stream().anyMatch(s -> s.startsWith("RAID_STARTED:"))
+                    && fired.stream().anyMatch(s -> s.startsWith("GENE_ROLLED:"))
+                    && fired.stream().anyMatch(s -> s.startsWith("DUNGEON_RUN_STARTED:"))
+                    && fired.stream().anyMatch(s -> s.startsWith("GALAXY_RECORD_READ:"));
+            failed |= check(lines, "v26_api_events", eventsOk,
+                    "Documented API events fired for gate travel, treasure, raid, gene roll, dungeon run and record read: "
+                            + fired.size() + "/6.");
+
+            String withRecord = com.chevron.mod.world.GalaxyRecordData.get(level).summary(apiPlayer);
+            boolean recordOk = withRecord.contains("Addon line: 42") && !withRecord.equals(baseline);
+            failed |= check(lines, "v26_api_record", recordOk,
+                    "Addon galaxy record line appears in the galaxy record summary=" + recordOk + ".");
+
+            com.chevron.mod.api.ChevronApi.clearForTests();
+            String afterClear = com.chevron.mod.world.GalaxyRecordData.get(level).summary(apiPlayer);
+            boolean baselineOk = afterClear.equals(baseline)
+                    && com.chevron.mod.gate.GateAddresses.byId("test_addon_world") == null
+                    && com.chevron.mod.api.ChevronApiHooks.tradesFor("chevron:traveler").isEmpty()
+                    && com.chevron.mod.api.ChevronApi.worlds().isEmpty();
+            failed |= check(lines, "v26_api_no_addon_baseline", baselineOk,
+                    "With nothing registered: galaxy record summary unchanged=" + afterClear.equals(baseline)
+                            + ", no API gate=" + (com.chevron.mod.gate.GateAddresses.byId("test_addon_world") == null)
+                            + ", no API trades=" + com.chevron.mod.api.ChevronApiHooks.tradesFor("chevron:traveler").isEmpty() + ".");
+        } catch (Throwable error) {
+            failed |= check(lines, "v26_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
         }
         return failed;
     }

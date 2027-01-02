@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chevron — Addon API</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/icons/items/zpm.png">
+</head>
+<body>
+<main class="shot-page" style="max-width:900px;margin:0 auto;padding:96px 18px 40px;line-height:1.6">
+  <p><a href="index.html">&larr; Chevron home</a> &middot; <a href="gallery.html">Screenshot gallery</a></p>
+  <h1>Chevron addon API (v0.26.0)</h1>
+  <p>The addon entry point is one package: <code>com.chevron.mod.api</code>. It uses plain Java types and has a small, stable surface. With nothing registered, Chevron behaves exactly as before.</p>
+  <h2>Entry point</h2>
+  <p>Implement <code>ChevronAddon</code> and list the class in <code>META-INF/services/com.chevron.mod.api.ChevronAddon</code>, or call <code>ChevronApi.register(new YourAddon())</code> from your mod constructor. Signatures and a full example are in <a href="https://github.com/dirtymangotini-byte/stargate-mod/blob/main/API.md">API.md</a>.</p>
+  <h2>Registry</h2>
+  <ul>
+    <li><code>registerWorld(WorldDef)</code> &mdash; id, dimension id, display name, galaxy and region.</li>
+    <li><code>registerGate(GateDef)</code> &mdash; id, world id, dimension id, display name and 7 to 9 symbols. The address joins <code>GateAddresses.byId</code>, <code>resolve</code> and the Address Book name.</li>
+    <li><code>registerTrade(TradeDef)</code> &mdash; profession id, villager level 1 to 5, cost item and count, result item and count.</li>
+    <li><code>registerGalaxyRecord(RecordDef)</code> &mdash; one extra line in the Galaxy Record book and screen.</li>
+    <li><code>on(Event, Listener)</code> &mdash; listen to documented events.</li>
+  </ul>
+  <h2>Events</h2>
+  <p><code>GATE_TRAVEL</code>, <code>TREASURE_TAKEN</code>, <code>RAID_STARTED</code>, <code>GENE_ROLLED</code>, <code>DUNGEON_RUN_STARTED</code> and <code>GALAXY_RECORD_READ</code>. Each listener receives the event, the player UUID string and a short detail string. A listener that throws does not break the base mod.</p>
+  <h2>Example addon</h2>
+  <p>The working example is in <code>examples/example-addon</code>. It registers one world, gate, trade, record line and event listener. It compiles against the Chevron jar. CI runs <code>./gradlew build</code> then <code>./gradlew -p examples/example-addon build</code>.</p>
+</main>
+</body>
+</html>

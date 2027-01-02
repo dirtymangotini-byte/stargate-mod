@@ -52,6 +52,8 @@ public final class ShipEntity extends Entity {
             SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> CLOAK =
             SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DORMANT =
+            SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.BOOLEAN);
     public static final int CARGO_SLOTS = 27;
     public static final int WEAPON_COOLDOWN_TICKS = 8;
     public static final float REPAIR_PER_HULL_BLOCK = 25.0F;
@@ -108,6 +110,15 @@ public final class ShipEntity extends Entity {
 
     public float getMaxShield() {
         return Math.max(0.0F, ChevronConfig.SHIP_SHIELD_BASE.get() * getKind().hullScale());
+    }
+
+    /** True for a dormant ship that only a gene carrier can wake. */
+    public boolean isDormant() {
+        return entityData.get(DORMANT);
+    }
+
+    public void setDormant(boolean dormant) {
+        entityData.set(DORMANT, dormant);
     }
 
     public boolean isHostile() {
@@ -364,6 +375,7 @@ public final class ShipEntity extends Entity {
         builder.define(SHIELD, 0.0F);
         builder.define(SHIELD_FLASH, 0);
         builder.define(CLOAK, false);
+        builder.define(DORMANT, false);
     }
 
     @Override
@@ -386,6 +398,22 @@ public final class ShipEntity extends Entity {
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (level().isClientSide) {
             return InteractionResult.sidedSuccess(true);
+        }
+        if (isDormant()) {
+            if (level() instanceof ServerLevel serverLevel) {
+                com.chevron.mod.gate.GateSavedData.get(serverLevel).discover("dormant_ship");
+            }
+            if (!com.chevron.mod.endgame.GeneTrait.canUseGeneLocked(player)) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.displayClientMessage(Component.translatable("message.chevron.gene_locked"), true);
+                }
+                return InteractionResult.CONSUME;
+            }
+            setDormant(false);
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.displayClientMessage(Component.translatable("message.chevron.dormant_ship_woken"), false);
+            }
+            return InteractionResult.CONSUME;
         }
         if (player.isShiftKeyDown() && !getPassengers().contains(player)) {
             if (player instanceof ServerPlayer serverPlayer) {
@@ -467,6 +495,10 @@ public final class ShipEntity extends Entity {
         int flash = entityData.get(SHIELD_FLASH);
         if (flash > 0) {
             entityData.set(SHIELD_FLASH, flash - 1);
+        }
+        if (isDormant()) {
+            setDeltaMovement(Vec3.ZERO);
+            return;
         }
         if (level().isClientSide) {
             return;
@@ -586,6 +618,7 @@ public final class ShipEntity extends Entity {
             setShield(tag.getFloat("Shield"));
         }
         hostile = tag.getBoolean("Hostile");
+        setDormant(tag.getBoolean("Dormant"));
         setCloaked(tag.getBoolean("Cloaked"));
         shieldRegenCooldown = tag.getInt("ShieldRegenCooldown");
         if (level() != null && tag.contains("Cargo", 9)) {
@@ -600,6 +633,7 @@ public final class ShipEntity extends Entity {
         tag.putFloat("Hull", getHull());
         tag.putFloat("Shield", getShield());
         tag.putBoolean("Hostile", hostile);
+        tag.putBoolean("Dormant", isDormant());
         tag.putBoolean("Cloaked", isCloaked());
         tag.putInt("ShieldRegenCooldown", shieldRegenCooldown);
         tag.put("Cargo", cargo.createTag(level().registryAccess()));

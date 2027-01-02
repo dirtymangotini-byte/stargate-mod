@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SCS",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "chevron:abydos_sandstone"
+    },
+    "C": {
+      "item": "chevron:crystal"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:expedition_rest"
+  }
+}

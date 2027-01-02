@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chevron:address_fragment_one"
+    },
+    {
+      "item": "chevron:address_fragment_two"
+    },
+    {
+      "item": "chevron:address_fragment_three"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:hidden_address"
+  }
+}

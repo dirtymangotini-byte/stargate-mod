@@ -89,7 +89,9 @@ public final class WorldRules {
     public static void onGateUsed(ServerPlayer player, ServerLevel level) {
         GalaxyRecordData data = GalaxyRecordData.get(level);
         data.recordGate(player);
+        com.chevron.mod.api.ChevronApiHooks.gateTravel(player, level.dimension());
         if (data.lordsAngered(player) >= 2 && data.maybeRaid(level, player)) {
+            com.chevron.mod.api.ChevronApiHooks.raidStarted(player, level.dimension().location().toString());
             player.displayClientMessage(Component.translatable("message.chevron.raid_incoming"), false);
         }
     }
@@ -112,6 +114,7 @@ public final class WorldRules {
         GalaxyRecordData data = GalaxyRecordData.get(level);
         data.recordTreasure(player, "ignis_forge");
         data.recordLordAngered(player, "ignis_forge");
+        com.chevron.mod.api.ChevronApiHooks.treasureTaken(player, "ignis_forge");
         data.setIgnisHostile(true);
         int spawned = data.raid(level, player);
         if (player instanceof ServerPlayer sp) {

@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "facing=north,core=false": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=north,core=true": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=east,core=false": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=east,core=true": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=south,core=false": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=south,core=true": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=west,core=false": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=west,core=true": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=up,core=false": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=up,core=true": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=down,core=false": {
+      "model": "chevron:block/gate_frame"
+    },
+    "facing=down,core=true": {
+      "model": "chevron:block/gate_frame"
+    }
+  }
+}

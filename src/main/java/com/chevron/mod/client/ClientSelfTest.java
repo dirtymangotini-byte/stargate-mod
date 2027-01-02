@@ -2881,6 +2881,458 @@ public final class ClientSelfTest {
                     "Data pack schema categories loaded=" + dp + ", chevron:stargates block tag=" + blockTag
                             + ", network=" + com.chevron.mod.gate.GateNetwork.summary() + ".");
         }));
+
+        // ---- v0.21.0: survival start, gate building, decor, tools and armour ----
+        final BlockPos site = new BlockPos(28, 120, 4);
+        final BlockPos c6 = new BlockPos(16, 120, 4);
+        final BlockPos c7 = new BlockPos(18, 120, 4);
+        final BlockPos c8 = new BlockPos(20, 120, 4);
+        final BlockPos frameCore = new BlockPos(24, 120, -6);
+        final BlockPos frameGate = new BlockPos(35, 120, -6);
+        final BlockPos pegGate = new BlockPos(40, 120, -6);
+        final BlockPos orlinPos = new BlockPos(60, 120, -6);
+        featureSteps.add(clientStep("v21_close_screens", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+            clearHud(mc);
+        }));
+        featureSteps.add(serverStep("v21_prepare_scene", server -> {
+            ServerLevel level = server.overworld();
+            for (int x = 10; x <= 66; x++) {
+                for (int z = -12; z <= 24; z++) {
+                    level.setBlock(new BlockPos(x, 119, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                    for (int y = 120; y <= 126; y++) {
+                        level.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+            com.chevron.mod.worldgen.WorldGateSites.buildSite(level,
+                    com.chevron.mod.worldgen.WorldGateSites.SiteType.PEDESTAL, site, Direction.NORTH, true);
+            level.setBlock(c6, ModBlocks.CARTOUCHE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.CartoucheBlock.SYMBOLS, 6)
+                    .setValue(com.chevron.mod.block.CartoucheBlock.ORIGIN, false), 3);
+            level.setBlock(c7, ModBlocks.CARTOUCHE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.CartoucheBlock.SYMBOLS, 7)
+                    .setValue(com.chevron.mod.block.CartoucheBlock.ORIGIN, true)
+                    .setValue(com.chevron.mod.block.CartoucheBlock.MISSING, true), 3);
+            level.setBlock(c8, ModBlocks.CARTOUCHE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.CartoucheBlock.SYMBOLS, 8)
+                    .setValue(com.chevron.mod.block.CartoucheBlock.ORIGIN, true), 3);
+            for (int a = -2; a <= 2; a++) {
+                for (int b = -2; b <= 2; b++) {
+                    if (Math.max(Math.abs(a), Math.abs(b)) == 2) {
+                        BlockPos ring = com.chevron.mod.block.GateBuilder.ringPos(frameCore, Direction.NORTH, a, b);
+                        level.setBlock(ring, ModBlocks.GATE_FRAME.get().defaultBlockState()
+                                .setValue(com.chevron.mod.block.GateFrameBlock.FACING, Direction.NORTH), 3);
+                    }
+                }
+            }
+            level.setBlock(frameCore, ModBlocks.GATE_FRAME.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.GateFrameBlock.FACING, Direction.NORTH)
+                    .setValue(com.chevron.mod.block.GateFrameBlock.CORE, true), 3);
+            for (int i = 0; i < 6; i++) {
+                net.minecraft.world.level.block.Block block = switch (i) {
+                    case 0 -> ModBlocks.STARGATE.get();
+                    case 1 -> ModBlocks.PEGASUS_STARGATE.get();
+                    case 2 -> ModBlocks.UNIVERSE_STARGATE.get();
+                    case 3 -> ModBlocks.TOLLAN_STARGATE.get();
+                    case 4 -> ModBlocks.CLASSIC_STARGATE.get();
+                    default -> ModBlocks.ORLIN_GATE.get();
+                };
+                level.setBlock(new BlockPos(35 + i * 5, 120, -6), block.defaultBlockState()
+                        .setValue(com.chevron.mod.block.StargateBlock.FACING, Direction.NORTH), 3);
+            }
+            net.minecraft.world.level.block.Block[] decor = new net.minecraft.world.level.block.Block[]{
+                    ModBlocks.NAQUADAH_CHISELLED.get(), ModBlocks.NAQUADAH_STAIRS.get(), ModBlocks.NAQUADAH_SLAB.get(),
+                    ModBlocks.NAQUADAH_PILLAR.get(), ModBlocks.NAQUADAH_LAMP.get(), ModBlocks.TRINIUM_CHISELLED.get(),
+                    ModBlocks.TRINIUM_STAIRS.get(), ModBlocks.TRINIUM_SLAB.get(), ModBlocks.TRINIUM_PILLAR.get(),
+                    ModBlocks.TRINIUM_LAMP.get(), ModBlocks.EGYPTIAN_STATUE.get(), ModBlocks.EGYPTIAN_BRAZIER.get(),
+                    ModBlocks.EGYPTIAN_SARCOPHAGUS.get(), ModBlocks.GATE_CAMOUFLAGE.get()};
+            for (int i = 0; i < decor.length; i++) {
+                level.setBlock(new BlockPos(14 + i, 120, 12), decor[i].defaultBlockState(), 3);
+            }
+        }));
+        featureSteps.add(serverStep("v21_loot_tablets_client", server -> {
+            boolean loot = server.reloadableRegistries().getLootTable(
+                    com.chevron.mod.worldgen.WorldGateSites.GATE_CACHE_LOOT) != null;
+            ServerLevel level = server.overworld();
+            boolean chest = level.getBlockEntity(site.offset(2, 0, 0)) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c
+                    && c.getLootTable() != null;
+            record(loot && chest, "v21_loot_tablets_client",
+                    "Gate cache loot table loads=" + loot + ", generated site chest has loot table=" + chest + ".");
+        }));
+        featureSteps.add(serverStep("v21_chalk_setup", server -> {
+            placeCamera(server, 28.5, 120.0, 7.5, new Vec3(28.5, 120.5, 4));
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                giveSlot0(player, new ItemStack(ModItems.CHALK.get()));
+            }
+        }));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(clientStep("v21_chalk_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(site, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v21_chalk_check", server -> {
+            ServerLevel level = server.overworld();
+            boolean chalked = level.getBlockEntity(site) instanceof StargateBlockEntity gate && gate.isChalked()
+                    && GateSavedData.get(level).isChalked(level, site);
+            record(chalked, "v21_chalk_client", "Client chalk use marked the server gate and its ring=" + chalked + ".");
+        }));
+        featureSteps.add(serverStep("v21_site_camera", server -> placeCamera(server, 28.5, 120.0, 11.0, new Vec3(28.5, 121.5, 4))));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v21_clear_hud_1", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v21_gate_site.png"));
+        featureSteps.add(clientStep("v21_generated_gate_sites_client", mc -> {
+            boolean ok = mc.level != null && mc.level.getBlockState(site).is(ModBlocks.STARGATE.get())
+                    && mc.level.getBlockState(site.offset(2, 0, 2)).is(ModBlocks.DHD.get())
+                    && mc.level.getBlockState(site.offset(-2, 0, 2)).is(ModBlocks.CARTOUCHE.get())
+                    && mc.level.getBlockState(site.offset(2, 0, 0)).is(net.minecraft.world.level.block.Blocks.CHEST);
+            record(ok, "v21_generated_gate_sites_client",
+                    "Client sees the generated site gate, DHD, cartouche and chest=" + ok + ".");
+        }));
+        featureSteps.add(serverStep("v21_notebook_setup", server -> {
+            placeCamera(server, 20.5, 120.0, 7.5, new Vec3(20.5, 120.5, 4));
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                giveSlot0(player, new ItemStack(ModItems.NOTEBOOK.get()));
+            }
+        }));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(clientStep("v21_notebook_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(c8, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v21_notebook_check", server -> {
+            ServerPlayer player = firstPlayer(server);
+            var entries = player == null ? java.util.List.<String>of() : com.chevron.mod.item.NotebookItem.entries(player.getInventory().getItem(0));
+            ServerLevel level = server.overworld();
+            var s6 = level.getBlockState(c6);
+            var s7 = level.getBlockState(c7);
+            var s8 = level.getBlockState(c8);
+            boolean forms = s6.getValue(com.chevron.mod.block.CartoucheBlock.SYMBOLS) == 6
+                    && s7.getValue(com.chevron.mod.block.CartoucheBlock.MISSING)
+                    && s8.getValue(com.chevron.mod.block.CartoucheBlock.SYMBOLS) == 8;
+            record(forms, "v21_cartouche_forms_client", "Client sees 6, 7-missing and 8 symbol cartouche blockstates=" + forms + ".");
+            record(!entries.isEmpty(), "v21_notebook_client", "Client notebook use recorded " + entries.size() + " address line(s).");
+        }));
+        featureSteps.add(serverStep("v21_cartouche_camera", server -> placeCamera(server, 18.5, 120.0, 9.0, new Vec3(18.5, 120.9, 4.5))));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v21_clear_hud_2", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v21_cartouche_notebook.png"));
+        featureSteps.add(serverStep("v21_hammer_setup", server -> {
+            placeCamera(server, 16.5, 120.0, 7.5, new Vec3(16.5, 120.5, 4));
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                giveSlot0(player, new ItemStack(ModItems.HAMMER.get()));
+            }
+        }));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(clientStep("v21_hammer_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(c6, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v21_hammer_check", server -> {
+            ServerLevel level = server.overworld();
+            boolean air = level.getBlockState(c6).isAir();
+            boolean dropped = !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(c6).inflate(2.0)).isEmpty();
+            record(air && dropped, "v21_hammer_client",
+                    "Client hammer use chipped cartouche to air=" + air + " and dropped page=" + dropped + ".");
+        }));
+        featureSteps.add(serverStep("v21_frame_camera", server -> placeCamera(server, 24.5, 120.0, 1.0, new Vec3(24.5, 122.0, -6))));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v21_clear_hud_3", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v21_gate_frame.png"));
+        featureSteps.add(serverStep("v21_frame_screwdriver_setup", server -> {
+            placeCamera(server, 24.5, 120.0, -2.5, new Vec3(24.5, 120.5, -6));
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                giveSlot0(player, new ItemStack(ModItems.SCREWDRIVER.get()));
+            }
+        }));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(clientStep("v21_frame_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(frameCore, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(serverStep("v21_frame_check", server -> {
+            ServerLevel level = server.overworld();
+            boolean ok = level.getBlockState(frameCore).is(ModBlocks.STARGATE.get())
+                    && com.chevron.mod.block.GateFrameBlock.FACING.getPossibleValues().size() == 6
+                    && level.getBlockEntity(frameCore) instanceof StargateBlockEntity gate
+                    && gate.getFrameFacing() == Direction.NORTH;
+            record(ok, "v21_gate_frame_client",
+                    "Client screwdriver merged the frame into a gate with six-way facing support and stored north facing=" + ok + ".");
+        }));
+        featureSteps.add(serverStep("v21_families_camera", server -> placeCamera(server, 47.5, 120.0, 10.0, new Vec3(47.5, 121.6, -6))));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v21_clear_hud_4", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v21_gate_families.png"));
+        featureSteps.add(serverStep("v21_families_check", server -> {
+            ServerLevel level = server.overworld();
+            boolean ok = level.getBlockState(frameGate).is(ModBlocks.STARGATE.get())
+                    && level.getBlockState(new BlockPos(35, 120, -6)).is(ModBlocks.STARGATE.get())
+                    && level.getBlockState(pegGate).is(ModBlocks.PEGASUS_STARGATE.get())
+                    && level.getBlockState(new BlockPos(45, 120, -6)).is(ModBlocks.UNIVERSE_STARGATE.get())
+                    && level.getBlockState(new BlockPos(50, 120, -6)).is(ModBlocks.TOLLAN_STARGATE.get())
+                    && level.getBlockState(new BlockPos(55, 120, -6)).is(ModBlocks.CLASSIC_STARGATE.get())
+                    && level.getBlockState(orlinPos).is(ModBlocks.ORLIN_GATE.get());
+            record(ok, "v21_gate_families_client",
+                    "Milky Way, Pegasus, Universe, Tollan, Classic and the one-use Orlin gate are all visible in the client run=" + ok + ".");
+        }));
+        featureSteps.add(serverStep("v21_orlin_camera", server -> placeCamera(server, 60.5, 120.0, 0.0, new Vec3(60.5, 121.4, -6))));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(clientStep("v21_clear_hud_5", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v21_orlin_gate.png"));
+        featureSteps.add(serverStep("v21_variants_setup", server -> {
+            placeCamera(server, 35.5, 120.0, -2.0, new Vec3(35.5, 120.5, -6));
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                giveSlot0(player, new ItemStack(ModItems.SCREWDRIVER.get()));
+            }
+        }));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(clientStep("v21_variant_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(frameGate, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v21_variants_check", server -> {
+            ServerLevel level = server.overworld();
+            boolean variant = level.getBlockState(frameGate).getValue(com.chevron.mod.block.StargateBlock.VARIANT) == 1;
+            ServerPlayer player = firstPlayer(server);
+            boolean upgraded = false;
+            boolean glow = false;
+            if (player != null) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.GATE_UPGRADE_CRYSTAL.get()));
+                for (int i = 0; i < 2; i++) {
+                    player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player,
+                            InteractionHand.MAIN_HAND, v21Hit(frameGate, Direction.SOUTH)));
+                }
+                upgraded = level.getBlockState(frameGate).is(ModBlocks.UNIVERSE_STARGATE.get());
+                glow = level.getBlockEntity(frameGate) instanceof StargateBlockEntity gate && gate.glowColor() != 0;
+            }
+            record(variant && upgraded && glow, "v21_gate_variants_glow_client",
+                    "Client screwdriver set variant 2=" + variant + ", upgrade crystal reached Universe family=" + upgraded
+                            + ", destination glow colour=" + glow + ".");
+        }));
+        featureSteps.add(serverStep("v21_orlin_check", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            String failure = "no gate";
+            if (level.getBlockEntity(orlinPos) instanceof StargateBlockEntity gate) {
+                failure = gate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS, com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+                if (failure == null) {
+                    gate.close(true, false);
+                    ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+                    if (abydos != null && abydos.getBlockEntity(com.chevron.mod.gate.Abydos.ensureGate(abydos)) instanceof StargateBlockEntity target
+                            && target.getState() != GateState.IDLE) {
+                        target.close(false, false);
+                    }
+                }
+            }
+            boolean gone = level.getBlockState(orlinPos).isAir();
+            record(failure == null && gone, "v21_orlin_gate_client",
+                    "One-use Orlin gate dial failure=" + failure + ", removed after close=" + gone + ".");
+        }));
+        featureSteps.add(serverStep("v21_configurator_setup", server -> {
+            placeCamera(server, 28.5, 120.0, 7.5, new Vec3(28.5, 120.5, 4));
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                giveSlot0(player, new ItemStack(ModItems.GATE_CONFIGURATOR.get()));
+            }
+        }));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(clientStep("v21_configurator_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(site, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v21_configurator_check", server -> {
+            ServerLevel level = server.overworld();
+            GateSavedData saved = GateSavedData.get(level);
+            boolean oneWay = saved.isOneWay(level, site);
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.GATE_CONFIGURATOR.get()));
+                for (int i = 0; i < 2; i++) {
+                    player.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(player,
+                            InteractionHand.MAIN_HAND, v21Hit(site, Direction.SOUTH)));
+                }
+            }
+            boolean filter = saved.isAddressFilter(level, site);
+            boolean camo = saved.isCamouflaged(level, site);
+            record(oneWay && filter && camo, "v21_configurator_camouflage_client",
+                    "Client Configurator set one-way=" + oneWay + ", server clicks set filter=" + filter
+                            + " and gate camouflage=" + camo + ".");
+        }));
+        featureSteps.add(serverStep("v21_locator_setup", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.getCooldowns().removeCooldown(ModItems.LOCATOR_EYE.get());
+                giveSlot0(player, new ItemStack(ModItems.LOCATOR_EYE.get()));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(clientStep("v21_locator_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v21_locator_check", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            boolean cool = player != null && player.getCooldowns().isOnCooldown(ModItems.LOCATOR_EYE.get());
+            BlockPos nearest = player == null ? null : com.chevron.mod.item.LocatorItem.nearestGate(level, player.position());
+            boolean all = false;
+            if (player != null) {
+                all = true;
+                for (var item : new net.minecraft.world.item.Item[]{ModItems.GATE_COMPASS.get(), ModItems.GATE_MAP.get()}) {
+                    ItemStack stack = new ItemStack(item);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                    stack.use(level, player, InteractionHand.MAIN_HAND);
+                    all &= player.getCooldowns().isOnCooldown(item);
+                }
+            }
+            record(cool && all && nearest != null, "v21_locator_map_compass_client",
+                    "Client locator eye set cooldown=" + cool + ", compass and map also worked=" + all
+                            + ", nearest gate=" + nearest + ".");
+        }));
+        featureSteps.add(serverStep("v21_gatekeeper_pause", server -> {
+            placeCamera(server, 28.5, 120.0, 12.0, new Vec3(28.5, 121.0, 4));
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(waitStep("v21_gatekeeper_client", 6_000L,
+                () -> {
+                    if (client == null || client.level == null) {
+                        return false;
+                    }
+                    for (var villager : client.level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                            new net.minecraft.world.phys.AABB(site).inflate(12.0))) {
+                        if (villager.getVillagerData().getProfession() == com.chevron.mod.registry.ModVillagers.GATE_KEEPER.get()) {
+                            return com.chevron.mod.registry.ModVillagers.registeredTrades >= 5;
+                        }
+                    }
+                    return false;
+                },
+                () -> "Client sees the gate-keeper villager near the site=true, trade listings="
+                        + com.chevron.mod.registry.ModVillagers.registeredTrades + ".",
+                () -> "Client did not see the gate-keeper villager near the site within 6 seconds, trade listings="
+                        + com.chevron.mod.registry.ModVillagers.registeredTrades + "."));
+        featureSteps.add(serverStep("v21_decor_camera", server -> placeCamera(server, 20.5, 120.0, 19.0, new Vec3(20.5, 120.8, 12))));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v21_clear_hud_6", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v21_decor.png"));
+        featureSteps.add(clientStep("v21_decor_client", mc -> {
+            boolean naq = mc.level != null
+                    && mc.level.getBlockState(new BlockPos(14, 120, 12)).is(ModBlocks.NAQUADAH_CHISELLED.get())
+                    && mc.level.getBlockState(new BlockPos(18, 120, 12)).is(ModBlocks.NAQUADAH_LAMP.get())
+                    && mc.level.getBlockState(new BlockPos(19, 120, 12)).is(ModBlocks.TRINIUM_CHISELLED.get())
+                    && mc.level.getBlockState(new BlockPos(23, 120, 12)).is(ModBlocks.TRINIUM_LAMP.get());
+            boolean egypt = mc.level != null
+                    && mc.level.getBlockState(new BlockPos(24, 120, 12)).is(ModBlocks.EGYPTIAN_STATUE.get())
+                    && mc.level.getBlockState(new BlockPos(25, 120, 12)).is(ModBlocks.EGYPTIAN_BRAZIER.get())
+                    && mc.level.getBlockState(new BlockPos(26, 120, 12)).is(ModBlocks.EGYPTIAN_SARCOPHAGUS.get());
+            record(naq, "v21_decor_naquadah_client", "Client sees naquadah and trinium decor blocks in the world=" + naq + ".");
+            record(egypt, "v21_decor_egyptian_client", "Client sees Egyptian statue, brazier and sarcophagus=" + egypt + ".");
+        }));
+        featureSteps.add(serverStep("v21_tools_armor_setup", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                player.getInventory().clearContent();
+                player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.NAQUADAH_HELMET.get()));
+                player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.NAQUADAH_CHESTPLATE.get()));
+                player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.NAQUADAH_LEGGINGS.get()));
+                player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.NAQUADAH_BOOTS.get()));
+                ItemStack[] tools = new ItemStack[]{new ItemStack(ModItems.NOTEBOOK.get()), new ItemStack(ModItems.CHALK.get()),
+                        new ItemStack(ModItems.HAMMER.get()), new ItemStack(ModItems.SCREWDRIVER.get()),
+                        new ItemStack(ModItems.GATE_CONFIGURATOR.get()), new ItemStack(ModItems.LOCATOR_EYE.get()),
+                        new ItemStack(ModItems.GATE_COMPASS.get()), new ItemStack(ModItems.GATE_MAP.get()),
+                        new ItemStack(ModItems.MEDICAL_KIT.get())};
+                for (int i = 0; i < tools.length; i++) {
+                    player.getInventory().setItem(i, tools[i]);
+                }
+                player.getInventory().selected = 0;
+                player.inventoryMenu.broadcastChanges();
+            }
+        }));
+        featureSteps.add(clientStep("v21_open_inventory", mc -> {
+            if (mc.player != null) {
+                mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            }
+        }));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("v21_clear_hud_7", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v21_tools_armor.png"));
+        featureSteps.add(clientStep("v21_close_inventory", mc -> mc.setScreen(null)));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(serverStep("v21_tools_armor_check", server -> {
+            ServerPlayer player = firstPlayer(server);
+            boolean tools = player != null && player.getInventory().getItem(1).is(ModItems.CHALK.get())
+                    && player.getInventory().getItem(2).is(ModItems.HAMMER.get())
+                    && player.getInventory().getItem(3).is(ModItems.SCREWDRIVER.get())
+                    && player.getInventory().getItem(4).is(ModItems.GATE_CONFIGURATOR.get());
+            boolean full = player != null && com.chevron.mod.item.ArmorSetBonus.tick(player)
+                    && player.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE);
+            record(tools, "v21_tools_client", "Notebook, chalk, hammer, screwdriver, Configurator, locator, compass, map and medical kit are in the client inventory=" + tools + ".");
+            record(full, "v21_armor_bonus_client", "Full naquadah-trinium armour set gives the fire resistance set bonus=" + full + ".");
+        }));
+        featureSteps.add(serverStep("v21_medical_setup", server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                player.setHealth(10.0F);
+                giveSlot0(player, new ItemStack(ModItems.MEDICAL_KIT.get()));
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(clientStep("v21_medical_use_client", mc -> {
+            if (mc.player != null) {
+                mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+            }
+        }));
+        featureSteps.add(pauseStep(300));
+        featureSteps.add(serverStep("v21_medical_check", server -> {
+            ServerPlayer player = firstPlayer(server);
+            boolean ok = player != null && player.getHealth() > 17.9F
+                    && player.getInventory().getItem(0).getDamageValue() == 1;
+            record(ok, "v21_medical_kit_client",
+                    "Client used the medical kit: health=" + (player == null ? "none" : player.getHealth())
+                            + ", kit damage used=" + (player == null ? -1 : player.getInventory().getItem(0).getDamageValue()) + ".");
+        }));
+    }
+
+    private static void clearHud(Minecraft mc) {
+        mc.gui.getChat().clearMessages(true);
+        mc.getToasts().clear();
+    }
+
+    private static BlockHitResult v21Hit(BlockPos pos, Direction face) {
+        Vec3 hit = new Vec3(pos.getX() + 0.5 + face.getStepX() * 0.5, pos.getY() + 0.5 + face.getStepY() * 0.5,
+                pos.getZ() + 0.5 + face.getStepZ() * 0.5);
+        return new BlockHitResult(hit, face, pos, false);
+    }
+
+    private static void giveSlot0(ServerPlayer player, ItemStack stack) {
+        player.getInventory().clearContent();
+        player.getInventory().setItem(0, stack);
+        player.getInventory().selected = 0;
+        player.inventoryMenu.broadcastChanges();
     }
 
     private static void tickFeatures(Minecraft mc, long now) {

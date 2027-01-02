@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "chevron:block/trinium_slab"
+    },
+    "type=top": {
+      "model": "chevron:block/trinium_slab_top"
+    },
+    "type=double": {
+      "model": "chevron:block/trinium_block"
+    }
+  }
+}

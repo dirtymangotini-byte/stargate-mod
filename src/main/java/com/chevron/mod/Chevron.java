@@ -49,6 +49,8 @@ public final class Chevron {
         ModSounds.SOUNDS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModTabs.TABS.register(modEventBus);
+        com.chevron.mod.registry.ModVillagers.POIS.register(modEventBus);
+        com.chevron.mod.registry.ModVillagers.PROFESSIONS.register(modEventBus);
         modEventBus.addListener(ChevronNetwork::register);
         modEventBus.addListener(Chevron::onEntityAttributes);
         modEventBus.addListener(Chevron::onSpawnPlacements);
@@ -57,7 +59,16 @@ public final class Chevron {
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.command.ChevronCommands::register);
         NeoForge.EVENT_BUS.addListener(SelfTest::onServerStarted);
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.block.entity.CityShieldBlockEntity::onProjectileImpact);
+        NeoForge.EVENT_BUS.addListener(com.chevron.mod.worldgen.WorldGateSites::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(com.chevron.mod.registry.ModVillagers::onVillagerTrades);
+        NeoForge.EVENT_BUS.addListener(Chevron::onPlayerTick);
         LOGGER.info("Chevron {} loaded: Stargate mod for Minecraft 1.21.1, NeoForge 21.1.269", modContainer.getModInfo().getVersion());
+    }
+
+    private static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player && !player.level().isClientSide) {
+            com.chevron.mod.item.ArmorSetBonus.tick(player);
+        }
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

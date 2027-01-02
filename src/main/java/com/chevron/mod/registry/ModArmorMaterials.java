@@ -31,6 +31,19 @@ public final class ModArmorMaterials {
                 2.0F, 0.05F);
     });
 
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> NAQUADAH = ARMOR_MATERIALS.register("naquadah", () -> {
+        Map<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+        defense.put(ArmorItem.Type.HELMET, 3);
+        defense.put(ArmorItem.Type.CHESTPLATE, 8);
+        defense.put(ArmorItem.Type.LEGGINGS, 6);
+        defense.put(ArmorItem.Type.BOOTS, 3);
+        defense.put(ArmorItem.Type.BODY, 8);
+        return new ArmorMaterial(defense, 22, SoundEvents.ARMOR_EQUIP_NETHERITE,
+                () -> Ingredient.of(ModItems.NAQUADAH_INGOT.get()),
+                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Chevron.MOD_ID, "naquadah"))),
+                3.0F, 0.1F);
+    });
+
     private ModArmorMaterials() {
     }
 }

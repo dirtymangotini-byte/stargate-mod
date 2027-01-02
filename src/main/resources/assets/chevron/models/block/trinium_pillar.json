@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "chevron:block/trinium_pillar",
+    "side": "chevron:block/trinium_pillar"
+  }
+}

@@ -2,6 +2,34 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.21.0] - 2027-01-02
+
+### Added
+- **World gate sites**: buried and pedestal gate sites spawn rarely (about one site in 180 chunks) in the Overworld, Abydos, Chulak and Lantea. Each site has a gate, a DHD, a cartouche and a loot chest. Some sites also have a gate-keeper villager.
+- **Cartouche forms**: cartouche blocks now have blockstates for 6, 7 and 8 symbols, with or without a point of origin mark, and with or without a missing last symbol. Missing symbols show as `??` until the player works them out or buys them.
+- **Discovery tools**: the Address Notebook records lines read from a cartouche, Black Chalk marks a gate, and the Chipping Hammer breaks a cartouche into a Cartouche Page item.
+- **Address tablet and loot**: Address Tablets are loot in generated gate chests and in the existing temple landmarks, together with notebooks, books, chalk and cartouche pages. Using a tablet adds its world to the address book.
+- **Locator items**: the Gate Locator Eye points to the nearest gate, the Gate Compass gives a bearing and distance, and the Gate Map gives the gate coordinates. All three are craftable.
+- **Gate-keeper villager**: a new `gate_keeper` villager profession with a cartouche point of interest. It trades address tablets, notebooks, cartouche pages, chalk and address books. Gate-keepers stand at some generated sites.
+- **Gate families**: Milky Way, Pegasus, Universe, Tollan and Classic gates are now real gate types, each with its own symbol limit and dialing flags. New craftable blocks for Universe, Tollan and Classic gates, and an upgrade crystal that moves a gate to the next family.
+- **Gate frame multiblock**: a 5x5 gate frame ring with a core block. A screwdriver merges a complete frame into a gate. Frame blocks face all six directions.
+- **Visual variants and glow**: each gate has three look variants, controlled by a screwdriver; variant changes ring and chevron colour and dial sound pitch. The active ring horizon, kawoosh and particles now take the destination galaxy colour (cyan, teal, amber, gold).
+- **One-use Orlin gate**: a craftable survival fallback gate that works for one wormhole and removes itself when that wormhole closes.
+- **Naquadah and trinium decor**: chiselled block, stairs, slab, pillar and lamp for both naquadah and trinium.
+- **Egyptian decor**: original Egyptian statue, brazier and sarcophagus blocks.
+- **Gate camouflage**: the Gate Configurator click cycles one-way, address filter and camouflage on a gate, and a Gate Camouflage block covers the bottom row.
+- **Tools and gear**: Notebook, Chalk, Hammer, Screwdriver, Gate Configurator, Locator Eye, Gate Compass, Gate Map, Cartouche Page, Address Tablet, Gate Upgrade Crystal and Medical Kit.
+- **Armour tier**: naquadah and trinium helmet, chestplate, leggings and boots with a full set bonus (fire resistance).
+- **Medical kit**: heals 8 health, clears poison and wither, and has four uses.
+- **Scope**: closes the rest of Gap 2, all of Gap 3, Gap 17 and the tool and armour part of Gap 15 from `docs/stargate-mods-review.md`. All code and art are new.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.21.0.jar`.
+- `python3 tools/audit_registry.py` passes: 58 blocks, 121 items, 13 entities, 112 recipe results, 531 JSON files.
+- `tools/run_fe_selftest.sh` passes 64 of 64 checks (47 old + 17 new for v0.21.0).
+- `tools/run_client_test.sh` passes 277 of 277 checks with 87 screenshots (18 new checks and 7 new screenshots for v0.21.0).
+- Gallery rebuilt at `docs/gallery.html`; site rebuilt at `docs/index.html`.
+
 ## [v0.20.0] - 2027-01-02
 
 ### Added

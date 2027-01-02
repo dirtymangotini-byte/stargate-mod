@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "chevron:block/naquadah_slab"
+    },
+    "type=top": {
+      "model": "chevron:block/naquadah_slab_top"
+    },
+    "type=double": {
+      "model": "chevron:block/naquadah_block"
+    }
+  }
+}

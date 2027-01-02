@@ -67,6 +67,9 @@ public final class StargateBlockEntity extends BlockEntity {
     @Nullable
     private ResourceKey<Level> linkDim;
     private boolean irisClosed;
+    private boolean chalked;
+    @Nullable
+    private Direction frameFacing;
     private boolean incoming;
     private boolean warned;
     private boolean forcedLinkChunk;
@@ -211,6 +214,11 @@ public final class StargateBlockEntity extends BlockEntity {
         double sideZ = Math.abs(nx);
         level.sendParticles(ParticleTypes.PORTAL, cx, cy, cz, 3,
                 sideX * 1.2 + 0.1, 1.0, sideZ * 1.2 + 0.1, 0.02);
+        int color = glowColor();
+        level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(
+                        new org.joml.Vector3f(((color >> 16) & 255) / 255.0F, ((color >> 8) & 255) / 255.0F,
+                                (color & 255) / 255.0F), 1.2F),
+                cx, cy, cz, 6, sideX * 1.3 + 0.1, 1.3, sideZ * 1.3 + 0.1, 0.01);
     }
 
     /** Marks a short arrival or departure ripple on the event horizon. */
@@ -418,6 +426,7 @@ public final class StargateBlockEntity extends BlockEntity {
         if (state == GateState.IDLE) {
             return;
         }
+        boolean orlin = getBlockState().is(com.chevron.mod.registry.ModBlocks.ORLIN_GATE.get());
         BlockPos partnerPos = linkPos;
         ResourceKey<Level> partnerDim = linkDim;
         boolean wasOpen = state != GateState.IDLE;
@@ -438,6 +447,11 @@ public final class StargateBlockEntity extends BlockEntity {
                     && other != this) {
                 other.close(false, true);
             }
+        }
+        if (orlin && level instanceof ServerLevel serverLevel
+                && serverLevel.getBlockState(worldPosition).is(com.chevron.mod.registry.ModBlocks.ORLIN_GATE.get())) {
+            // The Orlin gate is one-use: remove it after the first wormhole closes.
+            serverLevel.setBlock(worldPosition, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         }
     }
 
@@ -486,8 +500,44 @@ public final class StargateBlockEntity extends BlockEntity {
 
     private void playSound(net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
         if (level != null) {
-            level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, pitch);
+            int variant = getBlockState().hasProperty(StargateBlock.VARIANT)
+                    ? getBlockState().getValue(StargateBlock.VARIANT) : 0;
+            level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, pitch * (1.0F + 0.05F * variant));
         }
+    }
+
+    @Nullable
+    public Direction getFrameFacing() {
+        return frameFacing;
+    }
+
+    public void setFrameFacing(@Nullable Direction facing) {
+        this.frameFacing = facing;
+        syncNow = true;
+        setChanged();
+    }
+
+    public boolean isChalked() {
+        return chalked;
+    }
+
+    public void setChalked(boolean value) {
+        this.chalked = value;
+        syncNow = true;
+        setChanged();
+    }
+
+    public int glowColor() {
+        String galaxy = linkDim != null
+                ? com.chevron.mod.gate.GateNetwork.galaxyOf(linkDim)
+                : com.chevron.mod.gate.GateNetwork.galaxyOf(level == null ? Level.OVERWORLD
+                        : (level instanceof ServerLevel sl ? sl.dimension() : Level.OVERWORLD));
+        return switch (galaxy) {
+            case com.chevron.mod.gate.GateNetwork.PEGASUS -> 0x66FFEE;
+            case com.chevron.mod.gate.GateNetwork.ORI -> 0xFFAA44;
+            case com.chevron.mod.gate.GateNetwork.UNIVERSE -> 0xFFCC66;
+            default -> 0x55CCFF;
+        };
     }
 
     public GateState getState() {
@@ -600,6 +650,8 @@ public final class StargateBlockEntity extends BlockEntity {
         activeTicks = tag.getInt("ActiveTicks");
         dialSymbols = tag.getIntArray("DialSymbols");
         irisClosed = tag.getBoolean("IrisClosed");
+        chalked = tag.getBoolean("Chalked");
+        frameFacing = tag.contains("FrameFacing") ? Direction.byName(tag.getString("FrameFacing")) : null;
         incoming = tag.getBoolean("Incoming");
         warned = tag.getBoolean("Warned");
         forcedLinkChunk = tag.getBoolean("ForcedLinkChunk");
@@ -652,6 +704,10 @@ public final class StargateBlockEntity extends BlockEntity {
         tag.putInt("ActiveTicks", activeTicks);
         tag.putIntArray("DialSymbols", dialSymbols);
         tag.putBoolean("IrisClosed", irisClosed);
+        tag.putBoolean("Chalked", chalked);
+        if (frameFacing != null) {
+            tag.putString("FrameFacing", frameFacing.getName());
+        }
         tag.putBoolean("Incoming", incoming);
         tag.putBoolean("Warned", warned);
         tag.putBoolean("ForcedLinkChunk", forcedLinkChunk);

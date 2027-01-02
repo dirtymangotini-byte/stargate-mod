@@ -152,6 +152,59 @@ public final class ModItems {
     public static final DeferredItem<ArmorItem> SGC_BOOTS = ITEMS.register("sgc_boots",
             () -> new ArmorItem(ModArmorMaterials.SGC, ArmorItem.Type.BOOTS, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(28))));
 
+    // ---- v0.21.0: survival start, gate building, decor, tools and armour ----
+    public static final DeferredItem<BlockItem> UNIVERSE_STARGATE = ITEMS.registerSimpleBlockItem("universe_stargate", ModBlocks.UNIVERSE_STARGATE);
+    public static final DeferredItem<BlockItem> TOLLAN_STARGATE = ITEMS.registerSimpleBlockItem("tollan_stargate", ModBlocks.TOLLAN_STARGATE);
+    public static final DeferredItem<BlockItem> CLASSIC_STARGATE = ITEMS.registerSimpleBlockItem("classic_stargate", ModBlocks.CLASSIC_STARGATE);
+    public static final DeferredItem<BlockItem> ORLIN_GATE = ITEMS.registerSimpleBlockItem("orlin_gate", ModBlocks.ORLIN_GATE);
+    public static final DeferredItem<BlockItem> GATE_FRAME = ITEMS.registerSimpleBlockItem("gate_frame", ModBlocks.GATE_FRAME);
+    public static final DeferredItem<BlockItem> GATE_CAMOUFLAGE = ITEMS.registerSimpleBlockItem("gate_camouflage", ModBlocks.GATE_CAMOUFLAGE);
+    public static final DeferredItem<BlockItem> NAQUADAH_CHISELLED = ITEMS.registerSimpleBlockItem("naquadah_chiselled", ModBlocks.NAQUADAH_CHISELLED);
+    public static final DeferredItem<BlockItem> NAQUADAH_STAIRS = ITEMS.registerSimpleBlockItem("naquadah_stairs", ModBlocks.NAQUADAH_STAIRS);
+    public static final DeferredItem<BlockItem> NAQUADAH_SLAB = ITEMS.registerSimpleBlockItem("naquadah_slab", ModBlocks.NAQUADAH_SLAB);
+    public static final DeferredItem<BlockItem> NAQUADAH_PILLAR = ITEMS.registerSimpleBlockItem("naquadah_pillar", ModBlocks.NAQUADAH_PILLAR);
+    public static final DeferredItem<BlockItem> NAQUADAH_LAMP = ITEMS.registerSimpleBlockItem("naquadah_lamp", ModBlocks.NAQUADAH_LAMP);
+    public static final DeferredItem<BlockItem> TRINIUM_CHISELLED = ITEMS.registerSimpleBlockItem("trinium_chiselled", ModBlocks.TRINIUM_CHISELLED);
+    public static final DeferredItem<BlockItem> TRINIUM_STAIRS = ITEMS.registerSimpleBlockItem("trinium_stairs", ModBlocks.TRINIUM_STAIRS);
+    public static final DeferredItem<BlockItem> TRINIUM_SLAB = ITEMS.registerSimpleBlockItem("trinium_slab", ModBlocks.TRINIUM_SLAB);
+    public static final DeferredItem<BlockItem> TRINIUM_PILLAR = ITEMS.registerSimpleBlockItem("trinium_pillar", ModBlocks.TRINIUM_PILLAR);
+    public static final DeferredItem<BlockItem> TRINIUM_LAMP = ITEMS.registerSimpleBlockItem("trinium_lamp", ModBlocks.TRINIUM_LAMP);
+    public static final DeferredItem<BlockItem> EGYPTIAN_STATUE = ITEMS.registerSimpleBlockItem("egyptian_statue", ModBlocks.EGYPTIAN_STATUE);
+    public static final DeferredItem<BlockItem> EGYPTIAN_BRAZIER = ITEMS.registerSimpleBlockItem("egyptian_brazier", ModBlocks.EGYPTIAN_BRAZIER);
+    public static final DeferredItem<BlockItem> EGYPTIAN_SARCOPHAGUS = ITEMS.registerSimpleBlockItem("egyptian_sarcophagus", ModBlocks.EGYPTIAN_SARCOPHAGUS);
+    public static final DeferredItem<com.chevron.mod.item.NotebookItem> NOTEBOOK = ITEMS.register("notebook",
+            () -> new com.chevron.mod.item.NotebookItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.chevron.mod.item.ChalkItem> CHALK = ITEMS.register("chalk",
+            () -> new com.chevron.mod.item.ChalkItem(new Item.Properties().durability(32)));
+    public static final DeferredItem<com.chevron.mod.item.HammerItem> HAMMER = ITEMS.register("hammer",
+            () -> new com.chevron.mod.item.HammerItem(new Item.Properties().durability(64)));
+    public static final DeferredItem<com.chevron.mod.item.ScrewdriverItem> SCREWDRIVER = ITEMS.register("screwdriver",
+            () -> new com.chevron.mod.item.ScrewdriverItem(new Item.Properties().durability(128)));
+    public static final DeferredItem<com.chevron.mod.item.GateConfiguratorItem> GATE_CONFIGURATOR = ITEMS.register("gate_configurator",
+            () -> new com.chevron.mod.item.GateConfiguratorItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.chevron.mod.item.LocatorItem> LOCATOR_EYE = ITEMS.register("locator_eye",
+            () -> new com.chevron.mod.item.LocatorItem(new Item.Properties().stacksTo(1), com.chevron.mod.item.LocatorItem.Mode.LOCATOR));
+    public static final DeferredItem<com.chevron.mod.item.LocatorItem> GATE_COMPASS = ITEMS.register("gate_compass",
+            () -> new com.chevron.mod.item.LocatorItem(new Item.Properties().stacksTo(1), com.chevron.mod.item.LocatorItem.Mode.COMPASS));
+    public static final DeferredItem<com.chevron.mod.item.LocatorItem> GATE_MAP = ITEMS.register("gate_map",
+            () -> new com.chevron.mod.item.LocatorItem(new Item.Properties().stacksTo(1), com.chevron.mod.item.LocatorItem.Mode.MAP));
+    public static final DeferredItem<com.chevron.mod.item.AddressTabletItem> ADDRESS_TABLET = ITEMS.register("address_tablet",
+            () -> new com.chevron.mod.item.AddressTabletItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.chevron.mod.item.CartouchePageItem> CARTOUCHE_PAGE = ITEMS.register("cartouche_page",
+            () -> new com.chevron.mod.item.CartouchePageItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<com.chevron.mod.item.GateUpgradeCrystalItem> GATE_UPGRADE_CRYSTAL = ITEMS.register("gate_upgrade_crystal",
+            () -> new com.chevron.mod.item.GateUpgradeCrystalItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.chevron.mod.item.MedicalKitItem> MEDICAL_KIT = ITEMS.register("medical_kit",
+            () -> new com.chevron.mod.item.MedicalKitItem(new Item.Properties().durability(4)));
+    public static final DeferredItem<ArmorItem> NAQUADAH_HELMET = ITEMS.register("naquadah_helmet",
+            () -> new ArmorItem(ModArmorMaterials.NAQUADAH, ArmorItem.Type.HELMET, new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(38))));
+    public static final DeferredItem<ArmorItem> NAQUADAH_CHESTPLATE = ITEMS.register("naquadah_chestplate",
+            () -> new ArmorItem(ModArmorMaterials.NAQUADAH, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(38))));
+    public static final DeferredItem<ArmorItem> NAQUADAH_LEGGINGS = ITEMS.register("naquadah_leggings",
+            () -> new ArmorItem(ModArmorMaterials.NAQUADAH, ArmorItem.Type.LEGGINGS, new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(38))));
+    public static final DeferredItem<ArmorItem> NAQUADAH_BOOTS = ITEMS.register("naquadah_boots",
+            () -> new ArmorItem(ModArmorMaterials.NAQUADAH, ArmorItem.Type.BOOTS, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(38))));
+
     private ModItems() {
     }
 }

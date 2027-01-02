@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:compass"
+    },
+    {
+      "item": "chevron:crystal"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:gate_compass"
+  }
+}

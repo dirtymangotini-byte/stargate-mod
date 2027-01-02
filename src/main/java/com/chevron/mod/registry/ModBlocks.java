@@ -223,6 +223,103 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(PowerRelayBlock.LIT) ? 10 : 3)));
 
+    // ---- v0.21.0: gate families, frames and Orlin gate ----
+    public static final DeferredBlock<StargateBlock> UNIVERSE_STARGATE = BLOCKS.register("universe_stargate",
+            () -> new StargateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(5.0F, 1200.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .noCollission()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 11 : 0)));
+
+    public static final DeferredBlock<StargateBlock> TOLLAN_STARGATE = BLOCKS.register("tollan_stargate",
+            () -> new StargateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(5.0F, 1200.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .noCollission()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 11 : 0)));
+
+    public static final DeferredBlock<StargateBlock> CLASSIC_STARGATE = BLOCKS.register("classic_stargate",
+            () -> new StargateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(5.0F, 1200.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .noCollission()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 11 : 0)));
+
+    public static final DeferredBlock<StargateBlock> ORLIN_GATE = BLOCKS.register("orlin_gate",
+            () -> new StargateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.CLAY)
+                    .strength(1.5F, 6.0F)
+                    .sound(SoundType.DECORATED_POT)
+                    .noOcclusion()
+                    .noCollission()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 8 : 0)));
+
+    public static final DeferredBlock<com.chevron.mod.block.GateFrameBlock> GATE_FRAME = BLOCKS.register("gate_frame",
+            () -> new com.chevron.mod.block.GateFrameBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
+    public static final DeferredBlock<Block> GATE_CAMOUFLAGE = BLOCKS.register("gate_camouflage",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE)));
+
+    // ---- v0.21.0: naquadah and trinium building family ----
+    public static final DeferredBlock<Block> NAQUADAH_CHISELLED = BLOCKS.register("naquadah_chiselled",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 12.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> NAQUADAH_STAIRS = BLOCKS.register("naquadah_stairs",
+            () -> new net.minecraft.world.level.block.StairBlock(ModBlocks.NAQUADAH_BLOCK.get().defaultBlockState(),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 12.0F)
+                            .requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> NAQUADAH_SLAB = BLOCKS.register("naquadah_slab",
+            () -> new net.minecraft.world.level.block.SlabBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(5.0F, 12.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> NAQUADAH_PILLAR = BLOCKS.register("naquadah_pillar",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(5.0F, 12.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<Block> NAQUADAH_LAMP = BLOCKS.register("naquadah_lamp",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3.0F, 8.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(state -> 14)));
+    public static final DeferredBlock<Block> TRINIUM_CHISELLED = BLOCKS.register("trinium_chiselled",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(5.0F, 12.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<net.minecraft.world.level.block.StairBlock> TRINIUM_STAIRS = BLOCKS.register("trinium_stairs",
+            () -> new net.minecraft.world.level.block.StairBlock(ModBlocks.TRINIUM_BLOCK.get().defaultBlockState(),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(5.0F, 12.0F)
+                            .requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> TRINIUM_SLAB = BLOCKS.register("trinium_slab",
+            () -> new net.minecraft.world.level.block.SlabBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
+                    .strength(5.0F, 12.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> TRINIUM_PILLAR = BLOCKS.register("trinium_pillar",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
+                    .strength(5.0F, 12.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<Block> TRINIUM_LAMP = BLOCKS.register("trinium_lamp",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(3.0F, 8.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(state -> 14)));
+
+    // ---- v0.21.0: Egyptian decor ----
+    public static final DeferredBlock<com.chevron.mod.block.FacingBlock> EGYPTIAN_STATUE = BLOCKS.register("egyptian_statue",
+            () -> new com.chevron.mod.block.FacingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
+                    .strength(2.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion()));
+    public static final DeferredBlock<Block> EGYPTIAN_BRAZIER = BLOCKS.register("egyptian_brazier",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0F, 4.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(state -> 13)));
+    public static final DeferredBlock<com.chevron.mod.block.FacingBlock> EGYPTIAN_SARCOPHAGUS = BLOCKS.register("egyptian_sarcophagus",
+            () -> new com.chevron.mod.block.FacingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD)
+                    .strength(3.5F, 8.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+
     private static DeferredBlock<Block> atlantisBlock(String name, float strength, MapColor color) {
         return BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of()
                 .mapColor(color)

@@ -38,17 +38,22 @@ public final class GateSavedData extends SavedData {
     private final Map<String, String> generatedCsv = new HashMap<>();
     private final Map<String, Integer> usage = new HashMap<>();
     private final Map<String, GateSettings> gateSettings = new HashMap<>();
+    private final java.util.Set<String> chalked = new java.util.LinkedHashSet<>();
     private String lastWorldId = "";
 
     /** Per-gate options toggled from the gate screen. */
     public static final class GateSettings {
         public boolean oneWay;
         public boolean addressFilter;
+        public boolean camouflage;
+        public int configuratorMode;
 
         CompoundTag save() {
             CompoundTag tag = new CompoundTag();
             tag.putBoolean("OneWay", oneWay);
             tag.putBoolean("AddressFilter", addressFilter);
+            tag.putBoolean("Camouflage", camouflage);
+            tag.putInt("ConfiguratorMode", configuratorMode);
             return tag;
         }
 
@@ -56,8 +61,32 @@ public final class GateSavedData extends SavedData {
             GateSettings settings = new GateSettings();
             settings.oneWay = tag.getBoolean("OneWay");
             settings.addressFilter = tag.getBoolean("AddressFilter");
+            settings.camouflage = tag.getBoolean("Camouflage");
+            settings.configuratorMode = tag.getInt("ConfiguratorMode");
             return settings;
         }
+    }
+
+    public boolean isCamouflaged(ServerLevel level, BlockPos pos) {
+        return settings(level, pos).camouflage;
+    }
+
+    public void setCamouflaged(ServerLevel level, BlockPos pos, boolean on) {
+        settings(level, pos).camouflage = on;
+        setDirty();
+    }
+
+    public boolean isChalked(ServerLevel level, BlockPos pos) {
+        return chalked.contains(gateKey(level, pos));
+    }
+
+    public void setChalked(ServerLevel level, BlockPos pos, boolean on) {
+        if (on) {
+            chalked.add(gateKey(level, pos));
+        } else {
+            chalked.remove(gateKey(level, pos));
+        }
+        setDirty();
     }
 
     public record HistoryEntry(String id, String csv) {
@@ -178,6 +207,10 @@ public final class GateSavedData extends SavedData {
                 }
             }
         }
+        ListTag chalkTag = tag.getList("Chalked", Tag.TAG_STRING);
+        for (int i = 0; i < chalkTag.size(); i++) {
+            data.chalked.add(chalkTag.getString(i));
+        }
         data.lastWorldId = tag.getString("LastWorldId");
         return data;
     }
@@ -231,6 +264,11 @@ public final class GateSavedData extends SavedData {
             settingsTag.put(entry.getKey(), entry.getValue().save());
         }
         tag.put("GateSettings", settingsTag);
+        ListTag chalkTag = new ListTag();
+        for (String key : chalked) {
+            chalkTag.add(StringTag.valueOf(key));
+        }
+        tag.put("Chalked", chalkTag);
         tag.putString("LastWorldId", lastWorldId == null ? "" : lastWorldId);
         return tag;
     }
@@ -405,6 +443,11 @@ public final class GateSavedData extends SavedData {
 
     private GateSettings settingsForWrite(ServerLevel level, BlockPos pos) {
         return gateSettings.computeIfAbsent(gateKey(level, pos), key -> new GateSettings());
+    }
+
+    /** Returns the live settings object for a gate so callers can change stored fields. */
+    public GateSettings settingsMutable(ServerLevel level, BlockPos pos) {
+        return settingsForWrite(level, pos);
     }
 
     public boolean isOneWay(ServerLevel level, BlockPos pos) {

@@ -95,6 +95,13 @@ CAPTIONS = {
     "dhd_feedback.png": ("DHD feedback code", "A failed dial shows the iris_closed feedback code and message on the DHD screen."),
     "v20_commands_chat.png": ("Network, power and gate commands", "Chat output from /chevron network query/list/rebuild, power audit, gate scan/nearest/teleport and debug givebook."),
     "v20_dial_feedback_chat.png": ("Chat feedback codes", "Failed dials print feedback in chat, here same_world and gate_busy."),
+    "v21_gate_site.png": ("Generated gate site", "A rare pedestal gate site with DHD, cartouche, loot chest, gate-keeper and a chalk mark on the gate."),
+    "v21_cartouche_notebook.png": ("Cartouches and notebook", "6, 7-missing and 8 symbol cartouches; the player holds the Address Notebook after recording a line."),
+    "v21_gate_frame.png": ("Gate frame multiblock", "A 5x5 gate frame ring and core block before the screwdriver merges it into a gate."),
+    "v21_gate_families.png": ("Gate families", "Milky Way, Pegasus, Universe, Tollan, Classic and the one-use Orlin gate side by side."),
+    "v21_orlin_gate.png": ("One-use Orlin gate", "Close-up of the craftable survival fallback gate before its single wormhole."),
+    "v21_decor.png": ("Naquadah, trinium and Egyptian decor", "Chiselled block, stairs, slab, pillar and lamp for both metals, plus statue, brazier, sarcophagus and gate camouflage."),
+    "v21_tools_armor.png": ("Tools, armour and medical kit", "Inventory with the full naquadah-trinium armour set, tool items, locator items and the Medical Kit."),
 }
 
 ORDER = list(CAPTIONS.keys())

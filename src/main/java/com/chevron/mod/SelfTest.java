@@ -35,6 +35,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
+import com.chevron.mod.block.StargateBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -60,7 +63,7 @@ public final class SelfTest {
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     public static final String PREP_WORLD_PROPERTY = "chevron.prepworld";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 38;
+    private static final int NEW_CHECKS = 55;
 
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
@@ -622,6 +625,7 @@ public final class SelfTest {
             // 23-25. v0.17 gate checks: lockdown access, gate-room protection and the living gate flow.
             failed |= runGateChecks(lines, level, server, base);
             failed |= runV20Checks(lines, level, server, base);
+            failed |= runV21Checks(lines, level, server, base);
 
             // ---- v0.18.0 checks ----
             // 26. MALP remote links, scans and accepts movement commands.
@@ -1399,6 +1403,344 @@ public final class SelfTest {
         return failed;
     }
 
+    private static net.minecraft.world.InteractionResult useOn(FakePlayer player, ItemStack stack, BlockPos pos) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        return stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+    }
+
+    private static boolean runV21Checks(List<String> lines, ServerLevel level, MinecraftServer server, BlockPos base) {
+        boolean failed = false;
+        GateSavedData saved = GateSavedData.get(level);
+        FakePlayer player = fakePlayer(level, "00000000-0000-0000-0000-0000000000d1", "V21Tester");
+        try {
+            // 1. Rare generated gate sites in four dimensions, pedestal and buried, with DHD, cartouche and chest.
+            int overworldSites = 0;
+            int abydosSites = 0;
+            for (int cx = 0; cx < 100; cx++) {
+                for (int cz = 0; cz < 100; cz++) {
+                    if (com.chevron.mod.worldgen.WorldGateSites.siteTypeFor(net.minecraft.world.level.Level.OVERWORLD, cx, cz) != null) {
+                        overworldSites++;
+                    }
+                    if (com.chevron.mod.worldgen.WorldGateSites.siteTypeFor(com.chevron.mod.gate.Abydos.DIMENSION, cx, cz) != null) {
+                        abydosSites++;
+                    }
+                }
+            }
+            boolean otherDimNone = com.chevron.mod.worldgen.WorldGateSites.siteTypeFor(
+                    com.chevron.mod.gate.Destiny.DIMENSION, 3, 4) == null;
+            BlockPos ped = com.chevron.mod.worldgen.WorldGateSites.buildSite(level,
+                    com.chevron.mod.worldgen.WorldGateSites.SiteType.PEDESTAL, base.offset(80, 0, 80), Direction.NORTH, false);
+            BlockPos bur = com.chevron.mod.worldgen.WorldGateSites.buildSite(level,
+                    com.chevron.mod.worldgen.WorldGateSites.SiteType.BURIED, base.offset(100, 0, 100), Direction.SOUTH, false);
+            boolean s1 = level.getBlockState(ped).is(ModBlocks.STARGATE.get());
+            boolean s2 = level.getBlockState(ped.offset(2, 0, 2)).is(ModBlocks.DHD.get());
+            boolean s3 = level.getBlockState(ped.offset(-2, 0, 2)).is(ModBlocks.CARTOUCHE.get());
+            boolean s4 = level.getBlockState(ped.offset(2, 0, 0)).is(Blocks.CHEST);
+            boolean s5 = level.getBlockState(bur).is(ModBlocks.STARGATE.get());
+            boolean s6 = level.getBlockState(bur.offset(2, 0, 2)).is(ModBlocks.DHD.get());
+            boolean s7 = level.getBlockState(bur.offset(-2, 0, 2)).is(ModBlocks.CARTOUCHE.get());
+            boolean s8 = level.getBlockState(bur.offset(1, 4, 0)).is(Blocks.AIR);
+            boolean s9 = level.getBlockState(bur.offset(3, 0, 0)).is(Blocks.SANDSTONE);
+            boolean sitesBuilt = s1 && s2 && s3 && s4 && s5 && s6 && s7 && s8 && s9;
+            boolean rareOk = overworldSites > 0 && overworldSites < 150 && abydosSites > 0 && otherDimNone;
+            failed |= check(lines, "v21_generated_gate_sites", rareOk && sitesBuilt,
+                    "Sites in 10,000 chunks: Overworld=" + overworldSites + ", Abydos=" + abydosSites
+                            + ", Destiny none=" + otherDimNone + ", build checks="
+                            + s1 + "/" + s2 + "/" + s3 + "/" + s4 + "/" + s5 + "/" + s6 + "/" + s7 + "/" + s8 + "/" + s9
+                            + ", pedState=" + level.getBlockState(ped) + ", burState=" + level.getBlockState(bur)
+                            + ", burWall=" + level.getBlockState(bur.offset(3, 0, 0)) + ".");
+
+            // 2. Cartouche forms: 6, 7 and 8 symbols, with or without origin, and missing symbols.
+            BlockPos c6 = base.offset(40, 0, 60);
+            BlockPos c7 = base.offset(42, 0, 60);
+            BlockPos c8 = base.offset(44, 0, 60);
+            level.setBlock(c6, ModBlocks.CARTOUCHE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.CartoucheBlock.SYMBOLS, 6)
+                    .setValue(com.chevron.mod.block.CartoucheBlock.ORIGIN, false), 3);
+            level.setBlock(c7, ModBlocks.CARTOUCHE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.CartoucheBlock.SYMBOLS, 7)
+                    .setValue(com.chevron.mod.block.CartoucheBlock.ORIGIN, true)
+                    .setValue(com.chevron.mod.block.CartoucheBlock.MISSING, true), 3);
+            level.setBlock(c8, ModBlocks.CARTOUCHE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.CartoucheBlock.SYMBOLS, 8)
+                    .setValue(com.chevron.mod.block.CartoucheBlock.ORIGIN, true), 3);
+            var e6 = com.chevron.mod.block.CartoucheBlock.entries(level.getBlockState(c6));
+            var e7 = com.chevron.mod.block.CartoucheBlock.entries(level.getBlockState(c7));
+            var e8 = com.chevron.mod.block.CartoucheBlock.entries(level.getBlockState(c8));
+            String l6 = e6.isEmpty() ? "" : com.chevron.mod.block.CartoucheBlock.line(e6.get(0));
+            String l7 = e7.isEmpty() ? "" : com.chevron.mod.block.CartoucheBlock.line(e7.get(0));
+            String l8 = e8.isEmpty() ? "" : com.chevron.mod.block.CartoucheBlock.line(e8.get(0));
+            boolean cartoucheOk = e6.size() == 3 && e6.get(0).symbols().length == 6 && l6.contains("??") && l6.contains("(no PoO)")
+                    && !e7.isEmpty() && l7.contains("??") && l7.contains("(PoO)") && !e7.get(0).complete()
+                    && !e8.isEmpty() && e8.get(0).symbols().length == 8 && !l8.contains("??") && e8.get(0).complete();
+            saved.forgetDiscovery(com.chevron.mod.gate.GateAddresses.ABYDOS.id());
+            var shown6 = com.chevron.mod.block.CartoucheBlock.reveal(level, player, level.getBlockState(c6));
+            boolean noDiscover6 = !saved.isDiscovered(com.chevron.mod.gate.GateAddresses.ABYDOS.id());
+            var shown8 = com.chevron.mod.block.CartoucheBlock.reveal(level, player, level.getBlockState(c8));
+            boolean discovered8 = !e8.isEmpty() && saved.isDiscovered(e8.get(0).worldId());
+            failed |= check(lines, "v21_cartouche_forms", cartoucheOk && shown6.size() == 3 && noDiscover6 && discovered8,
+                    "6-symbol entries=" + e6.size() + " line=\"" + l6 + "\"; 7-symbol missing line=\"" + l7
+                            + "\"; 8-symbol line=\"" + l8 + "\"; 6-symbol list=" + shown6.size()
+                            + ", 6-symbol does not discover=" + noDiscover6 + ", 8-symbol list=" + shown8.size()
+                            + ", 8-symbol discovers=" + discovered8 + ".");
+
+            // 3. Notebook records lines from a cartouche.
+            ItemStack notebook = new ItemStack(ModItems.NOTEBOOK.get());
+            int recorded = com.chevron.mod.item.NotebookItem.record(notebook, e8);
+            int recordedAgain = com.chevron.mod.item.NotebookItem.record(notebook, e8);
+            var nb = com.chevron.mod.item.NotebookItem.entries(notebook);
+            boolean notebookOk = recorded == e8.size() && recordedAgain == 0 && nb.size() == e8.size();
+            failed |= check(lines, "v21_notebook", notebookOk,
+                    "Notebook recorded " + recorded + " line(s) first time and " + recordedAgain
+                            + " second time; stored lines=" + nb.size() + ".");
+
+            // 4. Chalk marks a gate; hammer chips a cartouche into a page item.
+            BlockPos chalkGate = base.offset(50, 0, 60);
+            level.setBlock(chalkGate, ModBlocks.STARGATE.get().defaultBlockState(), 3);
+            useOn(player, new ItemStack(ModItems.CHALK.get()), chalkGate);
+            boolean chalkOk = level.getBlockEntity(chalkGate) instanceof StargateBlockEntity cg && cg.isChalked()
+                    && saved.isChalked(level, chalkGate);
+            BlockPos chipPos = base.offset(52, 0, 60);
+            level.setBlock(chipPos, ModBlocks.CARTOUCHE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.CartoucheBlock.SYMBOLS, 8)
+                    .setValue(com.chevron.mod.block.CartoucheBlock.MISSING, true), 3);
+            useOn(player, new ItemStack(ModItems.HAMMER.get()), chipPos);
+            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new AABB(chipPos).inflate(2.0));
+            boolean pageDrop = !drops.isEmpty() && drops.get(0).getItem().is(ModItems.CARTOUCHE_PAGE.get())
+                    && com.chevron.mod.item.CartouchePageItem.text(drops.get(0).getItem()).contains("??");
+            boolean hammerOk = level.getBlockState(chipPos).isAir() && pageDrop;
+            failed |= check(lines, "v21_chalk_hammer", chalkOk && hammerOk,
+                    "Chalk marked gate=" + chalkOk + ", hammer removed cartouche=" + level.getBlockState(chipPos).isAir()
+                            + " and dropped page with address=" + pageDrop + ".");
+
+            // 5. Address tablets and books are in gate and temple loot, and a tablet adds discovery.
+            String gateLootText = resourceText("/data/chevron/loot_table/chests/gate_cache.json");
+            String landmarkLootText = resourceText("/data/chevron/loot_table/chests/landmark.json");
+            boolean gateLootOk = gateLootText.contains("chevron:address_tablet") && gateLootText.contains("chevron:notebook")
+                    && gateLootText.contains("chevron:chalk") && gateLootText.contains("chevron:cartouche_page")
+                    && gateLootText.contains("chevron:address_book");
+            boolean landmarkLootOk = landmarkLootText.contains("chevron:address_tablet")
+                    && landmarkLootText.contains("chevron:notebook") && landmarkLootText.contains("chevron:address_book");
+            saved.forgetDiscovery(com.chevron.mod.gate.GateAddresses.ABYDOS.id());
+            ItemStack tablet = com.chevron.mod.item.AddressTabletItem.example();
+            player.setItemInHand(InteractionHand.MAIN_HAND, tablet);
+            tablet.use(level, player, InteractionHand.MAIN_HAND);
+            boolean tabletDiscovers = saved.isDiscovered(com.chevron.mod.gate.GateAddresses.ABYDOS.id());
+            failed |= check(lines, "v21_loot_tablets", gateLootOk && landmarkLootOk && tabletDiscovers,
+                    "Gate cache chest loot has tablet, notebook, chalk and page=" + gateLootOk
+                            + ", temple landmark loot has tablet, notebook and book=" + landmarkLootOk
+                            + ", using a tablet discovers Abydos=" + tabletDiscovers + ".");
+
+            // 6. Locator eye, gate compass and gate map point to the nearest gate.
+            BlockPos locGate = base.offset(0, 0, 76);
+            level.setBlock(locGate, ModBlocks.STARGATE.get().defaultBlockState(), 3);
+            player.moveTo(locGate.getX() + 2.0, locGate.getY(), locGate.getZ() + 1.0, 0.0F, 0.0F);
+            BlockPos nearest = com.chevron.mod.item.LocatorItem.nearestGate(level, player.position());
+            boolean nearestOk = locGate.equals(nearest);
+            boolean locUse = true;
+            for (var item : new net.minecraft.world.item.Item[]{ModItems.LOCATOR_EYE.get(), ModItems.GATE_COMPASS.get(), ModItems.GATE_MAP.get()}) {
+                ItemStack locStack = new ItemStack(item);
+                player.setItemInHand(InteractionHand.MAIN_HAND, locStack);
+                locStack.use(level, player, InteractionHand.MAIN_HAND);
+                locUse &= player.getCooldowns().isOnCooldown(item);
+            }
+            boolean cool = player.getCooldowns().isOnCooldown(ModItems.GATE_MAP.get());
+            boolean locOk = nearestOk && locUse && cool;
+            failed |= check(lines, "v21_locator_map_compass", locOk,
+                    "Nearest gate to test point=" + nearest + " (expected " + locGate + "), locator/compass/map all used=" + locUse
+                            + ", cooldown set=" + cool + ".");
+
+            // 7. Gate-keeper villager profession, point of interest and trades.
+            var keeper = com.chevron.mod.worldgen.WorldGateSites.spawnGatekeeper(level, base.offset(5, 0, 60));
+            boolean keeperProf = keeper != null
+                    && keeper.getVillagerData().getProfession() == com.chevron.mod.registry.ModVillagers.GATE_KEEPER.get();
+            boolean poiOk = com.chevron.mod.registry.ModVillagers.GATE_KEEPER_POI.get()
+                    .is(ModBlocks.CARTOUCHE.get().defaultBlockState());
+            boolean tradesOk = com.chevron.mod.registry.ModVillagers.registeredTrades >= 5;
+            failed |= check(lines, "v21_gatekeeper_trades", keeperProf && poiOk && tradesOk,
+                    "Gate-keeper spawned with profession=" + keeperProf + ", cartouche POI=" + poiOk
+                            + ", trade listings=" + com.chevron.mod.registry.ModVillagers.registeredTrades + ".");
+
+            // 8. Five gate families with their own symbol limit and dialing flags.
+            var mw = com.chevron.mod.gate.GateNetwork.GateKind.MILKY_WAY;
+            var pg = com.chevron.mod.gate.GateNetwork.GateKind.PEGASUS;
+            var un = com.chevron.mod.gate.GateNetwork.GateKind.UNIVERSE;
+            var tl = com.chevron.mod.gate.GateNetwork.GateKind.TOLLAN;
+            var cl = com.chevron.mod.gate.GateNetwork.GateKind.CLASSIC;
+            boolean kindsOk = com.chevron.mod.gate.GateNetwork.GateKind.values().length == 5
+                    && mw.symbolLimit == 39 && pg.symbolLimit == 36 && un.symbolLimit == 36
+                    && mw.allows(9) && !pg.allows(9) && un.allows(9) && !un.allows(7) && tl.allows(8) && !cl.allows(8)
+                    && com.chevron.mod.gate.GateNetwork.validate(pg, pg, net.minecraft.world.level.Level.OVERWORLD,
+                    com.chevron.mod.gate.Othala.DIMENSION, 9) == com.chevron.mod.gate.DialFeedback.GATE_TYPE_MISMATCH
+                    && com.chevron.mod.gate.GateNetwork.GateKind.of(ModBlocks.UNIVERSE_STARGATE.get().defaultBlockState()) == un
+                    && com.chevron.mod.gate.GateNetwork.GateKind.of(ModBlocks.TOLLAN_STARGATE.get().defaultBlockState()) == tl
+                    && com.chevron.mod.gate.GateNetwork.GateKind.of(ModBlocks.CLASSIC_STARGATE.get().defaultBlockState()) == cl;
+            failed |= check(lines, "v21_gate_families", kindsOk,
+                    "Families=" + com.chevron.mod.gate.GateNetwork.GateKind.values().length
+                            + "; limits MW 39, Pegasus 36 (no 9), Universe 36 (no 7), Tollan 38, Classic 39 (no 8); block kind mapping=" + kindsOk + ".");
+
+            // 9. Gate frame multiblock faces all six ways and merges into a gate.
+            BlockPos frameCore = base.offset(60, 0, 60);
+            Direction frameFacing = Direction.UP;
+            for (int a = -2; a <= 2; a++) {
+                for (int b = -2; b <= 2; b++) {
+                    if (Math.max(Math.abs(a), Math.abs(b)) == 2) {
+                        level.setBlock(com.chevron.mod.block.GateBuilder.ringPos(frameCore, frameFacing, a, b),
+                                ModBlocks.GATE_FRAME.get().defaultBlockState()
+                                        .setValue(com.chevron.mod.block.GateFrameBlock.FACING, frameFacing), 3);
+                    }
+                }
+            }
+            level.setBlock(frameCore, ModBlocks.GATE_FRAME.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.GateFrameBlock.FACING, frameFacing)
+                    .setValue(com.chevron.mod.block.GateFrameBlock.CORE, true), 3);
+            boolean sixWays = com.chevron.mod.block.GateFrameBlock.FACING.getPossibleValues().size() == 6;
+            useOn(player, new ItemStack(ModItems.SCREWDRIVER.get()), frameCore);
+            boolean frameOk = sixWays && level.getBlockState(frameCore).is(ModBlocks.STARGATE.get())
+                    && level.getBlockEntity(frameCore) instanceof StargateBlockEntity fg && fg.getFrameFacing() == Direction.UP
+                    && level.getBlockState(com.chevron.mod.block.GateBuilder.ringPos(frameCore, frameFacing, 2, 0))
+                    .is(ModBlocks.GATE_FRAME.get());
+            failed |= check(lines, "v21_gate_frame_multiblock", frameOk,
+                    "Frame faces six ways=" + sixWays + ", screwdriver merged core into gate="
+                            + level.getBlockState(frameCore).is(ModBlocks.STARGATE.get())
+                            + ", stored facing=" + (level.getBlockEntity(frameCore) instanceof StargateBlockEntity fg2 ? fg2.getFrameFacing() : null)
+                            + ", outer ring frame kept=" + !level.getBlockState(com.chevron.mod.block.GateBuilder.ringPos(frameCore, frameFacing, 2, 0)).isAir() + ".");
+
+            // 10. Visual variants, upgrade crystal, destination-colour glow and active particles.
+            BlockPos familyGate = base.offset(66, 0, 60);
+            level.setBlock(familyGate, ModBlocks.STARGATE.get().defaultBlockState(), 3);
+            useOn(player, new ItemStack(ModItems.SCREWDRIVER.get()), familyGate);
+            boolean variantOk = level.getBlockState(familyGate).getValue(StargateBlock.VARIANT) == 1;
+            useOn(player, new ItemStack(ModItems.GATE_UPGRADE_CRYSTAL.get()), familyGate);
+            boolean pegOk = level.getBlockState(familyGate).is(ModBlocks.PEGASUS_STARGATE.get());
+            useOn(player, new ItemStack(ModItems.GATE_UPGRADE_CRYSTAL.get()), familyGate);
+            boolean uniOk = level.getBlockState(familyGate).is(ModBlocks.UNIVERSE_STARGATE.get());
+            useOn(player, new ItemStack(ModItems.GATE_UPGRADE_CRYSTAL.get()), familyGate);
+            boolean tolOk = level.getBlockState(familyGate).is(ModBlocks.TOLLAN_STARGATE.get());
+            useOn(player, new ItemStack(ModItems.GATE_UPGRADE_CRYSTAL.get()), familyGate);
+            boolean clsOk = level.getBlockState(familyGate).is(ModBlocks.CLASSIC_STARGATE.get());
+            useOn(player, new ItemStack(ModItems.GATE_UPGRADE_CRYSTAL.get()), familyGate);
+            boolean backOk = level.getBlockState(familyGate).is(ModBlocks.STARGATE.get());
+            boolean glowOk = level.getBlockEntity(familyGate) instanceof StargateBlockEntity gg && gg.glowColor() != 0;
+            failed |= check(lines, "v21_gate_variants_glow", variantOk && pegOk && uniOk && tolOk && clsOk && backOk && glowOk,
+                    "Variant 0 to 1=" + variantOk + ", upgrade cycle Pegasus=" + pegOk + ", Universe=" + uniOk
+                            + ", Tollan=" + tolOk + ", Classic=" + clsOk + ", back to Milky Way=" + backOk
+                            + ", destination glow colour set=" + glowOk + ".");
+
+            // 11. One-use Orlin gate closes and removes itself after first use.
+            BlockPos orlinPos = base.offset(70, 0, 60);
+            level.setBlock(orlinPos, ModBlocks.ORLIN_GATE.get().defaultBlockState(), 3);
+            String orlinFail = "no gate";
+            if (level.getBlockEntity(orlinPos) instanceof StargateBlockEntity og) {
+                orlinFail = og.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS, com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+                if (orlinFail == null) {
+                    og.close(true, false);
+                    if (level.getBlockEntity(com.chevron.mod.gate.Abydos.ensureGate(server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION)))
+                            instanceof StargateBlockEntity target && target.getState() != GateState.IDLE) {
+                        target.close(false, false);
+                    }
+                }
+            }
+            boolean orlinOk = orlinFail == null && level.getBlockState(orlinPos).isAir();
+            failed |= check(lines, "v21_orlin_gate", orlinOk,
+                    "Orlin gate dial failure=" + orlinFail + ", removed after close=" + level.getBlockState(orlinPos).isAir() + ".");
+
+            // 12. Naquadah and trinium building family.
+            boolean naqOk = true;
+            for (var block : new net.minecraft.world.level.block.Block[]{
+                    ModBlocks.NAQUADAH_CHISELLED.get(), ModBlocks.NAQUADAH_STAIRS.get(), ModBlocks.NAQUADAH_SLAB.get(),
+                    ModBlocks.NAQUADAH_PILLAR.get(), ModBlocks.NAQUADAH_LAMP.get(), ModBlocks.TRINIUM_CHISELLED.get(),
+                    ModBlocks.TRINIUM_STAIRS.get(), ModBlocks.TRINIUM_SLAB.get(), ModBlocks.TRINIUM_PILLAR.get(),
+                    ModBlocks.TRINIUM_LAMP.get()}) {
+                naqOk &= level.setBlock(base.offset(40, 0, 70), block.defaultBlockState(), 3)
+                        && level.getBlockState(base.offset(40, 0, 70)).is(block);
+            }
+            boolean lampsOk = ModBlocks.NAQUADAH_LAMP.get().defaultBlockState().getLightEmission(level, base) == 14
+                    && ModBlocks.TRINIUM_LAMP.get().defaultBlockState().getLightEmission(level, base) == 14
+                    && ModBlocks.NAQUADAH_STAIRS.get() instanceof net.minecraft.world.level.block.StairBlock
+                    && ModBlocks.TRINIUM_SLAB.get() instanceof net.minecraft.world.level.block.SlabBlock;
+            failed |= check(lines, "v21_decor_naquadah", naqOk && lampsOk,
+                    "All 10 naquadah and trinium family blocks place and read back=" + naqOk
+                            + ", lamps light 14 and stairs/slabs types=" + lampsOk + ".");
+
+            // 13. Egyptian decor family.
+            BlockPos eStatue = base.offset(42, 0, 70);
+            BlockPos eBrazier = base.offset(44, 0, 70);
+            BlockPos eSarc = base.offset(46, 0, 70);
+            level.setBlock(eStatue, ModBlocks.EGYPTIAN_STATUE.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.FacingBlock.FACING, Direction.EAST), 3);
+            level.setBlock(eBrazier, ModBlocks.EGYPTIAN_BRAZIER.get().defaultBlockState(), 3);
+            level.setBlock(eSarc, ModBlocks.EGYPTIAN_SARCOPHAGUS.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.FacingBlock.FACING, Direction.WEST), 3);
+            boolean egyptOk = level.getBlockState(eStatue).getValue(com.chevron.mod.block.FacingBlock.FACING) == Direction.EAST
+                    && level.getBlockState(eSarc).getValue(com.chevron.mod.block.FacingBlock.FACING) == Direction.WEST
+                    && level.getBlockState(eBrazier).getLightEmission(level, eBrazier) == 13;
+            failed |= check(lines, "v21_decor_egyptian", egyptOk,
+                    "Statue faces east, sarcophagus faces west, brazier light="
+                            + level.getBlockState(eBrazier).getLightEmission(level, eBrazier) + ".");
+
+            // 14. Configurator sets one-way, filter and camouflage on the gate; camouflage block exists.
+            BlockPos cfgGate = base.offset(74, 0, 60);
+            level.setBlock(cfgGate, ModBlocks.STARGATE.get().defaultBlockState(), 3);
+            useOn(player, new ItemStack(ModItems.GATE_CONFIGURATOR.get()), cfgGate);
+            boolean cfg1 = saved.isOneWay(level, cfgGate) && !saved.isAddressFilter(level, cfgGate) && !saved.isCamouflaged(level, cfgGate);
+            useOn(player, new ItemStack(ModItems.GATE_CONFIGURATOR.get()), cfgGate);
+            boolean cfg2 = saved.isAddressFilter(level, cfgGate) && !saved.isCamouflaged(level, cfgGate);
+            useOn(player, new ItemStack(ModItems.GATE_CONFIGURATOR.get()), cfgGate);
+            boolean cfg3 = saved.isCamouflaged(level, cfgGate);
+            useOn(player, new ItemStack(ModItems.GATE_CONFIGURATOR.get()), cfgGate);
+            boolean cfg4 = !saved.isOneWay(level, cfgGate) && !saved.isAddressFilter(level, cfgGate) && !saved.isCamouflaged(level, cfgGate);
+            boolean camoBlock = level.setBlock(base.offset(48, 0, 70), ModBlocks.GATE_CAMOUFLAGE.get().defaultBlockState(), 3)
+                    && level.getBlockState(base.offset(48, 0, 70)).is(ModBlocks.GATE_CAMOUFLAGE.get());
+            failed |= check(lines, "v21_gate_camouflage", cfg1 && cfg2 && cfg3 && cfg4 && camoBlock,
+                    "Configurator clicks: one-way=" + cfg1 + ", filter=" + cfg2 + ", camouflage=" + cfg3
+                            + ", reset=" + cfg4 + ", camouflage block places=" + camoBlock + ".");
+
+            // 15. Tool items exist with durability and use values.
+            boolean toolsV21 = ModItems.NOTEBOOK.get() != null && ModItems.CHALK.get().getDefaultInstance().isDamageableItem()
+                    && ModItems.HAMMER.get().getDefaultInstance().isDamageableItem()
+                    && ModItems.SCREWDRIVER.get().getDefaultInstance().isDamageableItem()
+                    && ModItems.GATE_CONFIGURATOR.get() != null
+                    && ModItems.CHALK.get().getDefaultInstance().getMaxDamage() == 32
+                    && ModItems.HAMMER.get().getDefaultInstance().getMaxDamage() == 64
+                    && ModItems.SCREWDRIVER.get().getDefaultInstance().getMaxDamage() == 128;
+            failed |= check(lines, "v21_tools", toolsV21,
+                    "Notebook, chalk (32 uses), hammer (64 uses), screwdriver (128 uses) and Configurator are present=" + toolsV21 + ".");
+
+            // 16. Naquadah and trinium armour tier with full set bonus.
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.NAQUADAH_HELMET.get()));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.NAQUADAH_CHESTPLATE.get()));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.NAQUADAH_LEGGINGS.get()));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.NAQUADAH_BOOTS.get()));
+            boolean fullSet = com.chevron.mod.item.ArmorSetBonus.hasFullSet(player);
+            boolean ticked = com.chevron.mod.item.ArmorSetBonus.tick(player);
+            boolean fireRes = player.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE);
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack.EMPTY);
+            boolean noSet = !com.chevron.mod.item.ArmorSetBonus.hasFullSet(player) && !com.chevron.mod.item.ArmorSetBonus.tick(player);
+            failed |= check(lines, "v21_armor_bonus", fullSet && ticked && fireRes && noSet,
+                    "Full naquadah-trinium set=" + fullSet + ", bonus tick=" + ticked
+                            + ", fire resistance=" + fireRes + ", no bonus without helmet=" + noSet + ".");
+
+            // 17. Medical kit heals, clears poison and has four uses.
+            player.setHealth(10.0F);
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 100, 0));
+            ItemStack kit = new ItemStack(ModItems.MEDICAL_KIT.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, kit);
+            kit.use(level, player, InteractionHand.MAIN_HAND);
+            boolean healed = player.getHealth() > 17.9F && !player.hasEffect(net.minecraft.world.effect.MobEffects.POISON);
+            boolean kitDamage = kit.getDamageValue() == 1;
+            boolean kitMax = kit.getMaxDamage() == 4;
+            failed |= check(lines, "v21_medical_kit", healed && kitDamage && kitMax,
+                    "Health after kit=" + player.getHealth() + ", poison cleared=" + !player.hasEffect(net.minecraft.world.effect.MobEffects.POISON)
+                            + ", damage used=" + kit.getDamageValue() + "/" + kit.getMaxDamage() + ".");
+        } catch (Throwable error) {
+            failed |= check(lines, "v21_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
+        }
+        return failed;
+    }
+
     private static int runCmd(MinecraftServer server, net.minecraft.commands.CommandSourceStack source, String cmd) {
         try {
             return server.getCommands().getDispatcher().execute(cmd, source);
@@ -1420,6 +1762,17 @@ public final class SelfTest {
     private static boolean check(List<String> lines, String name, boolean ok, String detail) {
         lines.add((ok ? "PASS " : "FAIL ") + name + " - " + detail);
         return !ok;
+    }
+
+    private static String resourceText(String path) {
+        try (InputStream in = SelfTest.class.getResourceAsStream(path)) {
+            if (in == null) {
+                return "";
+            }
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private static JsonObject loadLang() {

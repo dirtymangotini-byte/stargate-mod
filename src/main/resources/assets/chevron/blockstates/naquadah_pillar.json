@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "chevron:block/naquadah_pillar"
+    },
+    "axis=z": {
+      "model": "chevron:block/naquadah_pillar",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "chevron:block/naquadah_pillar",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

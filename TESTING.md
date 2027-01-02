@@ -1,6 +1,6 @@
 # Chevron test guide
 
-This guide lists every test step for Chevron v0.20.0. The automatic client suite runs the real game client under Xvfb with software OpenGL and covers 252 checks across old and new features (see below). The full **manual client checklist has not been run by a person yet**. Run it on a PC with a display and report what breaks.
+This guide lists every test step for Chevron v0.21.0. The automatic client suite runs the real game client under Xvfb with software OpenGL and covers 277 checks across old and new features (see below). The full **manual client checklist has not been run by a person yet**. Run it on a PC with a display and report what breaks.
 
 ## One client test only (permanent rule)
 
@@ -8,16 +8,16 @@ The single client test suite for Chevron is `tools/run_client_test.sh` + `src/ma
 
 ## What the build machine checks
 
-| Check | Command | Result for v0.20.0 |
+| Check | Command | Result for v0.21.0 |
 | --- | --- | --- |
-| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.20.0.jar` |
-| Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 39 blocks, 86 items, 13 entities, 77 recipe results, 397 JSON files |
-| Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 47 of 47 checks (30 old + 17 new for v0.20.0) |
+| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.21.0.jar` |
+| Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 58 blocks, 121 items, 13 entities, 112 recipe results, 531 JSON files |
+| Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 64 of 64 checks (47 old + 17 new for v0.21.0) |
 | Cross-mod FE test | `bash tools/run_crossmod_fe_test.sh` | Pass. 31 of 31 checks with Powah 6.2.10: generator to Powah cell and Powah cell to generator |
 | Server smoke | `./gradlew runServer` | Reaches `Done` with no errors |
-| Headless client suite (Xvfb, software OpenGL) | `bash tools/run_client_test.sh` | **252 checks: 252 PASS, 0 FAIL**. 80 screenshots in `docs/screenshots/client/`, gallery in `docs/gallery.html`. No audio (OpenAL failed). |
+| Headless client suite (Xvfb, software OpenGL) | `bash tools/run_client_test.sh` | **277 checks: 277 PASS, 0 FAIL**. 87 screenshots in `docs/screenshots/client/`, gallery in `docs/gallery.html`. No audio (OpenAL failed). |
 
-The 30 base self-test checks are listed first; 17 v0.20.0 checks follow in `v20_*` (network model, 7/8/9 rules, preferred gate, feedback codes, one-way travel, chunk load, iris feedback, DHD inventory, crystals, Portable Dialer, commands, gamerule, data pack schema, tags, per-gate settings, generated worlds, config switches, gate scan). The 30 base checks are:
+The 30 base self-test checks are listed first; 17 v0.20.0 checks follow in `v20_*` (network model, 7/8/9 rules, preferred gate, feedback codes, one-way travel, chunk load, iris feedback, DHD inventory, crystals, Portable Dialer, commands, gamerule, data pack schema, tags, per-gate settings, generated worlds, config switches, gate scan). 17 v0.21.0 checks follow in `v21_*` (generated gate sites, cartouche forms, notebook, chalk and hammer, loot tablets, locator eye/compass/map, gate-keeper trades, gate families, gate frame multiblock, variants and glow, Orlin gate, naquadah/trinium decor, Egyptian decor, gate camouflage, tools, armour bonus, medical kit). The 30 base checks are:
 
 1. `generator_pushes_fe` - 40 FE per tick to a neighbour.
 2. `reactor_pushes_fe_while_online` - 400 FE per tick.
@@ -153,9 +153,10 @@ Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 ## Headless client suite (tools/run_client_test.sh)
 `bash tools/run_client_test.sh` prepares a clean world with the server, copies it to `run/saves/chevron-clienttest`, starts the real game client under Xvfb with Mesa software OpenGL and runs `ClientSelfTest.java`. It writes `build/chevron-clienttest.txt`, `build/chevron-clienttest-client.log` and 1280x720 screenshots into `build/chevron-client-shots/screenshots/`. Run `python3 tools/build_gallery.py` to copy the screenshots to `docs/screenshots/client/` and rebuild `docs/gallery.html`.
 
-**Latest v0.20.0 result:** `SUMMARY PASS checks=252` - **252 PASS, 0 FAIL**, **80 PNG screenshots**. Full log: `docs/screenshots/client/result.txt`. One-link gallery: <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local `docs/gallery.html`).
+**Latest v0.21.0 result:** `SUMMARY PASS checks=277` - **277 PASS, 0 FAIL**, **87 PNG screenshots**. Full log: `docs/screenshots/client/result.txt`. One-link gallery: <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local `docs/gallery.html`).
 
 Coverage in the single suite:
+- **v0.21.0 survival start and gate building:** rare buried and pedestal gate sites in the Overworld, Abydos, Chulak and Lantea with gate, DHD, cartouche, chest and some gate-keepers; cartouche blockstates for 6, 7 and 8 symbols with origin and missing symbol options; notebook recording; chalk gate mark; hammer chipping a cartouche page; address tablets and books in gate and temple loot; locator eye, gate compass and gate map; gate-keeper villager and five trades; five gate families with limits and flags; six-way gate frame multiblock merged by screwdriver; upgrade crystal and variant cycling; destination-colour glow and particles; one-use Orlin gate; naquadah, trinium and Egyptian decor; Configurator cache and camouflage; tool items; naquadah-trinium armour set bonus; medical kit.
 - **v0.20.0 foundation:** network model with galaxies and regions; 7/8/9 rules by gate type pair and dimension with config switches; preferred gate by usage and DHD; one-way travel; dial feedback codes in chat and on the DHD screen; destination chunk load check; DHD crystal and fuel inventory screen; range/efficiency/extended/auto-close crystals; dialing helper highlight screenshot; quick Abort screenshot; Portable Dialer screen with saved address; per-gate One-way and Filter toggles; `/chevron network query/list/rebuild`, power audit, gate scan/nearest/teleport, debug givebook; `chevronRandomDialing` gamerule; data pack schema and block/biome tags.
 - **v0.19.0 planet discovery:** show worlds start unknown and the Address Book lists only discovered worlds; manual Abydos glyph entry dials and discovers it; Cartouche block reveals show addresses; MALP Remote reads a Cartouche within 64 blocks; generated worlds get a village, Cartouche, era blocks, chest and civilization mobs; world naming on the DHD reaches the server and shows in the DHD and Address Book; address book lists discovered worlds only.
 - **v0.19.0 visuals and compatibility:** close-up screenshots per mob; close-up screenshots per ship kind in flight; shield-hit screenshot with ship and bubble; ship combat screenshot; held and firing screenshots for Staff Weapon, Zat'nik'tel, P90 and MP5; TaCZ optional dependency declaration; P90/MP5 fire without TaCZ and do not crash.
@@ -171,7 +172,7 @@ Coverage in the single suite:
 Earlier v0.18.0 client smoke issues fixed by the other chat: DHD scale-to-fit and mouse mapping, DHD name box persistence, DHD 7/8-symbol dial prefix, clipped address button label, ship shield-zero rounding, shield-down message order, shield recharge delay reset on hull hits, and hostile ship close-range bullet spawn.
 
 ## Known not tested
-- No person has played the game manually through the full client checklist for any version from v0.1.0 to v0.20.0.
+- No person has played the game manually through the full client checklist for any version from v0.1.0 to v0.21.0.
 - TaCZ was not installed in the test environment, so the real TaCZ gun path was not run. Only the optional declaration, safe absence, and plain P90/MP5 firing were tested.
 - The automatic suite does not test audio (OpenAL failed in the VM), key bindings in play, JEI/Jade/EMI plugins, particles in play, terrain exploration, ship flight controls, or mob AI beyond the hostile ship stand-off.
 - The config screen screenshot shows truncated config key labels from the NeoForge config UI; the values and buttons are visible, but the labels need a PC pass.

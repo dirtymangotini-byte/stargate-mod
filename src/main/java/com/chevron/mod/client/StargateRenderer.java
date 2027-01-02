@@ -60,10 +60,13 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
         }
         pose.pushPose();
         pose.mulPose(Axis.ZP.rotationDegrees(ringAngle));
-        drawRing(pose, buffers, packedLight, overlay);
+        drawRing(pose, buffers, packedLight, overlay, ringTint(gate));
         pose.popPose();
 
         drawChevrons(gate, pose, buffers, packedLight, overlay);
+        if (gate.isChalked()) {
+            drawChalkMark(pose, buffers, packedLight, overlay);
+        }
 
         if (gate.isIrisClosed()) {
             drawIris(pose, buffers, overlay);
@@ -79,8 +82,44 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
         pose.popPose();
     }
 
-    private static void drawRing(PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    private static int[] ringTint(StargateBlockEntity gate) {
+        int variant = gate.getBlockState().hasProperty(StargateBlock.VARIANT)
+                ? gate.getBlockState().getValue(StargateBlock.VARIANT) : 0;
+        int r = 255, g = 255, b = 255;
+        if (variant == 1) {
+            r = 255; g = 228; b = 192;
+        } else if (variant == 2) {
+            r = 205; g = 228; b = 255;
+        }
+        var kind = com.chevron.mod.gate.GateNetwork.GateKind.of(gate.getBlockState());
+        switch (kind) {
+            case PEGASUS -> { r = Math.min(r, 190); g = Math.min(g, 245); b = Math.min(b, 255); }
+            case UNIVERSE -> { r = 255; g = Math.min(g, 225); b = Math.min(b, 190); }
+            case TOLLAN -> { r = 255; g = Math.min(g, 215); b = Math.min(b, 160); }
+            case CLASSIC -> { r = Math.min(r, 225); g = Math.min(g, 225); b = Math.min(b, 225); }
+            default -> { }
+        }
+        return new int[]{r, g, b};
+    }
+
+    private static void drawChalkMark(PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(RING));
+        Matrix4f matrix = pose.last().pose();
+        float z = 0.31F;
+        // White chalk cross at the base of the ring.
+        vertex(consumer, matrix, -0.22F, -1.72F, z, 0.02F, 0.02F, 255, 255, 255, 255, light, overlay);
+        vertex(consumer, matrix, 0.22F, -1.72F, z, 0.08F, 0.02F, 255, 255, 255, 255, light, overlay);
+        vertex(consumer, matrix, 0.22F, -1.62F, z, 0.08F, 0.08F, 255, 255, 255, 255, light, overlay);
+        vertex(consumer, matrix, -0.22F, -1.62F, z, 0.02F, 0.08F, 255, 255, 255, 255, light, overlay);
+        vertex(consumer, matrix, -0.05F, -1.85F, z + 0.005F, 0.02F, 0.02F, 255, 255, 255, 255, light, overlay);
+        vertex(consumer, matrix, 0.05F, -1.85F, z + 0.005F, 0.08F, 0.02F, 255, 255, 255, 255, light, overlay);
+        vertex(consumer, matrix, 0.05F, -1.48F, z + 0.005F, 0.08F, 0.08F, 255, 255, 255, 255, light, overlay);
+        vertex(consumer, matrix, -0.05F, -1.48F, z + 0.005F, 0.02F, 0.08F, 255, 255, 255, 255, light, overlay);
+    }
+
+    private static void drawRing(PoseStack pose, MultiBufferSource buffers, int light, int overlay, int[] tint) {
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(RING));
+        int tr = tint[0], tg = tint[1], tb = tint[2];
         Matrix4f matrix = pose.last().pose();
         float zFront = 0.16F;
         float zBack = -0.10F;
@@ -111,10 +150,10 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
             float vOut1 = ringV(s1, R_OUT);
 
             // Front face.
-            vertex(consumer, matrix, xIn0, yIn0, zFront, uIn0, vIn0, 255, 255, 255, 255, light, overlay);
-            vertex(consumer, matrix, xOut0, yOut0, zFront, uOut0, vOut0, 255, 255, 255, 255, light, overlay);
-            vertex(consumer, matrix, xOut1, yOut1, zFront, uOut1, vOut1, 255, 255, 255, 255, light, overlay);
-            vertex(consumer, matrix, xIn1, yIn1, zFront, uIn1, vIn1, 255, 255, 255, 255, light, overlay);
+            vertex(consumer, matrix, xIn0, yIn0, zFront, uIn0, vIn0, tr, tg, tb, 255, light, overlay);
+            vertex(consumer, matrix, xOut0, yOut0, zFront, uOut0, vOut0, tr, tg, tb, 255, light, overlay);
+            vertex(consumer, matrix, xOut1, yOut1, zFront, uOut1, vOut1, tr, tg, tb, 255, light, overlay);
+            vertex(consumer, matrix, xIn1, yIn1, zFront, uIn1, vIn1, tr, tg, tb, 255, light, overlay);
 
             // Back face.
             vertex(consumer, matrix, xIn1, yIn1, zBack, uIn1, vIn1, 160, 160, 170, 255, light, overlay);
@@ -155,7 +194,10 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
         Matrix4f matrix = pose.last().pose();
         GateState state = gate.getState();
         boolean allLit = state == GateState.OPENING || state == GateState.ACTIVE;
-        boolean pegasus = gate.getBlockState().is(ModBlocks.PEGASUS_STARGATE.get());
+        var kind = com.chevron.mod.gate.GateNetwork.GateKind.of(gate.getBlockState());
+        int variant = gate.getBlockState().hasProperty(StargateBlock.VARIANT)
+                ? gate.getBlockState().getValue(StargateBlock.VARIANT) : 0;
+        int brightness = 100 - variant * 10;
         for (int i = 0; i < 9; i++) {
             float angle = (float) Math.toRadians(90.0 - i * 40.0);
             float dirX = Mth.cos(angle);
@@ -173,9 +215,19 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
             float rightY = baseY - tanY * halfWidth;
             boolean lit = allLit || i < gate.getLockedChevrons()
                     || (i == 0 && state == GateState.DIALING);
-            int r = pegasus ? (lit ? 95 : 66) : (lit ? 255 : 92);
-            int g = pegasus ? (lit ? 195 : 96) : (lit ? 184 : 102);
-            int b = pegasus ? (lit ? 255 : 124) : (lit ? 64 : 118);
+            int r, g, b;
+            switch (kind) {
+                case PEGASUS -> { r = lit ? 95 : 66; g = lit ? 195 : 96; b = lit ? 255 : 124; }
+                case UNIVERSE -> { r = lit ? 255 : 110; g = lit ? 176 : 88; b = lit ? 64 : 70; }
+                case TOLLAN -> { r = lit ? 255 : 120; g = lit ? 214 : 104; b = lit ? 120 : 58; }
+                case CLASSIC -> { r = lit ? 235 : 100; g = lit ? 235 : 100; b = lit ? 225 : 104; }
+                default -> { r = lit ? 255 : 92; g = lit ? 190 : 102; b = lit ? 64 : 118; }
+            }
+            if (!lit) {
+                r = r * brightness / 100;
+                g = g * brightness / 100;
+                b = b * brightness / 100;
+            }
             float z = 0.27F;
             vertex(consumer, matrix, leftX, leftY, z, 0.02F, 0.04F, r, g, b, 255, light, overlay);
             vertex(consumer, matrix, rightX, rightY, z, 0.98F, 0.04F, r, g, b, 255, light, overlay);
@@ -192,6 +244,12 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
         float pulse = 1.0F + 0.025F * Mth.sin(time * 0.3F);
         float radius = 1.56F * pulse;
         int alpha = 195 + (int) (35.0F * Mth.sin(time * 0.21F));
+        int glow = gate.glowColor();
+        int gr = (glow >> 16) & 255;
+        int gg = (glow >> 8) & 255;
+        int gb = glow & 255;
+        int cr = 150 * gr / 255, cg = 215 * gg / 255, cb = 255 * gb / 255;
+        int rr = 105 * gr / 255, rg = 185 * gg / 255, rb = 255 * gb / 255;
         float z = 0.07F;
         for (int i = 0; i < DISC_SEGMENTS; i++) {
             float a0 = i * TAU / DISC_SEGMENTS;
@@ -209,15 +267,15 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
             float u1 = 0.5F + c1 * 0.5F;
             float v1 = 0.5F - s1 * 0.5F;
             // Front.
-            vertex(consumer, matrix, 0.0F, 0.0F, z, 0.5F, 0.5F, 150, 215, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            vertex(consumer, matrix, rc0 * radius, rs0 * radius, z, u0, v0, 105, 185, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            vertex(consumer, matrix, rc1 * radius, rs1 * radius, z, u1, v1, 105, 185, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            vertex(consumer, matrix, rc1 * radius, rs1 * radius, z, u1, v1, 105, 185, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, 0.0F, 0.0F, z, 0.5F, 0.5F, cr, cg, cb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, rc0 * radius, rs0 * radius, z, u0, v0, rr, rg, rb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, rc1 * radius, rs1 * radius, z, u1, v1, rr, rg, rb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, rc1 * radius, rs1 * radius, z, u1, v1, rr, rg, rb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             // Back.
-            vertex(consumer, matrix, 0.0F, 0.0F, z - 0.02F, 0.5F, 0.5F, 150, 215, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            vertex(consumer, matrix, rc1 * radius, rs1 * radius, z - 0.02F, u1, v1, 105, 185, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            vertex(consumer, matrix, rc0 * radius, rs0 * radius, z - 0.02F, u0, v0, 105, 185, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            vertex(consumer, matrix, rc0 * radius, rs0 * radius, z - 0.02F, u0, v0, 105, 185, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, 0.0F, 0.0F, z - 0.02F, 0.5F, 0.5F, cr, cg, cb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, rc1 * radius, rs1 * radius, z - 0.02F, u1, v1, rr, rg, rb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, rc0 * radius, rs0 * radius, z - 0.02F, u0, v0, rr, rg, rb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, rc0 * radius, rs0 * radius, z - 0.02F, u0, v0, rr, rg, rb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
     }
 
@@ -226,6 +284,13 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
         Matrix4f matrix = pose.last().pose();
         float fade = Mth.clamp(gate.getRippleTicks() / 20.0F, 0.0F, 1.0F);
         int alpha = (int) (150.0F * fade);
+        int glow = gate.glowColor();
+        int cr = 150 * ((glow >> 16) & 255) / 255;
+        int cg = 215 * ((glow >> 8) & 255) / 255;
+        int cb = 255 * (glow & 255) / 255;
+        int rr = 105 * ((glow >> 16) & 255) / 255;
+        int rg = 185 * ((glow >> 8) & 255) / 255;
+        int rb = 255 * (glow & 255) / 255;
         float radius = 1.50F + 0.06F * (1.0F - fade);
         float z = 0.085F;
         for (int i = 0; i < DISC_SEGMENTS; i++) {
@@ -235,10 +300,10 @@ public final class StargateRenderer implements BlockEntityRenderer<StargateBlock
             float s0 = Mth.sin(a0);
             float c1 = Mth.cos(a1);
             float s1 = Mth.sin(a1);
-            vertex(consumer, matrix, 0.0F, 0.0F, z, 0.5F, 0.5F, 235, 250, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            vertex(consumer, matrix, c0 * radius, s0 * radius, z, 0.5F + c0 * 0.5F, 0.5F - s0 * 0.5F, 190, 235, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            vertex(consumer, matrix, c1 * radius, s1 * radius, z, 0.5F + c1 * 0.5F, 0.5F - s1 * 0.5F, 190, 235, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            vertex(consumer, matrix, c1 * radius, s1 * radius, z, 0.5F + c1 * 0.5F, 0.5F - s1 * 0.5F, 190, 235, 255, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, 0.0F, 0.0F, z, 0.5F, 0.5F, cr, cg, cb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, c0 * radius, s0 * radius, z, 0.5F + c0 * 0.5F, 0.5F - s0 * 0.5F, rr, rg, rb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, c1 * radius, s1 * radius, z, 0.5F + c1 * 0.5F, 0.5F - s1 * 0.5F, rr, rg, rb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            vertex(consumer, matrix, c1 * radius, s1 * radius, z, 0.5F + c1 * 0.5F, 0.5F - s1 * 0.5F, rr, rg, rb, alpha, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
     }
 

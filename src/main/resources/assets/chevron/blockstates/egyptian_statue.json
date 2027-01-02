@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "chevron:block/egyptian_statue"
+    },
+    "facing=east": {
+      "model": "chevron:block/egyptian_statue",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "chevron:block/egyptian_statue",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chevron:block/egyptian_statue",
+      "y": 270
+    }
+  }
+}

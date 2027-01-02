@@ -42,10 +42,13 @@ public final class StargateBlock extends HorizontalDirectionalBlock implements E
     public static final MapCodec<StargateBlock> CODEC = simpleCodec(StargateBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty VARIANT =
+            net.minecraft.world.level.block.state.properties.IntegerProperty.create("variant", 0, 2);
 
     public StargateBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false)
+                .setValue(VARIANT, 0));
     }
 
     @Override
@@ -55,7 +58,7 @@ public final class StargateBlock extends HorizontalDirectionalBlock implements E
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT);
+        builder.add(FACING, LIT, VARIANT);
     }
 
     @Nullable

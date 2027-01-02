@@ -21,7 +21,9 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StargateBlockEntity>> STARGATE =
             BLOCK_ENTITIES.register("stargate", () -> BlockEntityType.Builder
-                    .of(StargateBlockEntity::new, ModBlocks.STARGATE.get(), ModBlocks.PEGASUS_STARGATE.get())
+                    .of(StargateBlockEntity::new, ModBlocks.STARGATE.get(), ModBlocks.PEGASUS_STARGATE.get(),
+                            ModBlocks.UNIVERSE_STARGATE.get(), ModBlocks.TOLLAN_STARGATE.get(),
+                            ModBlocks.CLASSIC_STARGATE.get(), ModBlocks.ORLIN_GATE.get())
                     .build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CityShieldBlockEntity>> CITY_SHIELD_CORE =

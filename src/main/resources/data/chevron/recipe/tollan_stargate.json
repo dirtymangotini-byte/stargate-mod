@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chevron:stargate"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "chevron:crystal"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:tollan_stargate"
+  }
+}

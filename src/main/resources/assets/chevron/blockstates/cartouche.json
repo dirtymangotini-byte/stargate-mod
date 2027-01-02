@@ -1,6 +1,111 @@
 {
   "variants": {
-    "": {
+    "symbols=0,origin=false,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=0,origin=false,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=0,origin=true,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=0,origin=true,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=1,origin=false,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=1,origin=false,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=1,origin=true,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=1,origin=true,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=2,origin=false,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=2,origin=false,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=2,origin=true,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=2,origin=true,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=3,origin=false,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=3,origin=false,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=3,origin=true,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=3,origin=true,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=4,origin=false,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=4,origin=false,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=4,origin=true,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=4,origin=true,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=5,origin=false,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=5,origin=false,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=5,origin=true,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=5,origin=true,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=6,origin=false,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=6,origin=false,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=6,origin=true,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=6,origin=true,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=7,origin=false,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=7,origin=false,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=7,origin=true,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=7,origin=true,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=8,origin=false,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=8,origin=false,missing=true": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=8,origin=true,missing=false": {
+      "model": "chevron:block/cartouche"
+    },
+    "symbols=8,origin=true,missing=true": {
       "model": "chevron:block/cartouche"
     }
   }

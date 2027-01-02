@@ -113,6 +113,31 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chevron:address_tablet",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chevron:notebook",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chevron:chalk",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chevron:cartouche_page",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "chevron:address_book",
+          "weight": 4
         }
       ]
     }

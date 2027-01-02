@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "chevron:block/naquadah_pillar",
+    "side": "chevron:block/naquadah_pillar"
+  }
+}

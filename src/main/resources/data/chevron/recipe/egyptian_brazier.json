@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "minecraft:torch"
+    },
+    "S": {
+      "item": "minecraft:sandstone"
+    }
+  },
+  "pattern": [
+    " I ",
+    "STS",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:egyptian_brazier"
+  }
+}

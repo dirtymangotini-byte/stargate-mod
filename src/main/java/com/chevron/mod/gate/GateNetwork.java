@@ -31,11 +31,48 @@ public final class GateNetwork {
     public static final String UNIVERSE = "universe";
 
     public enum GateKind {
-        MILKY_WAY, PEGASUS, UNIVERSE;
+        MILKY_WAY(39, true, true, true),
+        PEGASUS(36, true, true, false),
+        UNIVERSE(36, false, true, true),
+        TOLLAN(38, true, true, false),
+        CLASSIC(39, true, false, false);
+
+        public final int symbolLimit;
+        public final boolean allowSeven;
+        public final boolean allowEight;
+        public final boolean allowNine;
+
+        GateKind(int symbolLimit, boolean allowSeven, boolean allowEight, boolean allowNine) {
+            this.symbolLimit = symbolLimit;
+            this.allowSeven = allowSeven;
+            this.allowEight = allowEight;
+            this.allowNine = allowNine;
+        }
+
+        public boolean allows(int length) {
+            if (length > symbolLimit) {
+                return false;
+            }
+            return switch (length) {
+                case 7 -> allowSeven;
+                case 8 -> allowEight;
+                case 9 -> allowNine;
+                default -> false;
+            };
+        }
 
         public static GateKind of(BlockState state) {
             if (state.is(ModBlocks.PEGASUS_STARGATE.get())) {
                 return PEGASUS;
+            }
+            if (state.is(ModBlocks.UNIVERSE_STARGATE.get())) {
+                return UNIVERSE;
+            }
+            if (state.is(ModBlocks.TOLLAN_STARGATE.get())) {
+                return TOLLAN;
+            }
+            if (state.is(ModBlocks.CLASSIC_STARGATE.get())) {
+                return CLASSIC;
             }
             return MILKY_WAY;
         }
@@ -300,6 +337,9 @@ public final class GateNetwork {
                                         int length) {
         if (length < 7 || length > 9) {
             return DialFeedback.INVALID_ADDRESS;
+        }
+        if (!sourceKind.allows(length) || !targetKind.allows(length)) {
+            return DialFeedback.GATE_TYPE_MISMATCH;
         }
         if (sourceDim.equals(targetDim) && !ChevronConfig.GATE_ALLOW_SAME_WORLD.get()) {
             return DialFeedback.SAME_WORLD;

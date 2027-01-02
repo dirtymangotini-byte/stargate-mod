@@ -11,7 +11,15 @@ Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, we
 - Third-party credits and licences: [CREDITS.md](CREDITS.md)
 - Addon API guide: [API.md](API.md)
 
-## Latest release: v0.26.0 — endgame and API
+## Latest release: v0.27.0 — follow-up bundle leftovers
+
+v0.27.0 closes the last optional pieces from the six follow-up bundles planned after v0.26.0. The main features of those bundles (world gate discovery, gate frames and families, iris and GDO defence, FE gate power and ZPM hubs, liquid naquadah and alloys, the Gate Interface and computer bridge, optional integrations, naquadah armour, medical kit and Egyptian decor) already shipped in v0.21.0 to v0.23.0. This release adds a craftable FE **Defence Turret** (32,000 FE buffer, pulls FE from neighbours, fires every 20 ticks at the nearest hostile mob within 12 blocks for 6 damage and 200 FE per shot, lit state, particles and right-click status) and three **Lantean decor** blocks: pillar, lit glass panel and floor tile, each with a recipe and loot table.
+
+- **Defence Turret (v0.27.0)**: `defence_turret` block and block entity with 32,000 FE capacity, 200 FE shot cost, 6 damage, 12-block range and 20-tick cooldown. It pulls up to 500 FE per tick from adjacent FE blocks (limited by the source), refuses to fire at 0 FE, and shows its status on right-click. Recipe uses refined naquadah, trinium alloy, redstone block and control crystal.
+- **Lantean decor (v0.27.0)**: `lantean_pillar`, `lantean_glass` and `lantean_tile` with original textures, recipes, loot tables, block tags and creative-tab entries.
+- **Tests (v0.27.0)**: 6 new headless `v27_*` checks (total 138) and 2 new client records (total 362) with 117 screenshots. Registry audit: 82 blocks, 178 items, 18 entities, 159 recipe results, 725 JSON files.
+
+## Previous release: v0.26.0 — endgame and API
 
 v0.26.0 closes Gap 12 (endgame chain) and the rest of Gap 11 (addon API). A rare Ancient gene trait rolls once per player, stays on the player through respawn and shows in the Field Manual. A craftable gene scanner reads a player, and a craftable gene therapy lets a non-carrier pass gene locks for 2:00, then wears off; the tooltip states the time. Two gene-locked sites exist in the world: an Ancient outpost with a control chair that dials the hidden expedition address from its own power supply, and a dormant ship that only a gene carrier can wake; once awake it flies and passes gates like any ship. Both sites appear in the Address Book once found. A three-piece address hunt places fragments in the Abydos and Lantea landmark chests and the Chulak Arena Champion drop; all three combine into one hidden address and progress shows in the Field Manual. The hidden address dials the expedition site, with three enemy waves, a rest point between waves, two reward rooms and a deepest cache whose loot starts a collapse hazard the player must escape. A seeded dungeon-run block generates the same run from the same address and seed and opens a title and result screen. One small public API package registers worlds, gates, trades and galaxy record lines and documents six events; a working example addon builds in CI, and nothing changes when no addon is registered.
 
@@ -117,7 +125,7 @@ The cloud build machine has no display. For v0.19.0:
 
 - `./gradlew build` compiles the mod and packages `chevron-0.19.0.jar`.
 - `python3 tools/audit_registry.py` passes: 39 blocks, 81 items, 13 entities, 72 recipe results, 377 JSON files.
-- `tools/run_fe_selftest.sh` passes 117 of 117 checks, including all base checks and the v0.17.0 to v0.25.0 feature checks.
+- `tools/run_fe_selftest.sh` passes 138 of 138 checks, including all base checks and the v0.17.0 to v0.27.0 feature checks.
 - `tools/run_crossmod_fe_test.sh` passes 31 of 31 checks with **Powah 6.2.10**: Chevron generator to Powah cell (200 FE in 5 ticks) and Powah cell to Chevron generator (40 FE).
 - A headless dedicated server loads `Chevron 0.19.0`, generates the noise gate worlds and reaches **Done** with no errors.
 - `/chevron selftest` ran on a live headless server through the server console and passed 5 of 5 checks.

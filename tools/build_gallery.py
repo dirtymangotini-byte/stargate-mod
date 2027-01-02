@@ -126,6 +126,7 @@ CAPTIONS = {
     "mob_traveler.png": ("Traveler close-up (v0.25.0)", "Close-up of the traveler villager profession with Stargate trades."),
     "v25_rules_worlds.png": ("Rule worlds raid and hazard (v0.25.0)", "Ignis treasure taken: the world turns hostile, Jaffa raid and Tempest lightning strikes nearby."),
     "v25_galaxy_record.png": ("Galaxy Record screen (v0.25.0)", "The readable Galaxy Record screen with gates used, treasures taken, System Lords angered and raids."),
+    "v27_turret_decor.png": ("FE Defence Turret and Lantean decor (v0.27.0)", "The FE Defence Turret beside the new Lantean pillar, lit glass panel and floor tile decor blocks. The client check also confirms the turret shot a zombie (health dropped from 20 to 13)."),
     "v26_manual_endgame.png": ("Field Manual with gene and address hunt (v0.26.0)", "The Field Manual page showing the Ancient gene line (temporary therapy active) and the address hunt line (3 of 3 fragments, hidden address learned)."),
     "v26_gene_sites.png": ("Gene-locked sites (v0.26.0)", "The Ancient outpost building and the dormant ship above its landing dock in the test area."),
     "v26_expedition.png": ("Expedition site wave one (v0.26.0)", "Expedition wave beacon, rest point and wave enemies in the gate-reached expedition site."),

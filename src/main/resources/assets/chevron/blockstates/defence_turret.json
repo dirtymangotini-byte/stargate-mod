@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "chevron:block/defence_turret"
+    },
+    "facing=north,lit=true": {
+      "model": "chevron:block/defence_turret"
+    },
+    "facing=south,lit=false": {
+      "model": "chevron:block/defence_turret"
+    },
+    "facing=south,lit=true": {
+      "model": "chevron:block/defence_turret"
+    },
+    "facing=east,lit=false": {
+      "model": "chevron:block/defence_turret"
+    },
+    "facing=east,lit=true": {
+      "model": "chevron:block/defence_turret"
+    },
+    "facing=west,lit=false": {
+      "model": "chevron:block/defence_turret"
+    },
+    "facing=west,lit=true": {
+      "model": "chevron:block/defence_turret"
+    }
+  }
+}

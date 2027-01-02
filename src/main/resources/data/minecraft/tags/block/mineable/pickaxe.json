@@ -37,6 +37,9 @@
     "chevron:atlantis_light",
     "chevron:city_shield_core",
     "chevron:dialing_computer",
-    "chevron:power_relay"
+    "chevron:power_relay",
+    "chevron:defence_turret",
+    "chevron:lantean_pillar",
+    "chevron:lantean_tile"
   ]
 }

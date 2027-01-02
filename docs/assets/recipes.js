@@ -922,6 +922,62 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "defence_turret",
+  "category": "Building blocks",
+  "resultName": "Defence Turret",
+  "resultIcon": "assets/icons/blocks/defence_turret.png",
+  "resultCount": 1,
+  "resultRaw": "defence_turret",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
+   },
+   {
+    "raw": "chevron:trinium_alloy",
+    "label": "Trinium Alloy",
+    "icon": "assets/icons/items/trinium_alloy.png"
+   },
+   {
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
+   },
+   {
+    "raw": "minecraft:redstone_block",
+    "label": "Redstone Block",
+    "icon": null
+   },
+   {
+    "raw": "chevron:control_crystal",
+    "label": "Control Crystal",
+    "icon": "assets/icons/items/control_crystal.png"
+   },
+   {
+    "raw": "minecraft:redstone_block",
+    "label": "Redstone Block",
+    "icon": null
+   },
+   {
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
+   },
+   {
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
+   },
+   {
+    "raw": "chevron:refined_naquadah",
+    "label": "Refined Naquadah",
+    "icon": "assets/icons/items/refined_naquadah.png"
+   }
+  ]
+ },
+ {
   "file": "dhd",
   "category": "Gates & travel",
   "resultName": "DHD",
@@ -2643,6 +2699,79 @@ window.CHEVRON_RECIPES = [
     "icon": null
    },
    null
+  ]
+ },
+ {
+  "file": "lantean_glass",
+  "category": "Building blocks",
+  "resultName": "Lantean Glass Panel",
+  "resultIcon": "assets/icons/blocks/lantean_glass.png",
+  "resultCount": 2,
+  "resultRaw": "lantean_glass",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "chevron:atlantis_light",
+    "label": "Atlantis Ceiling Light",
+    "icon": "assets/icons/blocks/atlantis_light.png"
+   },
+   {
+    "raw": "minecraft:glass",
+    "label": "Glass",
+    "icon": null
+   }
+  ]
+ },
+ {
+  "file": "lantean_pillar",
+  "category": "Building blocks",
+  "resultName": "Lantean Pillar",
+  "resultIcon": "assets/icons/blocks/lantean_pillar.png",
+  "resultCount": 4,
+  "resultRaw": "lantean_pillar",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:atlantis_wall",
+    "label": "Atlantis Wall Panel",
+    "icon": "assets/icons/blocks/atlantis_wall.png"
+   },
+   {
+    "raw": "chevron:atlantis_wall",
+    "label": "Atlantis Wall Panel",
+    "icon": "assets/icons/blocks/atlantis_wall.png"
+   }
+  ]
+ },
+ {
+  "file": "lantean_tile",
+  "category": "Building blocks",
+  "resultName": "Lantean Floor Tile",
+  "resultIcon": "assets/icons/blocks/lantean_tile.png",
+  "resultCount": 4,
+  "resultRaw": "lantean_tile",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:atlantis_floor",
+    "label": "Atlantis Floor Panel",
+    "icon": "assets/icons/blocks/atlantis_floor.png"
+   },
+   {
+    "raw": "chevron:atlantis_floor",
+    "label": "Atlantis Floor Panel",
+    "icon": "assets/icons/blocks/atlantis_floor.png"
+   },
+   {
+    "raw": "chevron:atlantis_floor",
+    "label": "Atlantis Floor Panel",
+    "icon": "assets/icons/blocks/atlantis_floor.png"
+   },
+   {
+    "raw": "chevron:atlantis_floor",
+    "label": "Atlantis Floor Panel",
+    "icon": "assets/icons/blocks/atlantis_floor.png"
+   }
   ]
  },
  {

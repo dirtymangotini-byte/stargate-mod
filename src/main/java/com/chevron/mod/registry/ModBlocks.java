@@ -408,6 +408,23 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_PURPLE).strength(3.5F, 12.0F).sound(SoundType.STONE)
                     .noOcclusion().lightLevel(state -> 7)));
 
+
+    // ---- v0.27.0: FE defence turret and Lantean decor ----
+    public static final DeferredBlock<com.chevron.mod.block.DefenceTurretBlock> DEFENCE_TURRET = BLOCKS.register("defence_turret",
+            () -> new com.chevron.mod.block.DefenceTurretBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(4.0F, 15.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL).lightLevel(state -> state.getValue(com.chevron.mod.block.DefenceTurretBlock.LIT) ? 9 : 0)));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> LANTEAN_PILLAR = BLOCKS.register("lantean_pillar",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(4.0F, 12.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)));
+    public static final DeferredBlock<Block> LANTEAN_GLASS = BLOCKS.register("lantean_glass",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.8F)
+                    .sound(SoundType.GLASS).noOcclusion().lightLevel(state -> 6)));
+    public static final DeferredBlock<Block> LANTEAN_TILE = BLOCKS.register("lantean_tile",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.5F, 12.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL)));
+
     private static DeferredBlock<Block> atlantisBlock(String name, float strength, MapColor color) {
         return BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of()
                 .mapColor(color)

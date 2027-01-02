@@ -98,6 +98,12 @@ public final class ModBlockEntities {
                     .of(com.chevron.mod.block.entity.DungeonRunBlockEntity::new, ModBlocks.DUNGEON_RUN.get())
                     .build(null));
 
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.chevron.mod.block.entity.DefenceTurretBlockEntity>> DEFENCE_TURRET =
+            BLOCK_ENTITIES.register("defence_turret", () -> BlockEntityType.Builder
+                    .of(com.chevron.mod.block.entity.DefenceTurretBlockEntity::new, ModBlocks.DEFENCE_TURRET.get())
+                    .build(null));
+
     private ModBlockEntities() {
     }
 }

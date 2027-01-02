@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NTN",
+    "RCR",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "chevron:refined_naquadah"
+    },
+    "T": {
+      "item": "chevron:trinium_alloy"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:defence_turret"
+  }
+}

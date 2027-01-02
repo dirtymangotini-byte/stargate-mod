@@ -1,73 +1,73 @@
 PASS client_title_screen_loads - The game client reached the title screen with Chevron loaded.
-PASS screenshot_title_screen - Screenshot title_screen.png saved=true, bytes=888892, callback=Saved screenshot as title_screen.png.
-PASS client_joins_test_world - Joined single-player world 'chevron-clienttest' at -35.5, 80.0, -2.5.
+PASS screenshot_title_screen - Screenshot title_screen.png saved=true, bytes=889161, callback=Saved screenshot as title_screen.png.
+PASS client_joins_test_world - Joined single-player world 'chevron-clienttest' at -23.5, 72.0, 3.5.
 PASS client_keybinds_registered - Chevron reload key found in the client key list=true.
 PASS client_syncs_mod_blocks - Client sees the placed DHD at 0, 120, 0 and Stargate at 0, 120, -2; Gate registered and player moved to the test platform.
 PASS dhd_screen_has_controls - DHD screen opened with 51 buttons (expected at least 43: 39 glyphs and 4 controls; no show worlds until found).
 PASS planets_start_unknown - New world discovery list size=0, Abydos button present=false (expected 0 and false).
-PASS screenshot_dhd_screen - Screenshot dhd_screen.png saved=true, bytes=86989, callback=Saved screenshot as dhd_screen.png.
+PASS screenshot_dhd_screen - Screenshot dhd_screen.png saved=true, bytes=88459, callback=Saved screenshot as dhd_screen.png.
 PASS dhd_manual_address_entry - Typed the Abydos glyphs by hand: buttons clicked=true, filled slots=7 (7 expected).
-PASS screenshot_dhd_address - Screenshot dhd_address.png saved=true, bytes=89061, callback=Saved screenshot as dhd_address.png.
+PASS screenshot_dhd_address - Screenshot dhd_address.png saved=true, bytes=89131, callback=Saved screenshot as dhd_address.png.
 PASS dhd_dial_button_clicks - The Dial button handler sent the dial request=true.
 PASS dhd_abydos_dial - After selecting Abydos and pressing Dial, the server gate state is DIALING.
 PASS manual_item_syncs - The Field Manual item arrived in the client's selected hotbar slot.
 PASS manual_item_opens_screen - Using the Field Manual opened ManualScreen.
-PASS screenshot_manual_page1 - Screenshot manual_page1.png saved=true, bytes=486170, callback=Saved screenshot as manual_page1.png.
+PASS screenshot_manual_page1 - Screenshot manual_page1.png saved=true, bytes=489084, callback=Saved screenshot as manual_page1.png.
 PASS manual_page_one_buttons - On page one Previous is disabled and Next is enabled=true.
 PASS manual_next_button_turns_page - After pressing Next once, Previous is enabled and Next is still enabled=true.
-PASS screenshot_manual_page2 - Screenshot manual_page2.png saved=true, bytes=478925, callback=Saved screenshot as manual_page2.png.
+PASS screenshot_manual_page2 - Screenshot manual_page2.png saved=true, bytes=482295, callback=Saved screenshot as manual_page2.png.
 PASS manual_last_page_disables_next - After turning to the last page Previous is enabled and Next is disabled=true.
 PASS config_screen_opens - The registered config screen factory opened ConfigurationSectionScreen.
-PASS screenshot_config_screen - Screenshot config_screen.png saved=true, bytes=299270, callback=Saved screenshot as config_screen.png.
+PASS screenshot_config_screen - Screenshot config_screen.png saved=true, bytes=299910, callback=Saved screenshot as config_screen.png.
 PASS p90_item_syncs - The P90 item arrived in the client's selected hotbar slot.
-PASS screenshot_p90_first_person - Screenshot p90_first_person.png saved=true, bytes=183498, callback=Saved screenshot as p90_first_person.png.
-PASS screenshot_p90_third_person - Screenshot p90_third_person.png saved=true, bytes=168324, callback=Saved screenshot as p90_third_person.png.
-PASS screenshot_p90_third_person_front - Screenshot p90_third_person_front.png saved=true, bytes=125143, callback=Saved screenshot as p90_third_person_front.png.
+PASS screenshot_p90_first_person - Screenshot p90_first_person.png saved=true, bytes=180496, callback=Saved screenshot as p90_first_person.png.
+PASS screenshot_p90_third_person - Screenshot p90_third_person.png saved=true, bytes=167723, callback=Saved screenshot as p90_third_person.png.
+PASS screenshot_p90_third_person_front - Screenshot p90_third_person_front.png saved=true, bytes=124632, callback=Saved screenshot as p90_third_person_front.png.
 PASS dhd_screen_reopens_for_glyph_test - The DHD screen opened again.
 PASS dhd_glyph_entry_and_backspace - Glyph buttons 27,09,14 selected values [26, 8, 13, -1, -1, -1, -1, -1, -1]; Back removed the last symbol [26, 8, -1, -1, -1, -1, -1, -1, -1]; Clear emptied the slots [-1, -1, -1, -1, -1, -1, -1, -1, -1].
-PASS screenshot_dhd_manual_7_symbols - Screenshot dhd_manual_7_symbols.png saved=true, bytes=95685, callback=Saved screenshot as dhd_manual_7_symbols.png.
+PASS screenshot_dhd_manual_7_symbols - Screenshot dhd_manual_7_symbols.png saved=true, bytes=93639, callback=Saved screenshot as dhd_manual_7_symbols.png.
 PASS dhd_manual_dial_button - The Dial button handler ran after manual glyph entry=true.
 PASS dhd_manual_7_symbol_dial - After entering seven glyphs by hand and pressing Dial, the server gate state is (state=DIALING, target=IDLE).
-PASS screenshot_dhd_manual_dialing - Screenshot dhd_manual_dialing.png saved=true, bytes=96820, callback=Saved screenshot as dhd_manual_dialing.png.
+PASS screenshot_dhd_manual_dialing - Screenshot dhd_manual_dialing.png saved=true, bytes=97605, callback=Saved screenshot as dhd_manual_dialing.png.
 PASS gate_abydos_opens - The Abydos gate reached the opening/active state (state=OPENING, target=DIALING).
-PASS screenshot_gate_kawoosh - Screenshot gate_kawoosh.png saved=true, bytes=222804, callback=Saved screenshot as gate_kawoosh.png.
+PASS screenshot_gate_kawoosh - Screenshot gate_kawoosh.png saved=true, bytes=210867, callback=Saved screenshot as gate_kawoosh.png.
 PASS gate_abydos_active - The Abydos gate is active (state=ACTIVE, target=DIALING).
 PASS target_abydos_gate_active - The target Abydos gate is active (state=ACTIVE, target=ACTIVE).
-PASS screenshot_gate_active - Screenshot gate_active.png saved=true, bytes=214765, callback=Saved screenshot as gate_active.png.
+PASS screenshot_gate_active - Screenshot gate_active.png saved=true, bytes=221670, callback=Saved screenshot as gate_active.png.
 PASS iris_control_block_syncs - Client sees the Iris Control at 2, 120, 0.
 PASS iris_closes_on_gate - After toggling the iris, the gate reports irisClosed=true.
-PASS screenshot_gate_iris_closed - Screenshot gate_iris_closed.png saved=true, bytes=163058, callback=Saved screenshot as gate_iris_closed.png.
+PASS screenshot_gate_iris_closed - Screenshot gate_iris_closed.png saved=true, bytes=162652, callback=Saved screenshot as gate_iris_closed.png.
 PASS iris_blocks_gate_travel - Gate state=ACTIVE, player still in overworld=true, player near horizon=true. Expected true, true, true.
 PASS iris_opens_again - After toggling the iris again, irisClosed=false.
 PASS gate_travel_to_abydos - Client moved through the gate into the Abydos dimension.
-PASS screenshot_gate_arrival_abydos - Screenshot gate_arrival_abydos.png saved=true, bytes=632580, callback=Saved screenshot as gate_arrival_abydos.png.
+PASS screenshot_gate_arrival_abydos - Screenshot gate_arrival_abydos.png saved=true, bytes=343394, callback=Saved screenshot as gate_arrival_abydos.png.
 PASS cartouche_block_syncs - Client sees the Cartouche stone at 4, 120, 0.
 PASS cartouche_lists_show_addresses - Reading the Cartouche stone added the show addresses to the discovered list (9 worlds).
 PASS malp_remote_reads_cartouche - The MALP remote read a Cartouche stone from 64 blocks away and listed 9 show addresses. First line: Abydos: 27-09-14-32-06-23-36 (PoO).
 PASS dhd_screen_reopens_for_othala - The DHD screen opened again.
 PASS dhd_othala_selects_8_symbols - Othala button clicked=true, selected slots=[4, 18, 31, 9, 24, 37, 12, 6, -1] (8 filled, 9th empty expected).
-PASS screenshot_dhd_othala - Screenshot dhd_othala.png saved=true, bytes=98231, callback=Saved screenshot as dhd_othala.png.
+PASS screenshot_dhd_othala - Screenshot dhd_othala.png saved=true, bytes=98813, callback=Saved screenshot as dhd_othala.png.
 PASS dhd_othala_dial_button - The Dial button handler ran for Othala=true.
 PASS dhd_othala_dial - After selecting Othala and pressing Dial, the server gate state is (state=DIALING, target=IDLE).
 PASS gate_othala_opens - The Othala gate reached the opening/active state (state=OPENING, target=DIALING).
 PASS gate_othala_active - The Othala gate is active (state=ACTIVE, target=DIALING).
-PASS screenshot_dhd_othala_active - Screenshot dhd_othala_active.png saved=true, bytes=97134, callback=Saved screenshot as dhd_othala_active.png.
+PASS screenshot_dhd_othala_active - Screenshot dhd_othala_active.png saved=true, bytes=97097, callback=Saved screenshot as dhd_othala_active.png.
 PASS dhd_close_button_click - The DHD Close button handler ran=true.
 PASS dhd_close_button_closes_gate - The DHD Close button returned the gate to IDLE(state=IDLE, target=no link).
-PASS screenshot_dhd_othala_closed - Screenshot dhd_othala_closed.png saved=true, bytes=97397, callback=Saved screenshot as dhd_othala_closed.png.
+PASS screenshot_dhd_othala_closed - Screenshot dhd_othala_closed.png saved=true, bytes=97320, callback=Saved screenshot as dhd_othala_closed.png.
 PASS zpm_starts_charged - A new ZPM has charge 1000 of 1000.
 PASS dhd_screen_reopens_for_destiny - The DHD screen opened again.
 PASS dhd_destiny_selects_9_symbols - Destiny button clicked=true, selected slots=[1, 14, 26, 8, 33, 19, 5, 30, 22] (9 filled expected).
-PASS screenshot_dhd_destiny - Screenshot dhd_destiny.png saved=true, bytes=98243, callback=Saved screenshot as dhd_destiny.png.
+PASS screenshot_dhd_destiny - Screenshot dhd_destiny.png saved=true, bytes=98236, callback=Saved screenshot as dhd_destiny.png.
 PASS dhd_destiny_dial_button - The Dial button handler ran for Destiny=true.
 PASS dhd_destiny_dial - After selecting Destiny with a ZPM and pressing Dial, the server gate state is (state=DIALING, target=IDLE).
 PASS zpm_spent_on_destiny_dial - ZPM charge before=1000, after=900 (expected a drop of 100 units, 10%).
 PASS gate_destiny_opens - The Destiny gate reached the opening/active state (state=OPENING, target=DIALING).
 PASS gate_destiny_active - The Destiny gate is active (state=ACTIVE, target=DIALING).
-PASS screenshot_dhd_destiny_active - Screenshot dhd_destiny_active.png saved=true, bytes=98190, callback=Saved screenshot as dhd_destiny_active.png.
+PASS screenshot_dhd_destiny_active - Screenshot dhd_destiny_active.png saved=true, bytes=98146, callback=Saved screenshot as dhd_destiny_active.png.
 PASS dhd_screen_reopens_for_history - The DHD screen opened again.
 PASS dhd_recent_history_buttons - The DHD screen has 63 buttons; the 53 base controls plus recent address buttons are expected.
-PASS screenshot_dhd_history - Screenshot dhd_history.png saved=true, bytes=97930, callback=Saved screenshot as dhd_history.png.
+PASS screenshot_dhd_history - Screenshot dhd_history.png saved=true, bytes=98106, callback=Saved screenshot as dhd_history.png.
 PASS unknown_address_dials_generated_world - Address 01-02-03-04-05-06-07 resolved to generated world gen_69b3a142_7 (P4X-577, free_humans, iron era, plains biome) in chevron:dakara. Dial failure=null.
 PASS generated_gate_opens - The generated-world gate reached the opening/active state (state=OPENING, target=DIALING).
 PASS generated_gate_active - The generated-world gate is active (state=ACTIVE, target=DIALING).
@@ -78,70 +78,70 @@ PASS dhd_screen_reopens_for_naming - The DHD screen opened again.
 PASS dhd_world_name_entry - Current world id=gen_69b3a142_7, generated=true, name box typed='New Camelot'=true, Name world button clicked=true.
 PASS world_name_reaches_server - The server saved the generated world name 'New Camelot'.
 PASS dhd_shows_named_world - Discovered list has New Camelot=true, DHD button 'New Camelot' present=true.
-PASS screenshot_dhd_planet_named - Screenshot dhd_planet_named.png saved=true, bytes=100805, callback=Saved screenshot as dhd_planet_named.png.
+PASS screenshot_dhd_planet_named - Screenshot dhd_planet_named.png saved=true, bytes=100179, callback=Saved screenshot as dhd_planet_named.png.
 PASS weapon_staff_weapon_syncs - The staff_weapon weapon arrived in the client's selected hotbar slot.
-PASS screenshot_weapon_staff_weapon_held - Screenshot weapon_staff_weapon_held.png saved=true, bytes=83678, callback=Saved screenshot as weapon_staff_weapon_held.png.
+PASS screenshot_weapon_staff_weapon_held - Screenshot weapon_staff_weapon_held.png saved=true, bytes=90396, callback=Saved screenshot as weapon_staff_weapon_held.png.
 PASS weapon_staff_weapon_fires - Using the staff_weapon fired a real server-side shot. Item cooldown active=true.
-PASS screenshot_weapon_staff_weapon_firing - Screenshot weapon_staff_weapon_firing.png saved=true, bytes=88188, callback=Saved screenshot as weapon_staff_weapon_firing.png.
+PASS screenshot_weapon_staff_weapon_firing - Screenshot weapon_staff_weapon_firing.png saved=true, bytes=92838, callback=Saved screenshot as weapon_staff_weapon_firing.png.
 PASS weapon_zat_syncs - The zat weapon arrived in the client's selected hotbar slot.
-PASS screenshot_weapon_zat_held - Screenshot weapon_zat_held.png saved=true, bytes=80940, callback=Saved screenshot as weapon_zat_held.png.
+PASS screenshot_weapon_zat_held - Screenshot weapon_zat_held.png saved=true, bytes=88885, callback=Saved screenshot as weapon_zat_held.png.
 PASS weapon_zat_fires - Using the zat fired a real server-side shot. Item cooldown active=true.
-PASS screenshot_weapon_zat_firing - Screenshot weapon_zat_firing.png saved=true, bytes=80887, callback=Saved screenshot as weapon_zat_firing.png.
+PASS screenshot_weapon_zat_firing - Screenshot weapon_zat_firing.png saved=true, bytes=89236, callback=Saved screenshot as weapon_zat_firing.png.
 PASS weapon_p90_syncs - The p90 weapon arrived in the client's selected hotbar slot.
-PASS screenshot_weapon_p90_held - Screenshot weapon_p90_held.png saved=true, bytes=77459, callback=Saved screenshot as weapon_p90_held.png.
+PASS screenshot_weapon_p90_held - Screenshot weapon_p90_held.png saved=true, bytes=84523, callback=Saved screenshot as weapon_p90_held.png.
 PASS weapon_p90_fires - Using the p90 fired a real server-side shot. Gun magazine went from 12 to 11 rounds; 2 bullet(s) in flight.
-PASS screenshot_weapon_p90_firing - Screenshot weapon_p90_firing.png saved=true, bytes=80410, callback=Saved screenshot as weapon_p90_firing.png.
+PASS screenshot_weapon_p90_firing - Screenshot weapon_p90_firing.png saved=true, bytes=87245, callback=Saved screenshot as weapon_p90_firing.png.
 PASS weapon_mp5_syncs - The mp5 weapon arrived in the client's selected hotbar slot.
-PASS screenshot_weapon_mp5_held - Screenshot weapon_mp5_held.png saved=true, bytes=80846, callback=Saved screenshot as weapon_mp5_held.png.
+PASS screenshot_weapon_mp5_held - Screenshot weapon_mp5_held.png saved=true, bytes=86293, callback=Saved screenshot as weapon_mp5_held.png.
 PASS weapon_mp5_fires - Using the mp5 fired a real server-side shot. Gun magazine went from 12 to 11 rounds; 3 bullet(s) in flight.
-PASS screenshot_weapon_mp5_firing - Screenshot weapon_mp5_firing.png saved=true, bytes=85461, callback=Saved screenshot as weapon_mp5_firing.png.
+PASS screenshot_weapon_mp5_firing - Screenshot weapon_mp5_firing.png saved=true, bytes=81905, callback=Saved screenshot as weapon_mp5_firing.png.
 PASS tacz_optional_dependency - mods.toml lists tacz as an optional dependency=true; TaCZ loaded in this test environment=false (expected false).
 PASS p90_mp5_work_without_tacz - Without TaCZ the P90 and MP5 still fire plain Chevron bullets: bullets 1 -> 3; TaCZ loaded=false; TaCZ stats used=false.
 PASS dialing_computer_block_syncs - Client sees the Dialing Computer at -2, 120, 0.
 PASS dialing_computer_opens_screen - Opened DhdScreen with title 'Dialing Computer' from -2, 120, 0.
-PASS screenshot_dialing_computer - Screenshot dialing_computer.png saved=true, bytes=93572, callback=Saved screenshot as dialing_computer.png.
+PASS screenshot_dialing_computer - Screenshot dialing_computer.png saved=true, bytes=93188, callback=Saved screenshot as dialing_computer.png.
 PASS address_book_item_syncs - The Address Book arrived in hotbar slot 0.
 PASS address_book_opens_screen - Using the Address Book opened DhdScreen.
 PASS address_book_lists_discovered_world - Address Book shows New Camelot=true, Othala=true, Abydos=true, Unknown world=false.
-PASS screenshot_address_book - Screenshot address_book.png saved=true, bytes=89388, callback=Saved screenshot as address_book.png.
-PASS generator_makes_fe - After about 16 ticks, the fuelled generator buffer holds 720 FE.
-PASS screenshot_generator - Screenshot generator.png saved=true, bytes=234933, callback=Saved screenshot as generator.png.
+PASS screenshot_address_book - Screenshot address_book.png saved=true, bytes=90457, callback=Saved screenshot as address_book.png.
+PASS generator_makes_fe - After about 16 ticks, the fuelled generator buffer holds 680 FE.
+PASS screenshot_generator - Screenshot generator.png saved=true, bytes=234014, callback=Saved screenshot as generator.png.
 PASS reactor_starts_with_3x3_wall - After using the controller with a full 3x3 casing wall, core and fuelled generator within 6 blocks, reactor active=true.
 PASS reactor_makes_fe - Online reactor active=true and buffer holds 7600 FE after about 18 ticks.
-PASS screenshot_reactor - Screenshot reactor.png saved=true, bytes=226600, callback=Saved screenshot as reactor.png.
+PASS screenshot_reactor - Screenshot reactor.png saved=true, bytes=227694, callback=Saved screenshot as reactor.png.
 PASS mobs_spawn_and_sync - Client sees all 10 posed mobs: Jaffa, First Prime, System Lord, Tok'ra, Replicator, Wraith, Wraith Queen, Asgard, Ori Prior and MALP.
-PASS screenshot_mobs_jaffa - Screenshot mobs_jaffa.png saved=true, bytes=129493, callback=Saved screenshot as mobs_jaffa.png.
-PASS screenshot_mobs_wraith - Screenshot mobs_wraith.png saved=true, bytes=131028, callback=Saved screenshot as mobs_wraith.png.
-PASS screenshot_mobs_asgard_ori_malp - Screenshot mobs_asgard_ori_malp.png saved=true, bytes=124278, callback=Saved screenshot as mobs_asgard_ori_malp.png.
-PASS screenshot_mob_jaffa - Screenshot mob_jaffa.png saved=true, bytes=124688, callback=Saved screenshot as mob_jaffa.png.
-PASS screenshot_mob_first_prime - Screenshot mob_first_prime.png saved=true, bytes=158860, callback=Saved screenshot as mob_first_prime.png.
-PASS screenshot_mob_system_lord - Screenshot mob_system_lord.png saved=true, bytes=168867, callback=Saved screenshot as mob_system_lord.png.
-PASS screenshot_mob_tokra - Screenshot mob_tokra.png saved=true, bytes=170847, callback=Saved screenshot as mob_tokra.png.
-PASS screenshot_mob_replicator - Screenshot mob_replicator.png saved=true, bytes=160319, callback=Saved screenshot as mob_replicator.png.
-PASS screenshot_mob_wraith - Screenshot mob_wraith.png saved=true, bytes=199713, callback=Saved screenshot as mob_wraith.png.
-PASS screenshot_mob_wraith_queen - Screenshot mob_wraith_queen.png saved=true, bytes=168436, callback=Saved screenshot as mob_wraith_queen.png.
-PASS screenshot_mob_asgard - Screenshot mob_asgard.png saved=true, bytes=156711, callback=Saved screenshot as mob_asgard.png.
-PASS screenshot_mob_ori_prior - Screenshot mob_ori_prior.png saved=true, bytes=174301, callback=Saved screenshot as mob_ori_prior.png.
-PASS screenshot_mob_malp - Screenshot mob_malp.png saved=true, bytes=177529, callback=Saved screenshot as mob_malp.png.
+PASS screenshot_mobs_jaffa - Screenshot mobs_jaffa.png saved=true, bytes=133409, callback=Saved screenshot as mobs_jaffa.png.
+PASS screenshot_mobs_wraith - Screenshot mobs_wraith.png saved=true, bytes=135751, callback=Saved screenshot as mobs_wraith.png.
+PASS screenshot_mobs_asgard_ori_malp - Screenshot mobs_asgard_ori_malp.png saved=true, bytes=139004, callback=Saved screenshot as mobs_asgard_ori_malp.png.
+PASS screenshot_mob_jaffa - Screenshot mob_jaffa.png saved=true, bytes=126436, callback=Saved screenshot as mob_jaffa.png.
+PASS screenshot_mob_first_prime - Screenshot mob_first_prime.png saved=true, bytes=162236, callback=Saved screenshot as mob_first_prime.png.
+PASS screenshot_mob_system_lord - Screenshot mob_system_lord.png saved=true, bytes=174719, callback=Saved screenshot as mob_system_lord.png.
+PASS screenshot_mob_tokra - Screenshot mob_tokra.png saved=true, bytes=181840, callback=Saved screenshot as mob_tokra.png.
+PASS screenshot_mob_replicator - Screenshot mob_replicator.png saved=true, bytes=172894, callback=Saved screenshot as mob_replicator.png.
+PASS screenshot_mob_wraith - Screenshot mob_wraith.png saved=true, bytes=204538, callback=Saved screenshot as mob_wraith.png.
+PASS screenshot_mob_wraith_queen - Screenshot mob_wraith_queen.png saved=true, bytes=169735, callback=Saved screenshot as mob_wraith_queen.png.
+PASS screenshot_mob_asgard - Screenshot mob_asgard.png saved=true, bytes=156832, callback=Saved screenshot as mob_asgard.png.
+PASS screenshot_mob_ori_prior - Screenshot mob_ori_prior.png saved=true, bytes=180407, callback=Saved screenshot as mob_ori_prior.png.
+PASS screenshot_mob_malp - Screenshot mob_malp.png saved=true, bytes=188998, callback=Saved screenshot as mob_malp.png.
 PASS ship_cargo_screen_opens - Opening the ship cargo menu shows ShipCargoScreen.
-PASS screenshot_ship_cargo - Screenshot ship_cargo.png saved=true, bytes=61836, callback=Saved screenshot as ship_cargo.png.
+PASS screenshot_ship_cargo - Screenshot ship_cargo.png saved=true, bytes=61701, callback=Saved screenshot as ship_cargo.png.
 PASS ships_spawn_and_sync - Client sees all 7 ship kinds plus the cargo ship.
 PASS ship_weapon_fires_bullet - Ship Death Glider fired=true, bullets in flight=1.
-PASS screenshot_ships - Screenshot ships.png saved=true, bytes=201891, callback=Saved screenshot as ships.png.
-PASS screenshot_ship_death_glider - Screenshot ship_death_glider.png saved=true, bytes=185116, callback=Saved screenshot as ship_death_glider.png.
-PASS screenshot_ship_al_kesh - Screenshot ship_al_kesh.png saved=true, bytes=191656, callback=Saved screenshot as ship_al_kesh.png.
-PASS screenshot_ship_ha_tak - Screenshot ship_ha_tak.png saved=true, bytes=206998, callback=Saved screenshot as ship_ha_tak.png.
-PASS screenshot_ship_puddle_jumper - Screenshot ship_puddle_jumper.png saved=true, bytes=180161, callback=Saved screenshot as ship_puddle_jumper.png.
-PASS screenshot_ship_wraith_dart - Screenshot ship_wraith_dart.png saved=true, bytes=178543, callback=Saved screenshot as ship_wraith_dart.png.
-PASS screenshot_ship_hive_ship - Screenshot ship_hive_ship.png saved=true, bytes=218925, callback=Saved screenshot as ship_hive_ship.png.
-PASS screenshot_ship_daedalus - Screenshot ship_daedalus.png saved=true, bytes=201204, callback=Saved screenshot as ship_daedalus.png.
+PASS screenshot_ships - Screenshot ships.png saved=true, bytes=204787, callback=Saved screenshot as ships.png.
+PASS screenshot_ship_death_glider - Screenshot ship_death_glider.png saved=true, bytes=204160, callback=Saved screenshot as ship_death_glider.png.
+PASS screenshot_ship_al_kesh - Screenshot ship_al_kesh.png saved=true, bytes=210683, callback=Saved screenshot as ship_al_kesh.png.
+PASS screenshot_ship_ha_tak - Screenshot ship_ha_tak.png saved=true, bytes=225223, callback=Saved screenshot as ship_ha_tak.png.
+PASS screenshot_ship_puddle_jumper - Screenshot ship_puddle_jumper.png saved=true, bytes=202675, callback=Saved screenshot as ship_puddle_jumper.png.
+PASS screenshot_ship_wraith_dart - Screenshot ship_wraith_dart.png saved=true, bytes=199639, callback=Saved screenshot as ship_wraith_dart.png.
+PASS screenshot_ship_hive_ship - Screenshot ship_hive_ship.png saved=true, bytes=230067, callback=Saved screenshot as ship_hive_ship.png.
+PASS screenshot_ship_daedalus - Screenshot ship_daedalus.png saved=true, bytes=221648, callback=Saved screenshot as ship_daedalus.png.
 PASS ship_shield_hit_visible - Puddle Jumper shield after a 5 damage hit: 25.000002 of 30.000002, bubble flash ticks=40 (a shield bubble renders around the ship right after a shield hit).
-PASS screenshot_ship_shield_hit - Screenshot ship_shield_hit.png saved=true, bytes=214838, callback=Saved screenshot as ship_shield_hit.png.
-PASS recipes_loaded - The recipe manager has 161 chevron recipes. Stargate=true, DHD=true, ZPM=true, P90=true, Naquadah Generator=true.
+PASS screenshot_ship_shield_hit - Screenshot ship_shield_hit.png saved=true, bytes=233876, callback=Saved screenshot as ship_shield_hit.png.
+PASS recipes_loaded - The recipe manager has 165 chevron recipes. Stargate=true, DHD=true, ZPM=true, P90=true, Naquadah Generator=true.
 PASS tooltips_include_machine_fe_info - Generator, ZPM, Iris Control, Transport Rings and P90 tooltips include FE buffer/cost lines and gun stats=true.
 PASS chevron_rig_command_builds_machines - The /chevron rig command returned 1 and built the generator, controller, two ring platforms, iris control and city shield core=true.
 PASS chevron_fe_command_fills_machines - The /chevron fe 4321 command returned 1 and the rig generator buffer holds 4321 FE.
-PASS screenshot_rig - Screenshot rig.png saved=true, bytes=285571, callback=Saved screenshot as rig.png.
+PASS screenshot_rig - Screenshot rig.png saved=true, bytes=289263, callback=Saved screenshot as rig.png.
 PASS chevron_gate_access_commands - info=1, lockdown on=1, locked=true, allow=1, allowed=true, remove=1, removed=true, lockdown off=1, unlocked=true.
 PASS chevron_iris_command_toggles - /chevron iris returned 1 and changed irisClosed from false to true; the second call returned 1 and restored false.
 PASS chevron_dial_and_close_commands - /chevron dial abydos returned 1, gate dialing=true; /chevron close returned 1, gate idle=true.
@@ -151,23 +151,23 @@ PASS dhd_access_name_box_present - DHD name box found=true, typed value=MangoTes
 PASS dhd_access_allow_button - The name box held MangoTest=true and the Allow button handler ran=true.
 PASS dhd_access_allow_reaches_server - The DHD Allow button added MangoTest to the gate allow list. Server allowed list=MangoTest.
 PASS dhd_access_name_kept_after_allow - After Allow, the name box value is 'MangoTest' (MangoTest expected) and Remove/Lock buttons are present=true.
-PASS screenshot_dhd_access_allowed - Screenshot dhd_access_allowed.png saved=true, bytes=100593, callback=Saved screenshot as dhd_access_allowed.png.
+PASS screenshot_dhd_access_allowed - Screenshot dhd_access_allowed.png saved=true, bytes=100705, callback=Saved screenshot as dhd_access_allowed.png.
 PASS dhd_access_remove_without_retyping - Before Remove the name box still held 'MangoTest' (no retyping) and Remove ran=true.
 PASS dhd_access_remove_reaches_server - The DHD Remove button removed MangoTest. Server allowed list=''.
 PASS dhd_access_name_kept_after_remove - After Remove, the name box value is 'MangoTest' (MangoTest expected).
-PASS screenshot_dhd_access_removed - Screenshot dhd_access_removed.png saved=true, bytes=100619, callback=Saved screenshot as dhd_access_removed.png.
+PASS screenshot_dhd_access_removed - Screenshot dhd_access_removed.png saved=true, bytes=100602, callback=Saved screenshot as dhd_access_removed.png.
 PASS dhd_access_lock_reaches_server - The DHD Lock button set the gate locked=true.
 PASS dhd_access_lock_button - After Lock the button reads Unlock=true, the name box value is 'MangoTest' (MangoTest expected).
-PASS screenshot_dhd_access_locked - Screenshot dhd_access_locked.png saved=true, bytes=100468, callback=Saved screenshot as dhd_access_locked.png.
+PASS screenshot_dhd_access_locked - Screenshot dhd_access_locked.png saved=true, bytes=100574, callback=Saved screenshot as dhd_access_locked.png.
 PASS dhd_access_unlock_reaches_server - The DHD Unlock button set the gate locked=false.
 PASS dhd_access_unlock_button - After Unlock the button reads Lock=true, the name box value is 'MangoTest' (MangoTest expected).
-PASS screenshot_dhd_access_unlocked - Screenshot dhd_access_unlocked.png saved=true, bytes=100602, callback=Saved screenshot as dhd_access_unlocked.png.
+PASS screenshot_dhd_access_unlocked - Screenshot dhd_access_unlocked.png saved=true, bytes=100603, callback=Saved screenshot as dhd_access_unlocked.png.
 PASS dhd_screen_opens_at_default_gui - The DHD screen opened again.
 PASS dhd_screen_fits_at_default_gui - At GUI scale 3 the screen is 427x240, DHD scale=0.610, widgets=67, widgets outside the visible screen=0.
-PASS screenshot_dhd_default_gui - Screenshot dhd_default_gui.png saved=true, bytes=100066, callback=Saved screenshot as dhd_default_gui.png.
+PASS screenshot_dhd_default_gui - Screenshot dhd_default_gui.png saved=true, bytes=100105, callback=Saved screenshot as dhd_default_gui.png.
 PASS dhd_physical_click_selects_abydos - Physical mouse click on Abydos at GUI scale 3 hit=true, selected symbols=7 (7 expected).
 PASS dhd_7_symbol_mouse_dial_at_default_gui - After a physical mouse click on Dial at GUI scale 3 the gate started dialling(state=DIALING, target=IDLE).
-PASS screenshot_dhd_default_dialing - Screenshot dhd_default_dialing.png saved=true, bytes=101454, callback=Saved screenshot as dhd_default_dialing.png.
+PASS screenshot_dhd_default_dialing - Screenshot dhd_default_dialing.png saved=true, bytes=101432, callback=Saved screenshot as dhd_default_dialing.png.
 PASS gate_idle_after_default_dial - The gate returned to IDLE(state=IDLE, target=no link).
 PASS comparator_signal_table - GateSignal values: idle=0, dialling=3, incoming=5, opening=6, active=10, active+iris=15 all matched=true.
 PASS comparator_idle_blocks - At idle the Stargate output=0, DHD output=0, Dialing Computer output=0 (all 0 expected).
@@ -177,7 +177,7 @@ PASS comparator_active_outputs_10 - With the gate active the Stargate, DHD and D
 PASS gate_ripple_on_tp_arrival - /chevron tp abydos returned 1, player in Abydos=true, target gate rippleTicks=20 (greater than 0 expected).
 PASS target_abydos_opens_after_tp - After the first /chevron tp abydos loaded the Abydos chunk, the target gate reached ACTIVE.
 PASS gate_ripple_retest - A second /chevron tp abydos on the loaded open gate returned 1 and set rippleTicks=20.
-PASS screenshot_gate_ripple - Screenshot gate_ripple.png saved=true, bytes=475599, callback=Saved screenshot as gate_ripple.png.
+PASS screenshot_gate_ripple - Screenshot gate_ripple.png saved=true, bytes=384606, callback=Saved screenshot as gate_ripple.png.
 PASS gate_ripple_clears - After the ripple animation, the Abydos target gate rippleTicks=0 (0 expected).
 PASS comparator_active_iris_is_15 - With the active gate iris closed: Stargate=15, DHD=15, Dialing Computer=15 (all 15 expected).
 PASS comparator_closed_blocks - After closing the gate: Stargate=0, DHD=0, Dialing Computer=0 (all 0 expected).
@@ -185,51 +185,51 @@ PASS gate_idle_after_comparator - The gate is IDLE after the comparator test(sta
 PASS malp_remote_links_to_malp - Right-clicking the MALP with the remote stored the MALP UUID on the item=true.
 PASS malp_remote_stack_syncs - The client sees the linked MALP Remote in hotbar slot 0.
 PASS malp_screen_opens - Using the linked MALP Remote opened MalpScreen.
-PASS screenshot_malp_screen - Screenshot malp_screen.png saved=true, bytes=107110, callback=Saved screenshot as malp_screen.png.
+PASS screenshot_malp_screen - Screenshot malp_screen.png saved=true, bytes=108511, callback=Saved screenshot as malp_screen.png.
 PASS malp_screen_buttons - MALP screen buttons: Forward=ok Back=ok Turn left=ok Turn right=ok Stop=ok Scan=ok Done=ok.
 PASS malp_turn_left_button - Turn left changed yaw by -30.0 degrees (expected -30).
 PASS malp_turn_right_button - Turn right changed yaw by 30.0 degrees (expected +30).
 PASS malp_forward_button - Forward set remoteTicks=51, target=(3.0, 120.0, 6.047431999485969), distance from the starting spot=4.0.
 PASS malp_stop_button - After Stop, the MALP has remoteTicks=0, target=null.
-PASS malp_back_button - Back set remoteTicks=53, target=(2.3749308626982377, 120.0, 0.19781356657019167), target distance=2.5 (about 3 expected).
+PASS malp_back_button - Back set remoteTicks=52, target=(2.3749308626982377, 120.0, 0.19781356657019167), target distance=2.4 (about 3 expected).
 PASS malp_scan_button - The Scan button handler ran=true.
-PASS malp_scan_message - MALP scan message: MALP scan: health 40/40 at 3.2, 120.0, 2.3 in minecraft:overworld. Below: Stone. Body: Air. Light: 15.
+PASS malp_scan_message - MALP scan message: MALP scan: health 40/40 at 3.2, 120.0, 2.2 in minecraft:overworld. Below: Stone. Body: Air. Light: 15.
 PASS malp_done_button_click - The MALP Done button handler ran=true.
 PASS malp_done_button_closes_screen - The MALP Done button closed MalpScreen.
-PASS screenshot_malp_scan_chat - Screenshot malp_scan_chat.png saved=true, bytes=176945, callback=Saved screenshot as malp_scan_chat.png.
+PASS screenshot_malp_scan_chat - Screenshot malp_scan_chat.png saved=true, bytes=178939, callback=Saved screenshot as malp_scan_chat.png.
 PASS ship_shield_absorbs_damage - Shield 30.000002 -> 25.000002 after a 5.0 hit; hull 60.000004 -> 60.000004 (hull must not drop until shield is empty).
 PASS ship_shield_breaks_and_hull_damage - After a hit larger than the remaining shield: shield=0.0, hull=50.000008 (was 60.000004); shield broke and hull took damage=true.
 PASS ship_shield_actionbar_message - With the player piloting the ship, a 6 damage hit reduced shield from 30.000002 to 24.000002 (the pilot receives the shield actionbar message).
-PASS screenshot_ship_shield_message - Screenshot ship_shield_message.png saved=true, bytes=81327, callback=Saved screenshot as ship_shield_message.png.
+PASS screenshot_ship_shield_message - Screenshot ship_shield_message.png saved=true, bytes=81140, callback=Saved screenshot as ship_shield_message.png.
 PASS ship_enemy_command - /chevron ship enemy death_glider returned 1; hostile Death Glider spawned=true.
 PASS ship_enemy_attacks_friendly - Hostile ship alive=true, hostile flag=true, position=9.0, 121.0, -7.4, bullets in flight=0, friendly shield=24.000002 of 30.000002.
-PASS screenshot_ship_enemy_combat - Screenshot ship_enemy_combat.png saved=true, bytes=152408, callback=Saved screenshot as ship_enemy_combat.png.
+PASS screenshot_ship_enemy_combat - Screenshot ship_enemy_combat.png saved=true, bytes=153034, callback=Saved screenshot as ship_enemy_combat.png.
 PASS ore_tool_tiers - Harvest tiers: naquadah_ore:[wood=false][stone=true][iron=true][diamond=true] trinium_ore:[wood=false][stone=false][iron=true][diamond=true] naquadria_ore:[wood=false][stone=false][iron=false][diamond=true]; tags naquadah=stone, trinium=iron, naquadria=diamond matched=true.
 PASS ore_tooltips_show_pickaxe_tier - Ore tooltips include stone, iron and diamond pickaxe lines=true. Text: Naquadah Ore | Requires a stone pickaxe or better. | Trinium Ore | Requires an iron pickaxe or better. | Naquadria Ore | Requires a diamond pickaxe or better. | 
 PASS malp_remote_tooltip_mentions_link_help - MALP Remote tooltip: MALP Remote | Not linked | Right-click a MALP to link it. Use for controls. Sneak + use to scan. | 
-PASS screenshot_ores - Screenshot ores.png saved=true, bytes=162934, callback=Saved screenshot as ores.png.
+PASS screenshot_ores - Screenshot ores.png saved=true, bytes=163054, callback=Saved screenshot as ores.png.
 PASS chevron_gate_list_command - /chevron gate list returned 5 registered gate(s).
 PASS chevron_gate_log_command - /chevron gate log returned 1 and the saved gate log has 35 line(s).
-PASS screenshot_gate_list_log_chat - Screenshot gate_list_log_chat.png saved=true, bytes=183437, callback=Saved screenshot as gate_list_log_chat.png.
+PASS screenshot_gate_list_log_chat - Screenshot gate_list_log_chat.png saved=true, bytes=183261, callback=Saved screenshot as gate_list_log_chat.png.
 PASS chevron_selftest_command - /chevron selftest returned 1 (1 means all live checks passed).
-PASS screenshot_selftest_chat - Screenshot selftest_chat.png saved=true, bytes=182618, callback=Saved screenshot as selftest_chat.png.
+PASS screenshot_selftest_chat - Screenshot selftest_chat.png saved=true, bytes=182497, callback=Saved screenshot as selftest_chat.png.
 PASS v20_dhd_fuel_feeds_gate - DHD fuel slot burned one Naquadah Ingot and fed 100 FE into the linked gate.
 PASS v20_dhd_range_crystal - Range crystal in the DHD crystal slot gives link range 16 blocks (expected 16).
 PASS v20_dhd_efficiency_crystal - Efficiency crystal doubled the DHD transfer to 200 FE/t (expected 200).
 PASS v20_dhd_inventory_screen_opens - The DHD crystal and fuel inventory screen opened.
-PASS screenshot_dhd_inventory - Screenshot dhd_inventory.png saved=true, bytes=69919, callback=Saved screenshot as dhd_inventory.png.
+PASS screenshot_dhd_inventory - Screenshot dhd_inventory.png saved=true, bytes=69811, callback=Saved screenshot as dhd_inventory.png.
 PASS v20_dhd_extended_auto_crystals - Extended-address and auto-close crystals fit their DHD slots.
 PASS v20_dhd_screen_opens - The DHD screen opened again.
 PASS v20_dhd_helper_highlights_next_symbol - Abydos loaded=true, cleared=true, helper toggled on=true, highlighted first=26 (expected 26), after clicking glyph 27 next=8 (expected 8).
-PASS screenshot_dhd_helper - Screenshot dhd_helper.png saved=true, bytes=100260, callback=Saved screenshot as dhd_helper.png.
+PASS screenshot_dhd_helper - Screenshot dhd_helper.png saved=true, bytes=100159, callback=Saved screenshot as dhd_helper.png.
 PASS v20_dhd_toggle_gate_settings - Clicked per-gate One-way and Filter buttons: oneWay=true, filter=true.
 PASS v20_gate_settings_saved - Per-gate settings on the server: oneWay=true, addressFilter=true.
-PASS screenshot_dhd_gate_settings - Screenshot dhd_gate_settings.png saved=true, bytes=100720, callback=Saved screenshot as dhd_gate_settings.png.
+PASS screenshot_dhd_gate_settings - Screenshot dhd_gate_settings.png saved=true, bytes=100866, callback=Saved screenshot as dhd_gate_settings.png.
 PASS v20_dhd_toggle_gate_settings_off - Clicked One-way ON and Filter ON to turn both off: oneWay=true, filter=true.
 PASS v20_gate_settings_off - Per-gate settings are off again on the server.
 PASS v20_dhd_dial_then_abort - Selected Abydos=true and pressed Dial=true for the quick abort test.
 PASS v20_dhd_dial_started_for_abort - After pressing Dial the gate is dialling (state=DIALING, target=IDLE).
-PASS screenshot_dhd_abort_dialing - Screenshot dhd_abort_dialing.png saved=true, bytes=104627, callback=Saved screenshot as dhd_abort_dialing.png.
+PASS screenshot_dhd_abort_dialing - Screenshot dhd_abort_dialing.png saved=true, bytes=103858, callback=Saved screenshot as dhd_abort_dialing.png.
 PASS v20_dhd_abort_button - The quick Abort button handler ran=true.
 PASS v20_dhd_abort_closes_gate - Abort returned the gate to IDLE(state=IDLE, target=no link).
 PASS v20_client_one_way_and_chunk - One-way dial failure=null, target return blocked=true, destination chunk forced=true and loaded=true.
@@ -239,123 +239,125 @@ PASS v20_portable_dialer_screen_opens - The Portable Dialer opened the portable 
 PASS v20_portable_save_click - Loaded Abydos=true and clicked Save address=true.
 PASS v20_portable_address_saved - Portable Dialer saved list: [Abydos=26,8,13,31,5,22,35].
 PASS v20_portable_saved_list_visible - Portable dialer screen shows 1 saved address button(s).
-PASS screenshot_dhd_portable_dialer - Screenshot dhd_portable_dialer.png saved=true, bytes=101381, callback=Saved screenshot as dhd_portable_dialer.png.
+PASS screenshot_dhd_portable_dialer - Screenshot dhd_portable_dialer.png saved=true, bytes=96331, callback=Saved screenshot as dhd_portable_dialer.png.
 PASS v20_prepare_iris_feedback - Closed the iris on the Abydos target gate for the feedback test.
 PASS v20_dhd_reopens_for_feedback - The DHD screen opened again.
 PASS v20_dhd_feedback_dial - Selected Abydos and pressed Dial against the closed target iris.
 PASS v20_dhd_feedback_iris_closed - The DHD showed the iris_closed feedback code and chat message.
-PASS screenshot_dhd_feedback - Screenshot dhd_feedback.png saved=true, bytes=100917, callback=Saved screenshot as dhd_feedback.png.
+PASS screenshot_dhd_feedback - Screenshot dhd_feedback.png saved=true, bytes=99518, callback=Saved screenshot as dhd_feedback.png.
 PASS v20_commands_network_power_gate - network query=1, list=19, rebuild=5, power audit=1, gate scan=1, nearest=1, teleport=1, debug givebook=1, gamerule on/off=1/0, book=true, notes=9.
-PASS screenshot_v20_commands_chat - Screenshot v20_commands_chat.png saved=true, bytes=109896, callback=Saved screenshot as v20_commands_chat.png.
+PASS screenshot_v20_commands_chat - Screenshot v20_commands_chat.png saved=true, bytes=108486, callback=Saved screenshot as v20_commands_chat.png.
 PASS v20_chat_feedback_codes - /chevron dial overworld failed same_world=0, /chevron dial abydos=1, second dial busy failure=0, /chevron close=1.
-PASS screenshot_v20_dial_feedback_chat - Screenshot v20_dial_feedback_chat.png saved=true, bytes=108650, callback=Saved screenshot as v20_dial_feedback_chat.png.
+PASS screenshot_v20_dial_feedback_chat - Screenshot v20_dial_feedback_chat.png saved=true, bytes=108298, callback=Saved screenshot as v20_dial_feedback_chat.png.
 PASS v20_datapack_and_tags_client - Data pack schema categories loaded=true, chevron:stargates block tag=true, network=galaxies=5, regions=14, symbolSets=3, addressTables=1, variants=1, generation=1.
 PASS v21_loot_tablets_client - Gate cache loot table loads=true, generated site chest has loot table=true.
 PASS v21_chalk_client - Client chalk use marked the server gate and its ring=true.
-PASS screenshot_v21_gate_site - Screenshot v21_gate_site.png saved=true, bytes=208860, callback=Saved screenshot as v21_gate_site.png.
+PASS screenshot_v21_gate_site - Screenshot v21_gate_site.png saved=true, bytes=210411, callback=Saved screenshot as v21_gate_site.png.
 PASS v21_generated_gate_sites_client - Client sees the generated site gate, DHD, cartouche and chest=true.
 PASS v21_cartouche_forms_client - Client sees 6, 7-missing and 8 symbol cartouche blockstates=true.
 PASS v21_notebook_client - Client notebook use recorded 1 address line(s).
-PASS screenshot_v21_cartouche_notebook - Screenshot v21_cartouche_notebook.png saved=true, bytes=210129, callback=Saved screenshot as v21_cartouche_notebook.png.
+PASS screenshot_v21_cartouche_notebook - Screenshot v21_cartouche_notebook.png saved=true, bytes=209333, callback=Saved screenshot as v21_cartouche_notebook.png.
 PASS v21_hammer_client - Client hammer use chipped cartouche to air=true and dropped page=true.
-PASS screenshot_v21_gate_frame - Screenshot v21_gate_frame.png saved=true, bytes=165532, callback=Saved screenshot as v21_gate_frame.png.
+PASS screenshot_v21_gate_frame - Screenshot v21_gate_frame.png saved=true, bytes=165324, callback=Saved screenshot as v21_gate_frame.png.
 PASS v21_gate_frame_client - Client screwdriver merged the frame into a gate with six-way facing support and stored north facing=true.
-PASS screenshot_v21_gate_families - Screenshot v21_gate_families.png saved=true, bytes=156301, callback=Saved screenshot as v21_gate_families.png.
+PASS screenshot_v21_gate_families - Screenshot v21_gate_families.png saved=true, bytes=156257, callback=Saved screenshot as v21_gate_families.png.
 PASS v21_gate_families_client - Milky Way, Pegasus, Universe, Tollan, Classic and the one-use Orlin gate are all visible in the client run=true.
-PASS screenshot_v21_orlin_gate - Screenshot v21_orlin_gate.png saved=true, bytes=143133, callback=Saved screenshot as v21_orlin_gate.png.
+PASS screenshot_v21_orlin_gate - Screenshot v21_orlin_gate.png saved=true, bytes=143197, callback=Saved screenshot as v21_orlin_gate.png.
 PASS v21_gate_variants_glow_client - Client screwdriver set variant 2=true, upgrade crystal reached Universe family=true, destination glow colour=true.
 PASS v21_orlin_gate_client - One-use Orlin gate dial failure=null, removed after close=true.
 PASS v21_configurator_camouflage_client - Client Configurator set one-way=true, server clicks set filter=true and gate camouflage=true.
 PASS v21_locator_map_compass_client - Client locator eye set cooldown=true, compass and map also worked=true, nearest gate=BlockPos{x=28, y=120, z=4}.
 PASS v21_gatekeeper_client - Client sees the gate-keeper villager near the site=true, trade listings=5.
-PASS screenshot_v21_decor - Screenshot v21_decor.png saved=true, bytes=210813, callback=Saved screenshot as v21_decor.png.
+PASS screenshot_v21_decor - Screenshot v21_decor.png saved=true, bytes=211849, callback=Saved screenshot as v21_decor.png.
 PASS v21_decor_naquadah_client - Client sees naquadah and trinium decor blocks in the world=true.
 PASS v21_decor_egyptian_client - Client sees Egyptian statue, brazier and sarcophagus=true.
-PASS screenshot_v21_tools_armor - Screenshot v21_tools_armor.png saved=true, bytes=123870, callback=Saved screenshot as v21_tools_armor.png.
+PASS screenshot_v21_tools_armor - Screenshot v21_tools_armor.png saved=true, bytes=124476, callback=Saved screenshot as v21_tools_armor.png.
 PASS v21_tools_client - Notebook, chalk, hammer, screwdriver, Configurator, locator, compass, map and medical kit are in the client inventory=true.
 PASS v21_armor_bonus_client - Full naquadah-trinium armour set gives the fire resistance set bonus=true.
 PASS v21_medical_kit_client - Client used the medical kit: health=18.833334, kit damage used=1.
-PASS screenshot_v22_industry - Screenshot v22_industry.png saved=true, bytes=234072, callback=Saved screenshot as v22_industry.png.
+PASS screenshot_v22_industry - Screenshot v22_industry.png saved=true, bytes=234824, callback=Saved screenshot as v22_industry.png.
 PASS v22_industry_client - Client sees Liquidizer, Crystallizer, Arc Furnace, crystal geode, ZPM Hub and Iris Control in the world=true.
 PASS v22_crystal_geode_client - Crystal geode block is visible on the client and its loot table drops 2-3 crystals=true.
 PASS v22_liquidizer_client - Client clicked the Liquidizer with 2 raw naquadah: raw buffer=10 (8+2 expected), item left=0.
 PASS v22_crystallizer_client - Client collected grown crystals from the Crystallizer: crystals in inventory=2, left in machine=0.
 PASS v22_arc_furnace_client - Client collected Arc Furnace output: naquadah plates in inventory=4 (2 per ingot, 2 to 4 expected from the 4 loaded ingots).
-PASS screenshot_v22_alloys - Screenshot v22_alloys.png saved=true, bytes=104062, callback=Saved screenshot as v22_alloys.png.
+PASS screenshot_v22_alloys - Screenshot v22_alloys.png saved=true, bytes=104263, callback=Saved screenshot as v22_alloys.png.
 PASS v22_alloy_chain_client - Alloy, plate, rod, crystal, ZPM and spent ZPM items are in the client inventory=true; alloys are used by crystals, gate upgrade and iris plate recipes=true.
 PASS v22_zpm_hub_client - Client inserted a third ZPM into the ZPM Hub: stored=3 (3 expected), shared charge units=1050 (100+900+50=1050 expected).
-PASS screenshot_v22_zpm_hub - Screenshot v22_zpm_hub.png saved=true, bytes=219777, callback=Saved screenshot as v22_zpm_hub.png.
+PASS screenshot_v22_zpm_hub - Screenshot v22_zpm_hub.png saved=true, bytes=220254, callback=Saved screenshot as v22_zpm_hub.png.
 PASS v22_open_dhd - The DHD screen opened again.
 PASS v22_power_screen_client - DHD gate screen audit line="Power: model=off pay=origin gateFE=4500/10000 hubFE=40000 open=50 sustain=1/t activeSustain=0/t", zpmOnly setting=true.
-PASS screenshot_v22_power_gate_screen - Screenshot v22_power_gate_screen.png saved=true, bytes=100471, callback=Saved screenshot as v22_power_gate_screen.png.
+PASS screenshot_v22_power_gate_screen - Screenshot v22_power_gate_screen.png saved=true, bytes=100128, callback=Saved screenshot as v22_power_gate_screen.png.
 PASS v22_energy_config_client - Gate energy model defaults are off and cheap: open=50, sustain=1/t, close 256, far 1024, x1/2/4, cross=2, 8/9 symbols x2/4, pay=origin, hub range 8=true.
 PASS v22_energy_rules_client - Cost scaling close/mid/far/cross/8/9 symbols=true, pay from origin/destination/both and refusal when empty=true.
 PASS v22_energy_model_client - Gate energy model on with sustain 100000/t and gate buffer 60: dial=null, reached open=true, state=IDLE, FE kept=60.
 PASS v22_zpm_only_route_client - ZPM-only route: dial without ZPM=message.chevron.zpm_required, dial with ZPM=null, charge left=900 (900 expected).
 PASS v22_zpm_loot_spent_client - Low-charge ZPM (damage 900) and spent ZPM are in gate cache and landmark loot=true, spent ZPM never refills=true.
 PASS v22_power_audit_client - Power audit command result=1, gate audit="Power: model=off pay=origin gateFE=4500/10000 hubFE=0 open=50 sustain=1/t activeSustain=0/t", summary fields present=true.
-PASS screenshot_v23_defence - Screenshot v23_defence.png saved=true, bytes=260774, callback=Saved screenshot as v23_defence.png.
+PASS screenshot_v23_defence - Screenshot v23_defence.png saved=true, bytes=261231, callback=Saved screenshot as v23_defence.png.
 PASS v23_defence_client - Client sees the Stargate with tier 2 iris, the Gate Interface, the City Shield Core and the new defence items in the hotbar=true.
-PASS screenshot_v23_interface - Screenshot v23_interface.png saved=true, bytes=347938, callback=Saved screenshot as v23_interface.png.
+PASS screenshot_v23_interface - Screenshot v23_interface.png saved=true, bytes=348287, callback=Saved screenshot as v23_interface.png.
 PASS v23_interface_client - Client right-clicked the Gate Interface: it cycled from iris to mode=ROTATION, signal=0, gate found=true, modes=7, FE capability=true. All seven modes were checked in the headless test.
 PASS v23_redstone_client - Redstone block beside the gate set iris openness=15; removing it set openness=0.
-PASS screenshot_v23_gdo_reply - Screenshot v23_gdo_reply.png saved=true, bytes=211073, callback=Saved screenshot as v23_gdo_reply.png.
+PASS screenshot_v23_gdo_reply - Screenshot v23_gdo_reply.png saved=true, bytes=210714, callback=Saved screenshot as v23_gdo_reply.png.
 PASS v23_gdo_accept_client - Client clicked the gate with a GDO (code SGC-1): iris openness=15 (15 expected), reply message shown on screen.
 PASS v23_gdo_deny_client - Client clicked the gate with a GDO with a wrong code (BAD-CODE): iris openness=0 (0 expected), deny reply shown.
 PASS v23_gdo_client - GDO/transceiver accept, deny and close replies: transceiver click opened iris=15, close request result='close' openness=0.
-PASS screenshot_v23_shield - Screenshot v23_shield.png saved=true, bytes=273599, callback=Saved screenshot as v23_shield.png.
+PASS screenshot_v23_shield - Screenshot v23_shield.png saved=true, bytes=273522, callback=Saved screenshot as v23_shield.png.
 PASS v23_shield_client - Gate shield and bypass: client emitter raised shield=true, dial without bypass='message.chevron.shield_blocked', dial with bypass='null'.
-PASS screenshot_v23_city_shield - Screenshot v23_city_shield.png saved=true, bytes=399630, callback=Saved screenshot as v23_city_shield.png.
+PASS screenshot_v23_city_shield - Screenshot v23_city_shield.png saved=true, bytes=398562, callback=Saved screenshot as v23_city_shield.png.
 PASS v23_city_shield_client - City Shield Core commands and keep-loaded chunk: guest add=1, keep on=1, list=1, guest saved=true, keepLoaded=true, forced=true, released=true.
 PASS v23_city_shield_view - Client sees the City Shield Core block after the command and keep-loaded check=true.
 PASS v23_options_client - Server options: return option default=true, command result=1, returned=true, preserve option default off=true, preserve/restore=true.
 PASS v23_computer_client - Computer bridge methods, events and rate limits: iris=ok/rate_limited, dial=ok/rate_limited, disconnect='ok', events=true, methods=true.
 PASS v23_absent_client - Game loads and runs with ComputerCraft=false, OpenComputers=false, Ad Astra=false, FTB Quests=false; all soft integrations are off=true.
-PASS screenshot_v23_items - Screenshot v23_items.png saved=true, bytes=123698, callback=Saved screenshot as v23_items.png.
+PASS screenshot_v23_items - Screenshot v23_items.png saved=true, bytes=122648, callback=Saved screenshot as v23_items.png.
 PASS v23_items_client - Client inventory shows iris basic/advanced, GDO, transceiver, gate shield emitter, shield bypass, gate interface and city shield core; names and recipes present=true.
-PASS screenshot_v24_supergate - Screenshot v24_supergate.png saved=true, bytes=200613, callback=Saved screenshot as v24_supergate.png.
+PASS screenshot_v24_supergate - Screenshot v24_supergate.png saved=true, bytes=198803, callback=Saved screenshot as v24_supergate.png.
 PASS v24_supergate_client - Client sees the Supergate core, 40 frame blocks (expected 40) and an open wormhole=true.
 PASS v24_pj_dhd_client - The Puddle Jumper DHD screen opened from 10 blocks away with its own title.
-PASS screenshot_v24_pj_dhd - Screenshot v24_pj_dhd.png saved=true, bytes=106242, callback=Saved screenshot as v24_pj_dhd.png.
-PASS screenshot_v24_cloak - Screenshot v24_cloak.png saved=true, bytes=203133, callback=Saved screenshot as v24_cloak.png.
+PASS screenshot_v24_pj_dhd - Screenshot v24_pj_dhd.png saved=true, bytes=106451, callback=Saved screenshot as v24_pj_dhd.png.
+PASS screenshot_v24_cloak - Screenshot v24_cloak.png saved=true, bytes=199957, callback=Saved screenshot as v24_cloak.png.
 PASS v24_cloak_client - Client sees 1 normal ship(s) and 1 cloaked ship(s) at the v24 scene.
-PASS screenshot_v24_rings - Screenshot v24_rings.png saved=true, bytes=190010, callback=Saved screenshot as v24_rings.png.
+PASS screenshot_v24_rings - Screenshot v24_rings.png saved=true, bytes=191539, callback=Saved screenshot as v24_rings.png.
 PASS v24_rings_client - Client sees Ancient and Goa'uld rings, the Ring Panel, a Ring Remote with a stored address and a Ring Dimensional Module in the hotbar=true.
 PASS v24_ring_screen_client - The Transport Rings pairing screen opened with the linked Ancient/Goa'uld row, address and guest field.
-PASS screenshot_v24_ring_screen - Screenshot v24_ring_screen.png saved=true, bytes=108962, callback=Saved screenshot as v24_ring_screen.png.
+PASS screenshot_v24_ring_screen - Screenshot v24_ring_screen.png saved=true, bytes=108839, callback=Saved screenshot as v24_ring_screen.png.
 PASS v24_ring_actions_client - Pairing screen actions reached the server: GuestTwo added=true, link button unlinked the ring pair=true.
 PASS v24_ring_modes_client - Glyph mode client check: plain start blocked=true, bad address blocked=true, stored address starts=true, dimensional modules installed=true.
 PASS v24_vehicle_travel_client - The client player riding a boat passed the gate horizon and arrived in Abydos.
-PASS screenshot_v25_world_landmarks - Screenshot v25_world_landmarks.png saved=true, bytes=154546, callback=Saved screenshot as v25_world_landmarks.png.
+PASS screenshot_v25_world_landmarks - Screenshot v25_world_landmarks.png saved=true, bytes=115264, callback=Saved screenshot as v25_world_landmarks.png.
 PASS v25_worlds_client - Client sees world landmark block row and own sky/fog for 11 worlds: blocks=true, sky/fog pairs=11.
-PASS screenshot_mob_pack_beast - Screenshot mob_pack_beast.png saved=true, bytes=214216, callback=Saved screenshot as mob_pack_beast.png.
-PASS screenshot_mob_sand_lizard - Screenshot mob_sand_lizard.png saved=true, bytes=213296, callback=Saved screenshot as mob_sand_lizard.png.
-PASS screenshot_mob_pyramid_warden - Screenshot mob_pyramid_warden.png saved=true, bytes=209129, callback=Saved screenshot as mob_pyramid_warden.png.
-PASS screenshot_mob_arena_boss - Screenshot mob_arena_boss.png saved=true, bytes=206406, callback=Saved screenshot as mob_arena_boss.png.
-PASS screenshot_mob_gate_keeper - Screenshot mob_gate_keeper.png saved=true, bytes=184376, callback=Saved screenshot as mob_gate_keeper.png.
-PASS screenshot_mob_traveler - Screenshot mob_traveler.png saved=true, bytes=214491, callback=Saved screenshot as mob_traveler.png.
+PASS screenshot_mob_pack_beast - Screenshot mob_pack_beast.png saved=true, bytes=119506, callback=Saved screenshot as mob_pack_beast.png.
+PASS screenshot_mob_sand_lizard - Screenshot mob_sand_lizard.png saved=true, bytes=126140, callback=Saved screenshot as mob_sand_lizard.png.
+PASS screenshot_mob_pyramid_warden - Screenshot mob_pyramid_warden.png saved=true, bytes=141757, callback=Saved screenshot as mob_pyramid_warden.png.
+PASS screenshot_mob_arena_boss - Screenshot mob_arena_boss.png saved=true, bytes=140428, callback=Saved screenshot as mob_arena_boss.png.
+PASS screenshot_mob_gate_keeper - Screenshot mob_gate_keeper.png saved=true, bytes=113644, callback=Saved screenshot as mob_gate_keeper.png.
+PASS screenshot_mob_traveler - Screenshot mob_traveler.png saved=true, bytes=113276, callback=Saved screenshot as mob_traveler.png.
 PASS v25_mobs_client - Client sees pack beast=true, sand lizard=true, pyramid warden=true, arena boss=true, gate-keeper=true, traveler=true.
-PASS screenshot_v25_rules_worlds - Screenshot v25_rules_worlds.png saved=true, bytes=219691, callback=Saved screenshot as v25_rules_worlds.png.
+PASS screenshot_v25_rules_worlds - Screenshot v25_rules_worlds.png saved=true, bytes=189604, callback=Saved screenshot as v25_rules_worlds.png.
 PASS v25_rules_client - Client sees Ignis raid Jaffa=6, star shard in inventory=true, Ignis hostile in record=true.
 PASS v25_boss_client - Client sees arena boss=1 and phase adds Jaffa=6.
 PASS v25_record_sync - The galaxy record book arrived in the client's selected hotbar slot.
 PASS v25_record_screen - The galaxy record book opened the galaxy record screen.
 PASS v25_galaxy_record_client - Galaxy record screen shows gates, treasures, System Lords and raids: screen data: Galaxy Record Gates used: 3 Treasures taken: 2 (ignis_forge, abydos_pyramid) System Lords angered: 2 (ignis_forge, system_lord) Raids on gates and worlds: 1 Ignis hostile: yes Tempest lightning strikes: 1
-PASS screenshot_v25_galaxy_record - Screenshot v25_galaxy_record.png saved=true, bytes=60561, callback=Saved screenshot as v25_galaxy_record.png.
+PASS screenshot_v25_galaxy_record - Screenshot v25_galaxy_record.png saved=true, bytes=58344, callback=Saved screenshot as v25_galaxy_record.png.
 PASS v26_manual_screen - The Field Manual opened with gene and address hunt lines.
 PASS v26_manual_gene_hunt - Field Manual open=true, gene line='Ancient gene: Not a carrier (therapy 2:00)', hunt line='Address hunt: 3/3 fragments - hidden address learned'.
-PASS screenshot_v26_manual_endgame - Screenshot v26_manual_endgame.png saved=true, bytes=648383, callback=Saved screenshot as v26_manual_endgame.png.
+PASS screenshot_v26_manual_endgame - Screenshot v26_manual_endgame.png saved=true, bytes=647098, callback=Saved screenshot as v26_manual_endgame.png.
 PASS v26_gene_client - Client has gene scanner and gene therapy=true, gene state carrier=false with active therapy=true.
 PASS v26_hunt_client - Client sees three fragments and hidden slate=true, hunt 3/3 learned=true, Address Book expedition entry=true.
-PASS screenshot_v26_gene_sites - Screenshot v26_gene_sites.png saved=true, bytes=256196, callback=Saved screenshot as v26_gene_sites.png.
+PASS screenshot_v26_gene_sites - Screenshot v26_gene_sites.png saved=true, bytes=252357, callback=Saved screenshot as v26_gene_sites.png.
 PASS v26_sites_client - Client sees the control chair=true, the dormant ship=true, and both Address Book sites=true.
-PASS screenshot_v26_expedition - Screenshot v26_expedition.png saved=true, bytes=459292, callback=Saved screenshot as v26_expedition.png.
+PASS screenshot_v26_expedition - Screenshot v26_expedition.png saved=true, bytes=405659, callback=Saved screenshot as v26_expedition.png.
 PASS v26_expedition_client - Client sees wave beacons and rest point=true, wave enemies=3.
 PASS v26_dungeon_screen - The dungeon-run block opened the seeded run result screen.
 PASS v26_dungeon_run_client - Dungeon run screen shows title, seed and result: title='Dungeon Run: Abydos #42', data=Seeded Dungeon Run Title: Dungeon Run: Abydos #42 Address: abydos Seed: 42 Room 1: Crystal Gallery - enemies 5, loot trinium Room 2: Collapsed Hall - enemies 2, loot trinium Room 3: Jaffa Barracks - enemies 5, loot naquadah Room 4: Gate Vault - enemies 3, loot trinium Room 5: Reactor Pit - enemies 4, loot ancient tablet Room 6: Sealed Treasury - enemies 4, loot naquadah Result: Escaped with the core relic
-PASS screenshot_v26_dungeon_run - Screenshot v26_dungeon_run.png saved=true, bytes=87850, callback=Saved screenshot as v26_dungeon_run.png.
+PASS screenshot_v26_dungeon_run - Screenshot v26_dungeon_run.png saved=true, bytes=88102, callback=Saved screenshot as v26_dungeon_run.png.
 PASS v26_api_sync - The galaxy record arrived for the addon API check.
 PASS v26_api_screen - The galaxy record opened with the addon line.
 PASS v26_api_client - Galaxy record screen shows the addon line and the API lists its world, gate and trade: Galaxy Record Gates used: 3 Treasures taken: 2 (ignis_forge, abydos_pyramid) System Lords angered: 2 (ignis_forge, system_lord) Raids on gates and worlds: 1 Ignis hostile: yes Tempest lightning strikes: 1 Addon Feed: online
-PASS screenshot_v26_api_record - Screenshot v26_api_record.png saved=true, bytes=103185, callback=Saved screenshot as v26_api_record.png.
-SUMMARY PASS checks=360
+PASS screenshot_v26_api_record - Screenshot v26_api_record.png saved=true, bytes=103327, callback=Saved screenshot as v26_api_record.png.
+PASS screenshot_v27_turret_decor - Screenshot v27_turret_decor.png saved=true, bytes=300285, callback=Saved screenshot as v27_turret_decor.png.
+PASS v27_turret_decor_client - Client sees the FE defence turret firing at a zombie and the Lantean decor blocks: turret=true, Lantean decor=true, zombie health=13.0 (shot=true).
+SUMMARY PASS checks=362

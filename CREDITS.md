@@ -29,3 +29,7 @@ v0.25.0 and v0.26.0 add no new third-party work. All new code, models, textures,
 | Valkyrien Skies 2 | Root `LICENSE` is LGPL-3.0, but `mods.toml` says Apache-2.0; official branches are for 1.20.1/main | Conflicting licence statements, no official NeoForge 1.21.1 build, and unofficial forks have Apache/GPL conflicts. |
 | Create | Code MIT, assets All Rights Reserved | Assets cannot be reused and it is a heavy runtime dependency. |
 | Vanilla Guns Mod / goldbocman/bren_port | CC0 1.0 (`LICENSE`) | CC0 is not in the allowed list; MIT Bren-Reforged Unofficial was used instead. |
+
+## v0.27.0
+
+All v0.27.0 code, textures, models, recipes and text are original work made for Chevron: the FE Defence Turret and the Lantean pillar, glass and tile decor blocks. No code, art, sound, text or data was copied from another Stargate mod.

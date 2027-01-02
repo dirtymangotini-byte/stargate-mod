@@ -2,6 +2,20 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.27.0] - 2027-01-02
+
+### Added
+- **Follow-up bundle leftovers**: the six follow-up bundles (first gate and discovery, gate building and looks, gate control and security, power and crystal industry, computer control and modpack links, gear and decor extras) were already shipped in v0.21.0 to v0.23.0. v0.27.0 adds the two optional pieces that were still missing.
+- **FE Defence Turret**: a new `defence_turret` block with a 32,000 FE buffer. It pulls FE from adjacent blocks (up to the source transfer rate), fires every 20 ticks at the nearest hostile mob within 12 blocks for 6 damage and 200 FE per shot, shows a lit state and particles, and reports its FE on right-click. Recipe: refined naquadah, trinium alloy, redstone block and control crystal.
+- **Lantean decor**: three new building blocks with original textures: `lantean_pillar` (rotatable pillar), `lantean_glass` (lit translucent panel) and `lantean_tile` (floor tile). Each has a recipe, loot table, language key, block tags and a place in the Chevron creative tab.
+- **Checks and docs (v0.27.0)**: 6 new headless `v27_*` checks (total 138) cover turret registration and FE buffer, firing and cooldown, no-power refusal, pulling FE from a neighbour, Lantean decor registry and recipes/language keys. 2 new client records (total 362, with 117 screenshots) add the turret firing at a zombie beside the Lantean decor blocks. Registry audit: 82 blocks, 178 items, 18 entities, 159 recipe results, 725 JSON files. CHANGELOG, README, TESTING, CREDITS, the site and the gallery are updated.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.27.0.jar`.
+- `python3 tools/audit_registry.py` passes: 82 blocks, 178 items, 18 entities, 159 recipe results, 725 JSON files.
+- `tools/run_fe_selftest.sh` passes 138 of 138 checks (133 old + 6 new for v0.27.0: turret registration, firing and cooldown, no power, FE pull, Lantean decor registry, recipes and language keys).
+- `tools/run_client_test.sh` passes all 362 checks with 117 screenshots.
+
 ## [v0.26.0] - 2027-01-02
 
 ### Added

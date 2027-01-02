@@ -792,5 +792,15 @@
   "address.chevron.ancient_outpost": "Ancient Outpost",
   "address.chevron.dormant_ship": "Dormant Ship Dock",
   "address.chevron.expedition": "Lost Expedition Site",
-  "item.chevron.dormant_ship_spawn_egg": "Dormant Ancient Ship Spawn Egg"
+  "item.chevron.dormant_ship_spawn_egg": "Dormant Ancient Ship Spawn Egg",
+  "block.chevron.defence_turret": "Defence Turret",
+  "item.chevron.defence_turret": "Defence Turret",
+  "block.chevron.lantean_pillar": "Lantean Pillar",
+  "item.chevron.lantean_pillar": "Lantean Pillar",
+  "block.chevron.lantean_glass": "Lantean Glass Panel",
+  "item.chevron.lantean_glass": "Lantean Glass Panel",
+  "block.chevron.lantean_tile": "Lantean Floor Tile",
+  "item.chevron.lantean_tile": "Lantean Floor Tile",
+  "message.chevron.turret_status": "Defence Turret: %s/%s FE. Fires at hostile mobs within %s blocks for %s FE per shot.",
+  "jei.chevron.defence_turret": "Defence Turret: holds FE and fires at hostile mobs within 12 blocks for 200 FE per shot. Right-click to read its status."
 }

@@ -5143,6 +5143,53 @@ public final class ClientSelfTest {
                 player.teleportTo(level, 0.5, 120.0, 3.5, 180.0F, 0.0F);
             }
         }));
+        // ---- v0.27.0 FE defence turret and Lantean decor ----
+        featureSteps.add(serverStep("v27_scene_setup", server -> {
+            ServerLevel level = server.overworld();
+            BlockPos turretPos = new BlockPos(65, 120, 135);
+            level.setBlock(turretPos, ModBlocks.DEFENCE_TURRET.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.DefenceTurretBlock.FACING, Direction.WEST), 3);
+            if (level.getBlockEntity(turretPos) instanceof com.chevron.mod.block.entity.DefenceTurretBlockEntity turret) {
+                turret.setEnergy(com.chevron.mod.block.entity.DefenceTurretBlockEntity.CAPACITY);
+            }
+            level.setBlock(new BlockPos(67, 120, 135), ModBlocks.LANTEAN_PILLAR.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(67, 121, 135), ModBlocks.LANTEAN_PILLAR.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(68, 120, 135), ModBlocks.LANTEAN_GLASS.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(68, 121, 135), ModBlocks.LANTEAN_GLASS.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(69, 120, 135), ModBlocks.LANTEAN_TILE.get().defaultBlockState(), 3);
+            spawnMob(level, EntityType.ZOMBIE, 62.5, 120.0, 135.5);
+            if (level.getEntity(level.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class,
+                    new net.minecraft.world.phys.AABB(new BlockPos(62, 120, 135)).inflate(2.0)).stream()
+                    .findFirst().map(e -> e.getId()).orElse(-1)) instanceof net.minecraft.world.entity.monster.Zombie z) {
+                z.setNoGravity(true);
+            }
+            placeCamera(server, 63.5, 120.0, 141.5, new Vec3(66.0, 121.0, 135.0));
+        }));
+        featureSteps.add(pauseStep(900));
+        featureSteps.add(clientStep("v27_clear_hud", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v27_turret_decor.png"));
+        featureSteps.add(clientStep("v27_turret_decor_client", mc -> {
+            boolean ok = false;
+            String detail = "no level";
+            if (mc.level != null) {
+                BlockPos turretPos = new BlockPos(65, 120, 135);
+                boolean turret = mc.level.getBlockState(turretPos).is(ModBlocks.DEFENCE_TURRET.get());
+                boolean decor = mc.level.getBlockState(new BlockPos(67, 120, 135)).is(ModBlocks.LANTEAN_PILLAR.get())
+                        && mc.level.getBlockState(new BlockPos(68, 120, 135)).is(ModBlocks.LANTEAN_GLASS.get())
+                        && mc.level.getBlockState(new BlockPos(69, 120, 135)).is(ModBlocks.LANTEAN_TILE.get());
+                net.minecraft.world.entity.monster.Zombie target = null;
+                for (var z : mc.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class,
+                        new net.minecraft.world.phys.AABB(new BlockPos(63, 120, 135)).inflate(4.0))) {
+                    target = z;
+                    break;
+                }
+                boolean shot = target != null && target.getHealth() < 20.0F;
+                ok = turret && decor && shot;
+                detail = "turret=" + turret + ", Lantean decor=" + decor + ", zombie health="
+                        + (target == null ? -1.0F : target.getHealth()) + " (shot=" + shot + ")";
+            }
+            record(ok, "v27_turret_decor_client", "Client sees the FE defence turret firing at a zombie and the Lantean decor blocks: " + detail + ".");
+        }));
     }
 
     private static void spawnNpc(ServerLevel level, double x, double y, double z,

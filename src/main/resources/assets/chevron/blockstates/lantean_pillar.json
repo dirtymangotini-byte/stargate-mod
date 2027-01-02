@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "chevron:block/lantean_pillar"
+    },
+    "axis=z": {
+      "model": "chevron:block/lantean_pillar",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "chevron:block/lantean_pillar",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

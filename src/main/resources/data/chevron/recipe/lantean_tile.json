@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "FF",
+    "FF"
+  ],
+  "key": {
+    "F": {
+      "item": "chevron:atlantis_floor"
+    }
+  },
+  "result": {
+    "count": 4,
+    "id": "chevron:lantean_tile"
+  }
+}

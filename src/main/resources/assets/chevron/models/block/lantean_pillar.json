@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "chevron:block/lantean_pillar",
+    "side": "chevron:block/lantean_pillar"
+  }
+}

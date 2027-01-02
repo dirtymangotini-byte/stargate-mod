@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "chevron:naquadria_ore",
-    "chevron:naquadria_block"
+    "chevron:naquadria_block",
+    "chevron:defence_turret",
+    "chevron:lantean_pillar",
+    "chevron:lantean_tile"
   ]
 }

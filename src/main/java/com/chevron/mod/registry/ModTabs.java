@@ -180,6 +180,10 @@ public final class ModTabs {
                         output.accept(ModItems.ADDRESS_FRAGMENT_TWO.get());
                         output.accept(ModItems.ADDRESS_FRAGMENT_THREE.get());
                         output.accept(ModItems.HIDDEN_ADDRESS.get());
+                        output.accept(ModItems.DEFENCE_TURRET.get());
+                        output.accept(ModItems.LANTEAN_PILLAR.get());
+                        output.accept(ModItems.LANTEAN_GLASS.get());
+                        output.accept(ModItems.LANTEAN_TILE.get());
                     })
                     .build());
 

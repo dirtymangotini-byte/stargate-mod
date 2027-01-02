@@ -293,6 +293,13 @@ public final class ModItems {
     public static final DeferredItem<com.chevron.mod.item.HiddenAddressItem> HIDDEN_ADDRESS = ITEMS.register("hidden_address",
             () -> new com.chevron.mod.item.HiddenAddressItem(new Item.Properties().stacksTo(1)));
 
+
+    // ---- v0.27.0: FE defence turret and Lantean decor ----
+    public static final DeferredItem<BlockItem> DEFENCE_TURRET = ITEMS.registerSimpleBlockItem("defence_turret", ModBlocks.DEFENCE_TURRET);
+    public static final DeferredItem<BlockItem> LANTEAN_PILLAR = ITEMS.registerSimpleBlockItem("lantean_pillar", ModBlocks.LANTEAN_PILLAR);
+    public static final DeferredItem<BlockItem> LANTEAN_GLASS = ITEMS.registerSimpleBlockItem("lantean_glass", ModBlocks.LANTEAN_GLASS);
+    public static final DeferredItem<BlockItem> LANTEAN_TILE = ITEMS.registerSimpleBlockItem("lantean_tile", ModBlocks.LANTEAN_TILE);
+
     private ModItems() {
     }
 }

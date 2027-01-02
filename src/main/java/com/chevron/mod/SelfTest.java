@@ -63,7 +63,7 @@ public final class SelfTest {
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     public static final String PREP_WORLD_PROPERTY = "chevron.prepworld";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 124;
+    private static final int NEW_CHECKS = 130;
 
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
@@ -631,6 +631,7 @@ public final class SelfTest {
             failed |= runV24Checks(lines, level, server, base);
             failed |= runV25Checks(lines, level, server, base);
             failed |= runV26Checks(lines, level, server, base);
+            failed |= runV27Checks(lines, level, server, base);
 
             // ---- v0.18.0 checks ----
             // 26. MALP remote links, scans and accepts movement commands.
@@ -3102,6 +3103,114 @@ public final class SelfTest {
                     "Galaxy record book item, screen language key and readable summary are present=" + bookOk + ".");
         } catch (Throwable error) {
             failed |= check(lines, "v25_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
+        }
+        return failed;
+    }
+
+
+    private static boolean runV27Checks(List<String> lines, ServerLevel level, MinecraftServer server, BlockPos base) {
+        boolean failed = false;
+        try {
+            BlockPos turretPos = base.offset(8, 0, 8);
+            BlockPos targetPos = turretPos.east(3);
+            level.setBlock(turretPos.above(), Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(turretPos, ModBlocks.DEFENCE_TURRET.get().defaultBlockState()
+                    .setValue(com.chevron.mod.block.DefenceTurretBlock.FACING, Direction.WEST), 3);
+            com.chevron.mod.block.entity.DefenceTurretBlockEntity turret =
+                    (com.chevron.mod.block.entity.DefenceTurretBlockEntity) level.getBlockEntity(turretPos);
+            boolean registered = turret != null
+                    && ModItems.DEFENCE_TURRET.get() instanceof net.minecraft.world.item.BlockItem
+                    && com.chevron.mod.block.entity.DefenceTurretBlockEntity.CAPACITY == 32000
+                    && com.chevron.mod.block.entity.DefenceTurretBlockEntity.SHOT_COST == 200;
+            failed |= check(lines, "v27_turret_registered_energy", registered,
+                    "Defence turret block, item and FE buffer registered=" + registered
+                            + ", capacity=32000, shot cost=200.");
+
+            net.minecraft.world.entity.monster.Zombie zombie = EntityType.ZOMBIE.create(level);
+            boolean fired = false;
+            boolean cooldownOk = false;
+            boolean noPowerOk = false;
+            float healthAfter = 20.0F;
+            if (turret != null && zombie != null) {
+                zombie.setPos(targetPos.getX() + 0.5, targetPos.getY(), targetPos.getZ() + 0.5);
+                zombie.setNoAi(true);
+                zombie.setNoGravity(true);
+                zombie.setPersistenceRequired();
+                zombie.setHealth(20.0F);
+                level.addFreshEntity(zombie);
+                turret.setEnergy(1000);
+                com.chevron.mod.block.entity.DefenceTurretBlockEntity.tick(level, turretPos,
+                        level.getBlockState(turretPos), turret);
+                healthAfter = zombie.getHealth();
+                int shotEnergy = turret.energyStored();
+                boolean lit = level.getBlockState(turretPos)
+                        .getValue(com.chevron.mod.block.DefenceTurretBlock.LIT);
+                fired = healthAfter == 14.0F && turret.energyStored() == 800 && turret.shotsFired() == 1 && lit;
+                com.chevron.mod.block.entity.DefenceTurretBlockEntity.tick(level, turretPos,
+                        level.getBlockState(turretPos), turret);
+                cooldownOk = zombie.getHealth() == healthAfter && turret.shotsFired() == 1
+                        && turret.energyStored() == 800;
+                turret.setEnergy(0);
+                float before = zombie.getHealth();
+                boolean firedWithoutPower = com.chevron.mod.block.entity.DefenceTurretBlockEntity.fire(level, turretPos, turret);
+                noPowerOk = !firedWithoutPower && zombie.getHealth() == before && turret.energyStored() == 0;
+            }
+            failed |= check(lines, "v27_turret_fires_and_cools_down",
+                    registered && fired && cooldownOk,
+                    "Turret with 1000 FE shot a zombie at 3 blocks: health 20 -> " + healthAfter
+                            + ", FE 1000 -> 800 (shot spent 200)"
+                            + ", cooldown held the next tick=" + cooldownOk + ".");
+            failed |= check(lines, "v27_turret_needs_power", noPowerOk,
+                    "Turret with 0 FE did not fire and spent no energy=" + noPowerOk + ".");
+
+            boolean pullOk = false;
+            if (turret != null && zombie != null) {
+                zombie.discard();
+                BlockPos sourcePos = turretPos.west();
+                level.setBlock(sourcePos, ModBlocks.REACTOR_CONTROLLER.get().defaultBlockState()
+                        .setValue(ReactorControllerBlock.FACING, Direction.NORTH), 3);
+                if (level.getBlockEntity(sourcePos) instanceof ReactorControllerBlockEntity source) {
+                    turret.setEnergy(0);
+                    source.getEnergyStorage().setEnergy(0);
+                    source.getEnergyStorage().addEnergy(600);
+                    com.chevron.mod.block.entity.DefenceTurretBlockEntity.tick(level, turretPos,
+                            level.getBlockState(turretPos), turret);
+                    pullOk = turret.energyStored() == 400 && source.getEnergyStorage().getEnergyStored() == 200;
+                }
+            }
+            failed |= check(lines, "v27_turret_pulls_fe_from_neighbour", pullOk,
+                    "Turret pulled 400 FE in one tick from an adjacent source holding 600 FE, capped by the source transfer rate=" + pullOk + ".");
+
+            BlockPos decorPos = base.offset(8, 0, 12);
+            for (int i = 0; i < 3; i++) {
+                level.setBlock(decorPos.offset(i, 1, 0), Blocks.AIR.defaultBlockState(), 3);
+            }
+            level.setBlock(decorPos, ModBlocks.LANTEAN_PILLAR.get().defaultBlockState(), 3);
+            level.setBlock(decorPos.east(), ModBlocks.LANTEAN_GLASS.get().defaultBlockState(), 3);
+            level.setBlock(decorPos.east(2), ModBlocks.LANTEAN_TILE.get().defaultBlockState(), 3);
+            boolean decorRegistry = level.getBlockState(decorPos).is(ModBlocks.LANTEAN_PILLAR.get())
+                    && level.getBlockState(decorPos.east()).is(ModBlocks.LANTEAN_GLASS.get())
+                    && level.getBlockState(decorPos.east(2)).is(ModBlocks.LANTEAN_TILE.get())
+                    && ModBlocks.LANTEAN_PILLAR.get() instanceof net.minecraft.world.level.block.RotatedPillarBlock
+                    && ModItems.LANTEAN_PILLAR.get() != null && ModItems.LANTEAN_GLASS.get() != null
+                    && ModItems.LANTEAN_TILE.get() != null;
+            String pillarRecipe = resourceText("/data/chevron/recipe/lantean_pillar.json");
+            String glassRecipe = resourceText("/data/chevron/recipe/lantean_glass.json");
+            String tileRecipe = resourceText("/data/chevron/recipe/lantean_tile.json");
+            String turretRecipe = resourceText("/data/chevron/recipe/defence_turret.json");
+            String lang = resourceText("/assets/chevron/lang/en_us.json");
+            boolean resources = pillarRecipe.contains("chevron:lantean_pillar")
+                    && glassRecipe.contains("chevron:lantean_glass")
+                    && tileRecipe.contains("chevron:lantean_tile")
+                    && turretRecipe.contains("chevron:defence_turret")
+                    && lang.contains("Lantean Pillar") && lang.contains("Lantean Glass Panel")
+                    && lang.contains("Lantean Floor Tile") && lang.contains("Defence Turret");
+            failed |= check(lines, "v27_lantean_decor_registry", decorRegistry,
+                    "Lantean pillar, glass and tile blocks and items registered and placed=" + decorRegistry + ".");
+            failed |= check(lines, "v27_v27_recipes_and_lang", resources,
+                    "Recipes for the turret and three Lantean blocks plus language keys present=" + resources + ".");
+        } catch (Throwable error) {
+            failed |= check(lines, "v27_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
         }
         return failed;
     }

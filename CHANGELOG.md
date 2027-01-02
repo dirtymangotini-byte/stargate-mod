@@ -2,6 +2,31 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.19.0] - 2027-01-01
+
+### Added
+- **Planet discovery**: show worlds now start unknown and the Address Book lists a world only after the player finds its address or dials it. Players can type any address by hand on the DHD: a show address travels there at once, and any other valid address dials a generated world. Show addresses are hardcoded from the TV show (`GateAddresses.SHOW_WORLDS`, nine worlds).
+- **Finding addresses in the world**: a **Cartouche** block now sits in generated villages. Right-click it to reveal all show addresses and mark them discovered. The DHD keeps a dial history the player can read. The **MALP Remote** (sneak + use) also reads a Cartouche within 64 blocks.
+- **Generated worlds**: each generated world gets a civilization (Wraith cull, Jaffa garrison, Goa'uld outpost, free humans, Ori), an era (stone, bronze, iron, gunpowder, industrial, WW2) and a biome, picked by a hash of the address. The era sets the village walls, tools, weapons and gear in the village chest, and the civilization sets the village mobs and Cartouche.
+- **World naming**: discovered worlds can be named from the DHD screen. The name shows on the DHD button and in the Address Book, and is saved on the server.
+- **TaCZ optional dependency**: `neoforge.mods.toml` now declares TaCZ (`tacz`) as an optional dependency. The P90 and MP5 look up a matching TaCZ gun for fire interval when TaCZ is installed, using reflection only. Without TaCZ the P90 and MP5 still work as plain Chevron items and the game does not crash. No TaCZ code or assets are copied; TaCZ is GPL-3.0 and its assets are CC BY-NC-ND, so it is a dependency only.
+
+### Changed
+- **Mob models rebuilt**: Jaffa, First Prime, System Lord, Tok'ra, Wraith, Wraith Queen, Asgard, Ori Prior and Replicator now use custom flat-shaded Java block models with no villager base and no golem shapes. Jaffa have gold forehead tattoos, armour and a staff weapon; the First Prime has gold armour; the System Lord is robed and crowned; the Asgard is short and slight with a pale head, big eyes and a thin neck; the Wraith has a pale face and a feeding hand with a palm slit; the Ori Prior is robed with a staff. One close-up screenshot per mob is now in the gallery.
+- **Ship screenshots retaken**: one close-up per ship kind, whole ship in frame, plus a shield-hit shot with the ship and shield bubble visible together and a ship combat shot with two ships. The ship shield bubble now renders only for a short flash after a shield hit, scaled to the ship size. The missing Al'kesh texture name is fixed.
+- **Weapon screenshots**: held and firing shots for the Staff Weapon, Zat'nik'tel, P90 and MP5 (first person holding it, then mid-fire with a muzzle effect). The Staff Weapon uses a handheld item model, and the P90/MP5 muzzle particles are larger and closer to the eye.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.19.0.jar`.
+- `python3 tools/audit_registry.py` passes: 39 blocks, 81 items, 13 entities, 72 recipe results, 377 JSON files.
+- `tools/run_fe_selftest.sh` passes 30 of 30 checks.
+- `tools/run_client_test.sh` passes 215 of 215 checks with 72 screenshots. New checks cover each mob close-up, each ship close-up, the ship shield bubble, combat, four weapons held and firing, planet discovery, manual DHD entry, the Cartouche, MALP Cartouche reading, generated worlds and villages, world naming, the TaCZ optional declaration and P90/MP5 firing without TaCZ. The gallery is rebuilt at `docs/gallery.html`.
+
+### Not tested
+- No person played the game manually. Audio was not available (OpenAL failed).
+- TaCZ was not installed in the test environment, so the real TaCZ gun path (reflection lookup and TaCZ fire interval) was not run. Only the optional declaration, safe absence, and plain P90/MP5 behaviour were tested.
+- The full manual client checklist still needs a PC pass.
+
 ## [v0.18.1] - 2027-01-01
 
 ### Fixed

@@ -15,6 +15,8 @@ import org.joml.Matrix4f;
 
 /**
  * Original flat-shaded renderer for the Wraith and the Wraith Queen.
+ * Pale grey-green face, dark organic armour, white hair and an outstretched right hand
+ * with the feeding slit on the palm.
  */
 public final class WraithRenderer<T extends PathfinderMob> extends EntityRenderer<T> {
     private final ResourceLocation texture;
@@ -37,44 +39,55 @@ public final class WraithRenderer<T extends PathfinderMob> extends EntityRendere
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
-        Matrix4f matrix = pose.last().pose();
+        Matrix4f m = pose.last().pose();
 
-        // Legs and boots.
-        box(consumer, matrix, -0.28F, 0.0F, -0.16F, -0.04F, 0.72F, 0.16F, light, 74, 68, 62);
-        box(consumer, matrix, 0.04F, 0.0F, -0.16F, 0.28F, 0.72F, 0.16F, light, 74, 68, 62);
-        box(consumer, matrix, -0.30F, 0.0F, -0.20F, -0.02F, 0.24F, 0.20F, light, 46, 42, 40);
-        box(consumer, matrix, 0.02F, 0.0F, -0.20F, 0.30F, 0.24F, 0.20F, light, 46, 42, 40);
-        // Torso.
-        box(consumer, matrix, -0.36F, 0.72F, -0.22F, 0.36F, 1.48F, 0.22F, light, 58, 68, 54);
-        // Chest markings.
-        box(consumer, matrix, -0.14F, 0.98F, 0.22F, 0.14F, 1.36F, 0.27F, light, 92, 152, 106);
-        box(consumer, matrix, -0.32F, 0.90F, 0.22F, -0.22F, 1.22F, 0.25F, light, 44, 50, 42);
-        box(consumer, matrix, 0.22F, 0.90F, 0.22F, 0.32F, 1.22F, 0.25F, light, 44, 50, 42);
-        // Arms.
-        box(consumer, matrix, -0.58F, 0.80F, -0.15F, -0.36F, 1.44F, 0.15F, light, 118, 132, 110);
-        box(consumer, matrix, 0.36F, 0.80F, -0.15F, 0.58F, 1.44F, 0.15F, light, 118, 132, 110);
-        // Shoulder plates.
-        box(consumer, matrix, -0.64F, 1.28F, -0.19F, -0.34F, 1.48F, 0.19F, light, 48, 56, 46);
-        box(consumer, matrix, 0.34F, 1.28F, -0.19F, 0.64F, 1.48F, 0.19F, light, 48, 56, 46);
-        if (queen) {
-            box(consumer, matrix, -0.74F, 1.40F, -0.15F, -0.56F, 1.78F, 0.15F, light, 40, 46, 38);
-            box(consumer, matrix, 0.56F, 1.40F, -0.15F, 0.74F, 1.78F, 0.15F, light, 40, 46, 38);
+        // Legs, dark boots and layered armour.
+        box(consumer, m, -0.28F, 0.0F, -0.16F, -0.04F, 0.78F, 0.16F, light, 62, 66, 56);
+        box(consumer, m, 0.04F, 0.0F, -0.16F, 0.28F, 0.78F, 0.16F, light, 62, 66, 56);
+        box(consumer, m, -0.31F, 0.0F, -0.21F, -0.01F, 0.26F, 0.21F, light, 38, 42, 36);
+        box(consumer, m, 0.01F, 0.0F, -0.21F, 0.31F, 0.26F, 0.21F, light, 38, 42, 36);
+        // Narrow waist and ribbed torso armour with green markings.
+        box(consumer, m, -0.32F, 0.78F, -0.20F, 0.32F, 1.46F, 0.20F, light, 52, 62, 50);
+        box(consumer, m, -0.34F, 1.06F, 0.20F, 0.34F, 1.32F, 0.25F, light, 74, 112, 80);
+        for (int i = -1; i <= 1; i++) {
+            box(consumer, m, i * 0.14F - 0.03F, 0.88F, 0.20F, i * 0.14F + 0.03F, 1.20F, 0.24F, light, 44, 54, 44);
         }
-        // Head.
-        box(consumer, matrix, -0.25F, 1.46F, -0.24F, 0.25F, 1.98F, 0.24F, light, 132, 146, 122);
-        // White hair.
-        box(consumer, matrix, -0.28F, 1.78F, -0.27F, 0.28F, 2.04F, 0.20F, light, 226, 228, 222);
-        box(consumer, matrix, -0.28F, 1.38F, -0.29F, -0.20F, 1.82F, -0.20F, light, 214, 216, 210);
-        box(consumer, matrix, 0.20F, 1.38F, -0.29F, 0.28F, 1.82F, -0.20F, light, 214, 216, 210);
+        box(consumer, m, -0.38F, 1.40F, -0.23F, 0.38F, 1.54F, 0.23F, light, 44, 52, 42);
+        // Tight armoured left arm and shoulder.
+        box(consumer, m, -0.58F, 0.78F, -0.14F, -0.36F, 1.44F, 0.14F, light, 86, 100, 82);
+        box(consumer, m, -0.64F, 1.30F, -0.19F, -0.34F, 1.52F, 0.19F, light, 42, 50, 40);
+        // Right arm reaches forward with the feeding hand open.
+        box(consumer, m, 0.36F, 1.14F, -0.02F, 0.56F, 1.42F, 0.18F, light, 86, 100, 82);
+        box(consumer, m, 0.42F, 1.10F, 0.18F, 0.62F, 1.30F, 0.36F, light, 96, 110, 90);
+        // Pale feeding hand: palm forward, fingers spread and the dark feeding slit.
+        box(consumer, m, 0.36F, 1.02F, 0.36F, 0.68F, 1.34F, 0.46F, light, 198, 204, 184);
+        box(consumer, m, 0.38F, 1.34F, 0.38F, 0.44F, 1.62F, 0.44F, light, 190, 196, 176);
+        box(consumer, m, 0.47F, 1.34F, 0.38F, 0.53F, 1.66F, 0.44F, light, 190, 196, 176);
+        box(consumer, m, 0.56F, 1.34F, 0.38F, 0.62F, 1.62F, 0.44F, light, 190, 196, 176);
+        box(consumer, m, 0.34F, 1.18F, 0.38F, 0.38F, 1.34F, 0.44F, light, 190, 196, 176);
+        // Feeding slit in the palm.
+        box(consumer, m, 0.48F, 1.10F, 0.455F, 0.56F, 1.26F, 0.475F, light, 96, 30, 42);
         if (queen) {
-            // Crown spikes.
-            box(consumer, matrix, -0.05F, 2.04F, -0.10F, 0.05F, 2.28F, 0.02F, light, 206, 184, 100);
-            box(consumer, matrix, -0.22F, 2.02F, -0.10F, -0.14F, 2.18F, 0.02F, light, 206, 184, 100);
-            box(consumer, matrix, 0.14F, 2.02F, -0.10F, 0.22F, 2.18F, 0.02F, light, 206, 184, 100);
+            // Long white hair down the back and tall gold crown spikes.
+            box(consumer, m, -0.34F, 1.10F, -0.32F, 0.34F, 2.06F, -0.22F, light, 232, 234, 228);
+            box(consumer, m, -0.30F, 1.02F, -0.30F, -0.22F, 1.60F, -0.20F, light, 220, 222, 216);
+            box(consumer, m, 0.22F, 1.02F, -0.30F, 0.30F, 1.60F, -0.20F, light, 220, 222, 216);
+            box(consumer, m, -0.05F, 2.06F, -0.10F, 0.05F, 2.38F, 0.02F, light, 214, 190, 104);
+            box(consumer, m, -0.24F, 2.02F, -0.10F, -0.15F, 2.24F, 0.02F, light, 214, 190, 104);
+            box(consumer, m, 0.15F, 2.02F, -0.10F, 0.24F, 2.24F, 0.02F, light, 214, 190, 104);
         }
-        // Eyes.
-        box(consumer, matrix, -0.17F, 1.66F, 0.24F, -0.06F, 1.73F, 0.27F, light, 196, 236, 120);
-        box(consumer, matrix, 0.06F, 1.66F, 0.24F, 0.17F, 1.73F, 0.27F, light, 196, 236, 120);
+        // Head: pale narrow face, high cheekbones and white hair.
+        box(consumer, m, -0.23F, 1.44F, -0.22F, 0.23F, 1.96F, 0.22F, light, 212, 220, 198);
+        box(consumer, m, -0.25F, 1.80F, -0.26F, 0.25F, 2.04F, 0.12F, light, 236, 238, 232);
+        // Dark brow ridges and glowing slit eyes.
+        box(consumer, m, -0.20F, 1.72F, 0.22F, -0.05F, 1.76F, 0.25F, light, 118, 132, 112);
+        box(consumer, m, 0.05F, 1.72F, 0.22F, 0.20F, 1.76F, 0.25F, light, 118, 132, 112);
+        box(consumer, m, -0.18F, 1.64F, 0.22F, -0.06F, 1.71F, 0.26F, light, 198, 238, 120);
+        box(consumer, m, 0.06F, 1.64F, 0.22F, 0.18F, 1.71F, 0.26F, light, 198, 238, 120);
+        // Thin mouth with small teeth.
+        box(consumer, m, -0.10F, 1.50F, 0.22F, 0.10F, 1.53F, 0.25F, light, 96, 82, 82);
+        box(consumer, m, -0.08F, 1.53F, 0.22F, -0.04F, 1.57F, 0.25F, light, 228, 224, 204);
+        box(consumer, m, 0.04F, 1.53F, 0.22F, 0.08F, 1.57F, 0.25F, light, 228, 224, 204);
 
         pose.popPose();
         super.render(entity, yaw, partialTick, pose, buffers, light);

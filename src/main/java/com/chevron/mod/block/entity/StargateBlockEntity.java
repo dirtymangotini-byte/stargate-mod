@@ -287,6 +287,17 @@ public final class StargateBlockEntity extends BlockEntity {
         if (other.state != GateState.IDLE) {
             return "message.chevron.destination_busy";
         }
+        // Generated worlds get a village, a Cartouche and a civilization at the far gate.
+        if (address.id().startsWith("gen_")) {
+            com.chevron.mod.gate.GeneratedWorlds.Planet planet =
+                    com.chevron.mod.gate.GeneratedWorlds.fromSymbols(symbols);
+            saved.storeGenerated(planet);
+            saved.discover(planet.key());
+            if (targetLevel.getBlockState(targetPos).hasProperty(StargateBlock.FACING)) {
+                com.chevron.mod.gate.PlanetVillage.ensure(targetLevel, targetPos,
+                        targetLevel.getBlockState(targetPos).getValue(StargateBlock.FACING), planet);
+            }
+        }
 
         this.state = GateState.DIALING;
         this.incoming = false;

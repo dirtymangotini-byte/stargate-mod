@@ -304,6 +304,62 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "cartouche",
+  "category": "Building blocks",
+  "resultName": "Cartouche Stone",
+  "resultIcon": "assets/icons/blocks/cartouche.png",
+  "resultCount": 1,
+  "resultRaw": "cartouche",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "minecraft:sandstone",
+    "label": "Sandstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:sandstone",
+    "label": "Sandstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:sandstone",
+    "label": "Sandstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:sandstone",
+    "label": "Sandstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:sandstone",
+    "label": "Sandstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:sandstone",
+    "label": "Sandstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:sandstone",
+    "label": "Sandstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:sandstone",
+    "label": "Sandstone",
+    "icon": null
+   }
+  ]
+ },
+ {
   "file": "city_shield_core",
   "category": "Power & machines",
   "resultName": "City Shield Core",

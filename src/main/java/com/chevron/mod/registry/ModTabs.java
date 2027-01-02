@@ -18,6 +18,7 @@ public final class ModTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.STARGATE.get());
                         output.accept(ModItems.DHD.get());
+                        output.accept(ModItems.CARTOUCHE.get());
                         output.accept(ModItems.ADDRESS_BOOK.get());
                         output.accept(ModItems.NAQUADAH_ORE.get());
                         output.accept(ModItems.DEEPSLATE_NAQUADAH_ORE.get());

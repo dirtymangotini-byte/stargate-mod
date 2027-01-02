@@ -27,6 +27,41 @@ public final class ChevronNetwork {
         event.registrar("1").playToServer(GateAccessPayload.TYPE, GateAccessPayload.STREAM_CODEC, ChevronNetwork::handleGateAccess);
         event.registrar("1").playToClient(GateHistoryPayload.TYPE, GateHistoryPayload.STREAM_CODEC, ChevronNetwork::handleHistory);
         event.registrar("1").playToClient(GateAccessStatePayload.TYPE, GateAccessStatePayload.STREAM_CODEC, ChevronNetwork::handleAccessState);
+        event.registrar("1").playToClient(DiscoveryPayload.TYPE, DiscoveryPayload.STREAM_CODEC, ChevronNetwork::handleDiscovery);
+        event.registrar("1").playToServer(RenameWorldPayload.TYPE, RenameWorldPayload.STREAM_CODEC, ChevronNetwork::handleRenameWorld);
+    }
+
+    private static void handleDiscovery(DiscoveryPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+                DhdScreen.setDiscovery(payload.entries(), payload.currentId());
+            }
+        });
+    }
+
+    private static void handleRenameWorld(RenameWorldPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            ServerLevel level = player.serverLevel();
+            GateSavedData saved = GateSavedData.get(level);
+            String id = payload.worldId() == null ? "" : payload.worldId();
+            if (!saved.isDiscovered(id)) {
+                player.displayClientMessage(Component.translatable("message.chevron.world_not_discovered"), true);
+                return;
+            }
+            String name = payload.name() == null ? "" : payload.name().trim();
+            if (name.isEmpty() || name.length() > 24) {
+                player.displayClientMessage(Component.translatable("message.chevron.world_name_invalid"), true);
+                return;
+            }
+            saved.setWorldName(id, name);
+            saved.setLastWorldId(id);
+            player.displayClientMessage(Component.translatable("message.chevron.world_named", name), true);
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                    new DiscoveryPayload(saved.discoveryCsv(), id));
+        });
     }
 
     private static void handleHistory(GateHistoryPayload payload, IPayloadContext context) {
@@ -196,8 +231,31 @@ public final class ChevronNetwork {
                     computer.setStoredAddress(address);
                     computer.setChanged();
                 }
-                GateSavedData.get(level).addHistory(address);
-                player.displayClientMessage(Component.translatable("message.chevron.dialling", address.displayName()), true);
+                GateSavedData saved = GateSavedData.get(level);
+                saved.addHistory(address);
+                if (GateAddresses.isShowWorld(address.id())) {
+                    saved.discover(address.id());
+                    saved.setLastWorldId(address.id());
+                } else {
+                    com.chevron.mod.gate.GeneratedWorlds.Planet planet =
+                            com.chevron.mod.gate.GeneratedWorlds.fromSymbols(symbols);
+                    saved.storeGenerated(planet);
+                    saved.discover(planet.key());
+                    saved.setLastWorldId(planet.key());
+                    BlockPos dest = gate.getLinkPos();
+                    net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> destDim = gate.getLinkDim();
+                    ServerLevel targetLevel = destDim == null ? null : level.getServer().getLevel(destDim);
+                    if (targetLevel != null && dest != null
+                            && targetLevel.getBlockEntity(dest) instanceof StargateBlockEntity destGate) {
+                        com.chevron.mod.gate.PlanetVillage.ensure(targetLevel, dest,
+                                destGate.getBlockState().getValue(com.chevron.mod.block.StargateBlock.FACING), planet);
+                    }
+                    player.displayClientMessage(planet.describe(), false);
+                }
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                        new DiscoveryPayload(saved.discoveryCsv(), saved.lastWorldId()));
+                player.displayClientMessage(Component.translatable("message.chevron.dialling",
+                        Component.literal(saved.displayName(address.id()))), true);
             }
         });
     }
@@ -238,32 +296,11 @@ public final class ChevronNetwork {
      * Resolves known and hash-mapped addresses. Falls back to the known list if the
      * random-address helper is not present.
      */
-    @SuppressWarnings("unchecked")
+    /**
+     * Resolves a show address or a generated world address from the symbol list.
+     */
     public static GateAddress resolveAddress(int[] symbols) {
-        if (symbols == null || !GateAddresses.validSymbols(symbols)) {
-            return null;
-        }
-        GateAddress known = GateAddresses.bySymbols(symbols);
-        if (known != null) {
-            return known;
-        }
-        if (symbols.length != GateAddresses.ADDRESS_LENGTH) {
-            return null;
-        }
-        try {
-            java.lang.reflect.Method method = GateAddresses.class.getMethod("resolve", int[].class);
-            Object result = method.invoke(null, (Object) symbols);
-            if (result instanceof GateAddress address) {
-                return address;
-            }
-        } catch (ReflectiveOperationException ignored) {
-            // Fall through to the local hash mapping.
-        }
-        GateAddress[] worlds = {GateAddresses.ABYDOS, GateAddresses.CHULAK, GateAddresses.DAKARA,
-                GateAddresses.CIMMERIA, GateAddresses.LANGARA, GateAddresses.LANTEA,
-                GateAddresses.OTHALA, GateAddresses.CELESTIS, GateAddresses.DESTINY};
-        int index = Math.floorMod(java.util.Arrays.hashCode(symbols), worlds.length);
-        return new GateAddress("discovered", worlds[index].dimension(), symbols);
+        return GateAddresses.resolve(symbols);
     }
 
     private static void handleReload(ReloadGunPayload payload, IPayloadContext context) {

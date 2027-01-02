@@ -47,8 +47,49 @@ public final class ShipRenderer extends EntityRenderer<ShipEntity> {
             case HIVE_SHIP -> drawHiveShip(consumer, matrix, light);
             case DAEDALUS -> drawDaedalus(consumer, matrix, light);
         }
+        // Shield bubble: flashes around the ship for a short time after a shield hit.
+        if (entity.getShield() > 0.0F && entity.getShieldFlash() > 0 && entity.getMaxShield() > 0.0F) {
+            float ratio = Math.min(1.0F, entity.getShield() / entity.getMaxShield());
+            VertexConsumer shieldConsumer = buffers.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity)));
+            float sx = kind.width() * 0.62F + 0.8F;
+            float sy = kind.height() * 0.60F + 0.5F;
+            int alpha = 50 + (int) (ratio * 60.0F);
+            shieldBox(shieldConsumer, matrix, -sx, -0.35F, -sx, sx, sy + 0.35F, sx, 130, 218, 255, alpha, light);
+            shieldBox(shieldConsumer, matrix, -sx * 0.94F, -0.25F, -sx * 0.94F, sx * 0.94F, sy + 0.25F, sx * 0.94F, 190, 242, 255, alpha, light);
+        }
         pose.popPose();
         super.render(entity, yaw, partialTick, pose, buffers, light);
+    }
+
+    private static void shieldBox(VertexConsumer c, Matrix4f m,
+                                  float x0, float y0, float z0, float x1, float y1, float z1,
+                                  int r, int g, int b, int a, int light) {
+        quadA(c, m, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, r, g, b, a, light, 0.25F, 0.25F);
+        quadA(c, m, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, r, g, b, a, light, 0.75F, 0.25F);
+        quadA(c, m, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, r, g, b, a, light, 0.25F, 0.0F);
+        quadA(c, m, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, r, g, b, a, light, 0.25F, 0.5F);
+        quadA(c, m, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, r, g, b, a, light, 0.0F, 0.25F);
+        quadA(c, m, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, r, g, b, a, light, 0.5F, 0.25F);
+    }
+
+    private static void quadA(VertexConsumer c, Matrix4f m,
+                              float ax, float ay, float az, float bx, float by, float bz,
+                              float cx, float cy, float cz, float dx, float dy, float dz,
+                              int r, int g, int b, int a, int light, float u, float v) {
+        vertexA(c, m, ax, ay, az, u, v + 0.25F, r, g, b, a, light);
+        vertexA(c, m, bx, by, bz, u + 0.25F, v + 0.25F, r, g, b, a, light);
+        vertexA(c, m, cx, cy, cz, u + 0.25F, v, r, g, b, a, light);
+        vertexA(c, m, dx, dy, dz, u, v, r, g, b, a, light);
+    }
+
+    private static void vertexA(VertexConsumer c, Matrix4f m, float x, float y, float z,
+                                float u, float v, int r, int g, int b, int a, int light) {
+        c.addVertex(m, x, y, z)
+                .setColor(r, g, b, a)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light)
+                .setNormal(0.0F, 1.0F, 0.0F);
     }
 
     private static void drawGlider(VertexConsumer c, Matrix4f m, int light) {

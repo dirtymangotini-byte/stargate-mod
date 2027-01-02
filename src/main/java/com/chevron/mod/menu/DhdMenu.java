@@ -52,12 +52,14 @@ public final class DhdMenu extends AbstractContainerMenu {
                     buffer.writeBoolean(book);
                 });
         try {
+            GateSavedData saved = GateSavedData.get(player.serverLevel());
+            PacketDistributor.sendToPlayer(player, new com.chevron.mod.network.DiscoveryPayload(
+                    saved.discoveryCsv(), saved.lastWorldId()));
             PacketDistributor.sendToPlayer(player, new GateHistoryPayload(
-                    GateSavedData.historyCsv(GateSavedData.get(player.serverLevel()).history())));
+                    GateSavedData.historyCsv(saved.history())));
             BlockPos gatePos = book
                     ? DhdBlock.findGate(player.serverLevel(), player.blockPosition(), 8)
                     : DhdBlock.findGate(player.serverLevel(), anchor, 6);
-            GateSavedData saved = GateSavedData.get(player.serverLevel());
             String owner = gatePos == null ? null : saved.getOwnerName(player.serverLevel(), gatePos);
             String allowed = gatePos == null ? "" : String.join(", ", saved.getAllowed(player.serverLevel(), gatePos));
             PacketDistributor.sendToPlayer(player, new GateAccessStatePayload(

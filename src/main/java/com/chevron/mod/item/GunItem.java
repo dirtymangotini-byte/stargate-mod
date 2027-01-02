@@ -6,6 +6,7 @@ import com.chevron.mod.registry.ModItems;
 import com.chevron.mod.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -119,18 +120,26 @@ public final class GunItem extends Item {
             BulletEntity bullet = BulletEntity.create(level, player, direction, shotDamage, bulletSpeed, 45);
             level.addFreshEntity(bullet);
             if (level instanceof ServerLevel serverLevel) {
-                Vec3 muzzle = player.getEyePosition().add(player.getLookAngle().scale(0.9)).add(0.0, -0.12, 0.0);
-                serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 4, 0.04, 0.04, 0.04, 0.01);
+                Vec3 muzzle = player.getEyePosition().add(player.getLookAngle().scale(0.7)).add(0.0, -0.22, 0.0);
+                serverLevel.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 12, 0.08, 0.08, 0.08, 0.01);
+                serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 8, 0.07, 0.07, 0.07, 0.01);
+                serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.06, 0.06, 0.06, 0.01);
                 if (!suppressed) {
-                    serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 2, 0.02, 0.02, 0.02, 0.005);
+                    serverLevel.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 10, 0.06, 0.06, 0.06, 0.01);
                 }
             }
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     fireSound.get(), SoundSource.PLAYERS, suppressed ? 0.35F : 1.0F, suppressed ? 1.15F : 1.0F);
-            player.getCooldowns().addCooldown(this, cooldownTicks);
-            player.swing(hand, true);
+            int taczInterval = com.chevron.mod.compat.TaczCompat.fireIntervalTicks(stack);
+            player.getCooldowns().addCooldown(this, taczInterval > 0 ? taczInterval : cooldownTicks);
+            // No hand swing: the gun stays up in first person while the muzzle flash plays.
         }
         return InteractionResultHolder.success(stack);
+    }
+
+    /** True when TaCZ is installed and provides a gun definition for this stack. */
+    public boolean usesTacz(ItemStack stack) {
+        return com.chevron.mod.compat.TaczCompat.fireIntervalTicks(stack) > 0;
     }
 
     /**

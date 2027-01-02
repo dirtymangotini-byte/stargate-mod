@@ -10,19 +10,21 @@ Chevron is an unofficial fan project. It adds Stargate gates, worlds, people, we
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Third-party credits and licences: [CREDITS.md](CREDITS.md)
 
-## Latest release: v0.18.1 — destination gate opens with no chunk loaded
+## Latest release: v0.19.0 — planet discovery, rebuilt mobs, ship and weapon shots, TaCZ optional
 
-v0.18.1 fixes gate travel: the source gate now keeps the destination gate's chunk loaded while the wormhole is open, so the destination gate ticks through incoming, opening and active and the player can travel through without `/chevron tp`. The forced chunk is saved with the gate and released when the gate closes or is broken.
+v0.19.0 adds planet discovery. Show worlds start unknown, and the Address Book lists a world only after the player finds its address or dials it. Players can type any address by hand on the DHD: show addresses travel there at once, and any other valid address dials a generated world with its own civilization, era, biome and village. Show addresses are hardcoded from the TV show. Addresses are found in the world: a **Cartouche** stone in villages lists the show addresses, the DHD keeps a readable dial history, and the **MALP Remote** can read a Cartouche from a distance. Players can name a discovered world, and the name shows on the DHD and in the Address Book.
 
-v0.18.0 adds the MALP remote, gate logs and DHD access buttons, ship shields and hostile ship AI, comparator outputs, gate travel ripples and clear tool tiers for ores. It includes all v0.17.1 content:
+- **Rebuilt mob models (v0.19.0)**: Jaffa, First Prime, System Lord, Tok'ra, Wraith, Wraith Queen, Asgard, Ori Prior and Replicator use custom flat-shaded Java models with no villager base and no golem shapes. Jaffa have gold forehead tattoos, armour and a staff weapon; the Asgard is short and slight with a pale head, big eyes and a thin neck; the Wraith has a pale face and a feeding hand; the Ori Prior is robed with a staff. Each mob has a close-up screenshot.
+- **Ship and weapon screenshots (v0.19.0)**: one close-up per ship kind in flight, a shield-hit shot with the ship and shield bubble together, a ship combat shot, and held plus firing shots for the Staff Weapon, Zat'nik'tel, P90 and MP5.
+- **TaCZ optional dependency (v0.19.0)**: TaCZ is declared as an optional dependency. When it is installed, the P90 and MP5 look up a matching TaCZ gun for fire interval through reflection. Without TaCZ they still work as plain Chevron items and the game does not crash. No TaCZ code or assets are copied; Chevron keeps its own models and textures, and the Staff Weapon and Zat'nik'tel stay Chevron items.
+
+v0.18.1 fixed destination gate loading so gate travel opens the far gate without `/chevron tp`. v0.18.0 adds the MALP remote, gate logs and DHD access buttons, ship shields and hostile ship AI, comparator outputs, gate travel ripples and clear tool tiers for ores. It includes all v0.17.1 content:
 
 - **MALP remote (v0.18.0)**: a new item links to a MALP by right-clicking it. Use it to open a control screen with Forward, Back, Turn left, Turn right, Stop and Scan. Sneak + use scans the linked MALP and prints its health, position, world, blocks around it and light level to chat. Recipe: iron, gold, control crystal and redstone.
 - **Gate tools (v0.18.0)**: the DHD screen now has an access row with a player-name box and Allow, Remove and Lock/Unlock buttons. Gate activity is logged. `/chevron gate list` lists Stargates with owners, locks and states, and `/chevron gate log` shows the last lines. `/chevron selftest` runs five live checks on the server without stopping it.
 - **Ship shields and combat (v0.18.0)**: every ship has a shield that absorbs damage before the hull and recharges after a delay. Ship shots damage other ships. Operators can spawn a hostile ship with `/chevron ship enemy <kind>`; an empty hostile ship chases and fires at piloted ships.
 - **Gate look and redstone (v0.18.0)**: gate travel and `/chevron tp` make a short ripple on the event horizon, and open gates emit ambient particles. DHD, Dialing Computer and Stargate blocks give comparator output: 0 idle, 3 dialling, 5 incoming, 6 opening, 10 open, 15 open with iris closed.
 - **Tool tiers (v0.18.0)**: ores and machines now have pickaxe tags and required tiers. Naquadah needs a stone pickaxe, trinium needs iron, and naquadria needs diamond. Block tooltips show the required pickaxe.
-
-**v0.17.1 content**: living gate behaviour, survival progression, an in-game field manual and advancement path, exploration loot and random addresses, noise terrain for all nine gate worlds, faction AI, ship hull and repair, server gate control, original sounds and particles, data-pack gate addresses, reactor heat and wireless relays, combat gear, optional Jade and EMI plugins, an in-game config screen and a two-way Powah FE test.
 
 - **Held-gun arm pose (v0.17.1)**: the P90 and MP5 now use a client arm pose. In third person, the arm holding the gun points forward. In first person, the gun sits slightly lower and tilts down 4 degrees.
 - **Gate self-tests (v0.17.1)**: three new headless checks cover gate lockdown access, gate-room block protection and the living-gate incoming warning and timer flow.
@@ -44,7 +46,7 @@ v0.18.0 adds the MALP remote, gate logs and DHD access buttons, ship shields and
 - **Optional compatibility**: JEI info pages cover the new machines, items and mechanics. Optional Jade/WTHIT plugin shows FE buffers and ship hull. Optional EMI plugin adds info pages. All three are compile-only and not bundled. New in-game config screen via Options > Mods > Chevron > Config.
 - **Self-test, 30 checks**: `tools/run_fe_selftest.sh` passes 30 checks: the original 16, the v0.17 checks, the v0.17.1 gate checks, and five v0.18.0 checks (MALP remote, gate ripple and comparator signal, gate access log save, ship shield, ore tool tiers).
 - **Cross-mod FE both ways**: `tools/run_crossmod_fe_test.sh` passes 31 of 31 checks with **Powah 6.2.10**: generator -> Powah cell (200 FE in 5 ticks) and Powah cell -> generator (40 FE). The downloaded jars are removed after the run.
-- **Test guide**: [TESTING.md](TESTING.md) lists every client step, the 30/31 server checks, the 162-check client suite and the commands. The one-link client screenshot gallery is <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html>.
+- **Test guide**: [TESTING.md](TESTING.md) lists every client step, the 30/31 server checks, the 215-check client suite and the commands. The one-link client screenshot gallery is <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html>.
 
 ## v0.12.0 (complete content set, v0.1.0 to v0.12.0)
 
@@ -53,7 +55,7 @@ This is the full v1.0 content set built across twelve phases. It adds 9-chevron 
 - **9-chevron addresses**: gate addresses accept 7, 8 or 9 symbols. The dial screen has nine symbol slots. A wrong nine-symbol address shows a clear error message.
 - **ZPM requirement**: dialling a nine-chevron address needs a ZPM with at least 10% charge in the dialler's inventory. Dialling uses 10% charge. Without a suitable ZPM it shows a clear message and does not dial.
 - **Destiny**: a new gate world with a dark ancient-hull sky, deepslate tile floor, fixed gate and DHD. Dial it with the **Destiny** button on the DHD, `/chevron dial destiny` near a gate, or `/chevron tp destiny`.
-- **Website**: <https://dirtymangotini-byte.github.io/stargate-mod/> shows the mod with v0.18.1 client test screenshots, original concept art, real jar item textures, all 64 recipe files, world guides and step-by-step tutorials. The full single-link client gallery is <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html>. The site is built from `tools/generate_site.py` into `docs/`.
+- **Website**: <https://dirtymangotini-byte.github.io/stargate-mod/> shows the mod with v0.19.0 client test screenshots, original concept art, real jar item textures, all 64 recipe files, world guides and step-by-step tutorials. The full single-link client gallery is <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html>. The site is built from `tools/generate_site.py` into `docs/`.
 - **Audit pass**: `tools/audit_registry.py` checks all 36 blocks, 67 items and 12 entities. Every block has a loot table, blockstate and block item. Every item has a recipe or a world mining source. Every mob has a spawn egg. Every item and entity has a language key. All 325 JSON files parse and every model reference exists.
 - **Audit fixes**: added recipes for Block of Raw Naquadah and Raw Naquadah, a block model and blockstate for the Pegasus Stargate, and blockstates for the Puddle Jumper, Wraith Dart, Hive Ship and Daedalus cores.
 - DHD and Address Book screen holds ten addresses in one row: Abydos, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny and Overworld.
@@ -70,12 +72,14 @@ This is the full v1.0 content set built across twelve phases. It adds 9-chevron 
 - **Recipes and advancements**: 64 recipe files (58 results), loot tables, block tags and advancements for gate building, Chulak, Dakara, Cimmeria, Langara, Lantea, Othala, Celestis, Destiny, ships, ZPM and the Sheppard-style milestones.
 - **Sounds**: 13 original Ogg sound effects.
 
-### Known limits in v0.18.1
+### Known limits in v0.19.0
 
-- **Client tests used a virtual display.** The automatic client suite runs under Xvfb with software OpenGL, not on a physical GPU or with a person at a PC. It has 162 checks: all 162 pass. v0.18.1 fixed the destination-gate bug: the destination gate now opens while its chunk was unloaded, and normal gate travel into Abydos works (`target_abydos_gate_active` and `gate_travel_to_abydos` pass). The suite covers the main screens, chat output, DHD flows, MALP remote, ships, shields, tools and commands; key bindings in play, JEI/Jade/EMI plugins, sounds, particles in play, terrain exploration, mob AI beyond the hostile ship stand-off and ship flight still need a real PC play test. See [TESTING.md](TESTING.md).
+- **Client tests used a virtual display.** The automatic client suite runs under Xvfb with software OpenGL, not on a physical GPU or with a person at a PC. It has 215 checks: all 215 pass. The suite covers the main screens, chat output, DHD flows, planet discovery, Cartouche and MALP reading, generated worlds and villages, world naming, mob close-ups, ship close-ups and shield flash, weapon shots, TaCZ optional presence, MALP remote, ships, shields, tools and commands; key bindings in play, JEI/Jade/EMI plugins, sounds, particles in play, terrain exploration, mob AI beyond the hostile ship stand-off and ship flight still need a real PC play test. See [TESTING.md](TESTING.md).
+- **TaCZ is not installed in the build environment.** The optional dependency is declared and the plain-item fallback is tested. The real TaCZ reflection path needs a PC with TaCZ installed.
+- **Show worlds start unknown.** The DHD no longer lists a show world until the player discovers its address (for example from a Cartouche) or dials it by hand. Generated worlds are hash-mapped onto the eight gate dimensions and get a village, not a new dimension.
 - Held-gun arm pose has automatic first-person and third-person client screenshots, but no person has judged it on a PC.
 - Gate worlds use the overworld noise terrain with a fixed Chevron biome for each world. They are not bespoke terrain shapes.
-- Unknown addresses map by hash onto the eight seven/eight-symbol gate worlds. They do not create new dimensions. Destiny stays a nine-symbol address.
+- Unknown addresses map by hash onto the eight seven/eight-symbol gate worlds and build a generated village there. They do not create new dimensions. Destiny stays a nine-symbol address.
 - Jade and EMI plugins were compiled against their APIs but not run with those mods installed.
 - Cross-mod FE is proven automatically only with Powah 6.2.10 in both directions. Other FE mods and item chargers need a play test.
 - The MALP rover has a remote control and scan, but no storage.
@@ -94,14 +98,15 @@ This is the full v1.0 content set built across twelve phases. It adds 9-chevron 
 1. Install NeoForge 21.1.269 for Minecraft 1.21.1. Use the official installer from <https://neoforged.net/> and choose **Install client**.
 2. Start the NeoForge 1.21.1 profile once, then close the game.
 3. Open your Minecraft folder (`%APPDATA%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux).
-4. Put `chevron-0.18.1.jar` (not `-sources.jar`) in the `mods` folder.
-5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.18.1**.
+4. Put `chevron-0.19.0.jar` (not `-sources.jar`) in the `mods` folder.
+5. Start the NeoForge 21.1.269 profile. Open **Mods** and check for **Chevron 0.19.0**.
 
 For a server, install NeoForge 21.1.269 for the server and put the same jar in its `mods` folder.
 
-## Try v0.18.1 on a PC
+## Try v0.19.0 on a PC
 
-1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that ten address buttons fit in one row.
+1. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that the Address Book is empty at first (show worlds start unknown). Type the Abydos glyphs by hand and press Dial to discover it. Then open a **Cartouche** in a generated village and check the show addresses appear. Name a discovered world and check the name on the DHD and in the Address Book. Check the new mob models, ship close-ups, weapon held/firing shots and the optional TaCZ entry in the Mods list.
+2. Start a new world and open the **Chevron** creative tab. Take a **Stargate** and a **DHD**, place them within six blocks on flat ground, and open the DHD. Check that ten address buttons fit in one row.
 2. Enter a wrong nine-symbol address and check the clear error message. Press **Destiny** with no ZPM in your inventory and check the ZPM message.
 3. Put a charged **ZPM** in your inventory. Press **Destiny** and **Dial**. Check that 10% charge is used, nine chevrons lock, and walking through lands you in the dark Destiny world with deepslate tiles. Check the return DHD and `/chevron tp destiny`.
 4. Check the new **Block of Raw Naquadah** recipe (9 raw naquadah, and 9 back) and the **Pegasus Stargate** base model.
@@ -115,15 +120,16 @@ For a server, install NeoForge 21.1.269 for the server and put the same jar in i
 
 ## What was tested
 
-The cloud build machine has no display. For v0.18.1:
+The cloud build machine has no display. For v0.19.0:
 
-- `./gradlew build` compiles the mod and packages `chevron-0.18.1.jar`.
-- `python3 tools/audit_registry.py` passes: 38 blocks, 80 items, 13 entities, 71 recipe results, 372 JSON files.
-- `tools/run_fe_selftest.sh` passes 30 of 30 checks, including the five new v0.18.0 checks for MALP remote, gate ripple and comparator signal, gate log save, ship shield and ore tool tiers.
+- `./gradlew build` compiles the mod and packages `chevron-0.19.0.jar`.
+- `python3 tools/audit_registry.py` passes: 39 blocks, 81 items, 13 entities, 72 recipe results, 377 JSON files.
+- `tools/run_fe_selftest.sh` passes 30 of 30 checks, including the five v0.18.0 checks for MALP remote, gate ripple and comparator signal, gate log save, ship shield and ore tool tiers.
 - `tools/run_crossmod_fe_test.sh` passes 31 of 31 checks with **Powah 6.2.10**: Chevron generator to Powah cell (200 FE in 5 ticks) and Powah cell to Chevron generator (40 FE).
-- A headless dedicated server loads `Chevron 0.18.1`, generates the noise gate worlds and reaches **Done** with no errors.
+- A headless dedicated server loads `Chevron 0.19.0`, generates the noise gate worlds and reaches **Done** with no errors.
 - `/chevron selftest` ran on a live headless server through the server console and passed 5 of 5 checks.
-- `bash tools/run_client_test.sh` starts the real game client under Xvfb with software OpenGL and runs the single client suite (`ClientSelfTest.java`). Result for v0.18.1: **162 checks, 162 PASS, 0 FAIL**, with **45 PNG screenshots at 1280x720**. The screenshots are tracked under `docs/screenshots/client/` and shown with one-line captions at <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local file `docs/gallery.html`). The full log is `docs/screenshots/client/result.txt`.
+- `bash tools/run_client_test.sh` starts the real game client under Xvfb with software OpenGL and runs the single client suite (`ClientSelfTest.java`). Result for v0.19.0: **215 checks, 215 PASS, 0 FAIL**, with **72 PNG screenshots at 1280x720**. The screenshots are tracked under `docs/screenshots/client/` and shown with one-line captions at <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local file `docs/gallery.html`). The full log is `docs/screenshots/client/result.txt`.
+- v0.19.0 adds checks for: planet discovery (show worlds start unknown), manual DHD glyph entry, the Cartouche block, MALP remote Cartouche reading, generated worlds with civilization/era/biome and a village, world naming on the DHD and Address Book, one close-up screenshot per mob, one close-up screenshot per ship kind, the shield-hit bubble, ship combat, held and firing screenshots for the Staff Weapon, Zat'nik'tel, P90 and MP5, the TaCZ optional declaration, and P90/MP5 firing without TaCZ.
 - The suite covers the old and new features: title screen, DHD screen and buttons, 7/8/9-symbol DHD dials (including a real mouse click at default GUI scale 3), glyph entry/backspace, recent history, DHD access name box with Allow/Remove/Lock/Unlock and name persistence, iris, Dialing Computer, Address Book, Field Manual pages, config screen, P90 first/third-person poses, Naquadah Generator and Reactor, 10 mobs/Jaffa, all 7 ships and cargo, ship weapons, ship shields/actionbar message and hostile enemy ship command/attack, MALP remote link/screen/all six buttons/scan, comparator outputs 0/3/5/6/10/15, gate ripple, ore tool tiers and tooltips, recipes and machine tooltips, admin rig/FE commands, gate access/iris/dial/tp commands, `/chevron gate list`, `/chevron gate log`, `/chevron selftest`, and the five live self-test checks.
 - **v0.18.1 fixed the destination gate:** the source gate now keeps the destination gate's chunk loaded while the wormhole is open, and releases it on close. `target_abydos_gate_active` and `gate_travel_to_abydos` now pass, and `gate_arrival_abydos.png` shows the arrival in Abydos.
 - The earlier client smoke test found and fixed these issues in v0.18.0: DHD screen overflowed the GUI at scale 3 (now scaled to fit and mouse clicks map correctly), the DHD name box cleared after each button, 7/8-symbol addresses could not dial because all 9 slots had to be filled, the "Overworld" label was clipped, a ship shield hit could leave a tiny shield sliver so "Ship shield down!" never showed, the shield-down message was overwritten by the hull message, hull hits did not reset the shield recharge delay, and hostile ships fired from inside their own hitbox at close range.

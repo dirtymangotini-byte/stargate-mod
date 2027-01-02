@@ -369,7 +369,7 @@ def build_index(recipes, items, world_info, json_count):
     <div class="section-head">
       <p class="eyebrow">Gallery</p>
       <h2>Client test screenshots, concept art and real mod textures</h2>
-      <p class="section-sub">The first block holds real game-client screenshots from the v0.18.1 test. The large pictures below are original concept art, made for this page. The icon wall uses the real textures shipped in the mod jar.</p>
+      <p class="section-sub">The first block holds real game-client screenshots from the v0.19.0 test. The large pictures below are original concept art, made for this page. The icon wall uses the real textures shipped in the mod jar.</p>
     </div>
     <div class="gallery-grid">
       <figure class="gallery-card wide">
@@ -381,7 +381,7 @@ def build_index(recipes, items, world_info, json_count):
         <figcaption><b>Lantea.</b> Concept art. Not an in-game screenshot.</figcaption>
       </figure>
     </div>
-    <h3>v0.18.1 client test screenshots</h3>
+    <h3>v0.19.0 client test screenshots</h3>
     <p class="small center">Real client under Xvfb with software OpenGL, joined to a local test server. Captions say which feature each picture shows. The full test log is in <a href="screenshots/v0.18.0/report.txt">report.txt</a>. <a href="gallery.html"><b>Open the full single-link screenshot gallery of every feature →</b></a></p>
     <div class="gallery-grid">
       <figure class="gallery-card">
@@ -735,7 +735,7 @@ def build_index(recipes, items, world_info, json_count):
         <h3>Checked on the build machine</h3>
         <ul>
           <li><code>./gradlew build</code> passes and makes <code>chevron-{MOD_VERSION}.jar</code>.</li>
-          <li>The audit script passes for all 38 blocks, {len(items)} items, 13 entities, {len(recipes)} recipe files and {json_count} JSON files. Every block has a loot table, blockstate and block item. Every item has a recipe or a world source. Every mob has a spawn egg.</li>
+          <li>The audit script passes for all 39 blocks, {len(items)} items, 13 entities, {len(recipes)} recipe files and {json_count} JSON files. Every block has a loot table, blockstate and block item. Every item has a recipe or a world source. Every mob has a spawn egg.</li>
           <li>The FE energy capability is registered on the generator, reactor, power relay and dialing computer, plus an FE item capability for the ZPM.</li>
           <li><code>tools/run_fe_selftest.sh</code> passes 30 headless checks: the original 16, the v0.17 and v0.17.1 gate checks, and five v0.18.0 checks (MALP remote, gate ripple and comparator signal, gate access log save, ship shield and ore tool tiers).</li>
           <li><code>tools/run_crossmod_fe_test.sh</code> loads Chevron with <b>Powah 6.2.10</b> (plus cloth-config and GuideME) and passes 31 of 31 checks, including <b>cross_mod_fe_transfer</b>: a fuelled Chevron generator pushed 200 FE into a real Powah energy cell in 5 ticks, and FE moved back from the Powah cell into a Chevron generator (40 FE). The downloaded jars are removed after the test; Chevron does not bundle Powah.</li>
@@ -745,8 +745,8 @@ def build_index(recipes, items, world_info, json_count):
       <div class="panel warn">
         <h3>Never tested in a game client</h3>
         <ul>
-          <li>A real client ran under Xvfb with software OpenGL and joined a local test server, but no person played manually. The 162-check suite passed all 162 checks, including screens, DHD flows, gate travel into Abydos, MALP remote, ships, shields, tools and commands. Audio was not available (OpenAL failed).</li>
-          <li>Most blocks, items, mobs, ships, worlds, recipes, advancements, sounds, textures, models, screens and actions from v0.1.0 to v0.18.1 have not been seen or used in play.</li>
+          <li>A real client ran under Xvfb with software OpenGL and joined a local test server, but no person played manually. The 215-check suite passed all 215 checks, including screens, DHD flows, gate travel into Abydos, planet discovery, Cartouche and MALP reading, generated worlds and villages, world naming, mob and ship close-ups, weapon shots, TaCZ optional fallback, MALP remote, ships, shields, tools and commands. Audio was not available (OpenAL failed).</li>
+          <li>Most blocks, items, mobs, ships, worlds, recipes, advancements, sounds, textures, models, screens and actions from v0.1.0 to v0.19.0 have not been seen or used in play.</li>
           <li>Living gate behaviour beyond dial and ripple, the dialing computer, noise terrain, loot chests, random addresses, the field manual, config screen, mob AI beyond the hostile ship stand-off, ship hull, combat gear, reactor heat, relays, redstone iris, ship shield effects and ore tooltips all need a real play test on a PC.</li>
           <li>Jade and EMI plugins were compiled against their APIs but not run with those mods installed. Cross-mod FE is proven with Powah in both directions; other FE mods need a play test.</li>
           <li>Held-gun arm pose was compiled only and has not been seen in a game client.</li>
@@ -770,9 +770,9 @@ def build_index(recipes, items, world_info, json_count):
       </div>
       <div class="release-notes">
         <h3>Release notes</h3>
-        <p>v0.18.1 fixes destination gate loading so gate travel opens the far gate without `/chevron tp`. v0.18.0 adds the MALP remote (link, control screen and scan), gate logs plus DHD access buttons and `/chevron gate list|log`, the live `/chevron selftest` command, ship shields and hostile ship AI with `/chevron ship enemy`, event-horizon travel ripples, comparator output on gates and dialling blocks, and clear pickaxe tiers with tooltips, with 30 base checks and 31 Powah checks. It includes all v0.17.0 content: the living Stargate (incoming warning, vortex, timer, shutdown, DHD Close and history), gate access control and room protection, the Dialing Computer, noise terrain for all nine gate worlds, landmark loot chests and random Address Notes, Refined Naquadah progression and ten advancements, the 8-page Field Manual, faction AI, ship hull and repair, AP ammo and gun attachments, grenades, staff bolts, Zat combos, armour set bonus, reactor heat, wireless Power Relays, ZPM FE charging, redstone iris, data-pack gate addresses, six new sounds, optional Jade/EMI/JEI info, an in-game config screen and the two-way Powah FE test.</p>
+        <p>v0.19.0 adds planet discovery (show worlds start unknown, manual DHD entry, hardcoded show addresses, generated worlds with civilization, era, biome and village, Cartouche stones, DHD history, MALP Cartouche reading and world naming), rebuilt show-style mob models, retaken ship close-ups with a shield-hit shot and combat shot, weapon held and firing shots, and an optional TaCZ dependency with a safe plain-item fallback. v0.18.1 fixes destination gate loading so gate travel opens the far gate without `/chevron tp`. v0.18.0 adds the MALP remote (link, control screen and scan), gate logs plus DHD access buttons and `/chevron gate list|log`, the live `/chevron selftest` command, ship shields and hostile ship AI with `/chevron ship enemy`, event-horizon travel ripples, comparator output on gates and dialling blocks, and clear pickaxe tiers with tooltips, with 30 base checks and 31 Powah checks. It includes all v0.17.0 content: the living Stargate (incoming warning, vortex, timer, shutdown, DHD Close and history), gate access control and room protection, the Dialing Computer, noise terrain for all nine gate worlds, landmark loot chests and random Address Notes, Refined Naquadah progression and ten advancements, the 8-page Field Manual, faction AI, ship hull and repair, AP ammo and gun attachments, grenades, staff bolts, Zat combos, armour set bonus, reactor heat, wireless Power Relays, ZPM FE charging, redstone iris, data-pack gate addresses, six new sounds, optional Jade/EMI/JEI info, an in-game config screen and the two-way Powah FE test.</p>
         <p>v0.16.0 added gun ammo and reload (R), ship weapons (G) and cargo holds, gate travel for all ships, city shield projectile blocking, natural mob spawns, gate-world landmarks, FE config values, optional JEI info pages, admin helpers and the test guide. v0.15.0 added FE tooltips and the 9-check FE self-test. v0.14.0 added FE buffers and costs for the rings, iris console and city shield core. v0.13.0 connected Chevron to NeoForge Energy.</p>
-        <p class="small">The automatic client suite passed 162 of 162 checks under Xvfb. No person has played the full manual checklist yet. The release notes and changelog say this plainly.</p>
+        <p class="small">The automatic client suite passed 215 of 215 checks under Xvfb with 72 screenshots. No person has played the full manual checklist yet, and the real TaCZ path was not run without TaCZ installed. The release notes and changelog say this plainly.</p>
       </div>
     </div>
   </section>

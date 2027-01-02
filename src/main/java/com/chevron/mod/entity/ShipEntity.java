@@ -48,6 +48,8 @@ public final class ShipEntity extends Entity {
             SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SHIELD =
             SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> SHIELD_FLASH =
+            SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.INT);
     public static final int CARGO_SLOTS = 27;
     public static final int WEAPON_COOLDOWN_TICKS = 8;
     public static final float REPAIR_PER_HULL_BLOCK = 25.0F;
@@ -90,6 +92,15 @@ public final class ShipEntity extends Entity {
 
     public void setShield(float value) {
         entityData.set(SHIELD, Mth.clamp(value, 0.0F, getMaxShield()));
+    }
+
+    /** Ticks left for the shield-hit bubble. Zero hides the bubble. */
+    public int getShieldFlash() {
+        return entityData.get(SHIELD_FLASH);
+    }
+
+    public void setShieldFlash(int ticks) {
+        entityData.set(SHIELD_FLASH, Math.max(0, ticks));
     }
 
     public float getMaxShield() {
@@ -137,6 +148,7 @@ public final class ShipEntity extends Entity {
         boolean shieldBroken = false;
         float shield = getShield();
         if (shield > 0.0F) {
+            setShieldFlash(40);
             float absorbed = Math.min(shield, amount);
             float remainingShield = shield - absorbed;
             if (remainingShield <= 0.05F) {
@@ -272,6 +284,7 @@ public final class ShipEntity extends Entity {
         builder.define(KIND, ShipKind.DEATH_GLIDER.id());
         builder.define(HULL, 0.0F);
         builder.define(SHIELD, 0.0F);
+        builder.define(SHIELD_FLASH, 0);
     }
 
     @Override
@@ -366,6 +379,10 @@ public final class ShipEntity extends Entity {
         super.tick();
         this.yRotO = getYRot();
         this.xRotO = getXRot();
+        int flash = entityData.get(SHIELD_FLASH);
+        if (flash > 0) {
+            entityData.set(SHIELD_FLASH, flash - 1);
+        }
         if (level().isClientSide) {
             return;
         }

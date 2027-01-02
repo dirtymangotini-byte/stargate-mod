@@ -33,6 +33,10 @@ public final class GateSavedData extends SavedData {
     private final Map<String, GateAccess> access = new HashMap<>();
     private final List<HistoryEntry> history = new ArrayList<>();
     private final List<String> log = new ArrayList<>();
+    private final java.util.Set<String> discovered = new java.util.LinkedHashSet<>();
+    private final Map<String, String> worldNames = new HashMap<>();
+    private final Map<String, String> generatedCsv = new HashMap<>();
+    private String lastWorldId = "";
 
     public record HistoryEntry(String id, String csv) {
     }
@@ -122,6 +126,23 @@ public final class GateSavedData extends SavedData {
         for (int i = 0; i < logTag.size() && data.log.size() < MAX_LOG; i++) {
             data.log.add(logTag.getString(i));
         }
+        ListTag discoveredTag = tag.getList("Discovered", Tag.TAG_STRING);
+        for (int i = 0; i < discoveredTag.size(); i++) {
+            data.discovered.add(discoveredTag.getString(i));
+        }
+        if (tag.contains("WorldNames", Tag.TAG_COMPOUND)) {
+            CompoundTag names = tag.getCompound("WorldNames");
+            for (String key : names.getAllKeys()) {
+                data.worldNames.put(key, names.getString(key));
+            }
+        }
+        if (tag.contains("Generated", Tag.TAG_COMPOUND)) {
+            CompoundTag generated = tag.getCompound("Generated");
+            for (String key : generated.getAllKeys()) {
+                data.generatedCsv.put(key, generated.getString(key));
+            }
+        }
+        data.lastWorldId = tag.getString("LastWorldId");
         return data;
     }
 
@@ -149,7 +170,153 @@ public final class GateSavedData extends SavedData {
             logTag.add(StringTag.valueOf(entry));
         }
         tag.put("Log", logTag);
+        ListTag discoveredTag = new ListTag();
+        for (String entry : discovered) {
+            discoveredTag.add(StringTag.valueOf(entry));
+        }
+        tag.put("Discovered", discoveredTag);
+        CompoundTag namesTag = new CompoundTag();
+        for (Map.Entry<String, String> entry : worldNames.entrySet()) {
+            namesTag.putString(entry.getKey(), entry.getValue());
+        }
+        tag.put("WorldNames", namesTag);
+        CompoundTag generatedTag = new CompoundTag();
+        for (Map.Entry<String, String> entry : generatedCsv.entrySet()) {
+            generatedTag.putString(entry.getKey(), entry.getValue());
+        }
+        tag.put("Generated", generatedTag);
+        tag.putString("LastWorldId", lastWorldId == null ? "" : lastWorldId);
         return tag;
+    }
+
+    // ---- Planet discovery, names and generated worlds ----
+    public boolean isDiscovered(String id) {
+        return id != null && discovered.contains(id);
+    }
+
+    public void discover(String id) {
+        if (id != null && !id.isEmpty() && discovered.add(id)) {
+            setDirty();
+        }
+    }
+
+    public void forgetDiscovery(String id) {
+        if (discovered.remove(id)) {
+            setDirty();
+        }
+    }
+
+    public List<String> discoveredIds() {
+        return List.copyOf(discovered);
+    }
+
+    public void storeGenerated(GeneratedWorlds.Planet planet) {
+        if (generatedCsv.put(planet.key(), planet.csv()) == null) {
+            setDirty();
+        }
+    }
+
+    @Nullable
+    public GeneratedWorlds.Planet generated(String key) {
+        String csv = generatedCsv.get(key);
+        if (csv == null) {
+            return null;
+        }
+        int[] symbols = GateAddresses.parse(csv);
+        return GateAddresses.validSymbols(symbols) ? GeneratedWorlds.fromSymbols(symbols) : null;
+    }
+
+    public void setWorldName(String id, String name) {
+        if (id == null || id.isEmpty()) {
+            return;
+        }
+        String cleaned = name == null ? "" : name.trim();
+        if (cleaned.length() > 24) {
+            cleaned = cleaned.substring(0, 24);
+        }
+        if (cleaned.isEmpty()) {
+            worldNames.remove(id);
+        } else {
+            worldNames.put(id, cleaned);
+        }
+        setDirty();
+    }
+
+    @Nullable
+    public String worldName(String id) {
+        return worldNames.get(id);
+    }
+
+    public String lastWorldId() {
+        return lastWorldId == null ? "" : lastWorldId;
+    }
+
+    public void setLastWorldId(String id) {
+        lastWorldId = id == null ? "" : id;
+        setDirty();
+    }
+
+    /** Best display name for a discovered world id. */
+    public String displayName(String id) {
+        String custom = worldNames.get(id);
+        if (custom != null && !custom.isBlank()) {
+            return custom;
+        }
+        if (GateAddresses.isShowWorld(id)) {
+            return GateAddresses.englishName(id);
+        }
+        GeneratedWorlds.Planet planet = generated(id);
+        if (planet != null) {
+            return planet.defaultName();
+        }
+        return id;
+    }
+
+    /** Address symbols for a world id, or null when unknown. */
+    @Nullable
+    public int[] symbolsFor(String id) {
+        GateAddress known = GateAddresses.byId(id);
+        if (known != null) {
+            return known.symbols();
+        }
+        GeneratedWorlds.Planet planet = generated(id);
+        return planet == null ? null : planet.symbols();
+    }
+
+    /**
+     * Discovery list sent to the DHD and Address Book. Only discovered worlds appear,
+     * in discovery order. Format: id|csv|name;id|csv|name
+     */
+    public String discoveryCsv() {
+        StringBuilder builder = new StringBuilder();
+        for (String id : discovered) {
+            int[] symbols = symbolsFor(id);
+            if (symbols == null) {
+                continue;
+            }
+            if (builder.length() > 0) {
+                builder.append(';');
+            }
+            builder.append(id).append('|').append(GateAddresses.csv(symbols)).append('|').append(displayName(id));
+        }
+        return builder.toString();
+    }
+
+    public static List<DiscoveryEntry> parseDiscovery(String raw) {
+        List<DiscoveryEntry> list = new ArrayList<>();
+        if (raw == null || raw.isBlank()) {
+            return list;
+        }
+        for (String part : raw.split(";")) {
+            String[] bits = part.split("\\|", 3);
+            if (bits.length >= 2) {
+                list.add(new DiscoveryEntry(bits[0], bits[1], bits.length > 2 ? bits[2] : bits[0]));
+            }
+        }
+        return list;
+    }
+
+    public record DiscoveryEntry(String id, String csv, String name) {
     }
 
     public void register(ResourceKey<Level> dimension, BlockPos pos) {

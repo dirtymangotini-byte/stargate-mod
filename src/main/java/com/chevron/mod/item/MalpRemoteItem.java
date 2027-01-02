@@ -108,6 +108,16 @@ public final class MalpRemoteItem extends Item {
                 return InteractionResultHolder.fail(stack);
             }
             scan(serverLevel, player, malp);
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                java.util.List<String> cartouche = com.chevron.mod.block.CartoucheBlock.readNearby(
+                        serverLevel, malp.position(), 64.0, serverPlayer);
+                if (!cartouche.isEmpty()) {
+                    serverPlayer.displayClientMessage(Component.translatable("message.chevron.malp_cartouche_read",
+                            malp.getX(), malp.getY(), malp.getZ(), cartouche.size()), true);
+                } else {
+                    serverPlayer.displayClientMessage(Component.translatable("message.chevron.malp_no_cartouche"), true);
+                }
+            }
             return InteractionResultHolder.success(stack);
         }
         return InteractionResultHolder.pass(stack);

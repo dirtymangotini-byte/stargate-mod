@@ -7,6 +7,7 @@ import com.chevron.mod.menu.DhdMenu;
 import com.chevron.mod.network.CloseGatePayload;
 import com.chevron.mod.network.DialGatePayload;
 import com.chevron.mod.network.GateAccessPayload;
+import com.chevron.mod.network.RenameWorldPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -21,21 +22,26 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Dialling computer for the DHD, dialing computer and address book: 39 glyph keys, seven
- * symbol slots, saved addresses, recent addresses, clear/backspace, Dial and Close.
+ * Dialling computer for the DHD, dialing computer and address book: 39 glyph keys, nine
+ * symbol slots, discovered worlds, recent addresses, world naming, clear/backspace,
+ * Dial and Close. Show worlds only appear after the player finds or dials the address.
  */
 public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
-    private static final int WIDTH = 700;
-    private static final int HEIGHT = 232;
+    public static final int WIDTH = 700;
+    public static final int HEIGHT = 260;
     private static final int GLYPH_SIZE = 18;
 
     private static List<GateSavedData.HistoryEntry> history = List.of();
+    private static List<GateSavedData.DiscoveryEntry> worlds = List.of();
+    private static String currentWorldId = "";
     private static String accessOwner = "";
     private static boolean accessLocked = false;
     private static String accessAllowed = "";
 
     private EditBox accessName;
     private String accessNameValue = "";
+    private EditBox worldName;
+    private String worldNameValue = "";
     private final DhdMenu menu;
     private final int[] selected = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
     private Component status = Component.empty();
@@ -53,6 +59,17 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         }
     }
 
+    /** Updates the discovered worlds list and current world from the server. */
+    public static void setDiscovery(String entries, String currentId) {
+        worlds = GateSavedData.parseDiscovery(entries);
+        if (currentId != null && !currentId.isEmpty()) {
+            currentWorldId = currentId;
+        }
+        if (Minecraft.getInstance().screen instanceof DhdScreen screen) {
+            screen.rebuild();
+        }
+    }
+
     /** Updates the gate access summary from the server and refreshes an open screen. */
     public static void setAccess(String owner, boolean locked, String allowed) {
         accessOwner = owner == null ? "" : owner;
@@ -61,6 +78,14 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         if (Minecraft.getInstance().screen instanceof DhdScreen screen) {
             screen.rebuild();
         }
+    }
+
+    public static List<GateSavedData.DiscoveryEntry> discoveredWorlds() {
+        return worlds;
+    }
+
+    public static String currentWorldId() {
+        return currentWorldId;
     }
 
     private void rebuild() {
@@ -81,11 +106,11 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         int addressX = left + 16;
         int addressY = top + 22;
         int perRow = 10;
-        for (int i = 0; i < GateAddresses.ALL.size(); i++) {
-            GateAddress address = GateAddresses.ALL.get(i);
+        for (int i = 0; i < Math.min(10, worlds.size()); i++) {
+            GateSavedData.DiscoveryEntry entry = worlds.get(i);
             int col = i % perRow;
             int row = i / perRow;
-            addRenderableWidget(Button.builder(address.displayName(), button -> selectAddress(address))
+            addRenderableWidget(Button.builder(Component.literal(entry.name()), button -> selectWorld(entry))
                     .bounds(left + 9 + col * 62, addressY + row * 22, 60, 20).build());
         }
 
@@ -129,6 +154,27 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         addRenderableWidget(Button.builder(Component.translatable(accessLocked
                         ? "button.chevron.gate_unlock" : "button.chevron.gate_lock"), button -> sendAccess(2))
                 .bounds(left + 246, top + 182, 66, 18).build());
+
+        worldName = new EditBox(font, left + 20, top + 206, 140, 18, Component.translatable("label.chevron.world_name"));
+        worldName.setMaxLength(24);
+        worldName.setHint(Component.translatable("label.chevron.world_name"));
+        worldName.setResponder(value -> worldNameValue = value);
+        worldName.setValue(worldNameValue);
+        addRenderableWidget(worldName);
+        addRenderableWidget(Button.builder(Component.translatable("button.chevron.rename_world"), button -> renameWorld())
+                .bounds(left + 164, top + 206, 70, 18).build());
+    }
+
+    private void renameWorld() {
+        String id = currentWorldId;
+        String name = worldName == null ? "" : worldName.getValue();
+        if (id == null || id.isEmpty()) {
+            status = Component.translatable("message.chevron.world_not_discovered");
+            return;
+        }
+        PacketDistributor.sendToServer(new RenameWorldPayload(id, name));
+        worldNameValue = name;
+        status = Component.translatable("message.chevron.world_name_sent", name);
     }
 
     private void sendAccess(int action) {
@@ -140,7 +186,12 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
     private static Component historyLabel(GateSavedData.HistoryEntry entry) {
         GateAddress known = GateAddresses.byId(entry.id());
         if (known != null) {
-            return known.displayName();
+            return Component.literal(nameOf(entry.id(), known.displayName().getString()));
+        }
+        for (GateSavedData.DiscoveryEntry world : worlds) {
+            if (world.id().equals(entry.id())) {
+                return Component.literal(world.name());
+            }
         }
         int[] symbols = GateAddresses.parse(entry.csv());
         if (symbols.length == 0) {
@@ -159,6 +210,15 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         return Component.literal(csv.toString());
     }
 
+    private static String nameOf(String id, String fallback) {
+        for (GateSavedData.DiscoveryEntry world : worlds) {
+            if (world.id().equals(id)) {
+                return world.name();
+            }
+        }
+        return fallback;
+    }
+
     private void selectHistory(GateSavedData.HistoryEntry entry) {
         int[] symbols = GateAddresses.parse(entry.csv());
         if (!GateAddresses.validSymbols(symbols)) {
@@ -166,14 +226,40 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         }
         Arrays.fill(selected, -1);
         System.arraycopy(symbols, 0, selected, 0, Math.min(symbols.length, selected.length));
+        GateAddress known = GateAddresses.byId(entry.id());
+        currentWorldId = entry.id();
         status = Component.translatable("message.chevron.address_loaded", historyLabel(entry));
+        if (known == null) {
+            syncWorldNameBox();
+        } else {
+            syncWorldNameBox();
+        }
     }
 
-    private void selectAddress(GateAddress address) {
+    private void selectWorld(GateSavedData.DiscoveryEntry entry) {
+        int[] symbols = GateAddresses.parse(entry.csv());
+        if (!GateAddresses.validSymbols(symbols)) {
+            return;
+        }
         Arrays.fill(selected, -1);
-        int[] symbols = address.symbols();
         System.arraycopy(symbols, 0, selected, 0, Math.min(symbols.length, selected.length));
-        status = Component.translatable("message.chevron.address_loaded", address.displayName());
+        currentWorldId = entry.id();
+        status = Component.translatable("message.chevron.address_loaded", entry.name());
+        syncWorldNameBox();
+    }
+
+    private void syncWorldNameBox() {
+        String name = "";
+        for (GateSavedData.DiscoveryEntry world : worlds) {
+            if (world.id().equals(currentWorldId)) {
+                name = world.name();
+                break;
+            }
+        }
+        worldNameValue = name;
+        if (worldName != null) {
+            worldName.setValue(name);
+        }
     }
 
     private void appendSymbol(int symbol) {
@@ -227,7 +313,7 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
         status = Component.translatable("message.chevron.close_request_sent");
     }
 
-    /** Scale that fits the 700x232 canvas into the current GUI size. */
+    /** Scale that fits the 700x260 canvas into the current GUI size. */
     private float uiScale() {
         return Math.min(1.0F, Math.min(width / (float) WIDTH, height / (float) HEIGHT));
     }
@@ -303,6 +389,9 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
             graphics.drawCenteredString(font, text, x + 16, top + 64, selected[i] < 0 ? 0xFF4B6880 : 0xFFFFD070);
         }
         graphics.drawString(font, Component.translatable("label.chevron.glyphs"), left + 20, top + 76, 0xFF8FC7EA, false);
+        if (worlds.isEmpty()) {
+            graphics.drawString(font, Component.translatable("label.chevron.worlds_unknown"), left + 20, top + 12, 0xFF8FA6BA, false);
+        }
         if (!history.isEmpty()) {
             graphics.drawString(font, Component.translatable("label.chevron.recent"), left + 372, top + 142, 0xFF8FC7EA, false);
         }
@@ -312,6 +401,17 @@ public final class DhdScreen extends Screen implements MenuAccess<DhdMenu> {
                 ? Component.translatable("message.chevron.gate_no_players") : Component.literal(accessAllowed);
         graphics.drawString(font, Component.translatable("label.chevron.gate_access_summary",
                 ownerText, accessLocked, allowedText), left + 322, top + 187, 0xFF8FC7EA, false);
+        String currentName = "";
+        for (GateSavedData.DiscoveryEntry world : worlds) {
+            if (world.id().equals(currentWorldId)) {
+                currentName = world.name();
+                break;
+            }
+        }
+        graphics.drawString(font, currentName.isEmpty()
+                        ? Component.translatable("label.chevron.world_none")
+                        : Component.translatable("label.chevron.world_current", currentName),
+                left + 240, top + 210, 0xFFFFD070, false);
         graphics.drawCenteredString(font, status, left + WIDTH / 2, top + HEIGHT - 23, 0xFFFFD070);
         graphics.pose().popPose();
     }

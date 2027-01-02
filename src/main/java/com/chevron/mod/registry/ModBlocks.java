@@ -207,6 +207,14 @@ public final class ModBlocks {
                     .noOcclusion()
                     .lightLevel(state -> state.getValue(DialingComputerBlock.POWERED) ? 9 : 5)));
 
+    public static final DeferredBlock<com.chevron.mod.block.CartoucheBlock> CARTOUCHE = BLOCKS.register("cartouche",
+            () -> new com.chevron.mod.block.CartoucheBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .strength(3.0F, 8.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE)
+                    .lightLevel(state -> 4)));
+
     public static final DeferredBlock<PowerRelayBlock> POWER_RELAY = BLOCKS.register("power_relay",
             () -> new PowerRelayBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_CYAN)

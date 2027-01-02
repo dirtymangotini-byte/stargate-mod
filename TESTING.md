@@ -1,6 +1,6 @@
 # Chevron test guide
 
-This guide lists every test step for Chevron v0.18.1. The automatic client suite runs the real game client under Xvfb with software OpenGL and covers 162 checks across old and new features (see below). The full **manual client checklist has not been run by a person yet**. Run it on a PC with a display and report what breaks.
+This guide lists every test step for Chevron v0.19.0. The automatic client suite runs the real game client under Xvfb with software OpenGL and covers 215 checks across old and new features (see below). The full **manual client checklist has not been run by a person yet**. Run it on a PC with a display and report what breaks.
 
 ## One client test only (permanent rule)
 
@@ -8,14 +8,14 @@ The single client test suite for Chevron is `tools/run_client_test.sh` + `src/ma
 
 ## What the build machine checks
 
-| Check | Command | Result for v0.18.1 |
+| Check | Command | Result for v0.19.0 |
 | --- | --- | --- |
-| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.18.1.jar` |
-| Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 38 blocks, 80 items, 13 entities, 71 recipe results, 372 JSON files |
+| Build and jar | `./gradlew build` | Pass. `build/libs/chevron-0.19.0.jar` |
+| Registry and resource audit | `python3 tools/audit_registry.py` | Pass. 39 blocks, 81 items, 13 entities, 72 recipe results, 377 JSON files |
 | Headless self-test | `bash tools/run_fe_selftest.sh` | Pass. 30 of 30 checks |
 | Cross-mod FE test | `bash tools/run_crossmod_fe_test.sh` | Pass. 31 of 31 checks with Powah 6.2.10: generator to Powah cell and Powah cell to generator |
 | Server smoke | `./gradlew runServer` | Reaches `Done` with no errors |
-| Headless client suite (Xvfb, software OpenGL) | `bash tools/run_client_test.sh` | **162 checks: 162 PASS, 0 FAIL**. 45 screenshots in `docs/screenshots/client/`, gallery in `docs/gallery.html`. No audio (OpenAL failed). |
+| Headless client suite (Xvfb, software OpenGL) | `bash tools/run_client_test.sh` | **215 checks: 215 PASS, 0 FAIL**. 72 screenshots in `docs/screenshots/client/`, gallery in `docs/gallery.html`. No audio (OpenAL failed). |
 
 The 30 base self-test checks are:
 
@@ -57,8 +57,8 @@ With Powah 6.2.10, cloth-config 15.0.166 and GuideME 21.1.22 in `run/mods`, chec
 Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 
 ### 1. Install and start
-1. Put `chevron-0.18.1.jar` in the `mods` folder.
-2. Start the game. Open **Mods** and check for **Chevron 0.18.1**.
+1. Put `chevron-0.19.0.jar` in the `mods` folder.
+2. Start the game. Open **Mods** and check for **Chevron 0.19.0**.
 3. Open **Options > Mods > Chevron > Config** and check the new config screen shows the FE, gate, ship and relay values.
 4. Open the **Chevron** creative tab. Check the new items: Refined Naquadah, Field Manual, Address Note, AP magazines, Gun Scope, Gun Suppressor, Grenade, Dialing Computer, Power Relay.
 
@@ -116,7 +116,16 @@ Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 2. Jade or WTHIT: look at generator, reactor, relay, dialing computer and ships. Check FE/hull lines.
 3. EMI: check Chevron info pages appear when JEI is not installed.
 
-### 11. Admin commands
+### 11. v0.19.0 checks
+1. **Planet discovery:** start a new world. Open a DHD or Address Book and check that no show world is listed at first. Type the Abydos glyphs by hand and press Dial; check travel to Abydos and that Abydos now appears in the Address Book and DHD. Type another valid address by hand: check it dials and travels to a generated world with a village at the far gate.
+2. **Cartouche and MALP:** in a generated village, find the Cartouche stone. Right-click it and check the chat list of show addresses and that the show worlds appear in the Address Book. Place a MALP near a Cartouche, link a MALP Remote to it, sneak + use the remote and check the Cartouche is read from a distance. Check the DHD dial history shows recent dials.
+3. **World naming:** on the DHD, select a discovered world, type a name in the name box and press **Name world**. Check the name shows on the DHD button and in the Address Book, and stays after reopening.
+4. **Mobs:** spawn each mob and check the new models: Jaffa gold tattoo, armour and staff; First Prime gold armour; robed crowned System Lord; plain Tok'ra; Asgard short with pale head, big eyes and thin neck; Wraith pale face and feeding hand; Queen crown; Ori Prior robe and staff.
+5. **Ships:** view each ship in flight and check the whole ship fills the shot. Hit a ship and check the shield bubble flashes around the ship. Spawn a hostile ship and check combat.
+6. **Weapons:** hold and fire the Staff Weapon, Zat'nik'tel, P90 and MP5 and check the held item and muzzle effect.
+7. **TaCZ:** start the game without TaCZ and check the P90/MP5 still fire and nothing crashes. If TaCZ is installed, check the P90 and MP5 use the TaCZ gun fire behaviour while keeping Chevron models and textures.
+
+### 12. Admin commands
 1. `/chevron rig`, `/chevron fe <amount>`, `/chevron zpm`, `/chevron rig_model`, `/chevron ship recall`, `/chevron ship repair`, `/chevron gate ...` all work.
 
 ### 12. v0.18.0 checks
@@ -134,9 +143,11 @@ Use Minecraft Java Edition 1.21.1, NeoForge 21.1.269 and Java 21.
 ## Headless client suite (tools/run_client_test.sh)
 `bash tools/run_client_test.sh` prepares a clean world with the server, copies it to `run/saves/chevron-clienttest`, starts the real game client under Xvfb with Mesa software OpenGL and runs `ClientSelfTest.java`. It writes `build/chevron-clienttest.txt`, `build/chevron-clienttest-client.log` and 1280x720 screenshots into `build/chevron-client-shots/screenshots/`. Run `python3 tools/build_gallery.py` to copy the screenshots to `docs/screenshots/client/` and rebuild `docs/gallery.html`.
 
-**Latest v0.18.1 result:** `SUMMARY PASS checks=162` - **162 PASS, 0 FAIL**, **45 PNG screenshots**. Full log: `docs/screenshots/client/result.txt`. One-link gallery: <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local `docs/gallery.html`).
+**Latest v0.19.0 result:** `SUMMARY PASS checks=215` - **215 PASS, 0 FAIL**, **72 PNG screenshots**. Full log: `docs/screenshots/client/result.txt`. One-link gallery: <https://dirtymangotini-byte.github.io/stargate-mod/gallery.html> (local `docs/gallery.html`).
 
 Coverage in the single suite:
+- **v0.19.0 planet discovery:** show worlds start unknown and the Address Book lists only discovered worlds; manual Abydos glyph entry dials and discovers it; Cartouche block reveals show addresses; MALP Remote reads a Cartouche within 64 blocks; generated worlds get a village, Cartouche, era blocks, chest and civilization mobs; world naming on the DHD reaches the server and shows in the DHD and Address Book; address book lists discovered worlds only.
+- **v0.19.0 visuals and compatibility:** close-up screenshots per mob; close-up screenshots per ship kind in flight; shield-hit screenshot with ship and bubble; ship combat screenshot; held and firing screenshots for Staff Weapon, Zat'nik'tel, P90 and MP5; TaCZ optional dependency declaration; P90/MP5 fire without TaCZ and do not crash.
 - **Client and screens:** title screen, keybinds, DHD screen with 56 widgets, address clicks, manual 7-symbol glyph entry with Back/Clear, 8-symbol Othala, 9-symbol Destiny with ZPM drain, recent history, DHD Close, physical mouse click at default GUI scale 3 with no clipped widgets, Dialing Computer, Address Book, Field Manual page 1/2/last and buttons, config screen, P90 first-person and third-person poses.
 - **DHD v0.18 flow:** name box entry, Allow, Remove without retyping, Lock/Unlock, name box kept after every access change, server allow list and lock state.
 - **Gate, iris and travel:** Abydos dial and open, kawoosh and active screenshots, destination gate opens with its chunk unloaded, travel through the gate to Abydos and arrival screenshot, iris control block, iris close/open and travel block, travel attempt, comparator outputs 0/3/5/6/10/15 on Stargate, DHD and Dialing Computer, target chunk load after `/chevron tp`, ripple ticks on arrival and decay.
@@ -149,6 +160,7 @@ Coverage in the single suite:
 Earlier v0.18.0 client smoke issues fixed by the other chat: DHD scale-to-fit and mouse mapping, DHD name box persistence, DHD 7/8-symbol dial prefix, clipped address button label, ship shield-zero rounding, shield-down message order, shield recharge delay reset on hull hits, and hostile ship close-range bullet spawn.
 
 ## Known not tested
-- No person has played the game manually through the full client checklist for any version from v0.1.0 to v0.18.1.
+- No person has played the game manually through the full client checklist for any version from v0.1.0 to v0.19.0.
+- TaCZ was not installed in the test environment, so the real TaCZ gun path was not run. Only the optional declaration, safe absence, and plain P90/MP5 firing were tested.
 - The automatic suite does not test audio (OpenAL failed in the VM), key bindings in play, JEI/Jade/EMI plugins, particles in play, terrain exploration, ship flight controls, or mob AI beyond the hostile ship stand-off.
 - The config screen screenshot shows truncated config key labels from the NeoForge config UI; the values and buttons are visible, but the labels need a PC pass.

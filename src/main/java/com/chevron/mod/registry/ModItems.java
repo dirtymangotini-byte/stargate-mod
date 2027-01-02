@@ -61,6 +61,7 @@ public final class ModItems {
     public static final DeferredItem<Item> CONTROL_CRYSTAL = ITEMS.registerSimpleItem("control_crystal", new Item.Properties());
     public static final DeferredItem<ZpmItem> ZPM = ITEMS.register("zpm", () -> new ZpmItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlockItem> DIALING_COMPUTER = ITEMS.registerSimpleBlockItem("dialing_computer", ModBlocks.DIALING_COMPUTER);
+    public static final DeferredItem<BlockItem> CARTOUCHE = ITEMS.registerSimpleBlockItem("cartouche", ModBlocks.CARTOUCHE);
     public static final DeferredItem<BlockItem> POWER_RELAY = ITEMS.registerSimpleBlockItem("power_relay", ModBlocks.POWER_RELAY);
     public static final DeferredItem<Item> REFINED_NAQUADAH = ITEMS.registerSimpleItem("refined_naquadah", new Item.Properties());
     public static final DeferredItem<GateManualItem> GATE_MANUAL = ITEMS.register("gate_manual",

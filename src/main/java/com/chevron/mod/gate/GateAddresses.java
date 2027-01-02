@@ -8,7 +8,8 @@ import java.util.List;
 
 /**
  * Known gate addresses. All symbol numbers are original Chevron choices.
- * Unknown seven- or eight-symbol addresses hash to one of the eight gate worlds.
+ * Show planet addresses are hardcoded here. Unknown seven- or eight-symbol
+ * addresses resolve to a deterministic generated world.
  */
 public final class GateAddresses {
     public static final int SYMBOL_COUNT = 39;
@@ -38,13 +39,15 @@ public final class GateAddresses {
     public static final GateAddress OVERWORLD = new GateAddress("overworld", Level.OVERWORLD,
             new int[]{3, 17, 29, 9, 38, 12, 24});
 
-    public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA, LANGARA, LANTEA, OTHALA, CELESTIS, DESTINY, OVERWORLD);
+    /** The show worlds a player starts without knowledge of. */
+    public static final List<GateAddress> SHOW_WORLDS = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA,
+            LANGARA, LANTEA, OTHALA, CELESTIS, DESTINY);
+
+    public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA, LANGARA,
+            LANTEA, OTHALA, CELESTIS, DESTINY, OVERWORLD);
 
     /** Gate worlds that unknown addresses can reach (Destiny stays nine-symbol only). */
-    private static final ResourceKey<Level>[] UNKNOWN_WORLDS = new ResourceKey[]{
-            Abydos.DIMENSION, Chulak.DIMENSION, Dakara.DIMENSION, Cimmeria.DIMENSION,
-            Langara.DIMENSION, Lantea.DIMENSION, Othala.DIMENSION, Celestis.DIMENSION
-    };
+    private static final ResourceKey<Level>[] UNKNOWN_WORLDS = GeneratedWorlds.UNKNOWN_WORLDS;
 
     public static GateAddress byId(String id) {
         for (GateAddress address : ALL) {
@@ -65,8 +68,8 @@ public final class GateAddresses {
     }
 
     /**
-     * Finds the dial destination for a symbol list. Known addresses match exactly.
-     * Any other valid seven- or eight-symbol address maps to a gate world by a stable hash.
+     * Finds the dial destination for a symbol list. Show addresses match exactly.
+     * Any other valid seven- or eight-symbol address maps to a generated world by a stable hash.
      * Returns null for invalid symbol lists and for unknown nine-symbol addresses.
      */
     public static GateAddress resolve(int[] symbols) {
@@ -85,9 +88,8 @@ public final class GateAddresses {
         if (symbols.length == 9) {
             return null;
         }
-        int hash = Arrays.hashCode(symbols);
-        ResourceKey<Level> dimension = UNKNOWN_WORLDS[Math.floorMod(hash, UNKNOWN_WORLDS.length)];
-        return new GateAddress("unknown", dimension, symbols);
+        GeneratedWorlds.Planet planet = GeneratedWorlds.fromSymbols(symbols);
+        return new GateAddress(planet.key(), planet.dimension(), symbols);
     }
 
     public static GateAddress forDimension(ResourceKey<Level> dimension) {
@@ -97,6 +99,48 @@ public final class GateAddresses {
             }
         }
         return null;
+    }
+
+    public static boolean isShowWorld(String id) {
+        return byId(id) != null;
+    }
+
+    public static String csv(int[] symbols) {
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < symbols.length; i++) {
+            if (i > 0) {
+                builder.append(',');
+            }
+            builder.append(symbols[i]);
+        }
+        return builder.toString();
+    }
+
+    public static String formatSymbols(int[] symbols) {
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < symbols.length; i++) {
+            if (i > 0) {
+                builder.append('-');
+            }
+            builder.append(String.format("%02d", symbols[i] + 1));
+        }
+        return builder.toString();
+    }
+
+    public static String englishName(String id) {
+        return switch (id) {
+            case "abydos" -> "Abydos";
+            case "chulak" -> "Chulak";
+            case "dakara" -> "Dakara";
+            case "cimmeria" -> "Cimmeria";
+            case "langara" -> "Langara";
+            case "lantea" -> "Lantea";
+            case "othala" -> "Othala";
+            case "celestis" -> "Celestis";
+            case "destiny" -> "Destiny";
+            case "overworld" -> "Overworld";
+            default -> id;
+        };
     }
 
     public static boolean validSymbols(int[] symbols) {

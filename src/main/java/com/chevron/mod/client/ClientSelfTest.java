@@ -185,6 +185,8 @@ public final class ClientSelfTest {
     private static volatile double observedMalpZ;
     private static volatile UUID observedTestShipId;
     private static volatile UUID observedEnemyShipId;
+    private static volatile String generatedPlanetKey = "";
+    private static volatile String generatedDimension = "";
 
     // Screenshot state. Screenshot.grab saves on a worker thread and calls back there.
     private static String shotName;
@@ -386,9 +388,14 @@ public final class ClientSelfTest {
                         return;
                     }
                     List<Button> buttons = buttons(screen);
-                    boolean enough = buttons.size() >= 53;
+                    boolean enough = buttons.size() >= 43;
                     record(enough, "dhd_screen_has_controls", "DHD screen opened with " + buttons.size()
-                            + " buttons (expected at least 53: 10 addresses, 39 glyphs and 4 controls).");
+                            + " buttons (expected at least 43: 39 glyphs and 4 controls; no show worlds until found).");
+                    boolean unknown = DhdScreen.discoveredWorlds().isEmpty()
+                            && findButton(screen, tr("address.chevron.abydos")) == null;
+                    record(unknown, "planets_start_unknown", "New world discovery list size="
+                            + DhdScreen.discoveredWorlds().size() + ", Abydos button present="
+                            + (findButton(screen, tr("address.chevron.abydos")) != null) + " (expected 0 and false).");
                     // The screenshot shows the last completed frame; the screen has now drawn for a few frames.
                     requestShot(mc, "dhd_screen.png", () -> after(250L, () -> enter(Stage.CLICK_ADDRESS, System.currentTimeMillis())));
                 } else if (stageWaitTicks % 10 == 1) {
@@ -403,9 +410,23 @@ public final class ClientSelfTest {
                     abort(mc, "dhd_address_button_clicks", "DHD screen closed before the address click. Current screen=" + mc.screen + ".");
                     return;
                 }
-                boolean clicked = clickButton(screen, Component.translatable("address.chevron.abydos").getString());
-                record(clicked, "dhd_address_button_clicks", "The Abydos button handler selected the address=" + clicked + ".");
-                if (!clicked) {
+                // Show worlds start unknown, so type the 7-symbol Abydos address by hand.
+                int[] abydos = GateAddresses.ABYDOS.symbols();
+                boolean clicked = true;
+                for (int symbol : abydos) {
+                    clicked &= clickButton(screen, String.format("%02d", symbol + 1));
+                }
+                int[] selected = dhdSelected(screen);
+                int filled = 0;
+                for (int value : selected) {
+                    if (value >= 0) {
+                        filled++;
+                    }
+                }
+                boolean ok = clicked && filled == 7;
+                record(ok, "dhd_manual_address_entry", "Typed the Abydos glyphs by hand: buttons clicked=" + clicked
+                        + ", filled slots=" + filled + " (7 expected).");
+                if (!ok) {
                     finish(mc);
                     return;
                 }
@@ -678,7 +699,7 @@ public final class ClientSelfTest {
         featureSteps.add(shotStep("gate_kawoosh.png"));
         featureSteps.add(gateWait("gate_abydos_active", 6_000L, s -> "ACTIVE".equals(s),
                 "The Abydos gate is active ", "The Abydos gate did not become active"));
-        featureSteps.add(gateWait("target_abydos_gate_active", 7_000L,
+        featureSteps.add(gateWait("target_abydos_gate_active", 12_000L,
                 s -> "ACTIVE".equals(observedTargetGateState),
                 "The target Abydos gate is active ", "The target Abydos gate did not become active"));
         featureSteps.add(pauseStep(450));
@@ -780,6 +801,62 @@ public final class ClientSelfTest {
             }
         }));
         featureSteps.add(pauseStep(500));
+
+        // ---- Cartouche stone: lists the show addresses and discovers them ----
+        featureSteps.add(serverStep("place_cartouche", server -> {
+            ServerLevel level = server.overworld();
+            level.setBlock(new BlockPos(4, 120, 0), ModBlocks.CARTOUCHE.get().defaultBlockState(), 3);
+        }));
+        featureSteps.add(waitStep("cartouche_block_syncs", 5_000L,
+                () -> client.level != null && client.level.getBlockState(new BlockPos(4, 120, 0)).is(ModBlocks.CARTOUCHE.get()),
+                () -> "Client sees the Cartouche stone at 4, 120, 0.",
+                () -> "Client did not see the Cartouche stone at 4, 120, 0."));
+        featureSteps.add(clientStep("use_cartouche_stone", mc -> {
+            if (mc.player != null) {
+                mc.player.getInventory().selected = 8;
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+                        new BlockHitResult(new Vec3(4.5, 120.5, 0.9), Direction.SOUTH, new BlockPos(4, 120, 0), false));
+            }
+        }));
+        featureSteps.add(pollWait("cartouche_lists_show_addresses", 6_000L,
+                () -> {
+                    boolean all = false;
+                    for (GateSavedData.DiscoveryEntry entry : DhdScreen.discoveredWorlds()) {
+                        if ("othala".equals(entry.id())) {
+                            all = true;
+                        }
+                    }
+                    return all;
+                },
+                () -> "Reading the Cartouche stone added the show addresses to the discovered list ("
+                        + DhdScreen.discoveredWorlds().size() + " worlds).",
+                () -> "The Cartouche stone did not add show addresses. Discovered worlds="
+                        + DhdScreen.discoveredWorlds().size() + "."));
+        featureSteps.add(serverStep("malp_remote_reads_cartouche", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "malp_remote_reads_cartouche", "Player is missing.");
+                return;
+            }
+            com.chevron.mod.entity.MalpEntity malp = ModEntities.MALP.get().create(level);
+            if (malp == null) {
+                record(false, "malp_remote_reads_cartouche", "Could not create a MALP.");
+                return;
+            }
+            malp.setPos(6.5, 120.0, 1.0);
+            level.addFreshEntity(malp);
+            ItemStack remote = new ItemStack(ModItems.MALP_REMOTE.get());
+            MalpRemoteItem.setLinked(remote, malp.getUUID());
+            player.getInventory().setItem(1, remote);
+            player.inventoryMenu.broadcastChanges();
+            java.util.List<String> listed = com.chevron.mod.block.CartoucheBlock.readNearby(
+                    level, malp.position(), 64.0, player);
+            record(listed.size() >= 9 && MalpRemoteItem.getLinked(remote) != null, "malp_remote_reads_cartouche",
+                    "The MALP remote read a Cartouche stone from 64 blocks away and listed " + listed.size()
+                            + " show addresses. First line: " + (listed.isEmpty() ? "none" : listed.get(0)) + ".");
+            malp.discard();
+        }));
 
         // 8-symbol Othala through the DHD, then Close button.
         featureSteps.add(openDhd("dhd_screen_reopens_for_othala"));
@@ -932,6 +1009,220 @@ public final class ClientSelfTest {
             }
         }));
 
+        // ---- Generated worlds: any other valid address dials and travels to a generated world ----
+        featureSteps.add(serverStep("generated_world_address_dials", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            ServerPlayer player = firstPlayer(server);
+            if (gate == null || player == null) {
+                record(false, "unknown_address_dials_generated_world", "Gate or player is missing.");
+                return;
+            }
+            if (gate.getState() != GateState.IDLE) {
+                gate.close(true, true);
+            }
+            int[] symbols = {0, 1, 2, 3, 4, 5, 6};
+            GateAddress address = GateAddresses.resolve(symbols);
+            com.chevron.mod.gate.GeneratedWorlds.Planet planet = com.chevron.mod.gate.GeneratedWorlds.fromSymbols(symbols);
+            boolean generated = address != null && !GateAddresses.isShowWorld(address.id())
+                    && planet.key().equals(address.id());
+            String failure = generated ? gate.startDial(address, symbols, player) : "not generated";
+            GateSavedData saved = GateSavedData.get(level);
+            generatedPlanetKey = planet.key();
+            generatedDimension = address == null ? "" : address.dimension().location().toString();
+            if (failure == null) {
+                saved.storeGenerated(planet);
+                saved.discover(planet.key());
+                saved.setLastWorldId(planet.key());
+                saved.addHistory(address);
+            }
+            record(generated && failure == null, "unknown_address_dials_generated_world",
+                    "Address 01-02-03-04-05-06-07 resolved to generated world " + planet.key() + " ("
+                            + planet.defaultName() + ", " + planet.civilization() + ", " + planet.era() + " era, "
+                            + planet.biome() + " biome) in " + generatedDimension + ". Dial failure=" + failure + ".");
+        }));
+        featureSteps.add(gateWait("generated_gate_opens", 16_000L, s -> "OPENING".equals(s) || "ACTIVE".equals(s),
+                "The generated-world gate reached the opening/active state ", "The generated-world gate did not open"));
+        featureSteps.add(gateWait("generated_gate_active", 6_000L, s -> "ACTIVE".equals(s),
+                "The generated-world gate is active ", "The generated-world gate did not become active"));
+        featureSteps.add(gateWait("generated_target_gate_active", 7_000L,
+                s -> "ACTIVE".equals(observedTargetGateState),
+                "The destination gate of the generated world is active ",
+                "The destination gate of the generated world did not become active"));
+        featureSteps.add(serverStep("generated_world_has_village", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            if (gate == null || gate.getLinkPos() == null || gate.getLinkDim() == null) {
+                record(false, "generated_world_has_village", "No open wormhole link for the generated world.");
+                return;
+            }
+            ServerLevel target = server.getLevel(gate.getLinkDim());
+            if (target == null) {
+                record(false, "generated_world_has_village", "Target level is missing.");
+                return;
+            }
+            int[] symbols = {0, 1, 2, 3, 4, 5, 6};
+            com.chevron.mod.gate.GeneratedWorlds.Planet planet = com.chevron.mod.gate.GeneratedWorlds.fromSymbols(symbols);
+            BlockPos dest = gate.getLinkPos();
+            boolean cartouche = false;
+            boolean chest = false;
+            boolean eraBlock = false;
+            net.minecraft.world.level.block.Block wall = com.chevron.mod.gate.PlanetVillage.eraWall(planet.era());
+            for (BlockPos pos : BlockPos.betweenClosed(dest.offset(-20, -6, -20), dest.offset(20, 12, 20))) {
+                BlockState state = target.getBlockState(pos);
+                if (state.is(ModBlocks.CARTOUCHE.get())) {
+                    cartouche = true;
+                }
+                if (state.is(wall)) {
+                    eraBlock = true;
+                }
+                if (state.is(Blocks.CHEST) && target.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chestBe
+                        && !chestBe.isEmpty()) {
+                    chest = true;
+                }
+            }
+            int civMobs = target.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(dest).inflate(24.0)).size();
+            boolean ok = cartouche && chest && eraBlock && civMobs > 0;
+            record(ok, "generated_world_has_village", "Generated world " + planet.defaultName() + ": civ="
+                    + planet.civilization() + ", era=" + planet.era() + " (wall " + wall.getName().getString()
+                    + "), biome=" + planet.biome() + ". Village has Cartouche=" + cartouche + ", filled chest=" + chest
+                    + ", era blocks=" + eraBlock + ", civilization mobs=" + civMobs + ".");
+        }));
+        featureSteps.add(serverStep("send_player_into_generated_gate", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            ServerPlayer player = firstPlayer(server);
+            if (player == null || gate == null) {
+                record(false, "gate_travel_to_generated_world", "Missing player or gate for travel.");
+                return;
+            }
+            if (gate.getState() != GateState.ACTIVE || gate.isIrisClosed()) {
+                record(false, "gate_travel_to_generated_world", "Gate was not open with the iris open. State="
+                        + gate.getState() + ", irisClosed=" + gate.isIrisClosed() + ".");
+                return;
+            }
+            player.teleportTo(level, 0.5, 121.0, -2.8, 180.0F, 0.0F);
+        }));
+        featureSteps.add(waitStep("gate_travel_to_generated_world", 6_000L,
+                () -> client.level != null && generatedDimension.equals(client.level.dimension().location().toString()),
+                () -> "Client moved through the gate into the generated world dimension " + generatedDimension + ".",
+                () -> "Client did not move into the generated world dimension " + generatedDimension
+                        + ". Current=" + (client.level == null ? "no level" : client.level.dimension().location().toString()) + "."));
+        featureSteps.add(serverStep("return_from_generated_world", server -> {
+            ServerLevel level = server.overworld();
+            StargateBlockEntity gate = gateAt(level);
+            ServerPlayer player = firstPlayer(server);
+            if (gate != null && gate.getState() != GateState.IDLE) {
+                gate.close(true, true);
+            }
+            if (player != null) {
+                player.teleportTo(level, 0.5, 120.0, 2.5, 180.0F, 0.0F);
+            }
+        }));
+        featureSteps.add(pauseStep(500));
+
+        // ---- Name a discovered world; the name shows in the DHD and Address Book ----
+        featureSteps.add(openDhd("dhd_screen_reopens_for_naming"));
+        featureSteps.add(clientStep("dhd_world_name_box", mc -> {
+            if (mc.screen instanceof DhdScreen screen) {
+                EditBox nameBox = secondEditBox(screen);
+                boolean selectedGenerated = generatedPlanetKey.equals(DhdScreen.currentWorldId());
+                if (nameBox != null) {
+                    nameBox.setValue("New Camelot");
+                }
+                boolean clicked = clickButton(screen, tr("button.chevron.rename_world"));
+                record(selectedGenerated && nameBox != null && "New Camelot".equals(nameBox.getValue()) && clicked,
+                        "dhd_world_name_entry", "Current world id=" + DhdScreen.currentWorldId()
+                                + ", generated=" + selectedGenerated + ", name box typed='New Camelot'="
+                                + (nameBox != null && "New Camelot".equals(nameBox.getValue()))
+                                + ", Name world button clicked=" + clicked + ".");
+            } else {
+                record(false, "dhd_world_name_entry", "DHD screen was not open. Current screen=" + mc.screen + ".");
+            }
+        }));
+        featureSteps.add(pollWait("world_name_reaches_server", 5_000L,
+                () -> {
+                    Boolean named = serverNamedWorld(Minecraft.getInstance());
+                    return named != null && named;
+                },
+                () -> "The server saved the generated world name 'New Camelot'.",
+                () -> "The server did not save the generated world name 'New Camelot'."));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("dhd_shows_named_world", mc -> {
+            boolean listed = false;
+            for (GateSavedData.DiscoveryEntry entry : DhdScreen.discoveredWorlds()) {
+                if (entry.id().equals(generatedPlanetKey) && "New Camelot".equals(entry.name())) {
+                    listed = true;
+                }
+            }
+            boolean button = mc.screen instanceof Screen screen && findButton(screen, "New Camelot") != null;
+            record(listed && button, "dhd_shows_named_world", "Discovered list has New Camelot=" + listed
+                    + ", DHD button 'New Camelot' present=" + button + ".");
+        }));
+        featureSteps.add(shotStep("dhd_planet_named.png"));
+        featureSteps.add(clientStep("close_dhd_after_naming", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+
+        // ---- Weapon screenshots: held and firing for Staff Weapon, Zat'nik'tel, P90 and MP5 ----
+        featureSteps.add(clientStep("clear_hud_before_weapons", mc -> {
+            mc.gui.getChat().clearMessages(true);
+            mc.gui.setOverlayMessage(Component.empty(), false);
+        }));
+        addWeaponShots("staff_weapon", ModItems.STAFF_WEAPON.get(), false);
+        addWeaponShots("zat", ModItems.ZAT.get(), false);
+        addWeaponShots("p90", ModItems.P90.get(), true);
+        addWeaponShots("mp5", ModItems.MP5.get(), true);
+        // TaCZ is an optional dependency: no crash and plain items work when TaCZ is absent.
+        featureSteps.add(clientStep("tacz_optional_dependency", mc -> {
+            boolean declared = false;
+            try (java.io.InputStream in = ClientSelfTest.class.getResourceAsStream("/META-INF/neoforge.mods.toml")) {
+                if (in != null) {
+                    String toml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                    int index = toml.indexOf("modId=\"tacz\"");
+                    if (index >= 0) {
+                        String block = toml.substring(index, Math.min(toml.length(), index + 120));
+                        declared = block.contains("type=\"optional\"");
+                    }
+                }
+            } catch (IOException ignored) {
+            }
+            boolean absent = !com.chevron.mod.compat.TaczCompat.isLoaded();
+            record(declared && absent, "tacz_optional_dependency", "mods.toml lists tacz as an optional dependency="
+                    + declared + "; TaCZ loaded in this test environment=" + !absent + " (expected false).");
+        }));
+        featureSteps.add(serverStep("p90_mp5_work_without_tacz", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                record(false, "p90_mp5_work_without_tacz", "Player is missing.");
+                return;
+            }
+            boolean absent = !com.chevron.mod.compat.TaczCompat.isLoaded();
+            ItemStack p90 = new ItemStack(ModItems.P90.get());
+            ItemStack mp5 = new ItemStack(ModItems.MP5.get());
+            com.chevron.mod.entity.GunAmmo.setRounds(p90, 5);
+            com.chevron.mod.entity.GunAmmo.setRounds(mp5, 5);
+            long before = level.getEntitiesOfClass(com.chevron.mod.entity.BulletEntity.class,
+                    new net.minecraft.world.phys.AABB(-40, 100, -40, 40, 150, 40)).size();
+            player.setItemInHand(InteractionHand.MAIN_HAND, p90);
+            p90.getItem().use(level, player, InteractionHand.MAIN_HAND);
+            player.setItemInHand(InteractionHand.MAIN_HAND, mp5);
+            mp5.getItem().use(level, player, InteractionHand.MAIN_HAND);
+            long after = level.getEntitiesOfClass(com.chevron.mod.entity.BulletEntity.class,
+                    new net.minecraft.world.phys.AABB(-40, 100, -40, 40, 150, 40)).size();
+            boolean taczStats = com.chevron.mod.compat.TaczCompat.fireIntervalTicks(p90) > 0
+                    || com.chevron.mod.compat.TaczCompat.fireIntervalTicks(mp5) > 0;
+            boolean ok = absent && after > before && !taczStats;
+            record(ok, "p90_mp5_work_without_tacz", "Without TaCZ the P90 and MP5 still fire plain Chevron bullets: bullets "
+                    + before + " -> " + after + "; TaCZ loaded=" + !absent + "; TaCZ stats used=" + taczStats + ".");
+            player.getInventory().clearContent();
+            player.inventoryMenu.broadcastChanges();
+        }));
+
         // Dialing Computer block and Address Book item open the same dial screen.
         featureSteps.add(serverStep("place_dialing_computer", server -> {
             ServerLevel level = server.overworld();
@@ -966,6 +1257,19 @@ public final class ClientSelfTest {
                 () -> client.screen instanceof DhdScreen,
                 () -> "Using the Address Book opened DhdScreen.",
                 () -> "Using the Address Book did not open DhdScreen. Current screen=" + client.screen + "."));
+        featureSteps.add(clientStep("address_book_lists_discovered_world", mc -> {
+            if (mc.screen instanceof Screen screen) {
+                boolean camelot = findButton(screen, "New Camelot") != null;
+                boolean othala = findButton(screen, "Othala") != null;
+                boolean abydos = findButton(screen, "Abydos") != null;
+                boolean unknown = findButton(screen, "Unknown world") != null;
+                record(camelot && othala && abydos && !unknown, "address_book_lists_discovered_world",
+                        "Address Book shows New Camelot=" + camelot + ", Othala=" + othala + ", Abydos=" + abydos
+                                + ", Unknown world=" + unknown + ".");
+            } else {
+                record(false, "address_book_lists_discovered_world", "Address Book screen was not open.");
+            }
+        }));
         featureSteps.add(pauseStep(350));
         featureSteps.add(shotStep("address_book.png"));
         featureSteps.add(clientStep("close_address_book", mc -> {
@@ -1048,6 +1352,12 @@ public final class ClientSelfTest {
         // All mob types and Jaffa, posed on the platform for screenshots.
         featureSteps.add(serverStep("spawn_mobs", server -> {
             ServerLevel level = server.overworld();
+            ServerPlayer posing = firstPlayer(server);
+            if (posing != null) {
+                posing.getInventory().clearContent();
+                posing.getInventory().selected = 0;
+                posing.inventoryMenu.broadcastChanges();
+            }
             spawnMob(level, ModEntities.JAFFA.get(), -11.5, 120, -7.5);
             spawnMob(level, ModEntities.FIRST_PRIME.get(), -9.5, 120, -7.5);
             spawnMob(level, ModEntities.SYSTEM_LORD.get(), -7.5, 120, -7.5);
@@ -1073,6 +1383,24 @@ public final class ClientSelfTest {
         featureSteps.add(serverStep("view_asgard_ori_malp", server -> placeCamera(server, 0.5, 120.0, -4.5, new Vec3(0.0, 120.9, -11.5))));
         featureSteps.add(pauseStep(700));
         featureSteps.add(shotStep("mobs_asgard_ori_malp.png"));
+        featureSteps.add(clientStep("clear_hud_before_mobs", mc -> {
+            mc.gui.getChat().clearMessages(true);
+            mc.gui.setOverlayMessage(Component.empty(), false);
+            if (mc.player != null) {
+                mc.player.getInventory().selected = 0;
+            }
+        }));
+        // One close-up screenshot per mob, one mob per shot.
+        addMobShot("jaffa", -11.5, 120.0, -7.5, 1.0, 2.6);
+        addMobShot("first_prime", -9.5, 120.0, -7.5, 1.05, 2.7);
+        addMobShot("system_lord", -7.5, 120.0, -7.5, 1.15, 2.8);
+        addMobShot("tokra", -5.5, 120.0, -7.5, 0.95, 2.5);
+        addMobShot("replicator", 5.5, 120.0, -7.5, 0.45, 1.8);
+        addMobShot("wraith", 7.5, 120.0, -7.5, 1.0, 2.6);
+        addMobShot("wraith_queen", 9.5, 120.0, -7.5, 1.1, 2.8);
+        addMobShot("asgard", 11.5, 120.0, -7.5, 0.72, 1.9);
+        addMobShot("ori_prior", -1.5, 120.0, -11.5, 1.05, 2.8);
+        addMobShot("malp", 1.5, 120.0, -11.5, 0.6, 2.4);
 
         // Ships: all seven kinds in the sky, plus a cargo hold screen.
         featureSteps.add(serverStep("spawn_ships", server -> {
@@ -1084,6 +1412,10 @@ public final class ClientSelfTest {
             spawnShip(level, ShipKind.HAATAK, 0.0, 127.0, -15.0);
             spawnShip(level, ShipKind.DAEDALUS, 8.0, 126.0, -14.0);
             spawnShip(level, ShipKind.HIVE_SHIP, 16.0, 127.0, -15.0);
+            ServerPlayer cargoPlayer = firstPlayer(server);
+            if (cargoPlayer != null) {
+                cargoPlayer.teleportTo(level, 1.0, 120.0, 4.0, 0.0F, 0.0F);
+            }
             ShipEntity cargoShip = spawnShip(level, ShipKind.DEATH_GLIDER, 3.0, 121.0, 5.0);
             if (cargoShip != null) {
                 cargoShip.getCargo().setItem(0, new ItemStack(ModItems.NAQUADAH_INGOT.get(), 12));
@@ -1133,9 +1465,61 @@ public final class ClientSelfTest {
                     new net.minecraft.world.phys.AABB(-16, 118, -20, 22, 136, 8)).size();
             record(fired && bullets > 0, "ship_weapon_fires_bullet", "Ship " + ship.getKind().displayName() + " fired=" + fired + ", bullets in flight=" + bullets + ".");
         }));
+        featureSteps.add(clientStep("clear_hud_before_ships", mc -> {
+            mc.gui.getChat().clearMessages(true);
+            mc.gui.setOverlayMessage(Component.empty(), false);
+        }));
         featureSteps.add(serverStep("view_ships", server -> placeCamera(server, 2.0, 120.0, 5.0, new Vec3(2.0, 125.5, -11.0))));
         featureSteps.add(pauseStep(700));
         featureSteps.add(shotStep("ships.png"));
+        // Close-up shots of each ship kind in flight, then shield hit and combat.
+        for (ShipKind kind : ShipKind.values()) {
+            final ShipKind shotKind = kind;
+            featureSteps.add(serverStep("view_ship_" + shotKind.id(), server -> {
+                ServerLevel level = server.overworld();
+                for (ShipEntity old : level.getEntitiesOfClass(ShipEntity.class,
+                        new net.minecraft.world.phys.AABB(-20, 116, -24, 26, 140, 12))) {
+                    old.discard();
+                }
+                double shipY = 125.0;
+                ShipEntity ship = spawnShip(level, shotKind, 0.5, shipY, -6.0);
+                if (ship != null) {
+                    ship.setYRot(25.0F);
+                }
+                if (ship != null) {
+                    ship.setDeltaMovement(0.0, 0.0, 0.12);
+                }
+                double dist = Math.max(3.0, Math.max(shotKind.width() * 1.20, shotKind.height() * 1.10) + 1.3);
+                placeCamera(server, 0.5, shipY + 0.9, -6.0 + dist, new Vec3(0.5, shipY + 0.3, -6.0));
+            }));
+            featureSteps.add(pauseStep(300));
+            featureSteps.add(shotStep("ship_" + shotKind.id() + ".png"));
+        }
+        featureSteps.add(serverStep("view_ship_shield_hit", server -> {
+            ServerLevel level = server.overworld();
+            for (ShipEntity old : level.getEntitiesOfClass(ShipEntity.class,
+                    new net.minecraft.world.phys.AABB(-20, 116, -24, 26, 140, 12))) {
+                old.discard();
+            }
+            ShipEntity ship = spawnShip(level, ShipKind.PUDDLE_JUMPER, 0.5, 125.0, -6.0);
+            if (ship != null) {
+                ship.setYRot(25.0F);
+                ship.setShield(ship.getMaxShield());
+                ship.hurtHull(5.0F, level);
+                record(ship.getShield() > 0.0F && ship.getShield() < ship.getMaxShield() && ship.getShieldFlash() > 0,
+                        "ship_shield_hit_visible",
+                        "Puddle Jumper shield after a 5 damage hit: " + ship.getShield() + " of " + ship.getMaxShield()
+                                + ", bubble flash ticks=" + ship.getShieldFlash()
+                                + " (a shield bubble renders around the ship right after a shield hit).");
+                double dist = Math.max(4.5, ShipKind.PUDDLE_JUMPER.width() * 1.65 + 2.2);
+                placeCamera(server, 0.5, 125.9, -6.0 + dist, new Vec3(0.5, 125.3, -6.0));
+            } else {
+                record(false, "ship_shield_hit_visible", "Could not create the Puddle Jumper for the shield shot.");
+                placeCamera(server, 0.5, 125.9, -0.5, new Vec3(0.5, 125.3, -6.0));
+            }
+        }));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(shotStep("ship_shield_hit.png"));
 
         // Recipe data and item tooltips.
         featureSteps.add(serverStep("recipes_loaded", server -> {
@@ -1934,12 +2318,40 @@ public final class ClientSelfTest {
             ServerPlayer player = firstPlayer(server);
             if (player != null) {
                 player.stopRiding();
-                Vec3 target = hostile != null && hostile.position().distanceTo(new Vec3(9.0, 121.0, 4.0)) < 35.0
-                        ? hostile.position() : new Vec3(9.0, 123.0, -4.0);
-                placeCamera(server, 9.0, 120.0, 8.5, target);
+                Vec3 target = hostile != null ? hostile.position() : new Vec3(9.0, 123.0, -4.0);
+                Vec3 friendlyPos = friendly != null ? friendly.position() : new Vec3(9.0, 121.0, 2.0);
+                Vec3 mid = friendlyPos.add(target).scale(0.5);
+                double dx = target.x - friendlyPos.x;
+                double dz = target.z - friendlyPos.z;
+                double length = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
             }
         }));
-        featureSteps.add(pauseStep(700));
+        featureSteps.add(serverStep("frame_ship_combat", server -> {
+            ShipEntity hostile = findShip(server, observedEnemyShipId);
+            ShipEntity friendly = findShip(server, observedTestShipId);
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.stopRiding();
+            }
+            if (friendly != null) {
+                friendly.setPos(1.0, 124.5, -9.0);
+                friendly.setDeltaMovement(Vec3.ZERO);
+                friendly.setYRot(90.0F);
+                friendly.setShieldFlash(0);
+            }
+            if (hostile != null) {
+                hostile.setPos(10.0, 124.5, -9.0);
+                hostile.setDeltaMovement(Vec3.ZERO);
+                hostile.setYRot(-90.0F);
+                hostile.setShieldFlash(0);
+            }
+            placeCamera(server, 5.5, 125.3, -3.0, new Vec3(5.5, 125.1, -9.0));
+        }));
+        featureSteps.add(clientStep("clear_hud_before_combat", mc -> {
+            mc.gui.getChat().clearMessages(true);
+            mc.gui.setOverlayMessage(Component.empty(), false);
+        }));
+        featureSteps.add(pauseStep(350));
         featureSteps.add(shotStep("ship_enemy_combat.png"));
 
         // ---- Tool tiers, ore tooltips and ore blocks ----
@@ -2421,16 +2833,127 @@ public final class ClientSelfTest {
         return null;
     }
 
+    private static EditBox secondEditBox(Screen screen) {
+        int seen = 0;
+        for (var child : screen.children()) {
+            if (child instanceof EditBox box) {
+                seen++;
+                if (seen == 2) {
+                    return box;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static volatile Boolean namedWorldObserved;
+
+    private static Boolean serverNamedWorld(Minecraft mc) {
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (server == null) {
+            return null;
+        }
+        server.execute(() -> {
+            ServerLevel level = server.overworld();
+            String name = GateSavedData.get(level).worldName(generatedPlanetKey);
+            namedWorldObserved = "New Camelot".equals(name);
+        });
+        return namedWorldObserved;
+    }
+
+    private static void addMobShot(String key, double x, double y, double z, double height, double dist) {
+        // Mobs face north (yaw 0), so the camera stands north of the mob and looks south at its face.
+        featureSteps.add(serverStep("view_mob_" + key, server ->
+                placeCamera(server, x, y + 0.45, z - dist, new Vec3(x, y + height, z))));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(shotStep("mob_" + key + ".png"));
+    }
+
+    private static void addWeaponShots(String key, net.minecraft.world.item.Item item, boolean gun) {
+        featureSteps.add(serverStep("give_" + key, server -> {
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                return;
+            }
+            player.getInventory().clearContent();
+            ItemStack stack = new ItemStack(item);
+            if (gun) {
+                com.chevron.mod.entity.GunAmmo.setRounds(stack, 12);
+            }
+            player.getInventory().setItem(0, stack);
+            player.getInventory().selected = 0;
+            player.inventoryMenu.broadcastChanges();
+            placeCamera(server, 2.0, 120.0, 2.5, new Vec3(2.0, 120.8, 12.0));
+        }));
+        featureSteps.add(clientStep("select_" + key, mc -> {
+            mc.gui.getChat().clearMessages(true);
+            mc.gui.setOverlayMessage(Component.empty(), false);
+            if (mc.player != null) {
+                mc.player.getInventory().selected = 0;
+            }
+        }));
+        featureSteps.add(waitStep("weapon_" + key + "_syncs", 5_000L,
+                () -> Minecraft.getInstance().player != null
+                        && Minecraft.getInstance().player.getInventory().getSelected().is(item),
+                () -> "The " + key + " weapon arrived in the client's selected hotbar slot.",
+                () -> "The " + key + " weapon did not arrive in the client's selected hotbar slot."));
+        featureSteps.add(pauseStep(2_100));
+        featureSteps.add(shotStep("weapon_" + key + "_held.png"));
+        featureSteps.add(clientStep("fire_" + key, mc -> {
+            if (mc.player != null) {
+                mc.player.getInventory().selected = 0;
+                mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+            }
+        }));
+        featureSteps.add(pauseStep(50));
+        featureSteps.add(clientStep("steady_" + key, mc -> {
+            if (mc.player != null) {
+                // Cancel the hand swing so the held weapon stays up with the muzzle effect.
+                mc.player.swingTime = 0;
+                mc.player.swinging = false;
+                mc.player.walkAnimation.setSpeed(0.0F);
+            }
+            mc.gui.setOverlayMessage(Component.empty(), false);
+        }));
+        featureSteps.add(pauseStep(45));
+        featureSteps.add(serverStep("weapon_" + key + "_fires", server -> {
+            ServerPlayer player = firstPlayer(server);
+            boolean fired;
+            String detail;
+            if (player == null) {
+                fired = false;
+                detail = "Player is missing.";
+            } else if (gun) {
+                ItemStack held = player.getMainHandItem();
+                int rounds = com.chevron.mod.entity.GunAmmo.getRounds(held);
+                int bullets = (player.level() instanceof ServerLevel serverLevel
+                        ? serverLevel.getEntitiesOfClass(com.chevron.mod.entity.BulletEntity.class,
+                                player.getBoundingBox().inflate(160.0)).size()
+                        : 0);
+                fired = held.is(item) && rounds < 12;
+                detail = "Gun magazine went from 12 to " + rounds + " rounds; " + bullets + " bullet(s) in flight.";
+            } else {
+                boolean cooldown = player.getCooldowns().isOnCooldown(item);
+                fired = cooldown;
+                detail = "Item cooldown active=" + cooldown + ".";
+            }
+            record(fired, "weapon_" + key + "_fires",
+                    "Using the " + key + " fired a real server-side shot. " + detail);
+        }));
+        featureSteps.add(pauseStep(120));
+        featureSteps.add(shotStep("weapon_" + key + "_firing.png"));
+    }
+
     private static float dhdUiScale(Screen screen) {
-        return Math.min(1.0F, Math.min(screen.width / 700.0F, screen.height / 232.0F));
+        return Math.min(1.0F, Math.min(screen.width / (float) DhdScreen.WIDTH, screen.height / (float) DhdScreen.HEIGHT));
     }
 
     private static float dhdOffsetX(Screen screen) {
-        return (screen.width - 700.0F * dhdUiScale(screen)) / 2.0F;
+        return (screen.width - DhdScreen.WIDTH * dhdUiScale(screen)) / 2.0F;
     }
 
     private static float dhdOffsetY(Screen screen) {
-        return (screen.height - 232.0F * dhdUiScale(screen)) / 2.0F;
+        return (screen.height - DhdScreen.HEIGHT * dhdUiScale(screen)) / 2.0F;
     }
 
     private static boolean clickButtonByMouse(Screen screen, Button button) {

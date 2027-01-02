@@ -82,9 +82,21 @@ public final class ChevronCommands {
                             if (zpm != null) {
                                 GatePower.drainZpm(zpm);
                             }
-                            GateSavedData.get(player.serverLevel()).addHistory(address);
+                            GateSavedData commandSaved = GateSavedData.get(player.serverLevel());
+                            commandSaved.addHistory(address);
+                            if (GateAddresses.isShowWorld(address.id())) {
+                                commandSaved.discover(address.id());
+                                commandSaved.setLastWorldId(address.id());
+                            } else {
+                                com.chevron.mod.gate.GeneratedWorlds.Planet planet =
+                                        com.chevron.mod.gate.GeneratedWorlds.fromSymbols(address.symbols());
+                                commandSaved.storeGenerated(planet);
+                                commandSaved.discover(planet.key());
+                                commandSaved.setLastWorldId(planet.key());
+                            }
                             GateAddress finalAddress = address;
-                            ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.dialling", finalAddress.displayName()), false);
+                            ctx.getSource().sendSuccess(() -> Component.translatable("message.chevron.dialling",
+                                    Component.literal(commandSaved.displayName(finalAddress.id()))), false);
                             return 1;
                         })))
                 .then(Commands.literal("close").executes(ctx -> {

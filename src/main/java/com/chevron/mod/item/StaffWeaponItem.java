@@ -31,6 +31,18 @@ public final class StaffWeaponItem extends Item {
             BulletEntity bolt = BulletEntity.create(level, player, player.getLookAngle(), DAMAGE, BOLT_SPEED, 70);
             bolt.setIgniteSeconds(2);
             level.addFreshEntity(bolt);
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                net.minecraft.world.phys.Vec3 muzzle = player.getEyePosition()
+                        .add(player.getLookAngle().scale(1.0)).add(0.0, -0.15, 0.0);
+                serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,
+                        muzzle.x, muzzle.y, muzzle.z, 12, 0.06, 0.06, 0.06, 0.01);
+                serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,
+                        muzzle.x, muzzle.y, muzzle.z, 8, 0.07, 0.07, 0.07, 0.01);
+                serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        muzzle.x, muzzle.y, muzzle.z, 6, 0.06, 0.06, 0.06, 0.01);
+                serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE,
+                        muzzle.x, muzzle.y, muzzle.z, 10, 0.08, 0.08, 0.08, 0.01);
+            }
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.STAFF_FIRE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
             player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);

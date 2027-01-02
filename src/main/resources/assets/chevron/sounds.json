@@ -169,5 +169,23 @@
         "stream": false
       }
     ]
+  },
+  "rings_ancient": {
+    "subtitle": "subtitles.chevron.rings_ancient",
+    "sounds": [
+      {
+        "name": "chevron:rings_ancient",
+        "stream": false
+      }
+    ]
+  },
+  "rings_goauld": {
+    "subtitle": "subtitles.chevron.rings_goauld",
+    "sounds": [
+      {
+        "name": "chevron:rings_goauld",
+        "stream": false
+      }
+    ]
   }
 }

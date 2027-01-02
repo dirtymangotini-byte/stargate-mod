@@ -34,7 +34,45 @@ public final class GatePower {
     }
 
     public static void drainZpm(ItemStack stack) {
-        stack.setDamageValue(Math.min(stack.getMaxDamage(), stack.getDamageValue() + ZPM_COST));
+        drainZpm(stack, ZPM_COST);
+    }
+
+    /** Finds a ZPM with at least the requested charge units. */
+    public static ItemStack findZpmWithCharge(ServerPlayer player, int units) {
+        if (player == null) {
+            return null;
+        }
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(ModItems.ZPM.get()) && ZpmItem.getCharge(stack) >= units) {
+                return stack;
+            }
+        }
+        ItemStack offhand = player.getOffhandItem();
+        if (offhand.is(ModItems.ZPM.get()) && ZpmItem.getCharge(offhand) >= units) {
+            return offhand;
+        }
+        return null;
+    }
+
+    public static void drainZpm(ItemStack stack, int units) {
+        stack.setDamageValue(Math.min(stack.getMaxDamage(), stack.getDamageValue() + units));
+    }
+
+    /** Pays a ZPM cost in charge units from the dialler's ZPM or a nearby ZPM Hub. */
+    public static boolean payZpmCost(ServerPlayer dialler, ServerLevel level, BlockPos gatePos, int units) {
+        ItemStack zpm = dialler == null ? null : findZpmWithCharge(dialler, units);
+        if (zpm != null) {
+            drainZpm(zpm, units);
+            return true;
+        }
+        var hub = com.chevron.mod.block.entity.ZpmHubBlockEntity.nearest(level, gatePos,
+                com.chevron.mod.ChevronConfig.GATE_ENERGY_HUB_RANGE.get());
+        int neededFe = units * com.chevron.mod.compat.ZpmCharging.fePerChargeUnit();
+        if (hub != null && hub.canPay(neededFe)) {
+            hub.drawFe(neededFe);
+            return true;
+        }
+        return false;
     }
 
     /** Pays one dial cost from the gate buffer, then from the linked DHD buffer. */

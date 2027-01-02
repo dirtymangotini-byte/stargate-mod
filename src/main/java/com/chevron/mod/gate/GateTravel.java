@@ -3,7 +3,6 @@ package com.chevron.mod.gate;
 import com.chevron.mod.block.StargateBlock;
 import com.chevron.mod.block.entity.StargateBlockEntity;
 import com.chevron.mod.entity.ShipEntity;
-import com.chevron.mod.entity.ShipKind;
 import net.minecraft.network.chat.Component;
 import com.chevron.mod.registry.ModBlocks;
 import com.chevron.mod.registry.ModSounds;
@@ -14,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,7 +24,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Moves entities through an open wormhole and prepares the arrival area.
+ * Moves entities, ships and other vehicles through an open wormhole and prepares the arrival area.
  */
 public final class GateTravel {
     private static final String COOLDOWN_TAG = "chevron_gate_until";
@@ -65,10 +66,14 @@ public final class GateTravel {
         double centerZ = base.getZ() + 0.5;
         double nx = facing.getStepX();
         double nz = facing.getStepZ();
-        AABB search = new AABB(centerX - 3.0, base.getY() - 0.5, centerZ - 3.0,
-                centerX + 3.0, base.getY() + 5.0, centerZ + 3.0);
+        double halfWidth = horizonHalfWidth(gate);
+        double height = horizonHeight(gate);
+        double searchRadius = halfWidth + 2.0;
+        AABB search = new AABB(centerX - searchRadius, base.getY() - 0.5, centerZ - searchRadius,
+                centerX + searchRadius, base.getY() + height + 1.5, centerZ + searchRadius);
         List<Entity> entities = level.getEntitiesOfClass(Entity.class, search,
-                entity -> entity.isAlive() && !entity.isSpectator() && !(entity instanceof ShipEntity));
+                entity -> entity.isAlive() && !entity.isSpectator() && !(entity instanceof ShipEntity)
+                        && entity.getPassengers().isEmpty() && entity.getVehicle() == null);
 
         GateSavedData access = GateSavedData.get(level);
         for (Entity entity : entities) {
@@ -92,8 +97,8 @@ public final class GateTravel {
             double side = dx * (-nz) + dz * nx;
             double above = entity.getY() - base.getY();
             boolean inHorizon = along > -0.4 && along < 1.8
-                    && Math.abs(side) < 1.35
-                    && above > 0.1 && above < 3.6;
+                    && Math.abs(side) < halfWidth
+                    && above > 0.1 && above < height;
             if (!inHorizon) {
                 continue;
             }
@@ -102,9 +107,10 @@ public final class GateTravel {
             }
             Direction exitFacing = destination.getBlockState().getValue(StargateBlock.FACING);
             BlockPos exitBase = destination.getBlockPos();
-            double exitX = exitBase.getX() + 0.5 + exitFacing.getStepX() * 2.2;
+            double exitOffset = 2.2 + (destination.isSupergate() ? Supergate.radius() * 0.5 : 0.0);
+            double exitX = exitBase.getX() + 0.5 + exitFacing.getStepX() * exitOffset;
             double exitY = exitBase.getY() + 0.05;
-            double exitZ = exitBase.getZ() + 0.5 + exitFacing.getStepZ() * 2.2;
+            double exitZ = exitBase.getZ() + 0.5 + exitFacing.getStepZ() * exitOffset;
             prepareLanding(target, exitBase, exitFacing, exitX, exitY, exitZ);
             if (entity instanceof ServerPlayer traveller) {
                 GateOptions.rememberPrevious(traveller);
@@ -125,6 +131,32 @@ public final class GateTravel {
                 target.playSound(null, exitBase, ModSounds.GATE_TRAVEL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             }
         }
+
+        // Other vehicles (boats, minecarts and mod vehicles) with a player rider: simple bounding box check at the horizon.
+        List<Entity> vehicles = level.getEntitiesOfClass(Entity.class, search,
+                e -> e.isAlive() && !e.isSpectator() && !(e instanceof ServerPlayer) && !(e instanceof LivingEntity)
+                        && !e.getPassengers().isEmpty()
+                        && e.getPassengers().stream().anyMatch(p -> p instanceof ServerPlayer));
+        for (Entity vehicle : vehicles) {
+            ServerPlayer rider = null;
+            for (Entity passenger : vehicle.getPassengers()) {
+                if (passenger instanceof ServerPlayer player) {
+                    rider = player;
+                    break;
+                }
+            }
+            if (rider != null) {
+                tryVehicleTravel(vehicle, level, rider);
+            }
+        }
+    }
+
+    public static double horizonHalfWidth(StargateBlockEntity gate) {
+        return gate.isSupergate() ? Supergate.radius() + 0.5 : 1.35;
+    }
+
+    public static double horizonHeight(StargateBlockEntity gate) {
+        return gate.isSupergate() ? Supergate.radius() * 2.0 + 1.0 : 3.6;
     }
 
     /** Sends a traveller back to the position saved before their last gate trip. */
@@ -134,14 +166,21 @@ public final class GateTravel {
 
     public static void prepareLanding(ServerLevel level, BlockPos gateBase, Direction gateFacing,
                                       double landingX, double landingY, double landingZ) {
+        prepareLanding(level, gateBase, gateFacing, landingX, landingY, landingZ, 1);
+    }
+
+    public static void prepareLanding(ServerLevel level, BlockPos gateBase, Direction gateFacing,
+                                      double landingX, double landingY, double landingZ, int radius) {
         BlockPos feet = BlockPos.containing(landingX, landingY + 0.1, landingZ);
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                for (int dy = 0; dy <= 2; dy++) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                for (int dy = 0; dy <= Math.max(2, radius); dy++) {
                     BlockPos p = feet.offset(dx, dy, dz);
                     if (level.getBlockState(p).is(ModBlocks.STARGATE.get())
+                            || level.getBlockState(p).is(ModBlocks.SUPERGATE.get())
                             || level.getBlockState(p).is(ModBlocks.PEGASUS_STARGATE.get())
-                            || level.getBlockState(p).is(ModBlocks.DHD.get())) {
+                            || level.getBlockState(p).is(ModBlocks.DHD.get())
+                            || level.getBlockState(p).is(ModBlocks.PUDDLE_JUMPER_DHD.get())) {
                         continue;
                     }
                     if (!level.getBlockState(p).isAir()) {
@@ -156,15 +195,32 @@ public final class GateTravel {
         }
     }
 
-    /**
-     * Moves any piloted Chevron ship through an open gate, with its rider, to the linked gate.
-     * Returns true when the ship moved.
-     */
+    /** Moves any piloted Chevron ship through an open gate, with its riders, to the linked gate. */
     public static boolean tryShipTravel(ShipEntity ship, ServerLevel level) {
-        if (!(ship.getControllingPassenger() instanceof ServerPlayer pilot)) {
+        ServerPlayer pilot = ship.getControllingPassenger() instanceof ServerPlayer controlling ? controlling : null;
+        if (pilot == null) {
+            for (Entity passenger : ship.getPassengers()) {
+                if (passenger instanceof ServerPlayer player) {
+                    pilot = player;
+                    break;
+                }
+            }
+        }
+        if (pilot == null) {
             return false;
         }
-        if (ship.getPersistentData().getLong(COOLDOWN_TAG) > level.getGameTime()) {
+        return tryVehicleTravel(ship, level, pilot);
+    }
+
+    /**
+     * Moves any vehicle (a Chevron ship or another mod's vehicle) through an open gate when its
+     * bounding box touches the event horizon. All riders arrive on the far side.
+     */
+    public static boolean tryVehicleTravel(Entity vehicle, ServerLevel level, ServerPlayer pilot) {
+        if (vehicle == null || pilot == null) {
+            return false;
+        }
+        if (vehicle.getPersistentData().getLong(COOLDOWN_TAG) > level.getGameTime()) {
             return false;
         }
         for (BlockPos gatePos : GateSavedData.get(level).positions(level)) {
@@ -192,14 +248,32 @@ public final class GateTravel {
             double centerZ = gatePos.getZ() + 0.5;
             double nx = facing.getStepX();
             double nz = facing.getStepZ();
-            double dx = ship.getX() - centerX;
-            double dz = ship.getZ() - centerZ;
+            double dx = vehicle.getX() - centerX;
+            double dz = vehicle.getZ() - centerZ;
             double along = dx * nx + dz * nz;
             double side = dx * (-nz) + dz * nx;
-            double above = ship.getY() + ship.getBbHeight() * 0.5 - gatePos.getY();
-            double reach = 1.6 + ship.getBbWidth() * 0.35;
-            double depth = 1.9 + ship.getBbWidth() * 0.25;
-            if (!(along > -depth && along < depth && Math.abs(side) < reach && above > 0.2 && above < 4.6 + ship.getBbHeight())) {
+            double halfWidth = horizonHalfWidth(gate);
+            double height = horizonHeight(gate);
+            double reach = halfWidth + vehicle.getBbWidth() * 0.35;
+            double depth = 1.9 + vehicle.getBbWidth() * 0.25;
+            AABB bb = vehicle.getBoundingBox();
+            double[] xs = {bb.minX - centerX, bb.maxX - centerX};
+            double[] zs = {bb.minZ - centerZ, bb.maxZ - centerZ};
+            double minAlong = Double.MAX_VALUE;
+            double maxAlong = -Double.MAX_VALUE;
+            for (double cx : xs) {
+                for (double cz : zs) {
+                    double a = cx * nx + cz * nz;
+                    minAlong = Math.min(minAlong, a);
+                    maxAlong = Math.max(maxAlong, a);
+                }
+            }
+            double aboveMin = bb.minY - gatePos.getY();
+            double aboveMax = bb.maxY - gatePos.getY();
+            boolean inHorizon = maxAlong > -depth && minAlong < depth
+                    && Math.abs(side) < reach
+                    && aboveMax > 0.2 && aboveMin < height + vehicle.getBbHeight();
+            if (!inHorizon) {
                 continue;
             }
             ServerLevel target = level.getServer().getLevel(gate.getLinkDim());
@@ -217,25 +291,34 @@ public final class GateTravel {
                 }
                 continue;
             }
+            if (destination.isShieldActive() && !gate.hasBypass(pilot)) {
+                if (pilot.tickCount % 40 == 0) {
+                    pilot.displayClientMessage(Component.translatable("message.chevron.shield_blocked"), true);
+                }
+                continue;
+            }
             Direction exitFacing = destination.getBlockState().getValue(StargateBlock.FACING);
-            double exitReach = 3.2 + ship.getBbWidth() * 0.4;
+            double exitReach = (destination.isSupergate() ? Supergate.radius() + 2.0 : 3.2)
+                    + vehicle.getBbWidth() * 0.4;
             double exitX = destPos.getX() + 0.5 + exitFacing.getStepX() * exitReach;
             double exitY = destPos.getY() + 1.0;
             double exitZ = destPos.getZ() + 0.5 + exitFacing.getStepZ() * exitReach;
-            prepareLanding(target, destPos, exitFacing, exitX, exitY, exitZ);
-            for (int dy = 1; dy <= 2; dy++) {
-                for (int ox = -1; ox <= 1; ox++) {
-                    for (int oz = -1; oz <= 1; oz++) {
+            int clearRadius = Math.max(1, (int) Math.ceil(vehicle.getBbWidth() / 2.0));
+            prepareLanding(target, destPos, exitFacing, exitX, exitY, exitZ, clearRadius);
+            for (int dy = 1; dy <= 3; dy++) {
+                for (int ox = -clearRadius; ox <= clearRadius; ox++) {
+                    for (int oz = -clearRadius; oz <= clearRadius; oz++) {
                         BlockPos p = BlockPos.containing(exitX + ox, exitY + dy, exitZ + oz);
                         if (!target.getBlockState(p).isAir() && !target.getBlockState(p).is(ModBlocks.STARGATE.get())
+                                && !target.getBlockState(p).is(ModBlocks.SUPERGATE.get())
                                 && !target.getBlockState(p).is(ModBlocks.PEGASUS_STARGATE.get())) {
                             target.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
                         }
                     }
                 }
             }
-            List<Entity> riders = List.copyOf(ship.getPassengers());
-            if (!ship.teleportTo(target, exitX, exitY, exitZ, Set.of(), exitFacing.toYRot(), 0.0F)) {
+            List<Entity> riders = List.copyOf(vehicle.getPassengers());
+            if (!vehicle.teleportTo(target, exitX, exitY, exitZ, Set.of(), exitFacing.toYRot(), 0.0F)) {
                 continue;
             }
             for (Entity rider : riders) {
@@ -243,16 +326,20 @@ public final class GateTravel {
                     rider.teleportTo(target, exitX, exitY + 0.35, exitZ, Set.of(), exitFacing.toYRot(), 0.0F);
                 }
             }
-            ship.getPersistentData().putLong(COOLDOWN_TAG, target.getGameTime() + 100L);
+            vehicle.getPersistentData().putLong(COOLDOWN_TAG, target.getGameTime() + 100L);
+            for (Entity rider : riders) {
+                rider.getPersistentData().putLong(COOLDOWN_TAG, target.getGameTime() + 100L);
+            }
             gate.ripple();
             destination.ripple();
-            GateSavedData.get(level).addLog("Ship " + ship.getKind().displayName() + " from "
+            String name = vehicle instanceof ShipEntity ship ? ship.getKind().displayName() : vehicle.getName().getString();
+            GateSavedData.get(level).addLog("Vehicle " + name + " from "
                     + level.dimension().location() + " " + gatePos.toShortString() + " to "
                     + target.dimension().location() + " " + destPos.toShortString());
-            ship.setDeltaMovement(0.0, 0.05, 0.0);
+            vehicle.setDeltaMovement(0.0, 0.05, 0.0);
             level.playSound(null, gatePos, ModSounds.GATE_TRAVEL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             target.playSound(null, destPos, ModSounds.GATE_TRAVEL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-            pilot.displayClientMessage(Component.translatable("message.chevron.ship_travelled", ship.getKind().displayName()), true);
+            pilot.displayClientMessage(Component.translatable("message.chevron.ship_travelled", name), true);
             return true;
         }
         return false;

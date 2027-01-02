@@ -35,6 +35,34 @@ public final class ChevronNetwork {
         event.registrar("1").playToClient(GateSettingsStatePayload.TYPE, GateSettingsStatePayload.STREAM_CODEC, ChevronNetwork::handleSettingsState);
         event.registrar("1").playToServer(PortableSavePayload.TYPE, PortableSavePayload.STREAM_CODEC, ChevronNetwork::handlePortableSave);
         event.registrar("1").playToClient(PortableStatePayload.TYPE, PortableStatePayload.STREAM_CODEC, ChevronNetwork::handlePortableState);
+        event.registrar("1").playToClient(RingStatePayload.TYPE, RingStatePayload.STREAM_CODEC, ChevronNetwork::handleRingState);
+        event.registrar("1").playToServer(RingActionPayload.TYPE, RingActionPayload.STREAM_CODEC, ChevronNetwork::handleRingAction);
+    }
+
+
+    private static void handleRingState(RingStatePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+                com.chevron.mod.client.RingPairScreen.setState(payload.data(), payload.anchor());
+            }
+        });
+    }
+
+    private static void handleRingAction(RingActionPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            ServerLevel level = player.serverLevel();
+            if (player.distanceToSqr(payload.anchor().getCenter()) > 400.0) {
+                return;
+            }
+            if (level.getBlockEntity(payload.anchor()) instanceof com.chevron.mod.block.entity.TransportRingsBlockEntity rings) {
+                if (rings.applyAction(player, payload.action(), payload.value())) {
+                    com.chevron.mod.menu.RingMenu.sendState(player, payload.anchor());
+                }
+            }
+        });
     }
 
     private static void handleFeedback(DialFeedbackPayload payload, IPayloadContext context) {

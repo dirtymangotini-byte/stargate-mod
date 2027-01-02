@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "chevron:block/goauld_rings_off"
+    },
+    "active=true": {
+      "model": "chevron:block/goauld_rings_on"
+    }
+  }
+}

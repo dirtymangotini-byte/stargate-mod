@@ -331,6 +331,37 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_CYAN).strength(3.5F, 12.0F).requiresCorrectToolForDrops()
                     .sound(SoundType.METAL).lightLevel(state -> 4)));
 
+    // ---- v0.24.0: transit, rings and supergates ----
+    public static final DeferredBlock<StargateBlock> SUPERGATE = BLOCKS.register("supergate",
+            () -> new StargateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(8.0F, 1200.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .noCollission()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0)));
+    public static final DeferredBlock<com.chevron.mod.block.SupergateFrameBlock> SUPERGATE_FRAME = BLOCKS.register("supergate_frame",
+            () -> new com.chevron.mod.block.SupergateFrameBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(6.0F, 1200.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final DeferredBlock<TransportRingsBlock> ANCIENT_RINGS = BLOCKS.register("ancient_rings",
+            () -> new TransportRingsBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(3.5F, 10.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL).lightLevel(state -> state.getValue(TransportRingsBlock.ACTIVE) ? 11 : 2),
+                    TransportRingsBlock.RingStyle.ANCIENT));
+    public static final DeferredBlock<TransportRingsBlock> GOAULD_RINGS = BLOCKS.register("goauld_rings",
+            () -> new TransportRingsBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE).strength(3.5F, 10.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL).lightLevel(state -> state.getValue(TransportRingsBlock.ACTIVE) ? 11 : 2),
+                    TransportRingsBlock.RingStyle.GOAULD));
+    public static final DeferredBlock<com.chevron.mod.block.RingPanelBlock> RING_PANEL = BLOCKS.register("ring_panel",
+            () -> new com.chevron.mod.block.RingPanelBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(3.0F, 8.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL).lightLevel(state -> 5)));
+    public static final DeferredBlock<DhdBlock> PUDDLE_JUMPER_DHD = BLOCKS.register("puddle_jumper_dhd",
+            () -> new DhdBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN).strength(3.5F, 1200.0F).sound(SoundType.METAL)
+                    .noOcclusion().lightLevel(state -> 9)));
+
     // ---- v0.21.0: Egyptian decor ----
     public static final DeferredBlock<com.chevron.mod.block.FacingBlock> EGYPTIAN_STATUE = BLOCKS.register("egyptian_statue",
             () -> new com.chevron.mod.block.FacingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND)

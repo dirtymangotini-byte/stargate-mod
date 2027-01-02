@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ACA",
+    "CZC",
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "item": "chevron:trinium_alloy"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "Z": {
+      "item": "chevron:crystal"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:ship_cloak"
+  }
+}

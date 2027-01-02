@@ -32,6 +32,20 @@ public final class ShipRenderer extends EntityRenderer<ShipEntity> {
     @Override
     public void render(ShipEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         ShipKind kind = entity.getKind();
+        if (entity.isCloaked()) {
+            // Cloak: hide the hull and draw only a faint energy shimmer.
+            pose.pushPose();
+            pose.translate(0.0, 0.25, 0.0);
+            pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+            VertexConsumer cloakConsumer = buffers.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity)));
+            float csx = kind.width() * 0.58F + 0.5F;
+            float csy = kind.height() * 0.55F + 0.4F;
+            shieldBox(cloakConsumer, pose.last().pose(), -csx, -0.25F, -csx, csx, csy, csx, 90, 170, 255, 60, light);
+            shieldBox(cloakConsumer, pose.last().pose(), -csx * 1.25F, -0.15F, -csx * 1.25F, csx * 1.25F,
+                    csy * 1.2F, csx * 1.25F, 140, 210, 255, 28, light);
+            pose.popPose();
+            return;
+        }
         float bob = (float) Math.sin((entity.tickCount + partialTick) * 0.12) * 0.04F;
         pose.pushPose();
         pose.translate(0.0, 0.25 + bob, 0.0);

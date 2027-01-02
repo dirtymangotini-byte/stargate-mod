@@ -70,6 +70,7 @@ public final class ChevronClient {
         event.register(ModMenus.DHD.get(), DhdScreen::new);
         event.register(ModMenus.DHD_INVENTORY.get(), DhdInventoryScreen::new);
         event.register(ModMenus.SHIP_CARGO.get(), ShipCargoScreen::new);
+        event.register(ModMenus.RING.get(), RingPairScreen::new);
     }
 
     @SubscribeEvent

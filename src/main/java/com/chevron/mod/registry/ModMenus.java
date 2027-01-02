@@ -4,6 +4,7 @@ import com.chevron.mod.Chevron;
 import com.chevron.mod.menu.DhdInventoryMenu;
 import com.chevron.mod.menu.DhdMenu;
 import com.chevron.mod.menu.ShipCargoMenu;
+import com.chevron.mod.menu.RingMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -23,6 +24,9 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<ShipCargoMenu>> SHIP_CARGO = MENUS.register("ship_cargo",
             () -> IMenuTypeExtension.create((id, inventory, buffer) ->
                     ShipCargoMenu.client(id, inventory, buffer.readInt())));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<RingMenu>> RING = MENUS.register("ring",
+            () -> IMenuTypeExtension.create((id, inventory, buffer) -> new RingMenu(id, buffer.readBlockPos())));
 
     private ModMenus() {
     }

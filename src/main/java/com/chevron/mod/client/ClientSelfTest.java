@@ -4301,6 +4301,352 @@ public final class ClientSelfTest {
             com.chevron.mod.gate.GateOptions.clearPreserved();
             com.chevron.mod.compat.FtbQuestsCompat.clearEvents();
         }));
+
+        // ---- v0.24.0 transit: ships, Puddle Jumper DHD, cloak, rings and supergate ----
+        final BlockPos v24SgPos = new BlockPos(78, 126, 34);
+        final BlockPos v24GatePos = new BlockPos(88, 120, 34);
+        final BlockPos v24PjDhdPos = new BlockPos(88, 120, 44);
+        final BlockPos v24ShipAPos = new BlockPos(74, 120, 26);
+        final BlockPos v24ShipBPos = new BlockPos(82, 120, 26);
+        final BlockPos v24RingAPos = new BlockPos(76, 120, 43);
+        final BlockPos v24RingBPos = new BlockPos(80, 120, 43);
+        final BlockPos v24RingPanelPos = new BlockPos(78, 120, 44);
+        featureSteps.add(serverStep("v24_scene_setup", server -> {
+            ServerLevel level = server.overworld();
+            for (int x = 70; x <= 94; x++) {
+                for (int z = 18; z <= 54; z++) {
+                    level.setBlock(new BlockPos(x, 119, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), 3);
+                    for (int y = 120; y <= 134; y++) {
+                        level.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                    }
+                }
+            }
+            level.setDayTime(6000L);
+            level.setBlock(v24SgPos, ModBlocks.SUPERGATE.get().defaultBlockState()
+                    .setValue(StargateBlock.FACING, Direction.NORTH), 3);
+            GateSavedData.get(level).register(level.dimension(), v24SgPos);
+            com.chevron.mod.gate.Supergate.buildFrame(level, v24SgPos, Direction.NORTH);
+            ServerLevel destiny = server.getLevel(com.chevron.mod.gate.Destiny.DIMENSION);
+            BlockPos destinyPos = com.chevron.mod.gate.Destiny.ensureGate(destiny);
+            if (destiny.getBlockEntity(destinyPos) instanceof StargateBlockEntity destinyGate) {
+                if (destinyGate.getState() != GateState.IDLE) {
+                    destinyGate.close(true, false);
+                }
+                destinyGate.setShieldActive(false);
+                destinyGate.installIris(2);
+                destinyGate.setIrisOpenness(15);
+            }
+            ServerPlayer player = firstPlayer(server);
+            if (level.getBlockEntity(v24SgPos) instanceof StargateBlockEntity supergate && player != null) {
+                supergate.installIris(2);
+                supergate.setIrisOpenness(15);
+                supergate.setShieldActive(false);
+                player.getInventory().clearContent();
+                ItemStack zpm = new ItemStack(ModItems.ZPM.get());
+                zpm.setDamageValue(0);
+                player.getInventory().setItem(0, zpm);
+                supergate.startDial(com.chevron.mod.gate.GateAddresses.DESTINY,
+                        com.chevron.mod.gate.GateAddresses.DESTINY.symbols(), player);
+                StargateBlockEntity destinyGate = (StargateBlockEntity) destiny.getBlockEntity(destinyPos);
+                for (int i = 0; i < 700 && (supergate.getState() != GateState.ACTIVE
+                        || destinyGate.getState() != GateState.ACTIVE); i++) {
+                    StargateBlockEntity.tick(level, v24SgPos, level.getBlockState(v24SgPos), supergate);
+                    StargateBlockEntity.tick(destiny, destinyPos, destiny.getBlockState(destinyPos), destinyGate);
+                }
+                player.getInventory().clearContent();
+                player.teleportTo(level, 78.5, 120.0, 30.0, 180.0F, 0.0F);
+            }
+        }));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(serverStep("v24_supergate_camera", server ->
+                placeCamera(server, 78.0, 120.0, 19.0, new Vec3(78.0, 127.0, 34.0))));
+        featureSteps.add(pauseStep(600));
+        featureSteps.add(clientStep("v24_supergate_hud", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v24_supergate.png"));
+        featureSteps.add(clientStep("v24_supergate_client", mc -> {
+            int frames = 0;
+            if (mc.level != null) {
+                for (int x = 73; x <= 83; x++) {
+                    for (int y = 121; y <= 131; y++) {
+                        if (mc.level.getBlockState(new BlockPos(x, y, 34)).is(ModBlocks.SUPERGATE_FRAME.get())) {
+                            frames++;
+                        }
+                    }
+                }
+            }
+            boolean core = mc.level != null && mc.level.getBlockState(v24SgPos).is(ModBlocks.SUPERGATE.get());
+            boolean lit = core && mc.level.getBlockState(v24SgPos).getValue(StargateBlock.LIT);
+            record(core && frames == 40 && lit, "v24_supergate_client",
+                    "Client sees the Supergate core, " + frames + " frame blocks (expected 40) and an open wormhole=" + lit + ".");
+        }));
+
+        // Puddle Jumper DHD placed 10 blocks from a gate (beyond the normal DHD range).
+        featureSteps.add(serverStep("v24_pj_dhd_setup", server -> {
+            ServerLevel level = server.overworld();
+            level.setBlock(v24GatePos, ModBlocks.STARGATE.get().defaultBlockState()
+                    .setValue(StargateBlock.FACING, Direction.NORTH), 3);
+            GateSavedData.get(level).register(level.dimension(), v24GatePos);
+            if (level.getBlockEntity(v24GatePos) instanceof StargateBlockEntity gate) {
+                gate.installIris(2);
+                gate.setIrisOpenness(15);
+                gate.setShieldActive(false);
+            }
+            level.setBlock(v24PjDhdPos, ModBlocks.PUDDLE_JUMPER_DHD.get().defaultBlockState(), 3);
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                giveSlot0(player, ItemStack.EMPTY);
+                player.teleportTo(level, 88.5, 120.0, 42.1, 0.0F, 0.0F);
+            }
+            placeCamera(server, 88.5, 121.0, 42.1, new Vec3(88.5, 120.7, 44.0));
+        }));
+        featureSteps.add(pauseStep(450));
+        featureSteps.add(clientStep("v24_pj_dhd_click", mc -> {
+            clearHud(mc);
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(v24PjDhdPos, Direction.UP));
+            }
+        }));
+        featureSteps.add(waitStep("v24_pj_dhd_client", 5_000L,
+                () -> Minecraft.getInstance().screen instanceof DhdScreen screen
+                        && screen.getTitle().getString().contains("Puddle Jumper"),
+                () -> "The Puddle Jumper DHD screen opened from 10 blocks away with its own title.",
+                () -> "The Puddle Jumper DHD screen did not open. Current screen=" + Minecraft.getInstance().screen + "."));
+        featureSteps.add(pauseStep(350));
+        featureSteps.add(shotStep("v24_pj_dhd.png"));
+        featureSteps.add(clientStep("v24_pj_dhd_close", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+
+        // One normal ship and one cloaked ship side by side.
+        featureSteps.add(serverStep("v24_cloak_setup", server -> {
+            ServerLevel level = server.overworld();
+            for (int i = 0; i < 2; i++) {
+                com.chevron.mod.entity.ShipEntity ship = ModEntities.SHIP.get().create(level);
+                ship.setKind(com.chevron.mod.entity.ShipKind.PUDDLE_JUMPER);
+                BlockPos pos = i == 0 ? v24ShipAPos : v24ShipBPos;
+                ship.setPos(pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5);
+                ship.setNoGravity(true);
+                ship.setCloaked(i == 1);
+                level.addFreshEntity(ship);
+            }
+        }));
+        featureSteps.add(serverStep("v24_cloak_camera", server ->
+                placeCamera(server, 78.0, 120.0, 19.0, new Vec3(78.0, 120.8, 26.0))));
+        featureSteps.add(pauseStep(700));
+        featureSteps.add(clientStep("v24_cloak_hud", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v24_cloak.png"));
+        featureSteps.add(clientStep("v24_cloak_client", mc -> {
+            int normal = 0;
+            int cloaked = 0;
+            if (mc.level != null) {
+                for (com.chevron.mod.entity.ShipEntity ship : mc.level.getEntitiesOfClass(
+                        com.chevron.mod.entity.ShipEntity.class, new net.minecraft.world.phys.AABB(v24ShipAPos).inflate(14.0))) {
+                    if (ship.isCloaked()) {
+                        cloaked++;
+                    } else {
+                        normal++;
+                    }
+                }
+            }
+            record(normal >= 1 && cloaked >= 1, "v24_cloak_client",
+                    "Client sees " + normal + " normal ship(s) and " + cloaked + " cloaked ship(s) at the v24 scene.");
+        }));
+
+        // Ancient and Goa'uld rings plus the Ring Panel.
+        featureSteps.add(serverStep("v24_rings_setup", server -> {
+            ServerLevel level = server.overworld();
+            level.setBlock(v24RingAPos, ModBlocks.ANCIENT_RINGS.get().defaultBlockState(), 3);
+            level.setBlock(v24RingBPos, ModBlocks.GOAULD_RINGS.get().defaultBlockState(), 3);
+            level.setBlock(v24RingPanelPos, ModBlocks.RING_PANEL.get().defaultBlockState(), 3);
+            ServerPlayer player = firstPlayer(server);
+            String owner = player == null ? "V24Player" : player.getName().getString();
+            String address = "";
+            if (level.getBlockEntity(v24RingBPos) instanceof com.chevron.mod.block.entity.TransportRingsBlockEntity ringsB) {
+                address = ringsB.ringAddress();
+            }
+            if (level.getBlockEntity(v24RingAPos) instanceof com.chevron.mod.block.entity.TransportRingsBlockEntity ringsA) {
+                ringsA.setOwner(owner);
+                ringsA.addGuest("GuestOne");
+                ringsA.linkTo(v24RingBPos);
+            }
+            if (player != null) {
+                player.getInventory().clearContent();
+                ItemStack remote = new ItemStack(ModItems.RING_REMOTE.get());
+                com.chevron.mod.item.RingRemoteItem.setStoredAddress(remote, address);
+                player.getInventory().setItem(1, remote);
+                player.getInventory().setItem(2, new ItemStack(ModItems.RING_DIMENSIONAL_MODULE.get()));
+                player.getInventory().selected = 0;
+                player.inventoryMenu.broadcastChanges();
+                player.teleportTo(level, 78.5, 120.0, 50.0, 180.0F, 0.0F);
+            }
+            placeCamera(server, 78.0, 121.0, 54.0, new Vec3(78.0, 120.9, 43.5));
+        }));
+        featureSteps.add(pauseStep(500));
+        featureSteps.add(clientStep("v24_rings_hud", ClientSelfTest::clearHud));
+        featureSteps.add(shotStep("v24_rings.png"));
+        featureSteps.add(clientStep("v24_rings_client", mc -> {
+            boolean blocks = mc.level != null
+                    && mc.level.getBlockState(v24RingAPos).is(ModBlocks.ANCIENT_RINGS.get())
+                    && mc.level.getBlockState(v24RingBPos).is(ModBlocks.GOAULD_RINGS.get())
+                    && mc.level.getBlockState(v24RingPanelPos).is(ModBlocks.RING_PANEL.get());
+            boolean items = mc.player != null
+                    && mc.player.getInventory().getItem(1).is(ModItems.RING_REMOTE.get())
+                    && !com.chevron.mod.item.RingRemoteItem.getStoredAddress(mc.player.getInventory().getItem(1)).isBlank()
+                    && mc.player.getInventory().getItem(2).is(ModItems.RING_DIMENSIONAL_MODULE.get());
+            record(blocks && items, "v24_rings_client",
+                    "Client sees Ancient and Goa'uld rings, the Ring Panel, a Ring Remote with a stored address and a "
+                            + "Ring Dimensional Module in the hotbar=" + (blocks && items) + ".");
+        }));
+        featureSteps.add(serverStep("v24_panel_camera", server ->
+                placeCamera(server, 78.5, 121.0, 46.3, new Vec3(78.0, 120.6, 44.0))));
+        featureSteps.add(pauseStep(450));
+        featureSteps.add(clientStep("v24_panel_click", mc -> {
+            clearHud(mc);
+            if (mc.player != null) {
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, v21Hit(v24RingPanelPos, Direction.SOUTH));
+            }
+        }));
+        featureSteps.add(waitStep("v24_ring_screen_client", 5_000L,
+                () -> Minecraft.getInstance().screen instanceof com.chevron.mod.client.RingPairScreen screen
+                        && screen.rows().size() >= 1 && screen.rows().get(0).linked()
+                        && screen.linkButtons.size() >= 1 && screen.guestField != null
+                        && !screen.address().isBlank(),
+                () -> "The Transport Rings pairing screen opened with the linked Ancient/Goa'uld row, address and guest field.",
+                () -> "The Transport Rings pairing screen did not open with its rows. Current screen="
+                        + Minecraft.getInstance().screen + "."));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(shotStep("v24_ring_screen.png"));
+        featureSteps.add(clientStep("v24_ring_screen_actions", mc -> {
+            if (mc.screen instanceof com.chevron.mod.client.RingPairScreen screen) {
+                screen.guestField.setValue("GuestTwo");
+                screen.addGuestButton.onPress();
+                screen.linkButtons.get(0).onPress();
+            }
+        }));
+        featureSteps.add(pauseStep(700));
+        featureSteps.add(serverStep("v24_ring_actions_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean guest = false;
+            boolean unlinked = false;
+            if (level.getBlockEntity(v24RingAPos) instanceof com.chevron.mod.block.entity.TransportRingsBlockEntity ringsA) {
+                guest = ringsA.guests().contains("GuestTwo");
+                unlinked = !ringsA.isLinkedTo(v24RingBPos);
+                ringsA.linkTo(v24RingBPos);
+            }
+            record(guest && unlinked, "v24_ring_actions_client",
+                    "Pairing screen actions reached the server: GuestTwo added=" + guest
+                            + ", link button unlinked the ring pair=" + unlinked + ".");
+        }));
+        featureSteps.add(clientStep("v24_ring_screen_close", mc -> {
+            mc.setScreen(null);
+            if (mc.player != null) {
+                mc.player.closeContainer();
+            }
+        }));
+        featureSteps.add(serverStep("v24_ring_modes_client", server -> {
+            ServerLevel level = server.overworld();
+            boolean oldGlyph = com.chevron.mod.ChevronConfig.RINGS_GLYPH_DIALING.get();
+            boolean plainFails = false;
+            boolean badFails = false;
+            boolean addressStarts = false;
+            boolean module = false;
+            try {
+                com.chevron.mod.ChevronConfig.RINGS_GLYPH_DIALING.set(true);
+                if (level.getBlockEntity(v24RingAPos) instanceof com.chevron.mod.block.entity.TransportRingsBlockEntity ringsA
+                        && level.getBlockEntity(v24RingBPos) instanceof com.chevron.mod.block.entity.TransportRingsBlockEntity ringsB) {
+                    plainFails = !ringsA.start();
+                    badFails = !ringsA.startWithAddress("ZZZ-ZZZ");
+                    addressStarts = ringsA.startWithAddress(ringsB.ringAddress());
+                    for (int i = 0; i < com.chevron.mod.block.entity.TransportRingsBlockEntity.CHARGE_TICKS + 2; i++) {
+                        com.chevron.mod.block.entity.TransportRingsBlockEntity.tick(level, v24RingAPos,
+                                level.getBlockState(v24RingAPos), ringsA);
+                    }
+                    ringsA.setDimensionalModule(true);
+                    ringsB.setDimensionalModule(true);
+                    module = ringsA.hasDimensionalModule() && ringsB.hasDimensionalModule();
+                }
+            } finally {
+                com.chevron.mod.ChevronConfig.RINGS_GLYPH_DIALING.set(oldGlyph);
+            }
+            record(plainFails && badFails && addressStarts && module, "v24_ring_modes_client",
+                    "Glyph mode client check: plain start blocked=" + plainFails + ", bad address blocked=" + badFails
+                            + ", stored address starts=" + addressStarts + ", dimensional modules installed=" + module + ".");
+        }));
+
+        // Vehicle transit: the player rides a boat through the open gate to Abydos.
+        featureSteps.add(serverStep("v24_vehicle_setup", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+            BlockPos abydosPos = com.chevron.mod.gate.Abydos.ensureGate(abydos);
+            if (abydos.getBlockEntity(abydosPos) instanceof StargateBlockEntity abydosGate) {
+                if (abydosGate.getState() != GateState.IDLE) {
+                    abydosGate.close(true, false);
+                }
+                abydosGate.setShieldActive(false);
+                abydosGate.installIris(2);
+                abydosGate.setIrisOpenness(15);
+            }
+            if (level.getBlockEntity(v24GatePos) instanceof StargateBlockEntity gate && player != null) {
+                gate.setShieldActive(false);
+                gate.installIris(2);
+                gate.setIrisOpenness(15);
+                gate.setGateEnergy(200000);
+                gate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                        com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+                StargateBlockEntity abydosGate = (StargateBlockEntity) abydos.getBlockEntity(abydosPos);
+                for (int i = 0; i < 600 && (gate.getState() != GateState.ACTIVE
+                        || abydosGate.getState() != GateState.ACTIVE); i++) {
+                    StargateBlockEntity.tick(level, v24GatePos, level.getBlockState(v24GatePos), gate);
+                    StargateBlockEntity.tick(abydos, abydosPos, abydos.getBlockState(abydosPos), abydosGate);
+                }
+                player.stopRiding();
+                net.minecraft.world.entity.Entity boat = net.minecraft.world.entity.EntityType.BOAT.create(level);
+                boat.setPos(88.5, 120.5, 33.4);
+                level.addFreshEntity(boat);
+                player.teleportTo(level, 88.5, 120.5, 33.4, 180.0F, 0.0F);
+                player.startRiding(boat, true);
+            }
+        }));
+        featureSteps.add(waitStep("v24_vehicle_travel_client", 7_000L,
+                () -> Minecraft.getInstance().player != null
+                        && Minecraft.getInstance().player.level().dimension()
+                        .equals(com.chevron.mod.gate.Abydos.DIMENSION),
+                () -> "The client player riding a boat passed the gate horizon and arrived in Abydos.",
+                () -> "The client player on the boat did not arrive in Abydos."));
+        featureSteps.add(serverStep("v24_cleanup", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (level.getBlockEntity(v24GatePos) instanceof StargateBlockEntity gate
+                    && gate.getState() != GateState.IDLE) {
+                gate.close(true, false);
+            }
+            ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+            if (abydos != null) {
+                BlockPos abydosPos = com.chevron.mod.gate.Abydos.ensureGate(abydos);
+                if (abydos.getBlockEntity(abydosPos) instanceof StargateBlockEntity abydosGate
+                        && abydosGate.getState() != GateState.IDLE) {
+                    abydosGate.close(true, false);
+                }
+            }
+            if (level.getBlockEntity(v24SgPos) instanceof StargateBlockEntity supergate) {
+                supergate.setShieldActive(false);
+                supergate.close(true, true);
+                for (int i = 0; i < com.chevron.mod.ChevronConfig.SUPERGATE_CLOSE_TICKS.get() + 5
+                        && supergate.getState() != GateState.IDLE; i++) {
+                    StargateBlockEntity.tick(level, v24SgPos, level.getBlockState(v24SgPos), supergate);
+                }
+            }
+            if (player != null) {
+                player.stopRiding();
+                player.getInventory().clearContent();
+                player.teleportTo(level, 0.5, 120.0, 3.5, 180.0F, 0.0F);
+            }
+            com.chevron.mod.ChevronConfig.RINGS_GLYPH_DIALING.set(false);
+        }));
     }
 
     private static String resourceText(String path) {

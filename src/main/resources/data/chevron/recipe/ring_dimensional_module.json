@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    "CNC",
+    "GCG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "chevron:crystal"
+    },
+    "N": {
+      "item": "chevron:naquadria_alloy"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:ring_dimensional_module"
+  }
+}

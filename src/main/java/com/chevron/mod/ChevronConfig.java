@@ -27,6 +27,16 @@ public final class ChevronConfig {
     public static final ModConfigSpec.IntValue IRIS_BASIC_MAX_HEAT, IRIS_ADVANCED_MAX_HEAT, IRIS_HEAT_PER_MOVE, IRIS_COOL_PER_SECOND, IRIS_OPEN_THRESHOLD;
     public static final ModConfigSpec.IntValue INTERFACE_CAPACITY, INTERFACE_RANGE, INTERFACE_DIAL_COOLDOWN, INTERFACE_IRIS_COOLDOWN, INTERFACE_DISCONNECT_COOLDOWN;
     public static final ModConfigSpec.BooleanValue RETURN_TO_PREVIOUS, PRESERVE_INVENTORY;
+
+    // ---- v0.24.0 transit: ships, rings and supergates ----
+    public static final ModConfigSpec.IntValue PJ_DHD_RANGE;
+    public static final ModConfigSpec.BooleanValue SHIP_CLOAK_ENABLED;
+    public static final ModConfigSpec.IntValue SHIP_CLOAK_CHARGE_PER_SECOND;
+    public static final ModConfigSpec.IntValue RINGS_LINK_LIMIT;
+    public static final ModConfigSpec.BooleanValue RINGS_GLYPH_DIALING;
+    public static final ModConfigSpec.IntValue SUPERGATE_RADIUS;
+    public static final ModConfigSpec.IntValue SUPERGATE_ZPM_COST;
+    public static final ModConfigSpec.IntValue SUPERGATE_CLOSE_TICKS;
     public static final ModConfigSpec.IntValue IRIS_CAPACITY;
     public static final ModConfigSpec.IntValue IRIS_MOVE_COST;
 
@@ -226,6 +236,22 @@ public final class ChevronConfig {
                 .define("returnToPrevious", true);
         PRESERVE_INVENTORY = builder.comment("Server option: keep a player's inventory on death and give it back after respawn.")
                 .define("preserveInventory", false);
+        PJ_DHD_RANGE = builder.comment("Puddle Jumper DHD link range in blocks. Larger than a normal DHD so it can dial from inside the ship.")
+                .defineInRange("puddleJumperDhdRange", 32, 1, 128);
+        SHIP_CLOAK_ENABLED = builder.comment("Allow ships to use the optional cloak mode with a ZPM power cost.")
+                .define("shipCloakEnabled", true);
+        SHIP_CLOAK_CHARGE_PER_SECOND = builder.comment("ZPM charge units (each 200 FE) a cloaked ship drains per second.")
+                .defineInRange("shipCloakChargePerSecond", 1, 1, 1000);
+        RINGS_LINK_LIMIT = builder.comment("Maximum linked partner rings per Transport Rings platform.")
+                .defineInRange("ringsLinkLimit", 4, 1, 16);
+        RINGS_GLYPH_DIALING = builder.comment("Optional ring glyph-address mode: a Ring Remote with a stored address is needed to dial. Off means basic use needs no address.")
+                .define("ringsGlyphDialing", false);
+        SUPERGATE_RADIUS = builder.comment("Supergate ring multiblock half-size in blocks. The frame is a square ring at this distance around the core.")
+                .defineInRange("supergateRadius", 5, 2, 12);
+        SUPERGATE_ZPM_COST = builder.comment("ZPM charge units (each 200 FE) a supergate dial costs. Default 100 = 10 percent.")
+                .defineInRange("supergateZpmCost", 100, 1, 1000);
+        SUPERGATE_CLOSE_TICKS = builder.comment("Ticks a supergate takes to close after shutdown starts (slow close).")
+                .defineInRange("supergateCloseTicks", 100, 1, 1200);
         SPEC = builder.build();
     }
 

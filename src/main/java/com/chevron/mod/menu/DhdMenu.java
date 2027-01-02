@@ -59,6 +59,8 @@ public final class DhdMenu extends AbstractContainerMenu {
         Component title;
         if (book) {
             title = Component.translatable("container.chevron.address_book");
+        } else if (player.serverLevel().getBlockState(anchor).is(ModBlocks.PUDDLE_JUMPER_DHD.get())) {
+            title = Component.translatable("container.chevron.puddle_jumper_dhd");
         } else if (player.serverLevel().getBlockState(anchor).is(ModBlocks.DIALING_COMPUTER.get())) {
             title = Component.translatable("container.chevron.dialing_computer");
         } else {
@@ -148,8 +150,8 @@ public final class DhdMenu extends AbstractContainerMenu {
         if (book) {
             return DhdBlock.findGate(level, player.blockPosition(), 8);
         }
-        if (level.getBlockState(anchor).is(ModBlocks.DHD.get())) {
-            int range = DhdBlockEntity.rangeAt(level, anchor);
+        if (level.getBlockState(anchor).is(ModBlocks.DHD.get()) || level.getBlockState(anchor).is(ModBlocks.PUDDLE_JUMPER_DHD.get())) {
+            int range = DhdBlockEntity.dialRangeAt(level, anchor);
             BlockPos linked = DhdBlockEntity.linkedGate(level, anchor, range);
             return linked != null ? linked : DhdBlock.findGate(level, anchor, range);
         }
@@ -167,6 +169,7 @@ public final class DhdMenu extends AbstractContainerMenu {
             return true;
         }
         return (player.level().getBlockState(anchor).is(ModBlocks.DHD.get())
+                || player.level().getBlockState(anchor).is(ModBlocks.PUDDLE_JUMPER_DHD.get())
                 || player.level().getBlockState(anchor).is(ModBlocks.DIALING_COMPUTER.get()))
                 && player.distanceToSqr(anchor.getCenter()) <= 100.0;
     }

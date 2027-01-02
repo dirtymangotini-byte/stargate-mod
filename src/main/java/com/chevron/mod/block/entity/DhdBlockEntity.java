@@ -98,8 +98,11 @@ public final class DhdBlockEntity extends BlockEntity {
         return hasCrystal(SLOT_AUTO_CLOSE);
     }
 
-    /** Link range in blocks: base range, or the range crystal value. */
+    /** Link range in blocks: base range, or the range crystal value. A Puddle Jumper DHD uses its larger range. */
     public int linkRange() {
+        if (getBlockState().is(com.chevron.mod.registry.ModBlocks.PUDDLE_JUMPER_DHD.get())) {
+            return ChevronConfig.PJ_DHD_RANGE.get();
+        }
         return hasRangeCrystal() ? ChevronConfig.DHD_RANGE_CRYSTAL.get() : ChevronConfig.DHD_BASE_RANGE.get();
     }
 
@@ -208,6 +211,14 @@ public final class DhdBlockEntity extends BlockEntity {
     public static boolean hasExtendedCrystalNear(ServerLevel level, BlockPos gatePos) {
         DhdBlockEntity dhd = findDhdForGate(level, gatePos);
         return dhd != null && dhd.hasExtendedCrystal();
+    }
+
+    /** Dial range for a DHD or Puddle Jumper DHD at a position. */
+    public static int dialRangeAt(ServerLevel level, BlockPos pos) {
+        if (level.getBlockState(pos).is(com.chevron.mod.registry.ModBlocks.PUDDLE_JUMPER_DHD.get())) {
+            return ChevronConfig.PJ_DHD_RANGE.get();
+        }
+        return rangeAt(level, pos);
     }
 
     /** Link range for a DHD block position, used when no block entity is loaded yet. */

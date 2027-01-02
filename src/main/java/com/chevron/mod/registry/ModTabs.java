@@ -151,6 +151,15 @@ public final class ModTabs {
                         output.accept(ModItems.TRANSCEIVER.get());
                         output.accept(ModItems.GATE_SHIELD_EMITTER.get());
                         output.accept(ModItems.SHIELD_BYPASS.get());
+                        output.accept(ModItems.SUPERGATE.get());
+                        output.accept(ModItems.SUPERGATE_FRAME.get());
+                        output.accept(ModItems.ANCIENT_RINGS.get());
+                        output.accept(ModItems.GOAULD_RINGS.get());
+                        output.accept(ModItems.RING_PANEL.get());
+                        output.accept(ModItems.PUDDLE_JUMPER_DHD.get());
+                        output.accept(ModItems.RING_REMOTE.get());
+                        output.accept(ModItems.RING_DIMENSIONAL_MODULE.get());
+                        output.accept(ModItems.SHIP_CLOAK.get());
                     })
                     .build());
 

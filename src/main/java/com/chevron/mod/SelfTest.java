@@ -63,7 +63,7 @@ public final class SelfTest {
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     public static final String PREP_WORLD_PROPERTY = "chevron.prepworld";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 84;
+    private static final int NEW_CHECKS = 97;
 
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
@@ -628,6 +628,7 @@ public final class SelfTest {
             failed |= runV21Checks(lines, level, server, base);
             failed |= runV22Checks(lines, level, server, base);
             failed |= runV23Checks(lines, level, server, base);
+            failed |= runV24Checks(lines, level, server, base);
 
             // ---- v0.18.0 checks ----
             // 26. MALP remote links, scans and accepts movement commands.
@@ -2387,6 +2388,438 @@ public final class SelfTest {
         return failed;
     }
 
+    private static void tickGateV24(ServerLevel level, BlockPos pos, StargateBlockEntity gate) {
+        com.chevron.mod.block.entity.StargateBlockEntity.tick(level, pos, level.getBlockState(pos), gate);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean mountV24(net.minecraft.world.entity.Entity vehicle, net.minecraft.world.entity.Entity rider) {
+        try {
+            java.lang.reflect.Field field = net.minecraft.world.entity.Entity.class.getDeclaredField("vehicle");
+            field.setAccessible(true);
+            field.set(rider, vehicle);
+            java.lang.reflect.Method add = net.minecraft.world.entity.Entity.class.getDeclaredMethod("addPassenger",
+                    net.minecraft.world.entity.Entity.class);
+            add.setAccessible(true);
+            add.invoke(vehicle, rider);
+            return vehicle.getPassengers().contains(rider);
+        } catch (Throwable error) {
+            return false;
+        }
+    }
+
+    private static boolean runV24Checks(List<String> lines, ServerLevel level, MinecraftServer server, BlockPos base) {
+        boolean failed = false;
+        FakePlayer player = new TestTeleportPlayer(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.fromString("00000000-0000-0000-0000-0000000000a4"), "V24Tester"));
+        int oldLinkLimit = com.chevron.mod.ChevronConfig.RINGS_LINK_LIMIT.get();
+        boolean oldGlyph = com.chevron.mod.ChevronConfig.RINGS_GLYPH_DIALING.get();
+        try {
+            BlockPos work = base.offset(250, 0, 250);
+            BlockPos gatePos = work;
+            level.setBlock(gatePos, ModBlocks.STARGATE.get().defaultBlockState()
+                    .setValue(StargateBlock.FACING, Direction.NORTH), 3);
+            StargateBlockEntity gate = (StargateBlockEntity) level.getBlockEntity(gatePos);
+            GateSavedData saved = GateSavedData.get(level);
+            saved.register(level.dimension(), gatePos);
+            ServerLevel abydos = server.getLevel(com.chevron.mod.gate.Abydos.DIMENSION);
+            BlockPos abydosPos = com.chevron.mod.gate.Abydos.ensureGate(abydos);
+            GateSavedData.get(abydos).setZpmOnly(abydos, abydosPos, false);
+            if (abydos.getBlockEntity(abydosPos) instanceof StargateBlockEntity destGate) {
+                if (destGate.getState() != GateState.IDLE) {
+                    destGate.close(true, false);
+                }
+                destGate.setShieldActive(false);
+                destGate.installIris(2);
+                destGate.setIrisOpenness(15);
+            }
+            gate.installIris(2);
+            gate.setIrisOpenness(15);
+            gate.setShieldActive(false);
+            player.getInventory().clearContent();
+            String dial = gate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                    com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player);
+            StargateBlockEntity abydosGate = (StargateBlockEntity) abydos.getBlockEntity(abydosPos);
+            for (int i = 0; i < 500 && (gate.getState() != GateState.ACTIVE
+                    || abydosGate.getState() != GateState.ACTIVE); i++) {
+                tickGateV24(level, gatePos, gate);
+                tickGateV24(abydos, abydosPos, abydosGate);
+            }
+            boolean gateOpen = dial == null && gate.getState() == GateState.ACTIVE
+                    && abydosGate.getState() == GateState.ACTIVE;
+
+            // 1. A Chevron ship with a rider passes through an open gate.
+            com.chevron.mod.entity.ShipEntity ship = ModEntities.SHIP.get().create(level);
+            ship.setKind(com.chevron.mod.entity.ShipKind.PUDDLE_JUMPER);
+            ship.setPos(gatePos.getX() + 0.5, gatePos.getY() + 1.0, gatePos.getZ() - 0.4);
+            level.addFreshEntity(ship);
+            mountV24(ship, player);
+            boolean shipMoved = gateOpen && com.chevron.mod.gate.GateTravel.tryShipTravel(ship, level);
+            int shipsAtAbydos = abydos.getEntitiesOfClass(com.chevron.mod.entity.ShipEntity.class,
+                    new AABB(abydosPos).inflate(24.0)).size();
+            boolean shipOk = shipMoved && ship.isRemoved() && shipsAtAbydos > 0 && player.level() == abydos;
+            failed |= check(lines, "v24_ship_gate_travel", shipOk,
+                    "Puddle Jumper through open gate: moved=" + shipMoved + ", old ship removed=" + ship.isRemoved()
+                            + ", ships at Abydos gate=" + shipsAtAbydos + ", rider level="
+                            + player.level().dimension().location() + ".");
+            player.stopRiding();
+            if (player.level() != level) {
+                player.teleportTo(level, work.getX() + 0.5, work.getY() + 2, work.getZ() + 12.5, 0.0F, 0.0F);
+            }
+
+            // 2. Another mod-style vehicle (vanilla boat) with a player rider passes by bounding box entry.
+            net.minecraft.world.entity.Entity boat = net.minecraft.world.entity.EntityType.BOAT.create(level);
+            boat.setPos(gatePos.getX() + 0.5, gatePos.getY() + 1.0, gatePos.getZ() - 0.4);
+            level.addFreshEntity(boat);
+            player.teleportTo(level, gatePos.getX() + 0.5, gatePos.getY() + 1.0, gatePos.getZ() - 0.4, 0.0F, 0.0F);
+            boolean boatMounted = mountV24(boat, player);
+            com.chevron.mod.gate.GateTravel.tick(gate);
+            int boatsAtAbydos = abydos.getEntitiesOfClass(net.minecraft.world.entity.vehicle.Boat.class,
+                    new AABB(abydosPos).inflate(24.0)).size();
+            boolean boatOk = boatMounted && boat.isRemoved() && boatsAtAbydos > 0 && player.level() == abydos;
+            failed |= check(lines, "v24_vehicle_gate_travel", boatOk,
+                    "Boat with rider through open gate by bounding box: mounted=" + boatMounted
+                            + ", old boat removed=" + boat.isRemoved() + ", boats at Abydos gate=" + boatsAtAbydos
+                            + ", rider level=" + player.level().dimension().location() + ".");
+            player.stopRiding();
+            if (player.level() != level) {
+                player.teleportTo(level, work.getX() + 0.5, work.getY() + 2, work.getZ() + 12.5, 0.0F, 0.0F);
+            }
+            gate.close(true, false);
+            abydosGate.close(true, false);
+
+            // 3. Puddle Jumper DHD has a larger dial radius.
+            BlockPos pjPos = gatePos.offset(20, 0, 0);
+            level.setBlock(pjPos, ModBlocks.PUDDLE_JUMPER_DHD.get().defaultBlockState(), 3);
+            int pjRange = com.chevron.mod.block.entity.DhdBlockEntity.dialRangeAt(level, pjPos);
+            BlockPos linked = com.chevron.mod.block.entity.DhdBlockEntity.linkedGate(level, pjPos, pjRange);
+            boolean pjOk = pjRange == com.chevron.mod.ChevronConfig.PJ_DHD_RANGE.get() && pjRange >= 20
+                    && gatePos.equals(linked) && pjRange > com.chevron.mod.ChevronConfig.DHD_BASE_RANGE.get()
+                    && resourceText("/data/chevron/recipe/puddle_jumper_dhd.json").contains("chevron:puddle_jumper_dhd");
+            failed |= check(lines, "v24_pj_dhd_range", pjOk,
+                    "Puddle Jumper DHD range=" + pjRange + " (normal " + com.chevron.mod.ChevronConfig.DHD_BASE_RANGE.get()
+                            + "), linked gate=" + gatePos.equals(linked) + ", recipe present=true.");
+
+            // 4. Ship cloak mode with a ZPM power cost.
+            com.chevron.mod.entity.ShipEntity cloakShip = ModEntities.SHIP.get().create(level);
+            cloakShip.setKind(com.chevron.mod.entity.ShipKind.PUDDLE_JUMPER);
+            cloakShip.setPos(work.getX() + 0.5, work.getY() + 2.0, work.getZ() + 18.5);
+            level.addFreshEntity(cloakShip);
+            ItemStack cloakItem = new ItemStack(ModItems.SHIP_CLOAK.get());
+            ItemStack zpm = new ItemStack(ModItems.ZPM.get());
+            zpm.setDamageValue(500);
+            player.getInventory().clearContent();
+            player.getInventory().setItem(0, cloakItem);
+            player.getInventory().setItem(1, zpm);
+            player.getInventory().selected = 0;
+            player.teleportTo(level, work.getX() + 0.5, work.getY() + 2.0, work.getZ() + 18.5, 0.0F, 0.0F);
+            boolean cloakedOn = cloakShip.interact(player, InteractionHand.MAIN_HAND).consumesAction() && cloakShip.isCloaked();
+            boolean cloakMounted = mountV24(cloakShip, player);
+            int passengersBefore = cloakShip.getPassengers().size();
+            String controlling = String.valueOf(cloakShip.getControllingPassenger());
+            int chargeBefore = ZpmItem.getCharge(player.getInventory().getItem(1));
+            for (int i = 0; i < 21; i++) {
+                cloakShip.tick();
+            }
+            int chargeAfter = ZpmItem.getCharge(player.getInventory().getItem(1));
+            boolean drained = chargeAfter == chargeBefore - com.chevron.mod.ChevronConfig.SHIP_CLOAK_CHARGE_PER_SECOND.get();
+            player.getInventory().getItem(1).setDamageValue(1000);
+            for (int i = 0; i < 21; i++) {
+                cloakShip.tick();
+            }
+            boolean cloakOffNoPower = !cloakShip.isCloaked();
+            failed |= check(lines, "v24_ship_cloak", cloakedOn && drained && cloakOffNoPower,
+                    "Cloak on=" + cloakedOn + ", mounted=" + cloakMounted + ", passengers=" + passengersBefore + ", controlling=" + controlling
+                            + ", ZPM charge " + chargeBefore + " -> " + chargeAfter
+                            + " after 1 second, cloak off with no ZPM charge=" + cloakOffNoPower + ".");
+            player.stopRiding();
+            cloakShip.remove(net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            player.getInventory().clearContent();
+
+            // 5. Ship cabins keep players safe on no-air worlds (Ad Astra bridge and independent fallback).
+            boolean moonNoAir = com.chevron.mod.compat.AdAstraCompat.isNoAirDimension(
+                    net.minecraft.resources.ResourceLocation.parse("ad_astra:moon"));
+            boolean endNoAir = com.chevron.mod.compat.AdAstraCompat.isNoAirDimension(
+                    net.minecraft.resources.ResourceLocation.parse("minecraft:the_end"));
+            boolean overAir = com.chevron.mod.compat.AdAstraCompat.isNoAirDimension(
+                    net.minecraft.resources.ResourceLocation.parse("minecraft:overworld"));
+            player.setAirSupply(10);
+            boolean airSafe = com.chevron.mod.compat.AdAstraCompat.cabinLifeSupport(player)
+                    && player.getAirSupply() == player.getMaxAirSupply();
+            boolean cabinOk = moonNoAir && endNoAir && !overAir && airSafe;
+            failed |= check(lines, "v24_ship_cabin_safety", cabinOk,
+                    "No-air check: ad_astra:moon=" + moonNoAir + ", minecraft:the_end=" + endNoAir
+                            + ", overworld=" + overAir + ", cabin keeps full air=" + airSafe
+                            + " (Ad Astra loaded=" + com.chevron.mod.compat.AdAstraCompat.isLoaded() + ").");
+
+            // 6. Ancient and Goa'uld ring styles, Ring Panel and Ring Remote exist with looks and sounds.
+            BlockPos rBase = work.offset(12, 0, -10);
+            level.setBlock(rBase, ModBlocks.ANCIENT_RINGS.get().defaultBlockState(), 3);
+            BlockPos rB = rBase.offset(4, 0, 0);
+            level.setBlock(rB, ModBlocks.GOAULD_RINGS.get().defaultBlockState(), 3);
+            BlockPos rPanel = rBase.offset(0, 0, 2);
+            level.setBlock(rPanel, ModBlocks.RING_PANEL.get().defaultBlockState(), 3);
+            boolean stylesOk = false;
+            try (var s1 = SelfTest.class.getResourceAsStream("/assets/chevron/sounds/rings_ancient.ogg");
+                 var s2 = SelfTest.class.getResourceAsStream("/assets/chevron/sounds/rings_goauld.ogg")) {
+                stylesOk = s1 != null && s2 != null;
+            }
+            com.chevron.mod.block.entity.TransportRingsBlockEntity ringsA =
+                    (com.chevron.mod.block.entity.TransportRingsBlockEntity) level.getBlockEntity(rBase);
+            com.chevron.mod.block.entity.TransportRingsBlockEntity ringsB =
+                    (com.chevron.mod.block.entity.TransportRingsBlockEntity) level.getBlockEntity(rB);
+            boolean styles = ringsA != null && ringsB != null
+                    && ringsA.style() == com.chevron.mod.block.TransportRingsBlock.RingStyle.ANCIENT
+                    && ringsB.style() == com.chevron.mod.block.TransportRingsBlock.RingStyle.GOAULD
+                    && com.chevron.mod.registry.ModSounds.RINGS_ANCIENT.get() != com.chevron.mod.registry.ModSounds.RINGS_GOAULD.get()
+                    && ModBlocks.RING_PANEL.get().asItem() == ModItems.RING_PANEL.get()
+                    && ModItems.RING_REMOTE.get() instanceof com.chevron.mod.item.RingRemoteItem;
+            failed |= check(lines, "v24_ring_styles_assets", styles && stylesOk,
+                    "Ring styles: A=" + (ringsA == null ? "none" : ringsA.style())
+                            + ", B=" + (ringsB == null ? "none" : ringsB.style())
+                            + ", separate sounds present=" + stylesOk + ", Ring Panel and Ring Remote present=" + styles + ".");
+
+            // 7. Ring link limit and access list.
+            boolean ringAccessOk = false;
+            if (ringsA != null && ringsB != null) {
+                BlockPos rC = rBase.offset(8, 0, 0);
+                level.setBlock(rC, ModBlocks.TRANSPORT_RINGS.get().defaultBlockState(), 3);
+                com.chevron.mod.ChevronConfig.RINGS_LINK_LIMIT.set(1);
+                ringsA.setOwner("V24Tester");
+                FakePlayer guest = fakePlayer(level, "00000000-0000-0000-0000-0000000000a5", "RingGuest");
+                FakePlayer stranger = fakePlayer(level, "00000000-0000-0000-0000-0000000000a6", "RingStranger");
+                boolean control = ringsA.canControl(player) && !ringsA.canControl(stranger);
+                ringsA.addGuest("RingGuest");
+                boolean guestUse = ringsA.canUse(guest) && !ringsA.canUse(stranger) && ringsA.canUse(player);
+                ringsA.removeGuest("RingGuest");
+                boolean publicAfter = ringsA.canUse(stranger);
+                boolean linkOne = ringsA.linkTo(rB) && !ringsA.linkTo(rC) && ringsA.isLinkedTo(rB);
+                ringsA.unlink(rB);
+                boolean linkTwo = ringsA.linkTo(rC) && ringsA.isLinkedTo(rC);
+                ringsA.unlink(rC);
+                ringsA.linkTo(rB);
+                ringAccessOk = control && guestUse && publicAfter && linkOne && linkTwo;
+                failed |= check(lines, "v24_ring_access_link_limit", ringAccessOk,
+                        "Owner control=" + control + ", guest allowed and stranger denied=" + guestUse
+                                + ", public after guest removed=" + publicAfter + ", link limit 1 blocks second link="
+                                + linkOne + ", unlink allows new link=" + linkTwo + ".");
+            }
+
+            // 8. Ring transport moves entities between the Ancient and Goa'uld rings.
+            boolean ringMoveOk = false;
+            if (ringsA != null && ringsB != null) {
+                ringsA.getEnergyStorage().setEnergy(com.chevron.mod.ChevronConfig.RINGS_TELEPORT_COST.get());
+                boolean started = ringsA.start();
+                String linksBefore = ringsA.links().toString();
+                net.minecraft.world.entity.item.ItemEntity cargo = new net.minecraft.world.entity.item.ItemEntity(
+                        level, rBase.getX() + 0.5, rBase.getY() + 1.0, rBase.getZ() + 0.5,
+                        new ItemStack(net.minecraft.world.item.Items.DIRT, 1));
+                cargo.setNoPickUpDelay();
+                level.addFreshEntity(cargo);
+                for (int i = 0; i < com.chevron.mod.block.entity.TransportRingsBlockEntity.CHARGE_TICKS + 2; i++) {
+                    com.chevron.mod.block.entity.TransportRingsBlockEntity.tick(level, rBase,
+                            level.getBlockState(rBase), ringsA);
+                }
+                boolean ringsStillActive = ringsA.isActive();
+                ringMoveOk = started && cargo.level() == level
+                        && Math.abs(cargo.getX() - (rB.getX() + 0.5)) < 0.6
+                        && Math.abs(cargo.getZ() - (rB.getZ() + 0.5)) < 0.6;
+                failed |= check(lines, "v24_ring_transport", ringMoveOk,
+                        "Ancient ring to Goa'uld ring: started=" + started + ", links=" + linksBefore
+                                + ", activeAfter=" + ringsStillActive
+                                + ", cargo at " + cargo.level().dimension().location()
+                                + " x=" + String.format("%.1f", cargo.getX()) + " z=" + String.format("%.1f", cargo.getZ())
+                                + " target=" + rB.toShortString() + ".");
+                cargo.discard();
+            }
+
+            // 9. Optional glyph-address dialing mode and Ring Remote stored address.
+            boolean glyphOk = false;
+            if (ringsA != null && ringsB != null) {
+                com.chevron.mod.ChevronConfig.RINGS_GLYPH_DIALING.set(true);
+                ItemStack remote = new ItemStack(ModItems.RING_REMOTE.get());
+                com.chevron.mod.item.RingRemoteItem.setStoredAddress(remote, ringsB.ringAddress());
+                boolean stored = ringsB.ringAddress().equals(com.chevron.mod.item.RingRemoteItem.getStoredAddress(remote));
+                boolean plainFails = !ringsA.start();
+                boolean badFails = !ringsA.startWithAddress("ZZZ-ZZZ");
+                boolean startsWithAddress = ringsA.startWithAddress(ringsB.ringAddress());
+                net.minecraft.world.entity.item.ItemEntity cargo = new net.minecraft.world.entity.item.ItemEntity(
+                        level, rBase.getX() + 0.5, rBase.getY() + 1.0, rBase.getZ() + 0.5,
+                        new ItemStack(net.minecraft.world.item.Items.DIRT, 1));
+                cargo.setNoPickUpDelay();
+                level.addFreshEntity(cargo);
+                for (int i = 0; i < com.chevron.mod.block.entity.TransportRingsBlockEntity.CHARGE_TICKS + 2; i++) {
+                    com.chevron.mod.block.entity.TransportRingsBlockEntity.tick(level, rBase,
+                            level.getBlockState(rBase), ringsA);
+                }
+                boolean moved = Math.abs(cargo.getX() - (rB.getX() + 0.5)) < 0.6;
+                cargo.discard();
+                glyphOk = stored && plainFails && badFails && startsWithAddress && moved;
+                failed |= check(lines, "v24_ring_glyph_mode", glyphOk,
+                        "Glyph mode: stored address=" + stored + ", plain use fails=" + plainFails
+                                + ", bad address fails=" + badFails + ", good address starts=" + startsWithAddress
+                                + ", entity moved=" + moved + ".");
+            }
+
+            // 10. Dimensional module allows a cross-dimension ring pair.
+            boolean dimOk = false;
+            if (ringsA != null && ringsB != null) {
+                com.chevron.mod.ChevronConfig.RINGS_GLYPH_DIALING.set(false);
+                BlockPos rD = rBase.offset(0, 0, 10);
+                level.setBlock(rD, ModBlocks.TRANSPORT_RINGS.get().defaultBlockState(), 3);
+                com.chevron.mod.block.entity.TransportRingsBlockEntity ringsD =
+                        (com.chevron.mod.block.entity.TransportRingsBlockEntity) level.getBlockEntity(rD);
+                BlockPos abydosRingPos = abydosPos.offset(24, 0, 24);
+                for (int dx = -2; dx <= 2; dx++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        abydos.setBlock(abydosRingPos.offset(dx, 0, dz), Blocks.STONE.defaultBlockState(), 3);
+                    }
+                }
+                abydos.setBlock(abydosRingPos, ModBlocks.ANCIENT_RINGS.get().defaultBlockState(), 3);
+                abydos.setBlock(abydosRingPos.above(1), Blocks.AIR.defaultBlockState(), 3);
+                abydos.setBlock(abydosRingPos.above(2), Blocks.AIR.defaultBlockState(), 3);
+                com.chevron.mod.block.entity.TransportRingsBlockEntity ringsAbydos =
+                        (com.chevron.mod.block.entity.TransportRingsBlockEntity) abydos.getBlockEntity(abydosRingPos);
+                boolean noModuleRejected = ringsD != null && ringsAbydos != null
+                        && !ringsD.linkAcrossDimensions(abydos, abydosRingPos);
+                player.getInventory().clearContent();
+                player.getInventory().selected = 0;
+                if (ringsAbydos != null) {
+                    player.getInventory().setItem(0, new ItemStack(ModItems.RING_DIMENSIONAL_MODULE.get()));
+                    player.getInventory().getItem(0).useOn(new net.minecraft.world.item.context.UseOnContext(
+                            abydos, player, InteractionHand.MAIN_HAND, player.getInventory().getItem(0),
+                            new BlockHitResult(Vec3.atCenterOf(abydosRingPos), Direction.UP, abydosRingPos, false)));
+                }
+                if (ringsD != null) {
+                    ringsD.setDimensionalModule(true);
+                }
+                boolean moduleInstalled = ringsAbydos != null && ringsAbydos.hasDimensionalModule();
+                boolean linkedCross = ringsD != null && ringsAbydos != null
+                        && ringsD.linkAcrossDimensions(abydos, abydosRingPos);
+                boolean started = ringsD != null && ringsD.start();
+                net.minecraft.world.entity.item.ItemEntity cargo = new net.minecraft.world.entity.item.ItemEntity(
+                        level, rD.getX() + 0.5, rD.getY() + 1.0, rD.getZ() + 0.5,
+                        new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 1));
+                cargo.setNoPickUpDelay();
+                level.addFreshEntity(cargo);
+                for (int i = 0; i < com.chevron.mod.block.entity.TransportRingsBlockEntity.CHARGE_TICKS + 2; i++) {
+                    com.chevron.mod.block.entity.TransportRingsBlockEntity.tick(level, rD,
+                            level.getBlockState(rD), ringsD);
+                }
+                boolean moved = cargo.isRemoved() && cargo.getRemovalReason()
+                        == net.minecraft.world.entity.Entity.RemovalReason.CHANGED_DIMENSION;
+                dimOk = noModuleRejected && moduleInstalled && linkedCross && started && moved;
+                failed |= check(lines, "v24_ring_dimensional_module", dimOk,
+                        "Dimensional module: link without module rejected=" + noModuleRejected
+                                + ", installed by item=" + moduleInstalled + ", cross-dimension link=" + linkedCross
+                                + ", started=" + started + ", cargo changed dimension=" + moved + ".");
+            }
+
+            // 11. Supergate multiblock: configurable frame ring around the core with 9 chevrons.
+            BlockPos sgPos = work.offset(70, 0, 0);
+            level.setBlock(sgPos, ModBlocks.SUPERGATE.get().defaultBlockState()
+                    .setValue(StargateBlock.FACING, Direction.NORTH), 3);
+            GateSavedData.get(level).register(level.dimension(), sgPos);
+            StargateBlockEntity supergate = (StargateBlockEntity) level.getBlockEntity(sgPos);
+            supergate.installIris(2);
+            supergate.setIrisOpenness(15);
+            supergate.setShieldActive(false);
+            player.getInventory().clearContent();
+            boolean incompleteRejected = "message.chevron.supergate_incomplete".equals(
+                    supergate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                            com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player));
+            int frameBlocks = com.chevron.mod.gate.Supergate.buildFrame(level, sgPos, Direction.NORTH);
+            boolean complete = com.chevron.mod.gate.Supergate.isComplete(level, sgPos);
+            boolean frameShape = frameBlocks == com.chevron.mod.gate.Supergate.frameBlockCount()
+                    && frameBlocks == 8 * com.chevron.mod.gate.Supergate.radius();
+            boolean nineOnly = "message.chevron.supergate_nine_only".equals(
+                    supergate.startDial(com.chevron.mod.gate.GateAddresses.ABYDOS,
+                            com.chevron.mod.gate.GateAddresses.ABYDOS.symbols(), player));
+            boolean sgBase = incompleteRejected && complete && frameShape && nineOnly;
+            failed |= check(lines, "v24_supergate_multiblock", sgBase,
+                    "Supergate core with radius " + com.chevron.mod.gate.Supergate.radius()
+                            + ": incomplete frame rejected=" + incompleteRejected + ", frame blocks=" + frameBlocks
+                            + " (expected " + com.chevron.mod.gate.Supergate.frameBlockCount() + "), complete=" + complete
+                            + ", 7-symbol address rejected=" + nineOnly + ".");
+
+            // 12. Supergate needs a ZPM, drains the configured cost and dials a 9-chevron address.
+            ServerLevel destiny = server.getLevel(com.chevron.mod.gate.Destiny.DIMENSION);
+            BlockPos destinyPos = com.chevron.mod.gate.Destiny.ensureGate(destiny);
+            if (destiny.getBlockEntity(destinyPos) instanceof StargateBlockEntity destinyGate) {
+                if (destinyGate.getState() != GateState.IDLE) {
+                    destinyGate.close(true, false);
+                }
+                destinyGate.setShieldActive(false);
+                destinyGate.installIris(2);
+                destinyGate.setIrisOpenness(15);
+            }
+            boolean noZpmRejected = "message.chevron.supergate_zpm_required".equals(
+                    supergate.startDial(com.chevron.mod.gate.GateAddresses.DESTINY,
+                            com.chevron.mod.gate.GateAddresses.DESTINY.symbols(), player));
+            ItemStack superZpm = new ItemStack(ModItems.ZPM.get());
+            superZpm.setDamageValue(0);
+            player.getInventory().setItem(0, superZpm);
+            boolean zpmStart = noZpmRejected && supergate.startDial(com.chevron.mod.gate.GateAddresses.DESTINY,
+                    com.chevron.mod.gate.GateAddresses.DESTINY.symbols(), player) == null;
+            int superCharge = ZpmItem.getCharge(player.getInventory().getItem(0));
+            boolean costPaid = superCharge == ZpmItem.MAX_CHARGE - com.chevron.mod.ChevronConfig.SUPERGATE_ZPM_COST.get();
+            StargateBlockEntity destinyGate = (StargateBlockEntity) destiny.getBlockEntity(destinyPos);
+            for (int i = 0; i < 600 && (supergate.getState() != GateState.ACTIVE
+                    || destinyGate.getState() != GateState.ACTIVE); i++) {
+                tickGateV24(level, sgPos, supergate);
+                tickGateV24(destiny, destinyPos, destinyGate);
+            }
+            boolean open = supergate.getState() == GateState.ACTIVE && destinyGate.getState() == GateState.ACTIVE;
+            boolean zpmOk = noZpmRejected && zpmStart && costPaid && open;
+            failed |= check(lines, "v24_supergate_zpm_nine", zpmOk,
+                    "Supergate 9-chevron ZPM dial: no ZPM rejected=" + noZpmRejected + ", dial started=" + zpmStart
+                            + ", ZPM charge after=" + superCharge + " (expected "
+                            + (ZpmItem.MAX_CHARGE - com.chevron.mod.ChevronConfig.SUPERGATE_ZPM_COST.get()) + "), open=" + open + ".");
+
+            // 13. Supergate passes a ship through its larger horizon and closes slowly.
+            com.chevron.mod.entity.ShipEntity superShip = ModEntities.SHIP.get().create(level);
+            superShip.setKind(com.chevron.mod.entity.ShipKind.PUDDLE_JUMPER);
+            superShip.setPos(sgPos.getX() + 3.5, sgPos.getY() + 1.0, sgPos.getZ() - 0.4);
+            level.addFreshEntity(superShip);
+            player.stopRiding();
+            player.teleportTo(level, sgPos.getX() + 3.5, sgPos.getY() + 1.0, sgPos.getZ() - 0.4, 0.0F, 0.0F);
+            mountV24(superShip, player);
+            boolean superShipMoved = open && com.chevron.mod.gate.GateTravel.tryShipTravel(superShip, level);
+            int shipsAtDestiny = destiny.getEntitiesOfClass(com.chevron.mod.entity.ShipEntity.class,
+                    new AABB(destinyPos).inflate(24.0)).size();
+            boolean shipArrived = superShip.isRemoved() && shipsAtDestiny > 0 && player.level() == destiny;
+            player.stopRiding();
+            supergate.close(true, true);
+            boolean slowStarted = supergate.getState() == GateState.ACTIVE
+                    && supergate.getSlowCloseTicks() > 0;
+            int slowStartedTicks = supergate.getSlowCloseTicks();
+            int slowTicks = com.chevron.mod.ChevronConfig.SUPERGATE_CLOSE_TICKS.get();
+            for (int i = 0; i < slowTicks + 5 && supergate.getState() != GateState.IDLE; i++) {
+                tickGateV24(level, sgPos, supergate);
+            }
+            boolean closedSlow = supergate.getState() == GateState.IDLE;
+            boolean slowOk = superShipMoved && shipArrived && slowStarted && closedSlow;
+            failed |= check(lines, "v24_supergate_ship_slow_close", slowOk,
+                    "Supergate ship at side offset 3: moved=" + superShipMoved + ", arrived in Destiny=" + shipArrived
+                            + ", close started slow=" + slowStarted + " with ticks=" + slowStartedTicks
+                            + " (config " + slowTicks + "), closed after countdown=" + closedSlow + ".");
+            if (destinyGate.getState() != GateState.IDLE) {
+                destinyGate.close(true, false);
+            }
+            if (superShip.level() != level) {
+                superShip.remove(net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            }
+        } catch (Throwable error) {
+            failed |= check(lines, "v24_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
+        } finally {
+            com.chevron.mod.ChevronConfig.RINGS_LINK_LIMIT.set(oldLinkLimit);
+            com.chevron.mod.ChevronConfig.RINGS_GLYPH_DIALING.set(oldGlyph);
+            player.stopRiding();
+            player.getInventory().clearContent();
+        }
+        return failed;
+    }
+
     private static StargateBlockEntity gateAtLevel(ServerLevel level) {
         if (level == null) {
             return null;
@@ -2406,6 +2839,33 @@ public final class SelfTest {
     private static void closeIfOpen(StargateBlockEntity gate) {
         if (gate.getState() != GateState.IDLE) {
             gate.close(false, false);
+        }
+    }
+
+    /** FakePlayer for the v0.24 checks that can move between levels without a network connection. */
+    private static final class TestTeleportPlayer extends FakePlayer {
+        TestTeleportPlayer(ServerLevel level, com.mojang.authlib.GameProfile profile) {
+            super(level, profile);
+        }
+
+        @Override
+        public void teleportTo(ServerLevel target, double x, double y, double z, float yaw, float pitch) {
+            teleportTo(target, x, y, z, java.util.Set.of(), yaw, pitch);
+        }
+
+        @Override
+        public boolean teleportTo(ServerLevel target, double x, double y, double z,
+                                  java.util.Set<net.minecraft.world.entity.RelativeMovement> relative,
+                                  float yaw, float pitch) {
+            if (target != level()) {
+                setServerLevel(target);
+            }
+            setPos(x, y, z);
+            setYRot(yaw);
+            setXRot(pitch);
+            setYHeadRot(yaw);
+            setDeltaMovement(Vec3.ZERO);
+            return true;
         }
     }
 

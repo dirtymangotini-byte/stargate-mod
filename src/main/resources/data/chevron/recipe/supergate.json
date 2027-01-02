@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AEA",
+    "ECE",
+    "AXA"
+  ],
+  "key": {
+    "A": {
+      "item": "chevron:naquadria_alloy"
+    },
+    "E": {
+      "item": "chevron:naquadah_plate"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "X": {
+      "item": "chevron:supergate_frame"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:supergate"
+  }
+}

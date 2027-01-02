@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "chevron:trinium_plate"
+    },
+    "C": {
+      "item": "chevron:naquadria_alloy"
+    }
+  },
+  "result": {
+    "count": 8,
+    "id": "chevron:supergate_frame"
+  }
+}

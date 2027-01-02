@@ -243,6 +243,20 @@ public final class ModItems {
     public static final DeferredItem<com.chevron.mod.item.ShieldBypassItem> SHIELD_BYPASS = ITEMS.register("shield_bypass",
             () -> new com.chevron.mod.item.ShieldBypassItem(new Item.Properties().stacksTo(1)));
 
+    // ---- v0.24.0: transit, rings and supergates ----
+    public static final DeferredItem<BlockItem> SUPERGATE = ITEMS.registerSimpleBlockItem("supergate", ModBlocks.SUPERGATE);
+    public static final DeferredItem<BlockItem> SUPERGATE_FRAME = ITEMS.registerSimpleBlockItem("supergate_frame", ModBlocks.SUPERGATE_FRAME);
+    public static final DeferredItem<BlockItem> ANCIENT_RINGS = ITEMS.registerSimpleBlockItem("ancient_rings", ModBlocks.ANCIENT_RINGS);
+    public static final DeferredItem<BlockItem> GOAULD_RINGS = ITEMS.registerSimpleBlockItem("goauld_rings", ModBlocks.GOAULD_RINGS);
+    public static final DeferredItem<BlockItem> RING_PANEL = ITEMS.registerSimpleBlockItem("ring_panel", ModBlocks.RING_PANEL);
+    public static final DeferredItem<BlockItem> PUDDLE_JUMPER_DHD = ITEMS.registerSimpleBlockItem("puddle_jumper_dhd", ModBlocks.PUDDLE_JUMPER_DHD);
+    public static final DeferredItem<com.chevron.mod.item.RingRemoteItem> RING_REMOTE = ITEMS.register("ring_remote",
+            () -> new com.chevron.mod.item.RingRemoteItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.chevron.mod.item.RingDimensionalModuleItem> RING_DIMENSIONAL_MODULE = ITEMS.register("ring_dimensional_module",
+            () -> new com.chevron.mod.item.RingDimensionalModuleItem(new Item.Properties().stacksTo(4)));
+    public static final DeferredItem<com.chevron.mod.item.ShipCloakItem> SHIP_CLOAK = ITEMS.register("ship_cloak",
+            () -> new com.chevron.mod.item.ShipCloakItem(new Item.Properties().stacksTo(1)));
+
     private ModItems() {
     }
 }

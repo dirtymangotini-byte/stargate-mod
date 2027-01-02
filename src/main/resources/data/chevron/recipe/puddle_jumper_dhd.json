@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "chevron:dhd"
+    },
+    {
+      "item": "chevron:naquadah_plate"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:puddle_jumper_dhd"
+  }
+}

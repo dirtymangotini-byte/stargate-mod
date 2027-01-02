@@ -23,7 +23,7 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("stargate", () -> BlockEntityType.Builder
                     .of(StargateBlockEntity::new, ModBlocks.STARGATE.get(), ModBlocks.PEGASUS_STARGATE.get(),
                             ModBlocks.UNIVERSE_STARGATE.get(), ModBlocks.TOLLAN_STARGATE.get(),
-                            ModBlocks.CLASSIC_STARGATE.get(), ModBlocks.ORLIN_GATE.get())
+                            ModBlocks.CLASSIC_STARGATE.get(), ModBlocks.ORLIN_GATE.get(), ModBlocks.SUPERGATE.get())
                     .build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CityShieldBlockEntity>> CITY_SHIELD_CORE =
@@ -48,7 +48,8 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransportRingsBlockEntity>> TRANSPORT_RINGS =
             BLOCK_ENTITIES.register("transport_rings", () -> BlockEntityType.Builder
-                    .of(TransportRingsBlockEntity::new, ModBlocks.TRANSPORT_RINGS.get())
+                    .of(TransportRingsBlockEntity::new, ModBlocks.TRANSPORT_RINGS.get(), ModBlocks.ANCIENT_RINGS.get(),
+                            ModBlocks.GOAULD_RINGS.get())
                     .build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DialingComputerBlockEntity>> DIALING_COMPUTER =
@@ -63,7 +64,7 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DhdBlockEntity>> DHD =
     BLOCK_ENTITIES.register("dhd", () -> BlockEntityType.Builder
-            .of(DhdBlockEntity::new, ModBlocks.DHD.get())
+            .of(DhdBlockEntity::new, ModBlocks.DHD.get(), ModBlocks.PUDDLE_JUMPER_DHD.get())
             .build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.chevron.mod.block.entity.LiquidizerBlockEntity>> LIQUIDIZER =

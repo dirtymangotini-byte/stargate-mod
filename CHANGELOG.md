@@ -2,6 +2,24 @@
 
 All notable changes to Chevron are listed here. Releases use tags `v0.x.0`.
 
+## [v0.24.0] - 2027-01-02
+
+### Added
+- **Ships and vehicles through gates (Gap 14)**: any Chevron ship or another mod's vehicle (boats, minecarts, mod vehicles) with a player rider passes an open gate when its bounding box touches the event horizon; the ship and all riders arrive on the far side. Gate travel checks the destination shield and clears a landing area sized for the vehicle. New config: `puddleJumperDhdRange` (default 32), `shipCloakEnabled` (true) and `shipCloakChargePerSecond` (1 ZPM charge unit, 200 FE each).
+- **Puddle Jumper DHD**: new `puddle_jumper_dhd` block that reuses the DHD screen with a 32-block dial radius (normal DHD is 6 blocks), so it can dial from inside the ship.
+- **Ship cloak**: new `ship_cloak` module item. Use it on a ship to toggle cloak mode. A cloaked ship is hidden to a faint blue shimmer, hostile ship AI ignores it, and the cloak drains ZPM charge every second from the pilot's inventory; it turns off when no charged ZPM remains.
+- **Ship cabin safety**: `AdAstraCompat.isNoAirDimension` and `cabinLifeSupport` keep the pilot's air full in the ship cabin on no-air worlds (Ad Astra dimensions, the End and other airless paths). Cabin safety works with Ad Astra absent.
+- **Transport rings depth (Gap 16)**: new Ring Panel block and Ring Remote item (sneak-use on a ring stores its glyph address; use opens the nearest ring pairing screen). New Ancient and Goa'uld ring styles (`ancient_rings`, `goauld_rings`) with original textures and separate sounds (`rings_ancient`, `rings_goauld`). Link limit with an access list (owner, guests, operators) and a pairing screen with link/unlink buttons and guest add/remove. Optional glyph-address dialing via `ringsGlyphDialing` (default false) so basic use needs no address. A Ring Dimensional Module (`ring_dimensional_module`) installed on both rings lets a pair link and travel across dimensions. New config: `ringsLinkLimit` (4), `ringsGlyphDialing` (false).
+- **Supergates (Gap 13)**: new Supergate core block and frame block form a large square ring multiblock with configurable radius (`supergateRadius`, default 5 -> 40 frame blocks). It uses 9 chevrons only, pays `supergateZpmCost` (100 ZPM charge units) from a held ZPM or nearby ZPM hub, closes slowly over `supergateCloseTicks` (100), and passes ships through its larger event horizon. The gate reuse adds supergate bounds in `GateTravel` (`horizonHalfWidth`, `horizonHeight`, `prepareLanding` radius overload) and starves the frame check from `Supergate.isComplete`.
+- **Scope**: closes Gap 14 (ships and vehicles through gates), Gap 16 (transport rings depth) and Gap 13 (supergates) from `docs/stargate-mods-review.md`. All code, textures, models and sounds are new.
+
+### Tested
+- `./gradlew build` passes and makes `chevron-0.24.0.jar`.
+- `python3 tools/audit_registry.py` passes: 70 blocks, 154 items, 13 entities, 142 recipe results, 635 JSON files.
+- `tools/run_fe_selftest.sh` passes 106 of 106 checks (93 old + 13 new for v0.24.0): ship through gate with rider, boat through gate by bounding box, Puddle Jumper DHD range, ship cloak ZPM drain and no-power off, cabin no-air safety, ring styles/assets, link limit and access list, Ancient to Goa'uld transport, glyph mode and Ring Remote address, dimensional module cross-dimension travel, supergate multiblock, 9-chevron ZPM dial, and supergate ship pass with slow close.
+- `tools/run_client_test.sh` passes 328 of 328 checks with 102 screenshots (13 new checks including 5 screenshot checks for v0.24.0).
+- Gallery rebuilt at `docs/gallery.html`; site rebuilt at `docs/index.html`.
+
 ## [v0.23.0] - 2027-01-02
 
 ### Added

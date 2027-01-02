@@ -16,6 +16,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GATE_CLOSE = register("gate_close");
     public static final DeferredHolder<SoundEvent, SoundEvent> GATE_TRAVEL = register("gate_travel");
     public static final DeferredHolder<SoundEvent, SoundEvent> RINGS_TELEPORT = register("rings_teleport");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RINGS_ANCIENT = register("rings_ancient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RINGS_GOAULD = register("rings_goauld");
     public static final DeferredHolder<SoundEvent, SoundEvent> STAFF_FIRE = register("staff_fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> ZAT_FIRE = register("zat_fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> ZAT_DISINTEGRATE = register("zat_disintegrate");

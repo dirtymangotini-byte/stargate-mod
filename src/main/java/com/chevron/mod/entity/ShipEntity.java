@@ -50,6 +50,8 @@ public final class ShipEntity extends Entity {
             SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> SHIELD_FLASH =
             SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> CLOAK =
+            SynchedEntityData.defineId(ShipEntity.class, EntityDataSerializers.BOOLEAN);
     public static final int CARGO_SLOTS = 27;
     public static final int WEAPON_COOLDOWN_TICKS = 8;
     public static final float REPAIR_PER_HULL_BLOCK = 25.0F;
@@ -60,6 +62,7 @@ public final class ShipEntity extends Entity {
     private int engineSoundCooldown;
     private int shieldRegenCooldown;
     private int aiFireCooldown;
+    private int cloakDrainCounter;
     private boolean hostile;
 
     public ShipEntity(EntityType<? extends ShipEntity> type, Level level) {
@@ -193,6 +196,81 @@ public final class ShipEntity extends Entity {
         }
     }
 
+    public boolean isCloaked() {
+        return entityData.get(CLOAK);
+    }
+
+    public void setCloaked(boolean cloaked) {
+        entityData.set(CLOAK, cloaked);
+        if (!cloaked) {
+            cloakDrainCounter = 0;
+        }
+    }
+
+    /** Finds a ZPM with at least one charge unit in a player's inventory. */
+    @Nullable
+    private static ItemStack findZpm(Player player, int units) {
+        if (player == null) {
+            return null;
+        }
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(ModItems.ZPM.get()) && com.chevron.mod.item.ZpmItem.getCharge(stack) >= units) {
+                return stack;
+            }
+        }
+        ItemStack offhand = player.getOffhandItem();
+        if (offhand.is(ModItems.ZPM.get()) && com.chevron.mod.item.ZpmItem.getCharge(offhand) >= units) {
+            return offhand;
+        }
+        return null;
+    }
+
+    /** Optional cloak mode: toggles the cloak and uses ZPM charge as the power cost. */
+    public boolean toggleCloak(ServerPlayer pilot) {
+        if (!ChevronConfig.SHIP_CLOAK_ENABLED.get()) {
+            pilot.displayClientMessage(Component.translatable("message.chevron.ship_cloak_disabled"), true);
+            return false;
+        }
+        if (isCloaked()) {
+            setCloaked(false);
+            pilot.displayClientMessage(Component.translatable("message.chevron.ship_cloak_off"), true);
+            level().playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.6F, 1.2F);
+            return false;
+        }
+        int perSecond = ChevronConfig.SHIP_CLOAK_CHARGE_PER_SECOND.get();
+        if (findZpm(pilot, perSecond) == null) {
+            pilot.displayClientMessage(Component.translatable("message.chevron.ship_cloak_no_power"), true);
+            return false;
+        }
+        setCloaked(true);
+        pilot.displayClientMessage(Component.translatable("message.chevron.ship_cloak_on"), true);
+        level().playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.6F, 1.5F);
+        return true;
+    }
+
+    private void tickCloak() {
+        if (!isCloaked()) {
+            return;
+        }
+        Player pilot = getControllingPassenger() instanceof Player player ? player : null;
+        if (pilot == null) {
+            return;
+        }
+        cloakDrainCounter++;
+        if (cloakDrainCounter < 20) {
+            return;
+        }
+        cloakDrainCounter = 0;
+        int perSecond = ChevronConfig.SHIP_CLOAK_CHARGE_PER_SECOND.get();
+        ItemStack zpm = findZpm(pilot, perSecond);
+        if (zpm == null) {
+            setCloaked(false);
+            pilot.displayClientMessage(Component.translatable("message.chevron.ship_cloak_no_power"), true);
+            return;
+        }
+        com.chevron.mod.gate.GatePower.drainZpm(zpm, perSecond);
+    }
+
     /** Recharges the shield after the delay since the last hit. */
     public void tickShield() {
         if (shieldRegenCooldown > 0) {
@@ -239,7 +317,7 @@ public final class ShipEntity extends Entity {
         ShipEntity best = null;
         double bestDist = 32.0 * 32.0;
         for (ShipEntity other : level.getEntitiesOfClass(ShipEntity.class, getBoundingBox().inflate(32.0),
-                e -> e != this && e.isAlive() && e.getControllingPassenger() instanceof Player)) {
+                e -> e != this && e.isAlive() && !e.isCloaked() && e.getControllingPassenger() instanceof Player)) {
             double d = distanceToSqr(other);
             if (d < bestDist) {
                 bestDist = d;
@@ -285,6 +363,7 @@ public final class ShipEntity extends Entity {
         builder.define(HULL, 0.0F);
         builder.define(SHIELD, 0.0F);
         builder.define(SHIELD_FLASH, 0);
+        builder.define(CLOAK, false);
     }
 
     @Override
@@ -316,6 +395,12 @@ public final class ShipEntity extends Entity {
         }
         ItemStack held = player.getMainHandItem();
         if (!getPassengers().contains(player)) {
+            if (held.is(ModItems.SHIP_CLOAK.get())) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    toggleCloak(serverPlayer);
+                }
+                return InteractionResult.CONSUME;
+            }
             if (held.is(ModItems.SHIP_HULL.get())) {
                 if (repair(REPAIR_PER_HULL_BLOCK)) {
                     if (!player.getAbilities().instabuild) {
@@ -396,6 +481,7 @@ public final class ShipEntity extends Entity {
             engineSoundCooldown--;
         }
         tickShield();
+        tickCloak();
         com.chevron.mod.compat.AdAstraCompat.tickShipCabin(this);
         ShipKind kind = getKind();
         Player pilot = getControllingPassenger() instanceof Player player ? player : null;
@@ -500,6 +586,7 @@ public final class ShipEntity extends Entity {
             setShield(tag.getFloat("Shield"));
         }
         hostile = tag.getBoolean("Hostile");
+        setCloaked(tag.getBoolean("Cloaked"));
         shieldRegenCooldown = tag.getInt("ShieldRegenCooldown");
         if (level() != null && tag.contains("Cargo", 9)) {
             cargo.fromTag(tag.getList("Cargo", 10), level().registryAccess());
@@ -513,6 +600,7 @@ public final class ShipEntity extends Entity {
         tag.putFloat("Hull", getHull());
         tag.putFloat("Shield", getShield());
         tag.putBoolean("Hostile", hostile);
+        tag.putBoolean("Cloaked", isCloaked());
         tag.putInt("ShieldRegenCooldown", shieldRegenCooldown);
         tag.put("Cargo", cargo.createTag(level().registryAccess()));
     }

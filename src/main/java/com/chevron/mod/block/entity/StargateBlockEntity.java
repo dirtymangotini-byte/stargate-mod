@@ -88,6 +88,8 @@ public final class StargateBlockEntity extends BlockEntity {
     private boolean energyPayer;
     private boolean returnBlocked;
     private boolean outgoingOneWay;
+    private int slowCloseTicks = -1;
+    private boolean finishingSlowClose;
 
     public StargateBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STARGATE.get(), pos, state);
@@ -198,6 +200,18 @@ public final class StargateBlockEntity extends BlockEntity {
 
     private void tickActive(Level level) {
         activeTicks++;
+        if (slowCloseTicks >= 0) {
+            slowCloseTicks--;
+            if (slowCloseTicks <= 0) {
+                finishingSlowClose = true;
+                try {
+                    close(true, true);
+                } finally {
+                    finishingSlowClose = false;
+                }
+            }
+            return;
+        }
         if (energyPayer && sustainCost > 0 && level instanceof ServerLevel serverLevel) {
             if (!com.chevron.mod.gate.GateEnergy.paySustain(serverLevel, worldPosition, this)) {
                 if (serverLevel.getBlockEntity(worldPosition) == this) {
@@ -274,6 +288,14 @@ public final class StargateBlockEntity extends BlockEntity {
         if (!GateAddresses.validSymbols(symbols) || !address.matches(symbols)) {
             return symbols != null && symbols.length == 9
                     ? "message.chevron.invalid_nine_chevron" : "message.chevron.invalid_address";
+        }
+        if (isSupergate()) {
+            if (!com.chevron.mod.gate.Supergate.isComplete(serverLevel, worldPosition)) {
+                return "message.chevron.supergate_incomplete";
+            }
+            if (symbols.length != 9) {
+                return "message.chevron.supergate_nine_only";
+            }
         }
         if (state != GateState.IDLE) {
             return "message.chevron.gate_busy";
@@ -361,6 +383,12 @@ public final class StargateBlockEntity extends BlockEntity {
                     return "message.chevron.zpm_required";
                 }
                 hub.drawFe(neededFe);
+            }
+        }
+        if (isSupergate()) {
+            if (!com.chevron.mod.gate.GatePower.payZpmCost(dialler, serverLevel, worldPosition,
+                    ChevronConfig.SUPERGATE_ZPM_COST.get())) {
+                return "message.chevron.supergate_zpm_required";
             }
         }
         int dialCost = ChevronConfig.GATE_DIAL_FE_COST.get();
@@ -483,6 +511,13 @@ public final class StargateBlockEntity extends BlockEntity {
         if (state == GateState.IDLE) {
             return;
         }
+        if (isSupergate() && !finishingSlowClose && slowCloseTicks < 0 && state == GateState.ACTIVE) {
+            slowCloseTicks = Math.max(1, ChevronConfig.SUPERGATE_CLOSE_TICKS.get());
+            playSound(ModSounds.GATE_SHUTDOWN.get(), 1.0F, 0.6F);
+            syncNow = true;
+            setChanged();
+            return;
+        }
         boolean orlin = getBlockState().is(com.chevron.mod.registry.ModBlocks.ORLIN_GATE.get());
         BlockPos partnerPos = linkPos;
         ResourceKey<Level> partnerDim = linkDim;
@@ -532,6 +567,7 @@ public final class StargateBlockEntity extends BlockEntity {
         this.autoCloseTicks = 0;
         this.sustainCost = 0;
         this.energyPayer = false;
+        this.slowCloseTicks = -1;
         setLit(false);
         syncNow = true;
         setChanged();
@@ -847,6 +883,15 @@ public final class StargateBlockEntity extends BlockEntity {
         return used;
     }
 
+    /** True when this gate is the large supergate block. */
+    public boolean isSupergate() {
+        return getBlockState().is(com.chevron.mod.registry.ModBlocks.SUPERGATE.get());
+    }
+
+    public int getSlowCloseTicks() {
+        return slowCloseTicks;
+    }
+
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
@@ -880,6 +925,7 @@ public final class StargateBlockEntity extends BlockEntity {
         energyPayer = tag.getBoolean("EnergyPayer");
         returnBlocked = tag.getBoolean("ReturnBlocked");
         outgoingOneWay = tag.getBoolean("OutgoingOneWay");
+        slowCloseTicks = tag.contains("SlowCloseTicks") ? tag.getInt("SlowCloseTicks") : -1;
         if (tag.contains("LinkPos")) {
             linkPos = BlockPos.of(tag.getLong("LinkPos"));
         } else {
@@ -944,6 +990,7 @@ public final class StargateBlockEntity extends BlockEntity {
         tag.putBoolean("EnergyPayer", energyPayer);
         tag.putBoolean("ReturnBlocked", returnBlocked);
         tag.putBoolean("OutgoingOneWay", outgoingOneWay);
+        tag.putInt("SlowCloseTicks", slowCloseTicks);
         if (linkPos != null) {
             tag.putLong("LinkPos", linkPos.asLong());
         }

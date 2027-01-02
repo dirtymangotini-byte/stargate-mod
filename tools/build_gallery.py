@@ -112,6 +112,11 @@ CAPTIONS = {
     "v23_shield.png": ("Gate shield (v0.23.0)", "Gate shield raised by the shield emitter; dials and travel need a shield bypass transponder."),
     "v23_city_shield.png": ("City Shield Core (v0.23.0)", "City Shield Core with an owner, guest list and keep-chunk-loaded option."),
     "v23_items.png": ("Defence and interface items (v0.23.0)", "Inventory with iris basic and advanced emitters, GDO, transceiver, gate shield emitter, shield bypass, gate interface and city shield core."),
+    "v24_supergate.png": ("Supergate open (v0.24.0)", "The large Supergate frame multiblock with its 9-chevron core and open event horizon, built at the default radius 5 (40 frame blocks)."),
+    "v24_pj_dhd.png": ("Puddle Jumper DHD (v0.24.0)", "The Puddle Jumper DHD screen opened from 10 blocks away; its dial range is 32 blocks so it works from inside the ship."),
+    "v24_cloak.png": ("Ship cloak (v0.24.0)", "A normal Puddle Jumper next to a cloaked one, which is hidden to a faint blue shimmer and pays ZPM charge each second."),
+    "v24_rings.png": ("Ancient and Goa'uld rings (v0.24.0)", "Ancient rings, Goa'uld rings and the Ring Panel, with a Ring Remote holding an address and a Ring Dimensional Module in the hotbar."),
+    "v24_ring_screen.png": ("Transport Rings pairing screen (v0.24.0)", "The Ring Panel pairing screen with the linked ring row, owner, address, link limit, guest list and guest add/remove controls."),
 }
 
 ORDER = list(CAPTIONS.keys())

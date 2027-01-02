@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "chevron:naquadah_plate"
+    },
+    "C": {
+      "item": "chevron:control_crystal"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:ring_panel"
+  }
+}

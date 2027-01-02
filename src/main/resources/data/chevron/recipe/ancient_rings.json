@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "CIC",
+    " N "
+  ],
+  "key": {
+    "C": {
+      "item": "chevron:crystal"
+    },
+    "I": {
+      "item": "chevron:iris_plate"
+    },
+    "N": {
+      "item": "chevron:naquadah_alloy"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:ancient_rings"
+  }
+}

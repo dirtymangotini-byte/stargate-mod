@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "GIG",
+    " N "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "I": {
+      "item": "chevron:iris_plate"
+    },
+    "N": {
+      "item": "chevron:naquadah_alloy"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "chevron:goauld_rings"
+  }
+}

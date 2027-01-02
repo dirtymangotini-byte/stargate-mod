@@ -36,6 +36,12 @@
     "chevron:atlantis_light",
     "chevron:city_shield_core",
     "chevron:dialing_computer",
-    "chevron:power_relay"
+    "chevron:power_relay",
+    "chevron:supergate",
+    "chevron:supergate_frame",
+    "chevron:ancient_rings",
+    "chevron:goauld_rings",
+    "chevron:ring_panel",
+    "chevron:puddle_jumper_dhd"
   ]
 }

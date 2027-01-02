@@ -27,43 +27,62 @@ public final class AdAstraCompat {
         }
     }
 
-    /** True when the dimension is an Ad Astra space dimension with no breathable air. */
-    public static boolean isNoAirWorld(Level level) {
-        if (level == null) {
+    /** True when the dimension id names a space or no-air world (Ad Astra dimensions and their paths). */
+    public static boolean isNoAirDimension(ResourceLocation id) {
+        if (id == null) {
             return false;
         }
-        ResourceLocation id = level.dimension().location();
         String path = id.getPath().toLowerCase(Locale.ROOT);
         return id.getNamespace().equals("ad_astra") || (id.getNamespace().equals("minecraft") && path.equals("the_end"))
-                || path.contains("moon") || path.contains("mars") || path.contains("venus") || path.contains("orbit");
+                || path.contains("moon") || path.contains("mars") || path.contains("venus") || path.contains("orbit")
+                || path.contains("space") || path.contains("airless");
+    }
+
+    /** True when the dimension is an Ad Astra space dimension or another no-air world. */
+    public static boolean isNoAirWorld(Level level) {
+        return level != null && isNoAirDimension(level.dimension().location());
+    }
+
+    /** Keeps one cabin passenger safe: full air, no freezing damage. Returns true when applied. */
+    public static boolean cabinLifeSupport(ServerPlayer passenger) {
+        if (passenger == null) {
+            return false;
+        }
+        passenger.setAirSupply(passenger.getMaxAirSupply());
+        passenger.setTicksFrozen(0);
+        return true;
     }
 
     /**
-     * Keeps ship cabin passengers safe on a no-air world when Ad Astra is loaded.
+     * Keeps ship cabin passengers safe on a no-air world. This builds on the Ad Astra bridge
+     * but also works when Ad Astra is absent, so closed ship cabins are always safe.
      * Returns true when life support was applied.
      */
     public static boolean protectCabin(ServerPlayer passenger, ShipEntity ship) {
-        if (!isLoaded() || passenger == null || ship == null || !(passenger.level() instanceof ServerLevel level)) {
+        if (passenger == null || ship == null || !(passenger.level() instanceof ServerLevel level)) {
             return false;
         }
         if (!isNoAirWorld(level)) {
             return false;
         }
         if (ship.getControllingPassenger() == passenger || ship.getPassengers().contains(passenger)) {
-            passenger.setAirSupply(passenger.getMaxAirSupply());
-            return true;
+            return cabinLifeSupport(passenger);
         }
         return false;
     }
 
     /** Applies cabin life support to every passenger of a ship. Returns how many were protected. */
     public static int tickShipCabin(ShipEntity ship) {
-        if (!isLoaded() || ship == null || !(ship.level() instanceof ServerLevel)) {
+        if (ship == null || !(ship.level() instanceof ServerLevel)) {
             return 0;
         }
         int protectedCount = 0;
         for (var passenger : ship.getPassengers()) {
             if (passenger instanceof ServerPlayer player && protectCabin(player, ship)) {
+                protectedCount++;
+            } else if (passenger instanceof net.minecraft.world.entity.player.Player player
+                    && isNoAirWorld(ship.level())) {
+                player.setAirSupply(player.getMaxAirSupply());
                 protectedCount++;
             }
         }

@@ -98,7 +98,7 @@ public final class DhdBlock extends HorizontalDirectionalBlock implements Entity
                 return InteractionResult.CONSUME;
             }
             BlockPos gatePos = DhdBlockEntity.linkedGate(serverPlayer.serverLevel(), pos,
-                    DhdBlockEntity.rangeAt(serverPlayer.serverLevel(), pos));
+                    DhdBlockEntity.dialRangeAt(serverPlayer.serverLevel(), pos));
             if (gatePos == null) {
                 serverPlayer.displayClientMessage(Component.translatable("message.chevron.no_gate_nearby"), true);
             } else {

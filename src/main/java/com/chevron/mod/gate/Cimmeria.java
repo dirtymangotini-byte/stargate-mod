@@ -41,6 +41,7 @@ public final class Cimmeria {
     public static BlockPos ensureGate(ServerLevel level) {
         BlockPos gatePos = GateTerrain.ensureGate(level, GATE_SITE, GATE_FACING, Blocks.GRASS_BLOCK, false);
         GateSites.ensure(level, GateSites.CIMMERIA, gatePos, GATE_FACING);
+        com.chevron.mod.world.WorldStructures.ensure(level, "cimmeria", gatePos, GATE_FACING);
         GateSavedData.get(level).register(level.dimension(), gatePos);
         return gatePos;
     }

@@ -64,6 +64,8 @@ public final class Chevron {
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.block.entity.CityShieldBlockEntity::onProjectileImpact);
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.worldgen.WorldGateSites::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(com.chevron.mod.registry.ModVillagers::onVillagerTrades);
+        NeoForge.EVENT_BUS.addListener(com.chevron.mod.world.WorldRules::onServerTick);
+        NeoForge.EVENT_BUS.addListener(com.chevron.mod.world.WorldRules::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(Chevron::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Chevron::onPlayerDrops);
         NeoForge.EVENT_BUS.addListener(Chevron::onPlayerRespawn);
@@ -132,6 +134,14 @@ public final class Chevron {
                 (type, level, reason, pos, random) -> true, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.ORI_PRIOR.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, reason, pos, random) -> level.getRawBrightness(pos, 0) < 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.PACK_BEAST.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> true, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.SAND_LIZARD.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> true, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.PYRAMID_WARDEN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getRawBrightness(pos, 0) < 12, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.ARENA_BOSS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> level.getRawBrightness(pos, 0) < 12, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onEntityAttributes(EntityAttributeCreationEvent event) {
@@ -145,5 +155,9 @@ public final class Chevron {
         event.put(ModEntities.WRAITH_QUEEN.get(), GoauldMobs.createAttributes(100.0, 8.0, 0.30).build());
         event.put(ModEntities.ASGARD.get(), AsgardEntity.createAttributes().build());
         event.put(ModEntities.ORI_PRIOR.get(), GoauldMobs.createAttributes(80.0, 6.0, 0.28).build());
+        event.put(ModEntities.PACK_BEAST.get(), com.chevron.mod.entity.PackBeastEntity.createAttributes().build());
+        event.put(ModEntities.SAND_LIZARD.get(), com.chevron.mod.entity.SandLizardEntity.createAttributes().build());
+        event.put(ModEntities.PYRAMID_WARDEN.get(), GoauldMobs.createAttributes(140.0, 9.0, 0.32).build());
+        event.put(ModEntities.ARENA_BOSS.get(), GoauldMobs.createAttributes(180.0, 10.0, 0.34).build());
     }
 }

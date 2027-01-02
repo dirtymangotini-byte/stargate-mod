@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "chevron:naquadah_ingot"
+    },
+    {
+      "item": "chevron:cartouche_page"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "chevron:galaxy_record"
+  }
+}

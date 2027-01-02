@@ -38,9 +38,35 @@ public final class ModVillagers {
                     ImmutableSet.of(), ImmutableSet.of(ModBlocks.CARTOUCHE.get()),
                     SoundEvents.VILLAGER_WORK_CARTOGRAPHER));
 
+    public static final DeferredHolder<PoiType, PoiType> TRAVELER_POI = POIS.register("traveler",
+            () -> new PoiType(ImmutableSet.of(ModBlocks.EGYPTIAN_BRAZIER.get().defaultBlockState()), 1, 1));
+
+    public static final DeferredHolder<VillagerProfession, VillagerProfession> TRAVELER = PROFESSIONS.register("traveler",
+            () -> new VillagerProfession("chevron:traveler",
+                    holder -> holder.is(TRAVELER_POI.getKey()),
+                    holder -> holder.is(TRAVELER_POI.getKey()),
+                    ImmutableSet.of(), ImmutableSet.of(ModBlocks.EGYPTIAN_BRAZIER.get()),
+                    SoundEvents.VILLAGER_WORK_CARTOGRAPHER));
+
     public static volatile int registeredTrades;
 
     public static void onVillagerTrades(VillagerTradesEvent event) {
+        if (event.getType() == TRAVELER.get()) {
+            List<VillagerTrades.ItemListing> t1 = event.getTrades().get(1);
+            List<VillagerTrades.ItemListing> t2 = event.getTrades().get(2);
+            t1.add((entity, random) -> new MerchantOffer(new ItemCost(Items.EMERALD, 7),
+                    AddressTabletItem.withAddress(com.chevron.mod.gate.GateAddresses.IGNIS.symbols(), "Ignis"), 3, 6, 0.05F));
+            t1.add((entity, random) -> new MerchantOffer(new ItemCost(Items.EMERALD, 7),
+                    AddressTabletItem.withAddress(com.chevron.mod.gate.GateAddresses.TEMPEST.symbols(), "Tempest"), 3, 6, 0.05F));
+            t1.add((entity, random) -> new MerchantOffer(new ItemCost(Items.EMERALD, 5),
+                    new ItemStack(ModItems.NOTEBOOK.get()), 6, 3, 0.05F));
+            t2.add((entity, random) -> new MerchantOffer(new ItemCost(Items.EMERALD, 12),
+                    new ItemStack(ModItems.GALAXY_RECORD.get()), 2, 10, 0.05F));
+            t2.add((entity, random) -> new MerchantOffer(new ItemCost(Items.EMERALD, 18),
+                    new ItemStack(ModItems.STAR_SHARD.get()), 3, 10, 0.05F));
+            registeredTrades = t1.size() + t2.size();
+            return;
+        }
         if (event.getType() != GATE_KEEPER.get()) {
             return;
         }

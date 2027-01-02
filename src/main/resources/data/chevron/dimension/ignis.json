@@ -1,0 +1,11 @@
+{
+  "type": "chevron:ignis",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:large_biomes",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "chevron:ignis_ash"
+    }
+  }
+}

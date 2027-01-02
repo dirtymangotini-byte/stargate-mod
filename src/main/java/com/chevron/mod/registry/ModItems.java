@@ -257,6 +257,21 @@ public final class ModItems {
     public static final DeferredItem<com.chevron.mod.item.ShipCloakItem> SHIP_CLOAK = ITEMS.register("ship_cloak",
             () -> new com.chevron.mod.item.ShipCloakItem(new Item.Properties().stacksTo(1)));
 
+    // ---- v0.25.0: worlds and life ----
+    public static final DeferredItem<BlockItem> IGNIS_TREASURE = ITEMS.registerSimpleBlockItem("ignis_treasure", ModBlocks.IGNIS_TREASURE);
+    public static final DeferredItem<Item> STAR_SHARD = ITEMS.register("star_shard",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<com.chevron.mod.item.GalaxyRecordItem> GALAXY_RECORD = ITEMS.register("galaxy_record",
+            () -> new com.chevron.mod.item.GalaxyRecordItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<DeferredSpawnEggItem> PACK_BEAST_SPAWN_EGG = ITEMS.register("pack_beast_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.PACK_BEAST, 0xc6a06a, 0x7e5a3c, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> SAND_LIZARD_SPAWN_EGG = ITEMS.register("sand_lizard_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.SAND_LIZARD, 0xc8924a, 0xda7034, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> PYRAMID_WARDEN_SPAWN_EGG = ITEMS.register("pyramid_warden_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.PYRAMID_WARDEN, 0xe8bc66, 0x5c4428, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> ARENA_BOSS_SPAWN_EGG = ITEMS.register("arena_boss_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.ARENA_BOSS, 0x4c3632, 0xbe3024, new Item.Properties()));
+
     private ModItems() {
     }
 }

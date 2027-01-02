@@ -117,6 +117,15 @@ CAPTIONS = {
     "v24_cloak.png": ("Ship cloak (v0.24.0)", "A normal Puddle Jumper next to a cloaked one, which is hidden to a faint blue shimmer and pays ZPM charge each second."),
     "v24_rings.png": ("Ancient and Goa'uld rings (v0.24.0)", "Ancient rings, Goa'uld rings and the Ring Panel, with a Ring Remote holding an address and a Ring Dimensional Module in the hotbar."),
     "v24_ring_screen.png": ("Transport Rings pairing screen (v0.24.0)", "The Ring Panel pairing screen with the linked ring row, owner, address, link limit, guest list and guest add/remove controls."),
+    "v25_world_landmarks.png": ("World landmark blocks (v0.25.0)", "Abydos sandstone and gold, Chulak deepslate, Atlantis floor, wall and light, Destiny hull, Celestis quartz, purpur and end rods in a row."),
+    "mob_pack_beast.png": ("Desert Pack Beast close-up (v0.25.0)", "Close-up of the passive feedable desert pack animal."),
+    "mob_sand_lizard.png": ("Sand Lizard close-up (v0.25.0)", "Close-up of the small passive feedable desert lizard."),
+    "mob_pyramid_warden.png": ("Pyramid Warden close-up (v0.25.0)", "Close-up of the unique Abydos landmark boss with crown and staff."),
+    "mob_arena_boss.png": ("Arena Champion close-up (v0.25.0)", "Close-up of the Chulak arena boss in black and gold armour with a red crest."),
+    "mob_gate_keeper.png": ("Gate-keeper close-up (v0.25.0)", "Close-up of the gate-keeper villager profession placed at world structures."),
+    "mob_traveler.png": ("Traveler close-up (v0.25.0)", "Close-up of the traveler villager profession with Stargate trades."),
+    "v25_rules_worlds.png": ("Rule worlds raid and hazard (v0.25.0)", "Ignis treasure taken: the world turns hostile, Jaffa raid and Tempest lightning strikes nearby."),
+    "v25_galaxy_record.png": ("Galaxy Record screen (v0.25.0)", "The readable Galaxy Record screen with gates used, treasures taken, System Lords angered and raids."),
 }
 
 ORDER = list(CAPTIONS.keys())

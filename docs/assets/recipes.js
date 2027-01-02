@@ -1209,6 +1209,32 @@ window.CHEVRON_RECIPES = [
   ]
  },
  {
+  "file": "galaxy_record",
+  "category": "Building blocks",
+  "resultName": "Galaxy Record",
+  "resultIcon": "assets/icons/items/galaxy_record.png",
+  "resultCount": 1,
+  "resultRaw": "galaxy_record",
+  "kind": "shapeless",
+  "cells": [
+   {
+    "raw": "minecraft:book",
+    "label": "Book",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "chevron:cartouche_page",
+    "label": "Cartouche Page",
+    "icon": "assets/icons/items/cartouche_page.png"
+   }
+  ]
+ },
+ {
   "file": "gate_camouflage",
   "category": "Building blocks",
   "resultName": "Gate Camouflage",
@@ -1935,6 +1961,62 @@ window.CHEVRON_RECIPES = [
     "raw": "chevron:refined_naquadah",
     "label": "Refined Naquadah",
     "icon": "assets/icons/items/refined_naquadah.png"
+   }
+  ]
+ },
+ {
+  "file": "ignis_treasure",
+  "category": "Building blocks",
+  "resultName": "Ignis Forge Treasure",
+  "resultIcon": "assets/icons/blocks/ignis_treasure.png",
+  "resultCount": 1,
+  "resultRaw": "ignis_treasure",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "minecraft:glowstone",
+    "label": "Glowstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:magma_cream",
+    "label": "Magma Cream",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:glowstone",
+    "label": "Glowstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:magma_cream",
+    "label": "Magma Cream",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:gilded_blackstone",
+    "label": "Gilded Blackstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:magma_cream",
+    "label": "Magma Cream",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:glowstone",
+    "label": "Glowstone",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:magma_cream",
+    "label": "Magma Cream",
+    "icon": null
+   },
+   {
+    "raw": "minecraft:glowstone",
+    "label": "Glowstone",
+    "icon": null
    }
   ]
  },
@@ -4650,6 +4732,62 @@ window.CHEVRON_RECIPES = [
    },
    null,
    null
+  ]
+ },
+ {
+  "file": "star_shard",
+  "category": "Building blocks",
+  "resultName": "Star Shard",
+  "resultIcon": "assets/icons/items/star_shard.png",
+  "resultCount": 2,
+  "resultRaw": "star_shard",
+  "kind": "shaped",
+  "cells": [
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   {
+    "raw": "chevron:crystal",
+    "label": "Naquadah Crystal",
+    "icon": "assets/icons/items/crystal.png"
+   },
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   },
+   {
+    "raw": "minecraft:gold_ingot",
+    "label": "Gold Ingot",
+    "icon": null
+   },
+   {
+    "raw": "chevron:naquadah_ingot",
+    "label": "Naquadah Ingot",
+    "icon": "assets/icons/items/naquadah_ingot.png"
+   }
   ]
  },
  {

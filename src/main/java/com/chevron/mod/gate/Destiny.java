@@ -41,6 +41,7 @@ public final class Destiny {
     public static BlockPos ensureGate(ServerLevel level) {
         BlockPos gatePos = GateTerrain.ensureGate(level, GATE_SITE, GATE_FACING, Blocks.DEEPSLATE_TILES, false);
         GateSites.ensure(level, GateSites.DESTINY, gatePos, GATE_FACING);
+        com.chevron.mod.world.WorldStructures.ensure(level, "destiny", gatePos, GATE_FACING);
         GateSavedData.get(level).register(level.dimension(), gatePos);
         return gatePos;
     }

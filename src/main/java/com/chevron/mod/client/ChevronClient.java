@@ -43,6 +43,10 @@ public final class ChevronClient {
         event.registerEntityRenderer(ModEntities.SHIP.get(), ShipRenderer::new);
         event.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new);
         event.registerEntityRenderer(ModEntities.GRENADE.get(), GrenadeRenderer::new);
+        event.registerEntityRenderer(ModEntities.PACK_BEAST.get(), context -> new CreatureRenderer<>(context, "pack_beast"));
+        event.registerEntityRenderer(ModEntities.SAND_LIZARD.get(), context -> new CreatureRenderer<>(context, "sand_lizard"));
+        event.registerEntityRenderer(ModEntities.PYRAMID_WARDEN.get(), context -> new CreatureRenderer<>(context, "pyramid_warden"));
+        event.registerEntityRenderer(ModEntities.ARENA_BOSS.get(), context -> new CreatureRenderer<>(context, "arena_boss"));
     }
 
     @SubscribeEvent

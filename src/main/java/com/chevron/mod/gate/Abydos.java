@@ -40,6 +40,7 @@ public final class Abydos {
     public static BlockPos ensureGate(ServerLevel level) {
         BlockPos gatePos = GateTerrain.ensureGate(level, GATE_SITE, GATE_FACING, ModBlocks.ABYDOS_SAND.get(), false);
         GateSites.ensure(level, GateSites.ABYDOS, gatePos, GATE_FACING);
+        com.chevron.mod.world.WorldStructures.ensure(level, "abydos", gatePos, GATE_FACING);
         GateSavedData.get(level).register(level.dimension(), gatePos);
         return gatePos;
     }

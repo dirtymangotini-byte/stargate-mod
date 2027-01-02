@@ -38,13 +38,18 @@ public final class GateAddresses {
             new int[]{1, 14, 26, 8, 33, 19, 5, 30, 22});
     public static final GateAddress OVERWORLD = new GateAddress("overworld", Level.OVERWORLD,
             new int[]{3, 17, 29, 9, 38, 12, 24});
+    // v0.25.0 rule worlds.
+    public static final GateAddress IGNIS = new GateAddress("ignis", com.chevron.mod.world.Ignis.DIMENSION,
+            new int[]{13, 35, 7, 28, 21, 2, 37});
+    public static final GateAddress TEMPEST = new GateAddress("tempest", com.chevron.mod.world.Tempest.DIMENSION,
+            new int[]{8, 31, 16, 36, 23, 4, 29});
 
     /** The show worlds a player starts without knowledge of. */
     public static final List<GateAddress> SHOW_WORLDS = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA,
             LANGARA, LANTEA, OTHALA, CELESTIS, DESTINY);
 
     public static final List<GateAddress> ALL = List.of(ABYDOS, CHULAK, DAKARA, CIMMERIA, LANGARA,
-            LANTEA, OTHALA, CELESTIS, DESTINY, OVERWORLD);
+            LANTEA, OTHALA, CELESTIS, DESTINY, OVERWORLD, IGNIS, TEMPEST);
 
     /** Gate worlds that unknown addresses can reach (Destiny stays nine-symbol only). */
     private static final ResourceKey<Level>[] UNKNOWN_WORLDS = GeneratedWorlds.UNKNOWN_WORLDS;
@@ -138,6 +143,8 @@ public final class GateAddresses {
             case "othala" -> "Othala";
             case "celestis" -> "Celestis";
             case "destiny" -> "Destiny";
+            case "ignis" -> "Ignis";
+            case "tempest" -> "Tempest";
             case "overworld" -> "Overworld";
             default -> id;
         };

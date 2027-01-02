@@ -181,6 +181,13 @@ public final class ModBlocks {
     public static final DeferredBlock<ShipCoreBlock> DAEDALUS_CORE = shipCore("daedalus_core", ShipKind.DAEDALUS);
 
     // ---- Pegasus / Atlantis ----
+    public static final DeferredBlock<Block> IGNIS_TREASURE = BLOCKS.register("ignis_treasure",
+            () -> new com.chevron.mod.block.IgnisTreasureBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(4.0F, 60.0F)
+                    .lightLevel(state -> 10)
+                    .sound(SoundType.METAL)));
+
     public static final DeferredBlock<Block> ATLANTIS_WALL = atlantisBlock("atlantis_wall", 4.0F, MapColor.COLOR_LIGHT_BLUE);
     public static final DeferredBlock<Block> ATLANTIS_FLOOR = atlantisBlock("atlantis_floor", 4.0F, MapColor.COLOR_GRAY);
 

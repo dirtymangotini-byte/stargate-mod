@@ -116,6 +116,35 @@ public final class ModEntities {
                     .clientTrackingRange(4)
                     .build("chevron:bullet"));
 
+    // ---- v0.25.0: worlds and life ----
+    public static final DeferredHolder<EntityType<?>, EntityType<com.chevron.mod.entity.PackBeastEntity>> PACK_BEAST =
+            ENTITY_TYPES.register("pack_beast", () -> EntityType.Builder
+                    .of(com.chevron.mod.entity.PackBeastEntity::new, MobCategory.CREATURE)
+                    .sized(1.1F, 2.1F)
+                    .clientTrackingRange(8)
+                    .build("chevron:pack_beast"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.chevron.mod.entity.SandLizardEntity>> SAND_LIZARD =
+            ENTITY_TYPES.register("sand_lizard", () -> EntityType.Builder
+                    .of(com.chevron.mod.entity.SandLizardEntity::new, MobCategory.CREATURE)
+                    .sized(0.8F, 0.4F)
+                    .clientTrackingRange(8)
+                    .build("chevron:sand_lizard"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.chevron.mod.entity.PyramidWardenEntity>> PYRAMID_WARDEN =
+            ENTITY_TYPES.register("pyramid_warden", () -> EntityType.Builder
+                    .of(com.chevron.mod.entity.PyramidWardenEntity::new, MobCategory.MONSTER)
+                    .sized(0.85F, 2.3F)
+                    .clientTrackingRange(10)
+                    .build("chevron:pyramid_warden"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.chevron.mod.entity.ArenaBossEntity>> ARENA_BOSS =
+            ENTITY_TYPES.register("arena_boss", () -> EntityType.Builder
+                    .of(com.chevron.mod.entity.ArenaBossEntity::new, MobCategory.MONSTER)
+                    .sized(0.95F, 2.4F)
+                    .clientTrackingRange(10)
+                    .build("chevron:arena_boss"));
+
     private ModEntities() {
     }
 }

@@ -160,6 +160,13 @@ public final class ModTabs {
                         output.accept(ModItems.RING_REMOTE.get());
                         output.accept(ModItems.RING_DIMENSIONAL_MODULE.get());
                         output.accept(ModItems.SHIP_CLOAK.get());
+                        output.accept(ModItems.IGNIS_TREASURE.get());
+                        output.accept(ModItems.STAR_SHARD.get());
+                        output.accept(ModItems.GALAXY_RECORD.get());
+                        output.accept(ModItems.PACK_BEAST_SPAWN_EGG.get());
+                        output.accept(ModItems.SAND_LIZARD_SPAWN_EGG.get());
+                        output.accept(ModItems.PYRAMID_WARDEN_SPAWN_EGG.get());
+                        output.accept(ModItems.ARENA_BOSS_SPAWN_EGG.get());
                     })
                     .build());
 

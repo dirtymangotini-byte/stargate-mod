@@ -4647,6 +4647,252 @@ public final class ClientSelfTest {
             }
             com.chevron.mod.ChevronConfig.RINGS_GLYPH_DIALING.set(false);
         }));
+
+        // ---- v0.25.0 worlds and life ----
+        featureSteps.add(serverStep("v25_scene_setup", server -> {
+            ServerLevel level = server.overworld();
+            for (int x = 28; x <= 74; x++) {
+                for (int z = 66; z <= 94; z++) {
+                    boolean lamp = (x - 28) % 7 == 0 && (z - 66) % 7 == 0;
+                    level.setBlock(new BlockPos(x, 119, z), lamp ? Blocks.SEA_LANTERN.defaultBlockState()
+                            : Blocks.STONE_BRICKS.defaultBlockState(), 3);
+                    for (int y = 120; y <= 128; y++) {
+                        level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                    }
+                }
+            }
+            level.setDayTime(6000L);
+            var daylight = level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT);
+            daylight.set(false, server);
+            for (int gx = 28; gx <= 56; gx += 4) {
+                for (int gz = 70; gz <= 88; gz += 4) {
+                    level.setBlock(new BlockPos(gx, 119, gz), Blocks.GLOWSTONE.defaultBlockState(), 3);
+                }
+            }
+            for (int gx = 30; gx <= 70; gx += 4) {
+                for (int gz = 70; gz <= 88; gz += 4) {
+                    level.setBlock(new BlockPos(gx, 123, gz), Blocks.LIGHT.defaultBlockState(), 3);
+                }
+            }
+            level.setBlock(new BlockPos(32, 120, 74), ModBlocks.ABYDOS_SANDSTONE.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(33, 120, 74), Blocks.GOLD_BLOCK.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(34, 120, 74), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(35, 120, 74), ModBlocks.ATLANTIS_FLOOR.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(36, 120, 74), ModBlocks.ATLANTIS_WALL.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(36, 121, 74), ModBlocks.ATLANTIS_WALL.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(37, 120, 74), ModBlocks.ATLANTIS_LIGHT.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(38, 120, 74), ModBlocks.SHIP_HULL.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(38, 121, 74), ModBlocks.SHIP_HULL.get().defaultBlockState(), 3);
+            level.setBlock(new BlockPos(39, 120, 74), Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(40, 120, 74), Blocks.QUARTZ_BLOCK.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(41, 120, 74), Blocks.PURPUR_PILLAR.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(42, 120, 74), Blocks.END_ROD.defaultBlockState(), 3);
+            spawnMob(level, ModEntities.PACK_BEAST.get(), 34.5, 120.0, 84.5);
+            spawnMob(level, ModEntities.SAND_LIZARD.get(), 37.0, 120.0, 84.5);
+            spawnMob(level, ModEntities.PYRAMID_WARDEN.get(), 41.0, 120.0, 84.5);
+            spawnMob(level, ModEntities.ARENA_BOSS.get(), 45.0, 120.0, 84.5);
+            spawnNpc(level, 49.5, 120.0, 84.5, com.chevron.mod.registry.ModVillagers.GATE_KEEPER);
+            spawnNpc(level, 53.5, 120.0, 84.5, com.chevron.mod.registry.ModVillagers.TRAVELER);
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.teleportTo(level, 37.0, 120.0, 70.5, 0.0F, 0.0F);
+            }
+        }));
+        featureSteps.add(pauseStep(7000));
+        featureSteps.add(serverStep("v25_light_refresh", server -> {
+            ServerLevel level = server.overworld();
+            level.setDayTime(6000L);
+            for (int gx = 30; gx <= 70; gx += 4) {
+                for (int gz = 70; gz <= 88; gz += 4) {
+                    level.setBlock(new BlockPos(gx, 123, gz), Blocks.LIGHT.defaultBlockState(), 3);
+                }
+            }
+            for (int mx : new int[]{34, 37, 41, 45, 49, 53}) {
+                level.setBlock(new BlockPos(mx, 123, 84), Blocks.LIGHT.defaultBlockState(), 3);
+                level.setBlock(new BlockPos(mx, 122, 86), Blocks.LIGHT.defaultBlockState(), 3);
+            }
+        }));
+        featureSteps.add(serverStep("v25_blocks_camera", server -> {
+            server.overworld().setDayTime(6000L);
+            placeCamera(server, 37.0, 120.0, 69.5, new Vec3(37.0, 121.0, 74.0));
+        }));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(clientStep("v25_blocks_hud", ClientSelfTest::clearHud));
+        featureSteps.add(pauseStep(1200));
+        featureSteps.add(shotStep("v25_world_landmarks.png"));
+        featureSteps.add(clientStep("v25_worlds_client", mc -> {
+            boolean blocks = mc.level != null
+                    && mc.level.getBlockState(new BlockPos(32, 120, 74)).is(ModBlocks.ABYDOS_SANDSTONE.get())
+                    && mc.level.getBlockState(new BlockPos(33, 120, 74)).is(Blocks.GOLD_BLOCK)
+                    && mc.level.getBlockState(new BlockPos(35, 120, 74)).is(ModBlocks.ATLANTIS_FLOOR.get())
+                    && mc.level.getBlockState(new BlockPos(36, 120, 74)).is(ModBlocks.ATLANTIS_WALL.get())
+                    && mc.level.getBlockState(new BlockPos(38, 121, 74)).is(ModBlocks.SHIP_HULL.get())
+                    && mc.level.getBlockState(new BlockPos(41, 120, 74)).is(Blocks.PURPUR_PILLAR)
+                    && mc.level.getBlockState(new BlockPos(42, 120, 74)).is(Blocks.END_ROD);
+            java.util.Set<String> skyFog = new java.util.HashSet<>();
+            for (String biome : new String[]{"abydos_desert", "chulak_highlands", "lantea_sea", "destiny_hull", "celestis_city",
+                    "dakara_valley", "cimmeria_valley", "langara_highlands", "othala_highlands", "ignis_ash", "tempest_storm"}) {
+                String text = resourceText("/data/chevron/worldgen/biome/" + biome + ".json");
+                if (!text.isEmpty()) {
+                    var effects = com.google.gson.JsonParser.parseString(text).getAsJsonObject().getAsJsonObject("effects");
+                    skyFog.add(effects.get("sky_color").getAsInt() + ":" + effects.get("fog_color").getAsInt());
+                }
+            }
+            boolean ok = blocks && skyFog.size() == 11
+                    && resourceText("/data/chevron/dimension/ignis.json").contains("chevron:ignis_ash")
+                    && resourceText("/data/chevron/dimension/tempest.json").contains("chevron:tempest_storm");
+            record(ok, "v25_worlds_client", "Client sees world landmark block row and own sky/fog for 11 worlds: blocks="
+                    + blocks + ", sky/fog pairs=" + skyFog.size() + ".");
+        }));
+
+        addMobShot("pack_beast", 34.5, 120.0, 84.5, 1.4, 3.9);
+        addMobShot("sand_lizard", 37.0, 120.0, 84.5, 0.3, 2.0);
+        addMobShot("pyramid_warden", 41.0, 120.0, 84.5, 1.6, 4.1);
+        addMobShot("arena_boss", 45.0, 120.0, 84.5, 1.7, 4.5);
+        addMobShot("gate_keeper", 49.5, 120.0, 84.5, 1.4, 3.0);
+        addMobShot("traveler", 53.5, 120.0, 84.5, 1.4, 3.0);
+        featureSteps.add(clientStep("v25_mobs_client", mc -> {
+            if (mc.level == null) {
+                record(false, "v25_mobs_client", "No client level.");
+                return;
+            }
+            net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(30, 119, 78, 60, 124, 90);
+            boolean beasts = !mc.level.getEntitiesOfClass(com.chevron.mod.entity.PackBeastEntity.class, area).isEmpty();
+            boolean lizards = !mc.level.getEntitiesOfClass(com.chevron.mod.entity.SandLizardEntity.class, area).isEmpty();
+            boolean wardens = !mc.level.getEntitiesOfClass(com.chevron.mod.entity.PyramidWardenEntity.class, area).isEmpty();
+            boolean bosses = !mc.level.getEntitiesOfClass(com.chevron.mod.entity.ArenaBossEntity.class, area).isEmpty();
+            boolean keeper = false;
+            boolean traveler = false;
+            for (net.minecraft.world.entity.npc.Villager v : mc.level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, area)) {
+                String p = v.getVillagerData().getProfession().name();
+                keeper |= "chevron:gate_keeper".equals(p);
+                traveler |= "chevron:traveler".equals(p);
+            }
+            boolean ok = beasts && lizards && wardens && bosses && keeper && traveler;
+            record(ok, "v25_mobs_client", "Client sees pack beast=" + beasts + ", sand lizard=" + lizards
+                    + ", pyramid warden=" + wardens + ", arena boss=" + bosses + ", gate-keeper=" + keeper
+                    + ", traveler=" + traveler + ".");
+        }));
+
+        // Boss phases, raid and Tempest hazard in the visible test area.
+        featureSteps.add(serverStep("v25_boss_rules_setup", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            BlockPos bossPos = new BlockPos(64, 120, 80);
+            com.chevron.mod.entity.ArenaBossEntity boss = ModEntities.ARENA_BOSS.get().create(level);
+            if (boss != null) {
+                boss.setPos(bossPos.getX() + 0.5, bossPos.getY(), bossPos.getZ() + 0.5);
+                boss.setPersistenceRequired();
+                level.addFreshEntity(boss);
+                boss.setHealth(boss.getMaxHealth() * 0.6F);
+                boss.tick();
+                boss.setHealth(boss.getMaxHealth() * 0.2F);
+                boss.tick();
+            }
+            BlockPos treasurePos = new BlockPos(64, 120, 83);
+            level.setBlock(treasurePos, ModBlocks.IGNIS_TREASURE.get().defaultBlockState(), 3);
+            if (player != null) {
+                player.getInventory().clearContent();
+                player.teleportTo(level, 60.5, 120.0, 83.5, 0.0F, 0.0F);
+                com.chevron.mod.block.IgnisTreasureBlock.take(level, player, treasurePos);
+                com.chevron.mod.world.WorldRules.strikeHazard(level, player);
+                placeCamera(server, 60.0, 120.0, 75.0, new Vec3(61.0, 121.2, 82.0));
+            }
+        }));
+        featureSteps.add(pauseStep(250));
+        featureSteps.add(shotStep("v25_rules_worlds.png"));
+        featureSteps.add(clientStep("v25_rules_client", mc -> {
+            if (mc.level == null || mc.player == null) {
+                record(false, "v25_rules_client", "No client level or player.");
+                return;
+            }
+            net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(58, 119, 76, 72, 126, 90);
+            int jaffa = mc.level.getEntitiesOfClass(com.chevron.mod.entity.JaffaEntity.class, area).size();
+            boolean shard = mc.player.getInventory().contains(new ItemStack(ModItems.STAR_SHARD.get()));
+            boolean recordOk = com.chevron.mod.world.GalaxyRecordData.get(mc.getSingleplayerServer().overworld()).isIgnisHostile();
+            boolean ok = jaffa >= 2 && shard && recordOk;
+            record(ok, "v25_rules_client", "Client sees Ignis raid Jaffa=" + jaffa + ", star shard in inventory="
+                    + shard + ", Ignis hostile in record=" + recordOk + ".");
+        }));
+        featureSteps.add(clientStep("v25_boss_client", mc -> {
+            if (mc.level == null) {
+                record(false, "v25_boss_client", "No client level.");
+                return;
+            }
+            net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(58, 119, 74, 74, 126, 88);
+            int bosses = mc.level.getEntitiesOfClass(com.chevron.mod.entity.ArenaBossEntity.class, area).size();
+            int jaffa = mc.level.getEntitiesOfClass(com.chevron.mod.entity.JaffaEntity.class, area).size();
+            boolean ok = bosses >= 1 && jaffa >= 5;
+            record(ok, "v25_boss_client", "Client sees arena boss=" + bosses + " and phase adds Jaffa=" + jaffa + ".");
+        }));
+
+        // Galaxy record book screen.
+        featureSteps.add(serverStep("v25_record_setup", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player == null) {
+                return;
+            }
+            var record = com.chevron.mod.world.GalaxyRecordData.get(level);
+            record.recordGate(player);
+            record.recordTreasure(player, "abydos_pyramid");
+            record.recordLordAngered(player, "system_lord");
+            giveSlot0(player, new ItemStack(ModItems.GALAXY_RECORD.get()));
+            placeCamera(server, 37.0, 120.0, 70.0, new Vec3(37.0, 121.0, 74.0));
+        }));
+        featureSteps.add(clientStep("v25_record_hud", ClientSelfTest::clearHud));
+        featureSteps.add(waitStep("v25_record_sync", 5_000L,
+                () -> Minecraft.getInstance().player != null
+                        && Minecraft.getInstance().player.getInventory().getSelected().is(ModItems.GALAXY_RECORD.get()),
+                () -> "The galaxy record book arrived in the client's selected hotbar slot.",
+                () -> "The galaxy record book did not arrive in the client's selected hotbar slot."));
+        featureSteps.add(clientStep("v25_record_use", mc -> {
+            if (mc.player != null) {
+                mc.player.getInventory().selected = 0;
+                mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+            }
+        }));
+        featureSteps.add(waitStep("v25_record_screen", 5_000L,
+                () -> Minecraft.getInstance().screen instanceof com.chevron.mod.client.GalaxyRecordScreen,
+                () -> "The galaxy record book opened the galaxy record screen.",
+                () -> "The galaxy record book did not open the galaxy record screen."));
+        featureSteps.add(pauseStep(400));
+        featureSteps.add(clientStep("v25_record_check", mc -> {
+            boolean ok = false;
+            String detail = "no screen";
+            if (mc.screen instanceof com.chevron.mod.client.GalaxyRecordScreen screen) {
+                String data = screen.data();
+                ok = data.contains("Gates used") && data.contains("Treasures taken")
+                        && data.contains("System Lords angered") && data.contains("Raids");
+                detail = "screen data: " + data.replace('\n', ' ');
+            }
+            record(ok, "v25_galaxy_record_client", "Galaxy record screen shows gates, treasures, System Lords and raids: " + detail);
+        }));
+        featureSteps.add(shotStep("v25_galaxy_record.png"));
+        featureSteps.add(clientStep("v25_record_close", mc -> mc.setScreen(null)));
+        featureSteps.add(serverStep("v25_cleanup", server -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = firstPlayer(server);
+            if (player != null) {
+                player.getInventory().clearContent();
+                player.teleportTo(level, 0.5, 120.0, 3.5, 180.0F, 0.0F);
+            }
+        }));
+    }
+
+    private static void spawnNpc(ServerLevel level, double x, double y, double z,
+                                 net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.npc.VillagerProfession, net.minecraft.world.entity.npc.VillagerProfession> profession) {
+        net.minecraft.world.entity.npc.Villager villager = EntityType.VILLAGER.create(level);
+        if (villager != null) {
+            villager.setVillagerData(villager.getVillagerData().setProfession(profession.get()).setLevel(2));
+            villager.setPos(x, y, z);
+            villager.setYRot(180.0F);
+            villager.setYBodyRot(180.0F);
+            villager.setYHeadRot(180.0F);
+            villager.setNoAi(true);
+            villager.setPersistenceRequired();
+            level.addFreshEntity(villager);
+        }
     }
 
     private static String resourceText(String path) {

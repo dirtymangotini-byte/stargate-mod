@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NGN",
+    "GCG",
+    "NGN"
+  ],
+  "key": {
+    "N": {
+      "item": "chevron:naquadah_ingot"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "chevron:crystal"
+    }
+  },
+  "result": {
+    "count": 2,
+    "id": "chevron:star_shard"
+  }
+}

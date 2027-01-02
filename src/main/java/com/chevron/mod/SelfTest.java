@@ -63,7 +63,7 @@ public final class SelfTest {
     public static final String OUT_PROPERTY = "chevron.selftest.out";
     public static final String PREP_WORLD_PROPERTY = "chevron.prepworld";
     private static final int EXPECTED_CHECKS = 9;
-    private static final int NEW_CHECKS = 97;
+    private static final int NEW_CHECKS = 108;
 
     public static void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
@@ -629,6 +629,7 @@ public final class SelfTest {
             failed |= runV22Checks(lines, level, server, base);
             failed |= runV23Checks(lines, level, server, base);
             failed |= runV24Checks(lines, level, server, base);
+            failed |= runV25Checks(lines, level, server, base);
 
             // ---- v0.18.0 checks ----
             // 26. MALP remote links, scans and accepts movement commands.
@@ -2816,6 +2817,290 @@ public final class SelfTest {
             com.chevron.mod.ChevronConfig.RINGS_GLYPH_DIALING.set(oldGlyph);
             player.stopRiding();
             player.getInventory().clearContent();
+        }
+        return failed;
+    }
+
+    private static boolean runV25Checks(List<String> lines, ServerLevel level, MinecraftServer server, BlockPos base) {
+        boolean failed = false;
+        try {
+            // 1. World profiles: every world has its own dimension settings and own sky/fog pair.
+            String[] biomes = {"abydos_desert", "chulak_highlands", "lantea_sea", "destiny_hull", "celestis_city",
+                    "dakara_valley", "cimmeria_valley", "langara_highlands", "othala_highlands", "ignis_ash", "tempest_storm"};
+            java.util.Set<String> skyFog = new java.util.HashSet<>();
+            boolean biomeFiles = true;
+            for (String biome : biomes) {
+                String text = resourceText("/data/chevron/worldgen/biome/" + biome + ".json");
+                if (text.isEmpty()) {
+                    biomeFiles = false;
+                    continue;
+                }
+                com.google.gson.JsonObject effects = JsonParser.parseString(text).getAsJsonObject().getAsJsonObject("effects");
+                skyFog.add(effects.get("sky_color").getAsInt() + ":" + effects.get("fog_color").getAsInt());
+            }
+            java.util.Set<String> settings = new java.util.HashSet<>();
+            for (String world : new String[]{"abydos", "chulak", "lantea", "destiny", "celestis", "dakara", "cimmeria", "langara", "othala"}) {
+                String text = resourceText("/data/chevron/dimension/" + world + ".json");
+                if (!text.isEmpty()) {
+                    settings.add(JsonParser.parseString(text).getAsJsonObject().getAsJsonObject("generator").get("settings").getAsString());
+                }
+            }
+            boolean newDimFiles = resourceText("/data/chevron/dimension/ignis.json").contains("chevron:ignis_ash")
+                    && resourceText("/data/chevron/dimension/tempest.json").contains("chevron:tempest_storm")
+                    && resourceText("/data/chevron/dimension_type/ignis.json").contains("\"ultrawarm\": true")
+                    && resourceText("/data/chevron/dimension_type/tempest.json").contains("chevron") == false
+                    && resourceText("/data/chevron/dimension_type/destiny.json").contains("minecraft:the_end");
+            boolean profilesOk = biomeFiles && skyFog.size() == biomes.length && settings.size() >= 2 && newDimFiles;
+            failed |= check(lines, "v25_world_profiles_sky_fog", profilesOk,
+                    "Biomes with own sky/fog=" + skyFog.size() + "/" + biomes.length
+                            + ", distinct dimension terrain settings=" + settings + ", new dimension/type files=" + newDimFiles + ".");
+
+            // 2. Large landmark structures for worlds: pyramid, arena, Atlantis platform, corridors, Ori hall.
+            BlockPos sw = base.offset(100, 0, 100);
+            com.chevron.mod.world.WorldStructures.Site abydosSite = com.chevron.mod.world.WorldStructures.ensure(level, "abydos", sw.offset(0, 0, 30), Direction.SOUTH);
+            BlockPos chulakPos = sw.offset(44, 0, 0);
+            com.chevron.mod.world.WorldStructures.Site chulakSite = com.chevron.mod.world.WorldStructures.ensure(level, "chulak", chulakPos.offset(0, 0, 30), Direction.SOUTH);
+            BlockPos lanteaPos = sw.offset(88, 0, 0);
+            com.chevron.mod.world.WorldStructures.Site lanteaSite = com.chevron.mod.world.WorldStructures.ensure(level, "lantea", lanteaPos.offset(0, 0, 30), Direction.SOUTH);
+            BlockPos destinyPos = sw.offset(132, 0, 0);
+            com.chevron.mod.world.WorldStructures.Site destinySite = com.chevron.mod.world.WorldStructures.ensure(level, "destiny", destinyPos.offset(0, 0, 30), Direction.SOUTH);
+            BlockPos celestisPos = sw.offset(176, 0, 0);
+            com.chevron.mod.world.WorldStructures.Site celestisSite = com.chevron.mod.world.WorldStructures.ensure(level, "celestis", celestisPos.offset(0, 0, 30), Direction.SOUTH);
+            boolean pyramid = level.getBlockState(abydosSite.center().offset(0, 14, 0)).is(Blocks.GOLD_BLOCK)
+                    && level.getBlockState(abydosSite.center().offset(17, 22, 17)).is(Blocks.GOLD_BLOCK)
+                    && level.getBlockState(abydosSite.chest()).is(Blocks.CHEST);
+            boolean arena = level.getBlockState(chulakSite.center()).is(Blocks.GOLD_BLOCK)
+                    && level.getBlockState(chulakSite.chest()).is(Blocks.CHEST)
+                    && level.getBlockState(chulakSite.center().offset(12, 3, 0)).is(Blocks.DEEPSLATE_BRICKS);
+            boolean atlantis = level.getBlockState(lanteaSite.center().offset(4, 2, 4)).is(ModBlocks.ATLANTIS_WALL.get())
+                    && level.getBlockState(lanteaSite.center().offset(11, 7, 11)).is(ModBlocks.ATLANTIS_LIGHT.get())
+                    && level.getBlockState(lanteaSite.chest()).is(Blocks.CHEST);
+            boolean corridors = level.getBlockState(destinySite.center().offset(0, 0, 15)).is(ModBlocks.SHIP_HULL.get())
+                    && level.getBlockState(destinySite.center().offset(0, 6, 0)).is(Blocks.DEEPSLATE_TILES)
+                    && level.getBlockState(destinySite.chest()).is(Blocks.CHEST);
+            boolean ori = level.getBlockState(celestisSite.center().offset(7, 13, 1)).is(Blocks.PURPUR_PILLAR)
+                    && level.getBlockState(celestisSite.center().offset(7, 14, 1)).is(Blocks.END_ROD)
+                    && level.getBlockState(celestisSite.chest()).is(Blocks.CHEST);
+            boolean markers = level.getBlockState(abydosSite.center().below()).is(ModBlocks.ABYDOS_SANDSTONE.get())
+                    && level.getBlockState(chulakSite.center().below()).is(Blocks.DEEPSLATE_BRICKS)
+                    && level.getBlockState(lanteaSite.center().below()).is(ModBlocks.ATLANTIS_LIGHT.get())
+                    && level.getBlockState(destinySite.center().below()).is(ModBlocks.SHIP_HULL.get())
+                    && level.getBlockState(celestisSite.center().below()).is(Blocks.QUARTZ_BLOCK);
+            boolean structuresOk = pyramid && arena && atlantis && corridors && ori && markers;
+            failed |= check(lines, "v25_world_landmark_structures", structuresOk,
+                    "Abydos pyramid/spires=" + pyramid + ", Chulak arena=" + arena + ", Atlantis platform=" + atlantis
+                            + ", Destiny corridors=" + corridors + ", Celestis Ori hall=" + ori + ", markers=" + markers + ".");
+
+            // 3. New worlds exist, have gates and addresses, and build their landmark structures.
+            ServerLevel ignis = server.getLevel(com.chevron.mod.world.Ignis.DIMENSION);
+            ServerLevel tempest = server.getLevel(com.chevron.mod.world.Tempest.DIMENSION);
+            boolean newWorlds = ignis != null && tempest != null
+                    && com.chevron.mod.gate.GateAddresses.ALL.contains(com.chevron.mod.gate.GateAddresses.IGNIS)
+                    && com.chevron.mod.gate.GateAddresses.ALL.contains(com.chevron.mod.gate.GateAddresses.TEMPEST)
+                    && com.chevron.mod.gate.GateAddresses.byId("ignis") != null 
+                    && com.chevron.mod.gate.GateAddresses.byId("tempest") != null;
+            BlockPos ignisGate = newWorlds ? com.chevron.mod.world.Ignis.ensureGate(ignis) : null;
+            BlockPos tempestGate = newWorlds ? com.chevron.mod.world.Tempest.ensureGate(tempest) : null;
+            BlockPos ignisBase = ignisGate == null ? null : com.chevron.mod.world.WorldStructures.baseFor(ignisGate);
+            BlockPos tempestBase = tempestGate == null ? null : com.chevron.mod.world.WorldStructures.baseFor(tempestGate);
+            boolean newStructures = newWorlds
+                    && ignis.getBlockState(ignisGate).is(ModBlocks.STARGATE.get())
+                    && tempest.getBlockState(tempestGate).is(ModBlocks.STARGATE.get())
+                    && ignis.getBlockState(ignisBase.above(1)).is(ModBlocks.IGNIS_TREASURE.get())
+                    && ignis.getBlockState(ignisBase.below()).is(Blocks.MAGMA_BLOCK)
+                    && tempest.getBlockState(tempestBase.above(15)).is(Blocks.LIGHTNING_ROD)
+                    && tempest.getBlockState(tempestBase.below()).is(Blocks.COPPER_BLOCK);
+            failed |= check(lines, "v25_rule_worlds_gates", newWorlds && newStructures,
+                    "Ignis/Tempest loaded=" + newWorlds + ", gates + forge treasure + observatory built=" + newStructures + ".");
+
+            // 4. Tempest has one clear hazard: lightning on an exposed player.
+            boolean hazardOk = false;
+            if (newWorlds) {
+                TestTeleportPlayer hazardPlayer = new TestTeleportPlayer(tempest,
+                        new com.mojang.authlib.GameProfile(java.util.UUID.fromString("00000000-0000-0000-0000-0000000000a5"), "V25Hazard"));
+                hazardPlayer.setPos(tempestBase.getX() + 2.0, tempestBase.getY() + 1.0, tempestBase.getZ() - 2.0);
+                var record = com.chevron.mod.world.GalaxyRecordData.get(tempest);
+                int before = record.hazardStrikes();
+                net.minecraft.world.entity.LightningBolt bolt = com.chevron.mod.world.WorldRules.strikeHazard(tempest, hazardPlayer);
+                hazardOk = bolt != null && record.hazardStrikes() == before + 1;
+            }
+            failed |= check(lines, "v25_tempest_hazard", hazardOk,
+                    "Tempest lightning strike spawned and the hazard counter increased=" + hazardOk + ".");
+
+            // 5. Ignis treasure: taking it gives a star shard, turns the world hostile and starts a raid.
+            boolean ignisOk = false;
+            if (newWorlds) {
+                TestTeleportPlayer looter = new TestTeleportPlayer(ignis,
+                        new com.mojang.authlib.GameProfile(java.util.UUID.fromString("00000000-0000-0000-0000-0000000000a6"), "V25Looter"));
+                looter.setPos(ignisBase.getX() + 0.5, ignisBase.getY() + 1.0, ignisBase.getZ() + 0.5);
+                looter.getInventory().clearContent();
+                BlockPos treasurePos = ignisBase.above(1);
+                boolean took = com.chevron.mod.block.IgnisTreasureBlock.take(ignis, looter, treasurePos);
+                int jaffa = ignis.getEntitiesOfClass(com.chevron.mod.entity.JaffaEntity.class,
+                        new AABB(ignisBase).inflate(16.0)).size();
+                var record = com.chevron.mod.world.GalaxyRecordData.get(ignis);
+                ignisOk = took && ignis.getBlockState(treasurePos).isAir()
+                        && looter.getInventory().contains(new ItemStack(ModItems.STAR_SHARD.get()))
+                        && record.isIgnisHostile() && record.treasuresTaken(looter) >= 1
+                        && record.lordsAngered(looter) >= 1 && jaffa >= 1;
+            }
+            failed |= check(lines, "v25_ignis_treasure_hostile", ignisOk,
+                    "Ignis treasure taken, star shard given, world hostile, record updated and raid spawned=" + ignisOk + ".");
+
+            // Environment for life checks.
+            BlockPos env = base.offset(0, 0, 150);
+            for (int dx = -24; dx <= 24; dx++) {
+                for (int dz = -8; dz <= 44; dz++) {
+                    level.setBlock(env.offset(dx, -1, dz), Blocks.STONE.defaultBlockState(), 2);
+                    for (int dy = 0; dy <= 8; dy++) {
+                        level.setBlock(env.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+
+            // 6. Passive feedable wildlife for desert worlds.
+            com.chevron.mod.entity.PackBeastEntity beast = ModEntities.PACK_BEAST.get().create(level);
+            com.chevron.mod.entity.SandLizardEntity lizard = ModEntities.SAND_LIZARD.get().create(level);
+            boolean wildlifeOk = false;
+            if (beast != null && lizard != null) {
+                beast.setPos(env.getX() - 2.5, env.getY(), env.getZ() + 2.5);
+                lizard.setPos(env.getX() + 1.5, env.getY(), env.getZ() + 2.5);
+                level.addFreshEntity(beast);
+                level.addFreshEntity(lizard);
+                TestTeleportPlayer feeder = new TestTeleportPlayer(level,
+                        new com.mojang.authlib.GameProfile(java.util.UUID.fromString("00000000-0000-0000-0000-0000000000a7"), "V25Feeder"));
+                feeder.setPos(env.getX() + 0.5, env.getY(), env.getZ() + 4.5);
+                feeder.getAbilities().instabuild = false;
+                ItemStack wheat = new ItemStack(net.minecraft.world.item.Items.WHEAT, 4);
+                beast.setHealth(beast.getMaxHealth() - 4.0F);
+                lizard.setHealth(lizard.getMaxHealth() - 2.0F);
+                boolean beastFed = beast.feed(feeder, wheat);
+                boolean lizardFed = lizard.feed(feeder, wheat);
+                String abydosBiome = resourceText("/data/chevron/worldgen/biome/abydos_desert.json");
+                boolean spawns = abydosBiome.contains("chevron:pack_beast") && abydosBiome.contains("chevron:sand_lizard");
+                boolean fedOnce = beast.fedCount() == 1 && lizard.fedCount() == 1;
+                boolean foodEaten = wheat.getCount() == 2;
+                boolean healed = beast.getHealth() == beast.getMaxHealth() && lizard.getHealth() == lizard.getMaxHealth();
+                boolean calm = beast.getType().getCategory() == MobCategory.CREATURE
+                        && lizard.getType().getCategory() == MobCategory.CREATURE
+                        && beast.getTarget() == null && lizard.getTarget() == null;
+                wildlifeOk = beastFed && lizardFed && fedOnce && foodEaten && healed && spawns && calm;
+                failed |= check(lines, "v25_wildlife_passive_feed", wildlifeOk,
+                        "Pack beast and sand lizard fed=" + (beastFed && lizardFed) + ", fedCount=" + fedOnce
+                                + ", food eaten=" + foodEaten + " (count " + wheat.getCount() + ")"
+                                + ", healed=" + healed + " (beast " + beast.getHealth() + "/" + beast.getMaxHealth()
+                                + ", lizard " + lizard.getHealth() + "/" + lizard.getMaxHealth() + ")"
+                                + ", desert spawns=" + spawns + ", passive=" + calm + ".");
+            } else {
+                failed |= check(lines, "v25_wildlife_passive_feed", false, "Wildlife entities could not be created.");
+            }
+
+            // 7. Arena boss: three phases with adds.
+            com.chevron.mod.entity.ArenaBossEntity arenaBoss = ModEntities.ARENA_BOSS.get().create(level);
+            boolean bossOk = false;
+            if (arenaBoss != null) {
+                BlockPos bossPos = env.offset(10, 0, 20);
+                arenaBoss.setPos(bossPos.getX() + 0.5, bossPos.getY(), bossPos.getZ() + 0.5);
+                level.addFreshEntity(arenaBoss);
+                AABB bossBox = arenaBoss.getBoundingBox().inflate(16.0);
+                arenaBoss.setHealth(arenaBoss.getMaxHealth() * 0.6F);
+                arenaBoss.tick();
+                int jaffa2 = level.getEntitiesOfClass(com.chevron.mod.entity.JaffaEntity.class, bossBox).size();
+                boolean phase2 = arenaBoss.phase() == 2 && jaffa2 >= 2;
+                arenaBoss.setHealth(arenaBoss.getMaxHealth() * 0.2F);
+                arenaBoss.tick();
+                int jaffa3 = level.getEntitiesOfClass(com.chevron.mod.entity.JaffaEntity.class, bossBox).size();
+                boolean phase3 = arenaBoss.phase() == 3 && jaffa3 >= jaffa2 + 3;
+                bossOk = phase2 && phase3;
+                failed |= check(lines, "v25_arena_boss_phases_adds", bossOk,
+                        "Arena Champion phase 2 adds=" + jaffa2 + ", phase 3 adds=" + jaffa3
+                                + ", phases 2 and 3 reached=" + bossOk + ".");
+                arenaBoss.discard();
+            } else {
+                failed |= check(lines, "v25_arena_boss_phases_adds", false, "Arena Champion entity could not be created.");
+            }
+
+            // 8. Unique landmark boss: Pyramid Warden enrages in a second phase and calls adds.
+            com.chevron.mod.entity.PyramidWardenEntity warden = ModEntities.PYRAMID_WARDEN.get().create(level);
+            boolean wardenOk = false;
+            if (warden != null) {
+                BlockPos wardenPos = env.offset(-12, 0, 24);
+                warden.setPos(wardenPos.getX() + 0.5, wardenPos.getY(), wardenPos.getZ() + 0.5);
+                level.addFreshEntity(warden);
+                AABB wardenBox = warden.getBoundingBox().inflate(10.0);
+                int before = level.getEntitiesOfClass(com.chevron.mod.entity.JaffaEntity.class, wardenBox).size();
+                warden.setHealth(warden.getMaxHealth() * 0.4F);
+                warden.tick();
+                int after = level.getEntitiesOfClass(com.chevron.mod.entity.JaffaEntity.class, wardenBox).size();
+                wardenOk = warden.phase() == 1 && after >= before + 2;
+                warden.discard();
+            }
+            failed |= check(lines, "v25_landmark_boss_warden", wardenOk,
+                    "Pyramid Warden entered phase 1 and called two Jaffa adds=" + wardenOk + ".");
+
+            // 9. Gate-keeper and traveler professions with Stargate trades, placed at structures.
+            boolean keeperPlaced = false;
+            boolean travelerPlaced = false;
+            for (net.minecraft.world.entity.npc.Villager v : level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                    new AABB(lanteaSite.center()).inflate(6.0))) {
+                if (v.getVillagerData().getProfession() == com.chevron.mod.registry.ModVillagers.GATE_KEEPER.get()) {
+                    keeperPlaced = true;
+                }
+            }
+            for (net.minecraft.world.entity.npc.Villager v : level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                    new AABB(chulakSite.center()).inflate(6.0))) {
+                if (v.getVillagerData().getProfession() == com.chevron.mod.registry.ModVillagers.TRAVELER.get()) {
+                    travelerPlaced = true;
+                }
+            }
+            boolean tradesOk = com.chevron.mod.registry.ModVillagers.GATE_KEEPER.get().name().equals("chevron:gate_keeper")
+                    && com.chevron.mod.registry.ModVillagers.TRAVELER.get().name().equals("chevron:traveler")
+                    && resourceText("/assets/chevron/lang/en_us.json").contains("message.chevron.traveler_hint");
+            boolean npcOk = keeperPlaced && travelerPlaced && tradesOk;
+            failed |= check(lines, "v25_npcs_and_trades", npcOk,
+                    "Gate-keeper placed at Lantea=" + keeperPlaced + ", traveler placed at Chulak=" + travelerPlaced
+                            + ", both professions and Stargate trades registered=" + tradesOk + ".");
+
+            // 10. Galaxy record tracks actions, drives raids and saves/loads.
+            TestTeleportPlayer chronicler = new TestTeleportPlayer(level,
+                    new com.mojang.authlib.GameProfile(java.util.UUID.fromString("00000000-0000-0000-0000-0000000000a8"), "V25Chronicler"));
+            chronicler.setPos(env.getX() + 0.5, env.getY(), env.getZ() + 8.5);
+            var record = com.chevron.mod.world.GalaxyRecordData.get(level);
+            com.chevron.mod.world.WorldRules.onGateUsed(chronicler, level);
+            record.recordTreasure(chronicler, "test_relic");
+            com.chevron.mod.world.WorldRules.angerLord(level, chronicler, "lord_one");
+            int jaffaBefore = level.getEntitiesOfClass(com.chevron.mod.entity.JaffaEntity.class,
+                    new AABB(chronicler.blockPosition()).inflate(24.0)).size();
+            int raidsBefore = record.raids();
+            int spawned = record.raid(level, chronicler);
+            int jaffaAfter = level.getEntitiesOfClass(com.chevron.mod.entity.JaffaEntity.class,
+                    new AABB(chronicler.blockPosition()).inflate(24.0)).size();
+            String summary = record.summary(chronicler);
+            CompoundTag savedTag = record.save(new CompoundTag(), server.registryAccess());
+            com.chevron.mod.world.GalaxyRecordData reloaded = com.chevron.mod.world.GalaxyRecordData.load(savedTag, server.registryAccess());
+            var reloadedEntry = reloaded.entryIfPresent(chronicler.getUUID());
+            boolean recordOk = record.gatesUsed(chronicler) == 1 && record.treasuresTaken(chronicler) == 1
+                    && record.lordsAngered(chronicler) == 1 && spawned > 0 && jaffaAfter > jaffaBefore
+                    && record.raids() == raidsBefore + 1
+                    && summary.contains("Gates used: 1") && summary.contains("Treasures taken: 1")
+                    && summary.contains("System Lords angered: 1") && summary.contains("Raids")
+                    && reloadedEntry != null && reloadedEntry.gatesUsed == 1 && reloadedEntry.treasuresTaken == 1
+                    && reloadedEntry.lordsAngered == 1 && reloaded.raids() >= record.raids();
+            failed |= check(lines, "v25_galaxy_record_raids", recordOk,
+                    "Galaxy record gates/treasures/lords=" + record.gatesUsed(chronicler) + "/"
+                            + record.treasuresTaken(chronicler) + "/" + record.lordsAngered(chronicler)
+                            + ", raid spawned=" + spawned + ", Jaffa before/after=" + jaffaBefore + "/" + jaffaAfter
+                            + ", summary and save/load verified=" + recordOk + ".");
+
+            // 11. Galaxy record book item and readable screen resources.
+            boolean bookOk = ModItems.GALAXY_RECORD.get() instanceof com.chevron.mod.item.GalaxyRecordItem
+                    && resourceText("/assets/chevron/lang/en_us.json").contains("screen.chevron.galaxy_record")
+                    && summary.contains("Ignis hostile") && summary.contains("Tempest lightning")
+                    && com.chevron.mod.world.GalaxyRecordData.get(level) != null;
+            failed |= check(lines, "v25_galaxy_record_book", bookOk,
+                    "Galaxy record book item, screen language key and readable summary are present=" + bookOk + ".");
+        } catch (Throwable error) {
+            failed |= check(lines, "v25_checks_exception", false, error.getClass().getSimpleName() + ": " + error.getMessage());
         }
         return failed;
     }

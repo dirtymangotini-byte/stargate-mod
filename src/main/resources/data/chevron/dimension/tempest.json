@@ -1,0 +1,11 @@
+{
+  "type": "chevron:tempest",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:large_biomes",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "chevron:tempest_storm"
+    }
+  }
+}

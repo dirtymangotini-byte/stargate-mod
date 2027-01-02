@@ -37,8 +37,17 @@ public final class ChevronNetwork {
         event.registrar("1").playToClient(PortableStatePayload.TYPE, PortableStatePayload.STREAM_CODEC, ChevronNetwork::handlePortableState);
         event.registrar("1").playToClient(RingStatePayload.TYPE, RingStatePayload.STREAM_CODEC, ChevronNetwork::handleRingState);
         event.registrar("1").playToServer(RingActionPayload.TYPE, RingActionPayload.STREAM_CODEC, ChevronNetwork::handleRingAction);
+        event.registrar("1").playToClient(GalaxyStatePayload.TYPE, GalaxyStatePayload.STREAM_CODEC, ChevronNetwork::handleGalaxyState);
     }
 
+
+    private static void handleGalaxyState(GalaxyStatePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+                com.chevron.mod.client.GalaxyRecordScreen.open(payload.data());
+            }
+        });
+    }
 
     private static void handleRingState(RingStatePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {

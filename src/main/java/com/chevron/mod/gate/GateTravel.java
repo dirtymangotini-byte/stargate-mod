@@ -120,6 +120,7 @@ public final class GateTravel {
             if (moved) {
                 if (entity instanceof ServerPlayer traveller) {
                     com.chevron.mod.compat.FtbQuestsCompat.onTravel(traveller, target.dimension().location().toString());
+                    com.chevron.mod.world.WorldRules.onGateUsed(traveller, target);
                 }
                 entity.getPersistentData().putLong(COOLDOWN_TAG, target.getGameTime() + 80L);
                 gate.ripple();
